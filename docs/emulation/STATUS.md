@@ -1738,6 +1738,44 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-08: the foreline valve opened and closed with compressed air: open is read in under half a second; after closing the closed-end switch does not come back
+
+- **The owner:** "Compressed air is connected, test the valve. Open/close, just enough delay
+  to read out the status."
+- **Seen on hardware before I switched anything, in the `camonitor` (log outside the
+  repository):** at 21:56:02.60, with the relay off (request 0, read-back 0), the closed-end
+  switch went from closed to no, so the position from closed to moving and the agreement to
+  disagrees with STATE MAJOR. Until then it had read closed since 21:54:11. **Not known:**
+  what happened at that moment; his message that the compressed air is connected reached me
+  after it and before 21:56:47.
+- **Seen on hardware, switched by me from the lab computer on his word, the IOC's stamps:**
+
+  | Time | What | Seen |
+  |---|---|---|
+  | 21:56:47 | before | request 0, read-back 0, closed no, open no, moving, disagrees (MAJOR) |
+  | 21:56:47.73 | `caput VALVE:s1:set 1` | agreement travelling |
+  | 21:56:48.09 | | open switch open, position open, agreement agrees: 0.36 s after the request |
+  | 21:56:48.59 | | `VALVE:s1:get` 1 |
+  | 21:56:52 | while open | read-back 1, closed no, open open, position open, agrees, no alarm |
+  | 21:56:52.91 | `caput VALVE:s1:set 0` | agreement travelling |
+  | 21:56:53.10 | | open switch no, position moving: 0.19 s after the request |
+  | 21:56:53.59 | | `VALVE:s1:get` 0 |
+  | 21:56:57.91 | | agreement disagrees with STATE MAJOR, 5.0 s after the request |
+  | 21:57:11 | after | request 0, read-back 0, closed no, open no, moving, disagrees (MAJOR) |
+
+- **So:** the open-end switch reaches input I2 and reads high at its end: both switches are
+  wired as the database expects. The valve leaves the closed side and reaches the open end
+  in at most 0.36 s after the request, and leaves the open end 0.19 s after the request to
+  close (the IOC reads the board twice a second, so these are upper bounds of that grain).
+  The relay was on for 5.2 s. A61's 5 s is ample for the way to open.
+- **The finding:** with compressed air on and the relay off, the closed-end switch reads low,
+  before the test and 18 s after the closing. Before 21:56:02 the same switch read high with
+  the relay off. So either the valve does not come to its closed end with the air on, or it
+  does and the switch is not pressed there. **Which of the two I cannot see from here;** the
+  owner has to look at the valve. The IOC shows the foreline valve as moving with a MAJOR
+  alarm meanwhile, which is what it is built to show.
+- The relay is off at the end (request 0, read-back 0).
+
 ### 2026-12-08: the foreline valve's position switches are wired: with the valve closed the IOC reads closed and agrees
 
 - **The owner:** "I'll connect the valve status lines next. But I need to power off the OPTA
