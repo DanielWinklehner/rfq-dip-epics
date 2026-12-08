@@ -36,7 +36,14 @@ flashed before protocol 2: `A`, `s`, `q` only, every other command answered `ERR
 order: `{id: s1, access: r|w|rw, behaviour: ...}`. Each channel is a signal of the same name.
 Behaviours: `constant` (`value`), `analog` (`value, noise, tau, lo, hi, step`), `readback`
 (reads what was written; `value, tau, lo, hi, step`), `relay` (reads 1 if exactly 1 was written,
-else 0; `value`). Writes to `constant` and `analog` are accepted and ignored. libcom1 defaults:
+else 0; `value`), `switch` (a valve's position switch, T34: `follows` a relay channel, pressed
+once that relay has been in state `at` (0 or 1) for `travel` seconds; reads `active` (1 or 0)
+while pressed; force it on the control port to make it stick, both or neither). Any channel may
+have `gate: <channel>`: while that channel reads below 0.5 (forced to 0 on the control port) it
+reads 0, a set of it is answered `ERR7` and a gated relay is released and stays released (the
+vacuum Opta's channels behind its expansion, `e1`). Option `trip_releases_relays` (false): fault
+`trip` is a restart of the board that releases every relay; without it libcom1 has no trip.
+Writes to `constant`, `analog` and `switch` are accepted and ignored. libcom1 defaults:
 115200 baud, in `"\n"`, out `"\r\n"` (`Serial.println`; use `"\n"` for an Opta over TCP).
 Examples: `examples/valvebox.yaml`, `examples/thermocouple.yaml`.
 
@@ -224,7 +231,7 @@ socket 2.
 | `tdk.mc` filament current | `tdk.load_ohm` filament resistance R(T) |
 | `rek.1.vset`, `rek.1.iset`, `rek.1.output` | `rek.1.load_ohm` = V / I of the discharge operating point |
 | `mfc.254.flow` (% of 5 sccm H2) | `tic.g2.pressure` the AIM's reading of the cross (torr; socket 2 of the TIC station, since T31) |
-| `valvebox.s1` foreline, `s2` MFC shutoff, `s3` vent (turbopump), `s4` Faraday cup | `tic.g1.pressure` the cross pressure for the APG (torr; socket 1 of the TIC station, whose simulator holds the gauge's floor and top) and `vgc401.pressure` the foreline pressure (torr) |
+| `vacuum_opta.s1` foreline, `s2` MFC shutoff, `s3` vent (turbopump), `s4` Faraday cup (the vacuum Opta's relays, T34; the valve box's before) | `tic.g1.pressure` the cross pressure for the APG (torr; socket 1 of the TIC station, whose simulator holds the gauge's floor and top) and `vgc401.pressure` the foreline pressure (torr) |
 | `nt20_1.speed` / 600 Hz | `faradaycup.i1` cup current (A; ASSUMED: i1 of FC1 is the cup current) |
 | `mat_opt.1.vset`, `.iset`, `.output` (ion source supply) | `mat_opt.1.load_ohm` = V / I of the source supply |
 | `mat_opt.2.vout`, `.output` (puller supply) | `thermocouple.t1`..`t4` (degC) |

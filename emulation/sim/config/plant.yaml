@@ -33,7 +33,7 @@ links:
   tic:          {host: sim-rack, port: 6035}
   vgc401:       {host: sim-rack, port: 6034}
   mat_opt:      {host: sim-rack, port: 6008}
-  valvebox:     {host: sim-rack, port: 6012}
+  vacuum_opta:  {host: sim-rack, port: 6036}
   mfc:          {host: sim-rack, port: 6013}
   faradaycup:   {host: sim-rack, port: 6016}
   nt20_1:       {host: sim-rack, port: 6032}
@@ -45,10 +45,10 @@ inputs:
   rek_iset:         {signal: rek.1.iset}                 # A
   rek_on:           {signal: rek.1.output}
   gas_flow:         {signal: mfc.254.flow, scale: 0.05}  # % of full scale -> sccm (5 sccm H2 full scale, rack.yaml)
-  foreline_open:    {signal: valvebox.s1}
-  shutoff_open:     {signal: valvebox.s2}
-  vent_open:        {signal: valvebox.s3}                # vents the turbopump
-  cup_in:           {signal: valvebox.s4}
+  foreline_open:    {signal: vacuum_opta.s1}
+  shutoff_open:     {signal: vacuum_opta.s2}
+  vent_open:        {signal: vacuum_opta.s3}                # vents the turbopump
+  cup_in:           {signal: vacuum_opta.s4}
   turbo_speed:      {signal: nt20_1.speed, scale: 1.6666667e-3}  # Hz -> fraction of 600 Hz (36,000 rpm, rack.yaml)
   source_vset:      {signal: mat_opt.1.vset}             # V, ion source supply AU20P15
   source_iset:      {signal: mat_opt.1.iset}             # A

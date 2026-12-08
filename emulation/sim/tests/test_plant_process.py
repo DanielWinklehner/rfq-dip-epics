@@ -50,7 +50,7 @@ class PlantProcessTest(unittest.TestCase):
         main = [s for n, s in self.sims.items() if n not in PUMPS + (RESTARTED,)]
         self.t_main = SimThread(main).__enter__()
         for p in PUMPS:
-            self.sims[p].options["opta_port"] = self.sims["turbo_opta"].control_port
+            self.sims[p].options["opta_port"] = self.sims["vacuum_opta"].control_port
         self.t_pumps = SimThread([self.sims[p] for p in PUMPS]).__enter__()
         self.t_restart = SimThread([self.sims[RESTARTED]]).__enter__()
         cfg = load_plant_config(os.path.join(CONFIG, "plant.yaml"))
@@ -97,8 +97,8 @@ class PlantProcessTest(unittest.TestCase):
         # the pump is not running: the pressure in the cross rises from the base pressure
         self.assertTrue(wait_until(lambda: aim() > 2e-5, 6))
 
-        # turbopump 1: run relay on the turbopump Opta, fast run-up
-        self.device("turbo_opta", "Sr11")
+        # turbopump 1: run relay r1 on the vacuum Opta, fast run-up
+        self.device("vacuum_opta", "Sr11")
         self.assertTrue(wait_until(lambda: values(self.ctl("nt20_1"), "speed")[0] >= 0.999 * self.sims["nt20_1"].options["rated_speed_hz"], 5))
         self.assertTrue(wait_until(lambda: aim() < 2.2e-6, 5))
         pumped = aim()
@@ -113,7 +113,7 @@ class PlantProcessTest(unittest.TestCase):
         time.sleep(1.5)
         self.assertAlmostEqual(aim(), pumped, delta=2e-7)
         # foreline valve and shutoff valve open: the cross goes to the predicted reading
-        self.device("valvebox", "Ss11", "Ss21")
+        self.device("vacuum_opta", "Ss11", "Ss21")
         predicted = self.plant.model.derived["aim_wp_reading_torr"]
         self.assertTrue(wait_until(lambda: abs(aim() / predicted - 1) < 0.1, 4))
         self.assertGreater(self.plant_get("foreline_pressure"), 3e-2)
@@ -135,7 +135,7 @@ class PlantProcessTest(unittest.TestCase):
                     "#2 REN", "#2 VCN 15", "#2 ICN 100", "#2 SW1")
         self.assertTrue(wait_until(lambda: self.plant_get("beam_current") > 1e-4, 3))
         self.assertEqual(values(self.ctl("faradaycup"), "i1")[0], 0.0)
-        self.device("valvebox", "Ss41")
+        self.device("vacuum_opta", "Ss41")
         self.assertTrue(wait_until(lambda: values(self.ctl("faradaycup"), "i1")[0] > 1e-4, 3))
         # the source supply delivers beam plus leakage
         self.assertTrue(wait_until(lambda: abs(values(self.ctl("mat_opt"), "1.iout")[0]
@@ -149,11 +149,11 @@ class PlantProcessTest(unittest.TestCase):
 
         # the vent valve vents the turbopump: the foreline fills, the cross rises only a little
         before = aim()
-        self.device("valvebox", "Ss31")
+        self.device("vacuum_opta", "Ss31")
         self.assertTrue(wait_until(lambda: self.plant_get("foreline_pressure") > 10.0, 3))
         self.assertTrue(wait_until(lambda: aim() > 1.03 * before, 3))
         self.assertLess(aim(), 2 * before)
-        self.device("valvebox", "Ss30")
+        self.device("vacuum_opta", "Ss30")
 
         # a disturbance through the plant's control port: emission drops, discharge follows
         i_before = values(self.ctl("rek"), "1.iout")[0]
