@@ -157,7 +157,10 @@ def real_port_settings():
     out = {}
     for ioc in reg.iocs.values():
         path = S.REPO / ioc["st_cmd"]
-        text = (path.parent / "ports.real.cmd").read_text()
+        # Without the comment lines: a port may have a second variant there that is not active
+        # (the vacuum Opta: Ethernet active, its USB lines as comments).
+        text = "\n".join(line for line in (path.parent / "ports.real.cmd").read_text().splitlines()
+                         if not line.lstrip().startswith("#"))
         for port, _ in re.findall(r'drvAsynSerialPortConfigure\("([^"]+)",\s*"([^"]+)"', text):
             out[port] = {"kind": "serial"}
         for port, _ in re.findall(r'drvAsynIPPortConfigure\("([^"]+)",\s*"([^"]+)"', text):

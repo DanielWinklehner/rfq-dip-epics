@@ -63,21 +63,39 @@ asynSetOption("AVR11",-1,"clocal","Y")
 asynSetOption("AVR11",-1,"crtscts","N")
 
 # The vacuum Opta (T34): an Arduino Opta Lite with the relay expansion D1608E, libcom1 protocol 2
-# on the Opta's USB serial port (AVR/devices/VacuumOpta, T33: compiled and tested on a PC, NOT YET
-# RUN ON THE BOARD). In place of the valve box (Arduino Mega, AVR12) and of the turbopump Opta of
-# the plan (TURBO, never built). The baud rate means nothing to the Opta's USB port; an Opta
-# restarts only when its port is opened at 1200 baud (the upload's touch), so neither the IOC's
-# start nor its end restarts it. A restart of the board releases all its relays (the firmware).
-# Device name: /dev/mist2/vacuum-opta, from a line in EPICS/ioc/host/99-mist2-serial.rules once the
-# board's serial number is known (NOT KNOWN yet). Until then the lab session puts the board's name
-# from `ls -l /dev/serial/by-id/` here (docs/emulation/LAB-SETUP.md, "The vacuum Opta").
-drvAsynSerialPortConfigure("VACOPTA","/dev/mist2/vacuum-opta")
-asynSetOption("VACOPTA",-1,"baud","115200")
-asynSetOption("VACOPTA",-1,"bits","8")
-asynSetOption("VACOPTA",-1,"parity","none")
-asynSetOption("VACOPTA",-1,"stop","1")
-asynSetOption("VACOPTA",-1,"clocal","Y")
-asynSetOption("VACOPTA",-1,"crtscts","N")
+# (AVR/devices/VacuumOpta). In place of the valve box (Arduino Mega, AVR12) and of the turbopump
+# Opta of the plan (TURBO, never built). A restart of the board releases all its relays (the
+# firmware). The USB build runs on the board since 2026-12-08 (seen on hardware, a check by hand
+# at the bench). THE ETHERNET BUILD HAS NOT RUN ON A BOARD, AND THE IOC HAS NOT MET THE BOARD on
+# either line (docs/emulation/STATUS.md, P84 and P86).
+#
+# Two ways to the same port, one of them active. Ethernet is for production, USB to bring the
+# board up (owner, answer 80). Ethernet is the active one since 2026-12-08: there was no cable at
+# hand from the rack server to the Opta's USB-C socket (owner).
+#
+# Ethernet (active). The firmware's TCP server, port 5025, plain text, no password: for the lab's
+# private network only. The host name opta-0 needs a line in /etc/hosts on the rack server
+# (docs/emulation/LAB-SETUP.md, section 3); no address stands here, the repository is public.
+# disconnectOnReadTimeout: a read that runs into its timeout closes the connection, so that asyn
+# opens a new one after a restart of the Opta or a pulled cable, and does not wait on a dead one.
+# asyn tries again at once and then every 20 s (from asyn's source, NOT MEASURED: task T36).
+drvAsynIPPortConfigure("VACOPTA","opta-0:5025")
+asynSetOption("VACOPTA",0,"disconnectOnReadTimeout","Y")
+
+# USB (not active). To use it: take the "#" from the seven lines below and put one before each of
+# the two lines above. The baud rate means nothing to the Opta's USB port; an Opta restarts only
+# when its port is opened at 1200 baud (the upload's touch), so neither the IOC's start nor its
+# end restarts it. Device name: /dev/mist2/vacuum-opta, from a line in
+# EPICS/ioc/host/99-mist2-serial.rules once the board's serial number is known (NOT KNOWN yet).
+# Until then the lab session puts the board's name from `ls -l /dev/serial/by-id/` here
+# (docs/emulation/LAB-SETUP.md, "The vacuum Opta").
+#drvAsynSerialPortConfigure("VACOPTA","/dev/mist2/vacuum-opta")
+#asynSetOption("VACOPTA",-1,"baud","115200")
+#asynSetOption("VACOPTA",-1,"bits","8")
+#asynSetOption("VACOPTA",-1,"parity","none")
+#asynSetOption("VACOPTA",-1,"stop","1")
+#asynSetOption("VACOPTA",-1,"clocal","Y")
+#asynSetOption("VACOPTA",-1,"crtscts","N")
 
 # MKS GV50A mass flow controller, RS-485. Device name: EPICS/ioc/host/99-mist2-serial.rules
 drvAsynSerialPortConfigure("MFC","/dev/mist2/mfc")
