@@ -1387,6 +1387,37 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-08: the Optas and expansions in hand: four controllers for five jobs
+
+Nothing seen on hardware in this entry.
+
+**Owner, shortly before 16:55:** "With the order came 1x AFX00003, 1x AFX00005, and 1x AFX00007.
+We already had 3x AFX00001, and 1x AFX00007 in the lab, none currently in use."
+
+| In hand | Type | The plan's job for it |
+|---|---|---|
+| 3 x AFX00001 | Opta RS485 | Flow meters (flashed with the lab's sketch), Faraday cup readout (flashed, **its sketch was not found**, so a new flash of that board loses its firmware), interlock box (`InterlockOpta`, never run on a board, P61) |
+| 1 x AFX00003 | Opta Lite (Ethernet and USB) | New, none yet |
+| 1 x AFX00005 | Opta Ext D1608E, 8 relays and 16 inputs | The valve box's successor (his decision of today) |
+| 2 x AFX00007 | Opta Ext A0602, analog | Waiting for the dipole and quadrupole supplies (his word of 2026-11-24) |
+
+- **Four controllers, five jobs:** interlock, flow meters, Faraday cup, valves, and the big
+  turbopump (decision D7 gives the turbopumps an Opta of their own). None is spare.
+- **My recommendation to him, not his decision, and a change of what I told him at 16:48:** the
+  big turbopump's run contact and its three status contacts go on the valve Opta, which then
+  is the vacuum's Opta (the Lite with the D1608E). At 16:48 I advised against it because a new
+  flash with every added valve would stop the pump. That holds only if the firmware knows the
+  valves. If it gives every relay and every input as a plain channel and the IOC's database
+  gives them their meaning, an added valve is wiring and a database line, no flash. And a
+  restart of that Opta then closes the foreline valve and stops the turbopump together,
+  where two boxes would leave the pump running against a closed valve. Against it: one box
+  for all of the vacuum, and it changes D7. The other way: a fifth Opta.
+- **Not checked:** that the Lite carries expansions (the maker's pages name up to five
+  expansions per Opta and an expansion port on the variants; I found no sentence that names
+  the Lite); what current the NT 20's remote inputs draw against the relays' least load
+  (300 mW, the plan's note on the interlock Opta). Which of the three AFX00001 is which is not
+  known to me; the repository has no read-only probe for the lab's Opta sketches.
+
 ### 2026-12-08: the owner's decision: an Opta with the relay expansion replaces the valve box; the NIM crate is to go
 
 Nothing seen on hardware in this entry.
