@@ -1750,8 +1750,22 @@ went to the development session (answer 89). What follows I read myself from the
 - **Turbopump 1 with nothing wired:** `TURBO1:atspeed:get` no, `TURBO1:accel:get` no,
   `TURBO1:failure:get` ok, `TURBO1:state:get` stopped, without alarm.
 - **Not seen by me:** the IOC's log on the rack server (its lines about VACOPTA at the start);
-  a relay switched through the IOC; a restart of the board with the IOC connected. The last
-  two wait for the owner's word.
+  a restart of the board with the IOC connected, which waits for the owner's word.
+- **The first relay through the IOC, on the owner's word** (my question: switch the free
+  relay 5 of the expansion on and off through the IOC; his answer: "Yes, switch s5").
+  Nothing is wired to it. Before, at 20:58:22: `VALVE:s5:set` 0, `VALVE:s5:get` 0, expansion
+  found. Then from the lab computer, with a `camonitor` beside it (its log is in a folder
+  outside the repository):
+
+  | Time (the IOC's stamps) | What | Read-back `VALVE:s5:get` |
+  |---|---|---|
+  | 20:58:35.86 | `caput VALVE:s5:set 1` | 1 at 20:58:36.59, 0.74 s later |
+  | 20:58:42.03 | `caput VALVE:s5:set 0` | 0 at 20:58:42.60, 0.57 s later |
+
+  `VACOPTA:expansion:get` stayed found, with no event between. At the end, 20:58:46: request
+  0, read-back 0. So a set through the IOC reaches the board over TCP and the board's
+  read-back follows within the next poll. **Not seen by me:** the relay itself; whether it
+  clicked and its lamp lit is the owner's to say.
 
 ### 2026-12-08: the vacuum Opta answers over Ethernet: ping and the read-only probe from the lab computer (P84)
 
