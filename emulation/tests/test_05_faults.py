@@ -96,16 +96,19 @@ UNLISTED = {}                # PV of a faulted device, not in its fault list, se
 RAN = set()                  # (sim, mode) of the fault tests that ran
 
 
-SLOW_ROLES = ("id", "firmware", "channel_list", "slave", "slave_on", "slave_off", "slave_master")
+SLOW_ROLES = ("id", "firmware", "channel_list", "channels_check", "slave", "slave_on", "slave_off", "slave_master")
 
 
 def identity_records(sim):
-    """Records scanned every 10 s, processed by the test instead: the identity of a libcom1 board,
+    """Records scanned every 10 s, processed by the test instead: the identity of a libcom1 board
+    and the vacuum Opta's check of its channel list,
     the query of a TIC gauge's slave setup (tic_control.db, its records follow by forward link)."""
     out = []
     for d in reg.devices_behind(sim):
         if reg.has_role(d, "id"):
             out.append(reg.role(d, "id"))
+        if reg.has_role(d, "channels_check"):        # the vacuum Opta's channel list check (T34)
+            out.append(reg.role(d, "channels_check"))
         for channel in reg.devices[d].get("channels", {}).values():
             if "slave" in channel["roles"]:
                 out.append(channel["roles"]["slave"].replace(":slave:get", ":_slave"))
@@ -261,7 +264,22 @@ def update_rate(pv, seconds):
 TRIP_TYPES = {"matsusada_co", "tdk_genesys", "mks_rs485", "nt20_monitor"}
 
 
-@pytest.mark.parametrize("sim", [s for s in SIMS if reg.simulators[s]["type"] not in TRIP_TYPES])
+def _restarts(sim):
+    """A libcom1 board whose trip is a restart that releases every relay (option
+    trip_releases_relays in its configuration: the vacuum Opta, T34)."""
+    import yaml
+    if reg.simulators[sim]["type"] != "libcom1":
+        return False
+    with open(S.REPO / reg.simulators[sim]["config"]) as f:
+        entry = next(e for e in yaml.safe_load(f) if e["name"] == sim)
+    return bool(entry.get("options", {}).get("trip_releases_relays"))
+
+
+def trip_kind(sim):
+    return "libcom1_restart" if _restarts(sim) else reg.simulators[sim]["type"]
+
+
+@pytest.mark.parametrize("sim", [s for s in SIMS if trip_kind(s) not in TRIP_TYPES | {"libcom1_restart"}])
 def test_trip_is_refused_where_the_type_has_none(sim):
     """So that a type that gains a trip fault is noticed and gets a test here."""
     with pytest.raises(S.ControlError, match="no trip"):
@@ -352,20 +370,54 @@ def trip_nt20(sim, d, unit):
         S.put(run, 0)
 
 
+def trip_libcom1_restart(sim, d, unit):
+    """The board restarts and releases every relay: the read-backs show it, the requests keep what
+    was asked, and the IOC sends nothing by itself (T34). One valve and one installed pump."""
+    valves, pumps = [], []
+    for dev in reg.devices_behind(sim):
+        dd = reg.devices[dev]
+        if (dd.get("flags") or {}).get("not_installed"):
+            continue
+        valves += [(ch["roles"]["cmd"], ch["roles"]["state"]) for ch in (dd.get("channels") or {}).values()
+                   if not ch.get("spare") and {"cmd", "state"} <= set(ch["roles"])]
+        if {"run_cmd", "run_state"} <= set(dd["roles"]):
+            pumps.append((dd["roles"]["run_cmd"], dd["roles"]["run_state"]))
+    pairs = valves[:1] + pumps[:1]
+    assert len(pairs) == 2, (valves, pumps)
+    c = S.control(sim)
+    try:
+        for cmd, rb in pairs:
+            S.put(cmd, 1)
+        S.wait_for(lambda: all(S.get(rb) == 1 for _, rb in pairs), TRIP_LIMIT,
+                   lambda: S.describe([rb for _, rb in pairs]))
+        c.stats(reset=True)
+        with S.fault(sim, "trip"):
+            pass
+        S.wait_for(lambda: all(S.get(rb) == 0 and S.sevr(rb) == S.NO_ALARM for _, rb in pairs), TRIP_LIMIT,
+                   lambda: "released: %s" % S.describe([rb for _, rb in pairs]))
+        time.sleep(1.0)
+        assert [S.get(cmd) for cmd, _ in pairs] == [1] * len(pairs), S.describe([cmd for cmd, _ in pairs])
+        heads = c.stats()["heads"]
+        assert heads.get("S", 0) + heads.get("s", 0) == 0, "the IOC sent a set by itself: %s" % heads
+    finally:
+        for cmd, _ in pairs:
+            S.put(cmd, 0)
+
+
 def conftest_target(name):
     from conftest import write_target
     return write_target(name)
 
 
 TRIPS = {"matsusada_co": trip_matsusada, "tdk_genesys": trip_tdk, "mks_rs485": trip_mks,
-         "nt20_monitor": trip_nt20}
-assert set(TRIPS) == TRIP_TYPES
+         "nt20_monitor": trip_nt20, "libcom1_restart": trip_libcom1_restart}
+assert set(TRIPS) == TRIP_TYPES | {"libcom1_restart"}
 
 
-@pytest.mark.parametrize("sim", [s for s in SIMS if reg.simulators[s]["type"] in TRIP_TYPES])
+@pytest.mark.parametrize("sim", [s for s in SIMS if trip_kind(s) in TRIPS])
 def test_trip(sim):
     d, unit = trip_device(sim)
-    TRIPS[reg.simulators[sim]["type"]](sim, d, unit)
+    TRIPS[trip_kind(sim)](sim, d, unit)
 
 
 def test_registry_fault_lists_name_every_pv_that_fails():

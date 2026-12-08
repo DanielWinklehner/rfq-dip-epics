@@ -272,14 +272,13 @@ caget -a IOC-RACK:heartbeat interlock_open AU-20P7-3:status:read AU-20P7-3:volta
 |---|---|---|---|
 | AU 3, 4 on CO-U32 (`mat_co`); AU 1, 2 on USB-OPT (`mat_opt`) | 9600 8N1 | `AU-20P15-1:` (the source supply, the lab's name) and `AU-20P7-<n>:` (2, 3, 4) `status:read`, `:voltage:read`, `:current:limit` | A41 reply format; A24 behaviour in local control; the lab's `st.cmd` puts units 2, 3, 4 on one line and 1, 5 on the other (question 18) |
 | Interlock box, an Opta now (`AVR11`) | USB serial | `INTLK:id` (InterlockOpta), `interlock_open` | "The interlock box is an Opta", below |
-| Valve box (`AVR12`) | 115200 8N1 | `VALVE:id`, `VALVE:s1:get` | firmware |
+| The vacuum Opta (`VACOPTA`): valves, the foreline valve's switches, turbopump 1's relay and contacts; in place of the valve box (`AVR12`) since T34 | USB serial | `VALVE:id` (VacuumOpta), `VACOPTA:expansion:get`, `VALVE:s1:get` | firmware never run on a board: "The vacuum Opta", below |
 | Flow meter Opta (`AVR23`, the lab's COM23) | 115200 8N1 | `FLOW:f1:getflow` to `FLOW:f5:getflow` (l/min) | which circuit each is (question 18 c); no identity records (protocol 1) |
 | nAIM (`AIM`) | 9600 8N1 | deferred (owner, 2026-11-25): not connected, its PVs INVALID | protocol from INFICON's description (A15, A40) |
 | Foreline gauge, INFICON VGC401 (`VGC`) | 9600 8N1, the controller's default | `PRESSURE:foreline:getpressure`, `:getstate`, `:getgauge`, `:getunit` | never run on the controller (A51): "The foreline gauge and the TIC", below |
 | Edwards TIC station (`TIC`): the six-way cross's APG (socket 1) and AIM (socket 2), socket 3 empty | 9600 8N1, Xon/Xoff | `TIC:variant:get`, `TIC:gauge1:getpressure` (APG), `TIC:gauge2:getpressure` and `TIC:gauge2:state:get` (AIM), `TIC:turbo:state:get` | read by the rack IOC since 2026-11-25; who switches the AIM on is not seen (the owner's rule: not above 1e-2 torr on the APG) |
 | MFC (`MFC`) | 9600 8N1, address 254 | `MFC:getFlow`, `MFC:setSP` | written from a draft (A11, P11) |
 | Faraday cup Opta (`AVR16`, the lab's COM16) | 115200 8N1 | `FC1:i1:getcurrent`, `FC1:i2:getcurrent` | what i1 and i2 are and their unit, the sketch (question 18 b); no identity records (protocol 1) |
-| Turbo Opta (`TURBO`) | TCP port 5025 | `TURBO:id` | firmware does not exist (P13): expect INVALID |
 | NT 20 (`NT20_1`) | 9600 8N1, listen only | `TURBO1:raw:get` | record format invented (P14): send me what it shows |
 | TDK (`TDK`), platform | 19200 8N1, address 6 | `TDK:voltage:read`, `TDK:status:get` | A8 |
 | REK (`REK`), platform | 9600 8N1, unit 1 | `matsusada_probe.py <its device> 1` first, then `REK-1:status:read` | A7, A41 |
@@ -536,6 +535,81 @@ docker exec mist2ras-pvserver-1 /epics/base/bin/linux-x86_64/camonitor TIC:backi
    to 10 s (the IOC holds the acknowledged command until the TIC's state can show it).
 10. **Send back** the `camonitor` log of all steps, and anything the cart did that the GUI did
     not show.
+
+### The vacuum Opta: the first start of the IOC against the board (T34)
+
+Since T34 the rack IOC talks to one board for the valves and the big turbopump: the Opta Lite
+with the relay expansion D1608E (`EPICS/Db/vacuum_opta.db`), asyn port `VACOPTA`, in place of
+the valve box (`AVR12`). Its firmware is `AVR/devices/VacuumOpta` (T33): **compiled and tested on
+a PC, never run on a board.** Flash it and check it on the bench first, with nothing wired to its
+relays, as its own `AVR/devices/VacuumOpta/README.md` says (flashing with the Arduino IDE, the
+bench check). Only then these steps, each on its own, reading first. **Every relay is switched
+only on the owner's word, each time** (`CLAUDE.md`): a `caput` to `VALVE:s<n>:set` or
+`TURBO<n>:start:set` moves a valve or starts a pump once things are wired.
+
+1. **The device name** (reading only). With the board on a USB socket of the rack server:
+
+   ```bash
+   ls -l /dev/serial/by-id/
+   ```
+
+   One new line for the Opta. Put its `/dev/serial/by-id/...` name into
+   `EPICS/ioc/iocBoot/iocRack/ports.real.cmd`, in the line
+   `drvAsynSerialPortConfigure("VACOPTA","/dev/mist2/vacuum-opta")`, until a udev line by the
+   board's serial number exists (`EPICS/ioc/host/99-mist2-serial.rules` has a comment where it
+   goes). **Send back** that line and `udevadm info` of the device (`udevadm info -q property -n
+   <the device>`), for the serial number.
+2. **The IOC starts and sends nothing.** Start the rack IOC (an IOC start sends nothing to the
+   board: each request takes over its relay's state at the board's first answer,
+   `first_contact.db`). Then, reading only:
+
+   ```bash
+   caget -a VALVE:id VALVE:firmware VACOPTA:channels:check VACOPTA:expansion:get VALVE:s1:set VALVE:s1:get TURBO1:start:set TURBO1:start:get
+   ```
+
+   You should see `VacuumOpta`, the firmware's date, `as expected` without alarm (the board's 37
+   channels in the order the IOC reads them), `found` without alarm, and the requests equal to
+   their read-backs (all off after the board's power-on). **If** `VACOPTA:channels:check` is
+   INVALID while `VALVE:id` reads `VacuumOpta`, the firmware's channel order is not the IOC's:
+   stop and send back `caget -S VALVE:channels.VAL$`. **If** `VACOPTA:expansion:get` reads
+   `not found` (MAJOR), the Opta does not see its expansion (A56): the valves cannot be switched
+   and their read-backs are INVALID; send it back.
+3. **The switches** (reading only), once the foreline valve's switches are wired to the
+   expansion's inputs I1 (closed end) and I2 (open end), the contact that closes when pressed
+   (the database's default; ASSUMED until the owner says which contact is wired):
+
+   ```bash
+   caget -a VALVE:s1:closed:get VALVE:s1:open:get VALVE:s1:position:get VALVE:s1:agree:get
+   ```
+
+   With the valve closed you should see `closed`, `no`, `closed`, `agrees`, all without alarm.
+   `moving` with the valve closed means the closed switch reads low: the other contact is wired
+   (`CLOSED_ACTIVE=0` in the `valve_position.db` line of `st.cmd`) or its wire is open. `fault`
+   (MAJOR) means both switches read high.
+4. **A valve, on the owner's word only.** Keep a log running in a second terminal into a file in
+   a folder outside the repository:
+
+   ```bash
+   camonitor VALVE:s1:set VALVE:s1:get VALVE:s1:closed:get VALVE:s1:open:get VALVE:s1:position:get VALVE:s1:agree:get VACOPTA:expansion:get
+   ```
+
+   Then the foreline valve's OPEN in the GUI (or `caput VALVE:s1:set 1`). You should hear the
+   relay, see `VALVE:s1:get` 1, the position `moving` and the agreement `travelling`, then
+   `open` and `agrees`. **Send back** the time from the request to `open` (the `camonitor` time
+   stamps): it is the valve's travel time, which the IOC assumes to be at most 5 s (`TRAVEL=5`
+   in `st.cmd`) before it calls the position a disagreement (MAJOR).
+5. **Turbopump 1, on the owner's word only**, once its run contact (the Opta's relay 1) and its
+   NORMAL, ACCEL, FAILURE contacts (the Opta's inputs I1 to I3) are wired, and the current of the
+   NT 20's remote input is known against the relay's least load (P79):
+   `caget -a TURBO1:start:get TURBO1:atspeed:get TURBO1:accel:get TURBO1:failure:get TURBO1:state:get`
+   first; with the pump off you should see `stop`, `no`, `no`, `ok`, `stopped` (the FAILURE
+   contact is open while the controller has no power and while it has no failure, GA 05.208/8,
+   so a dead controller also reads `ok`). Anything else: send it back before the first start.
+6. **The board restarted** (its reset button, or its power), on the owner's word, with nothing
+   that matters on: every relay is released (the firmware's rule), the read-backs show 0, the
+   requests keep what was asked, `VALVE:s1:agree:get` reads `disagrees` (MAJOR) for an open
+   foreline valve, and the IOC sends nothing by itself. Set each request again by hand.
+7. **Send back** the `camonitor` log and anything the board's lamps showed that the GUI did not.
 
 ## 5. First high voltage
 

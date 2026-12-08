@@ -8,8 +8,9 @@ of these cases.
 
 One restart of the rack IOC serves every check (module fixture `restart`): the valves set to a
 pattern (foreline valve open, vent valve closed, one bo and one ao channel energised), turbopump
-1 running, the gauge on, and the turbopump Opta silent at the start; the valve box and the gauge
-answer at once, the Opta only when its fault is cleared.
+1 running, the gauge on, and the board of the turbopumps silent at the start; the gauge and the
+TIC answer at once, that board only when its fault is cleared. Since T34 the valves and the
+turbopumps are on one board, the vacuum Opta: all of their requests are the silent ones.
 
 The request records and their read-backs come from the registry: every load of first_contact.db
 (macros REQ and RB). The device's state is read from the simulator: the channel of a libcom1

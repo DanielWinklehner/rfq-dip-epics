@@ -112,7 +112,8 @@ def from_line_buffer(raw, size=128):
 
 
 class Channel:
-    """One channel: identifier character, digit, getter() -> float or None, setter(float) or None."""
+    """One channel: identifier character, digit, getter() -> float or None, setter(float) or None.
+    A setter returns None when it acted, or an error code (ERR_...) that the device answers."""
 
     def __init__(self, iden, num, getter=None, setter=None):
         self.iden, self.num, self.getter, self.setter = iden, num, getter, setter
@@ -319,7 +320,9 @@ class Engine:
             # protocol 1 has no ERR7: every channel of its sketches has a setter, a dummy one for
             # the readings (FlowMeters.ino: dummySetFunc), so the set is taken and ignored
             return (PRC_SET, None) if self.protocol == 1 else (ERR_NOT_SUPPORTED, None)
-        ch.setter(value)
+        refused = ch.setter(value)
+        if refused is not None:          # a setter that cannot act now answers an error code
+            return refused, None
         return PRC_SET, None
 
     def _identify(self):
@@ -352,12 +355,20 @@ class Engine:
 # --- the simulator type -----------------------------------------------------------------------
 
 BEHAVIOURS = {
-    # behaviour: (default access, allowed keys besides id/access/behaviour)
+    # behaviour: (default access, allowed keys besides id/access/behaviour/gate)
     "constant": ("r", {"value"}),
     "analog": ("r", {"value", "noise", "tau", "lo", "hi", "step"}),
     "readback": ("rw", {"value", "tau", "lo", "hi", "step"}),
     "relay": ("rw", {"value"}),
+    # a position switch of a valve that a relay channel moves (T34): see Libcom1Sim._switch
+    "switch": ("r", {"follows", "at", "travel", "active"}),
 }
+TEXT_KEYS = {"follows", "gate"}          # keys whose value is a channel id, not a number
+
+# Answer to a set of a gated channel while its gate is closed (the vacuum Opta's relays while the
+# expansion is lost). ERR7, "not writable", is this simulator's choice; the firmware (T33) says its
+# own. The IOC sees any error alike: the acknowledged set ends in an alarm.
+ERR_GATE_CLOSED = ERR_NOT_SUPPORTED
 
 
 @register("libcom1")
@@ -375,6 +386,7 @@ class Libcom1Sim(Simulator):
         "on_timeout": {},             # {channel: value} written when the timeout fires
         "channels": REQUIRED,         # list in query-all order, see README.md
         "protocol": 2,                # 1: a board flashed before protocol 2 (A, s, q only)
+        "trip_releases_relays": False,  # fault "trip" = the board restarts: every relay released
     }
 
     def setup(self):
@@ -387,7 +399,14 @@ class Libcom1Sim(Simulator):
             raise ConfigError("%s: protocol must be 1 or 2" % self.name)
         if o["protocol"] == 1 and o["comm_timeout_ms"]:
             raise ConfigError("%s: protocol 1 has no communication timeout" % self.name)
+        if not isinstance(o["trip_releases_relays"], bool):
+            raise ConfigError("%s: trip_releases_relays must be true or false" % self.name)
+        self.relays = []            # ids of the relay channels
+        self.gated = {}             # channel id -> id of the channel that gates it
+        self.switches = {}          # channel id -> (follows, at, travel, active)
+        self.moves = {}             # relay id -> [state last seen, time of its last change]
         channels = [self._channel(i, spec) for i, spec in enumerate(o["channels"], 1)]
+        self._check_references()
         try:
             self.engine = Engine(channels, str(o["identity"]), str(o["firmware"]),
                                  o["number_format"], int(o["out_buffer"]), int(o["protocol"]))
@@ -421,31 +440,118 @@ class Libcom1Sim(Simulator):
         if behaviour not in BEHAVIOURS:
             raise ConfigError("%s (%s): behaviour must be one of %s" % (where, cid, ", ".join(BEHAVIOURS)))
         access, allowed = BEHAVIOURS[behaviour]
-        unknown = sorted(set(spec) - allowed - {"id", "access", "behaviour"})
+        common = {"id", "access", "behaviour", "gate"}
+        unknown = sorted(set(spec) - allowed - common)
         if unknown:
             raise ConfigError("%s (%s): unknown key(s) %s for behaviour %s; allowed: %s" % (
-                where, cid, ", ".join(unknown), behaviour, ", ".join(sorted(allowed | {"id", "access", "behaviour"}))))
+                where, cid, ", ".join(unknown), behaviour, ", ".join(sorted(allowed | common))))
         access = spec.get("access", access)
         if access not in ("r", "w", "rw"):
             raise ConfigError("%s (%s): access must be r, w or rw" % (where, cid))
-        params = {k: v for k, v in spec.items() if k in allowed}
+        params = {k: v for k, v in spec.items() if k in allowed and k not in TEXT_KEYS}
         for k, v in params.items():
             if isinstance(v, bool) or not isinstance(v, (int, float)):
                 raise ConfigError("%s (%s): %s must be a number" % (where, cid, k))
+        for k in TEXT_KEYS & set(spec):
+            if not isinstance(spec[k], str):
+                raise ConfigError("%s (%s): %s must be a channel id" % (where, cid, k))
+        if behaviour == "switch":
+            if "follows" not in spec:
+                raise ConfigError("%s (%s): a switch needs 'follows', the relay channel that moves its valve" % (where, cid))
+            at, travel, active = params.pop("at", 1), params.pop("travel", 1.0), params.pop("active", 1)
+            if at not in (0, 1) or active not in (0, 1) or travel < 0:
+                raise ConfigError("%s (%s): at and active must be 0 or 1, travel a time >= 0" % (where, cid))
+            self.switches[cid] = (spec["follows"], at, float(travel), active)
+        if "gate" in spec:
+            self.gated[cid] = spec["gate"]
+        if behaviour == "relay":
+            self.relays.append(cid)
         try:
             sig = self.add_signal(cid, **params)
         except TypeError as exc:
             raise ConfigError("%s (%s): %s" % (where, cid, exc)) from None
 
         def write(v):
+            if not self._gate_open(cid):
+                return ERR_GATE_CLOSED
             if behaviour == "readback":
                 sig.target = v
             elif behaviour == "relay":
                 sig.target = 1.0 if v == 1.0 else 0.0   # as set_solenoid() in the valve box
-            # constant, analog: accepted and ignored (like dummy_set in the thermocouple sketch)
+                self._relay_seen(cid)
+            # constant, analog, switch: accepted and ignored (like dummy_set in the thermocouple sketch)
+            return None
 
-        return Channel(cid[0], int(cid[1]), sig.read if "r" in access else None,
+        def read():
+            if behaviour == "switch":
+                self._switch(cid)
+            if not self._gate_open(cid):
+                return 0.0
+            return sig.read()
+
+        return Channel(cid[0], int(cid[1]), read if "r" in access else None,
                        write if "w" in access else None)
+
+    # --- gates, switches, restart (the vacuum Opta, T34) ----------------------------------------
+    #
+    # gate: <channel>   the channel reads 0 and a set answers ERR_GATE_CLOSED while that channel
+    #                   reads below 0.5 (the expansion lost: e1 forced to 0 on the control port); a
+    #                   gated relay is released then and stays released when the gate opens again
+    #                   (the firmware's rule: a returning expansion's relays are off until set).
+    # behaviour switch  a valve's position switch. follows: the relay channel that moves the valve;
+    #                   at: the relay state (0 or 1) in which the valve rests at this switch's end;
+    #                   travel: seconds the valve takes from one end to the other; active: the input
+    #                   level while the switch is pressed (1: the contact that closes when pressed).
+    #                   The switch is pressed while the relay has been in state `at` for `travel`
+    #                   seconds. A switch forced on the control port (stuck, both, neither) reads
+    #                   the forced value until released.
+    # trip              with trip_releases_relays: the board restarts, every relay is released.
+
+    def _check_references(self):
+        ids = set(self.signals)
+        for cid, gate in self.gated.items():
+            if gate not in ids or gate == cid:
+                raise ConfigError("%s (%s): gate %r is no other channel" % (self.name, cid, gate))
+        for cid, (follows, _, _, _) in self.switches.items():
+            if follows not in self.relays:
+                raise ConfigError("%s (%s): follows %r, which is no relay channel" % (self.name, cid, follows))
+        for r in self.relays:
+            self.moves[r] = [self.signals[r].value >= 0.5, float("-inf")]
+        if self.gated:
+            self.add_coupling(self._release_gated)
+
+    def _gate_open(self, cid):
+        gate = self.gated.get(cid)
+        return gate is None or self.signals[gate].value >= 0.5
+
+    def _release_gated(self, dt, signals):
+        for cid in self.relays:
+            if not self._gate_open(cid) and signals[cid].target != 0.0:
+                signals[cid].target = 0.0
+                self._relay_seen(cid)
+                self.log.info("%s released: its gate %s is closed", cid, self.gated[cid])
+
+    def _relay_seen(self, rid):
+        """Note the time a relay changed state (a set, a release, a force on the control port)."""
+        state = self.signals[rid].value >= 0.5
+        move = self.moves[rid]
+        if state != move[0]:
+            move[0], move[1] = state, self.now()
+
+    def _switch(self, cid):
+        follows, at, travel, active = self.switches[cid]
+        self._relay_seen(follows)
+        state, since = self.moves[follows]
+        pressed = state == bool(at) and self.now() - since >= travel
+        self.signals[cid].target = float(active if pressed else 1 - active)
+
+    def trip(self, unit):
+        if not self.options["trip_releases_relays"]:
+            return super().trip(unit)
+        for cid in self.relays:
+            self.signals[cid].target = 0.0
+            self._relay_seen(cid)
+        self.log.info("restart: every relay released (%s)", ", ".join(self.relays))
 
     def _ms(self, now=None):
         return int((self.now() if now is None else now) * 1000) & U32

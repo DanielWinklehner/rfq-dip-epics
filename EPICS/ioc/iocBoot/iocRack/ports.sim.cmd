@@ -20,8 +20,10 @@ drvAsynIPPortConfigure("AIM","sim-rack:5003")
 # Old interlock box, Arduino, libcom1
 drvAsynIPPortConfigure("AVR11","sim-rack:5011")
 
-# Solenoid valve box, Arduino, libcom1
-drvAsynIPPortConfigure("AVR12","sim-rack:5012")
+# The vacuum Opta: valves, the foreline valve's position switches, the turbopumps' run relays and
+# contacts (Arduino Opta Lite with the relay expansion D1608E, libcom1). In place of the valve box
+# (AVR12) and the turbopump Opta (TURBO) since T34.
+drvAsynIPPortConfigure("VACOPTA","sim-rack:5036")
 
 # MKS GV50A mass flow controller, RS-485
 drvAsynIPPortConfigure("MFC","sim-rack:5013")
@@ -31,9 +33,6 @@ drvAsynIPPortConfigure("AVR16","sim-rack:5016")
 
 # Cooling water flow meters, Arduino Opta, libcom1 protocol 1 (the lab's COM23)
 drvAsynIPPortConfigure("AVR23","sim-rack:5023")
-
-# Turbopump Opta (both NT 20), libcom1 over TCP
-drvAsynIPPortConfigure("TURBO","sim-rack:5031")
 
 # Leybold NT 20 no. 1, RS-232 data output, listen only
 drvAsynIPPortConfigure("NT20_1","sim-rack:5032")

@@ -45,6 +45,12 @@
 //                        the front, one window per device from it, "attach" and
 //                        the browser's close bring it back, every page out, a
 //                        reload of the main window closes them all
+//   position <id> <channel|-> <shot> <role>=<word>[:<alarm>]...
+//                        each role of the channel (or the device) shows that word
+//                        (and alarm state: ok, minor, major, invalid) in the device
+//                        window, in the drawing of the device's page where it is
+//                        drawn (always for the roles a tag reads: position, agree)
+//                        and, for a role of the device, on the Infrastructure page
 // Prints PASS/FAIL lines; exit code 1 on any FAIL.
 import fs from "node:fs";
 import { chromium } from "playwright";
@@ -206,7 +212,7 @@ const pvInfo = Object.fromEntries(Object.values(devices).flatMap((d) => Object.e
 const pvWords = Object.fromEntries(
   Object.values(devices).flatMap((d) => [
     ...Object.entries(d.roles).map(([role, pv]) => [pv, d.states?.[role] ?? d.pvs[pv].states]),
-    ...Object.values(d.channels ?? {}).flatMap((c) => Object.values(c.roles).map((pv) => [pv, c.states ?? d.pvs[pv].states])),
+    ...Object.values(d.channels ?? {}).flatMap((c) => Object.values(c.roles).map((pv) => [pv, d.pvs[pv].states ?? c.states])),
   ])
 );
 const asRead = (pv, text) => {
@@ -811,6 +817,57 @@ const phases = {
     check([...out, deviceWindow].every((p) => p.isClosed()), "a reload of the main window closes the page and device windows");
     check(!(await isOut(tab)), "after the reload every page is in the main window");
     await main.close();
+  },
+
+  async position() {
+    const [id, channel, name, ...specs] = args;
+    const roles = rolesOf(id, channel);
+    const wanted = specs.map((spec) => {
+      const [role, rest] = spec.split("=");
+      const [word, alarm] = rest.split(":");
+      return { role, pv: roles[role], word, alarm };
+    });
+    const shownIn = async (where, page, scope, required) => {
+      for (const { role, pv, word, alarm } of wanted) {
+        // the value as shown: visible, not a row of the expert view's record table
+        const el = page.locator(`${scope}[data-pv="${pv}"]:not(tr)`).filter({ visible: true }).first();
+        if (!(await el.count())) {
+          if (required(role)) fail(`${where}: ${id} ${channel} ${role} (${pv}) is not shown`);
+          continue;
+        }
+        // as collect(): an input field its value, a value field its [data-value], a value in a
+        // table cell (PvText) its own text
+        const value = el.locator("[data-value]").first();
+        const shownText = async () =>
+          (await el.evaluate((node) => node.tagName)) === "INPUT"
+            ? el.inputValue()
+            : (await value.count())
+              ? value.textContent()
+              : el.innerText();
+        const read = async () => [((await shownText()) ?? "").trim(), await el.getAttribute("data-alarm")];
+        const ok = ([text, state]) => text.replace(/ [▲■?×]$/, "") === word && (!alarm || state === alarm);
+        const [[text, state], seconds] = await until(read, ok, 10);
+        check(ok([text, state]), `${where}: ${id} ${channel} ${role} shows ${text} (${state}) after ${seconds} s, expected ${word}${alarm ? ` (${alarm})` : ""}`);
+      }
+    };
+    const window = await openDevice(id);
+    await settle(window);
+    await shownIn("device window", window, "", () => true);
+    await shot(window, `position-${name}-device`, false);
+    await window.close();
+    const tab = slug(devices[id].page);
+    const main = await openMain(tab);
+    await settle(main);
+    await shownIn(`page ${tab}`, main, `[data-page-tab="${tab}"] svg[data-page] `, (role) => ["position", "agree"].includes(role));
+    await shot(main, `position-${name}-page`);
+    await main.close();
+    if (channel === "-") {
+      const infra = await openMain("infrastructure");
+      await settle(infra);
+      await shownIn("Infrastructure page", infra, `[data-device="${id}"] `, () => true);
+      await shot(infra, `position-${name}-infrastructure`);
+      await infra.close();
+    }
   },
 
   async alloff() {

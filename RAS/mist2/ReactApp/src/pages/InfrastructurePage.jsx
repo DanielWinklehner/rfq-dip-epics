@@ -16,7 +16,7 @@ import PvText from "../components/fields/PvText";
 import { alarmPvs, devices, infrastructureDevices, iocOf, iocs, isLongString, rolesOf } from "../registry";
 import { openDeviceWindow } from "../windows";
 
-const identityRoles = ["id", "firmware", "channel_list"];
+const identityRoles = ["id", "firmware", "channel_list", "expansion"];
 
 const DeviceRow = ({ id }) => {
   const device = devices[id];
@@ -109,7 +109,7 @@ const InfrastructurePage = () => (
       <Table size="small">
         <TableHead>
           <TableRow>
-            {["device", "class", "page", "IOC", "communication", "name", "firmware", "channels", "flags"].map(
+            {["device", "class", "page", "IOC", "communication", "name", "firmware", "channels", "expansion", "flags"].map(
               (head) => (
                 <TableCell key={head}>{head}</TableCell>
               )

@@ -202,5 +202,149 @@ class SimulatorTest(unittest.TestCase):
                 self.assertIn("trip", ctl.call({"cmd": "fault", "mode": "trip"})["error"])
 
 
+CONFIG = os.path.join(HERE, "..", "config")
+# The channel map of the vacuum Opta (AVR/devices/VacuumOpta, the contract of T33 and T34)
+VACUUM_MAP = (["s%d" % n for n in range(1, 9)] + ["r%d" % n for n in range(1, 5)] +
+              ["i%d" % n for n in range(1, 9)] + ["x%d" % n for n in range(1, 9)] +
+              ["y%d" % n for n in range(1, 9)] + ["e1"])
+
+
+class VacuumOptaTest(unittest.TestCase):
+    """The behaviours the vacuum Opta needs (T34): a gate (the expansion), position switches that
+    follow a relay with a travel time, and a restart that releases every relay."""
+
+    def setUp(self):
+        self.clock = FakeClock()
+        entry = next(e for e in load_config(os.path.join(CONFIG, "rack.yaml")) if e["name"] == "vacuum_opta")
+        entry = dict(entry, port=0, control_port=0)
+        self.sim = build(entry, clock=self.clock)
+        self.travel = self.sim.switches["x1"][2]
+
+    def ask(self, line):
+        out = self.sim.process(line.encode())
+        return out[0].decode() if out else None
+
+    def values(self):
+        return dict(zip(VACUUM_MAP, (float(v) for v in self.ask("A")[1:].split(":"))))
+
+    def test_channel_map_and_identity(self):
+        ident = self.ask("I")
+        self.assertEqual(ident.split(";CH=")[1], ",".join(VACUUM_MAP))
+        self.assertTrue(ident.startswith("oID=VacuumOpta;FW="))
+        v = self.values()
+        self.assertEqual(len(v), 37)
+        # at the start: relays off, the foreline valve at its closed end, the expansion there
+        self.assertEqual([v[c] for c in ("s1", "r1", "x1", "x2", "e1")], [0, 0, 1, 0, 1])
+        self.assertEqual(self.sim.engine.size, 520)
+
+    def test_switches_follow_the_relay_after_the_travel_time(self):
+        self.assertEqual(self.travel, 1.0)
+        self.assertEqual(self.ask("Ss11"), "ok")
+        v = self.values()
+        self.assertEqual((v["s1"], v["x1"], v["x2"]), (1, 0, 0))     # left the closed end
+        self.clock.advance(self.travel - 0.01)
+        self.assertEqual((self.values()["x1"], self.values()["x2"]), (0, 0))
+        self.clock.advance(0.02)
+        self.assertEqual((self.values()["x1"], self.values()["x2"]), (0, 1))  # at the open end
+        self.assertEqual(self.ask("Ss10"), "ok")
+        self.assertEqual((self.values()["x1"], self.values()["x2"]), (0, 0))
+        self.clock.advance(self.travel + 0.01)
+        self.assertEqual((self.values()["x1"], self.values()["x2"]), (1, 0))
+        # a set that does not change the relay does not move the valve
+        self.assertEqual(self.ask("Ss10"), "ok")
+        self.assertEqual(self.values()["x1"], 1)
+
+    def test_switch_sense(self):
+        entry = next(e for e in load_config(os.path.join(CONFIG, "rack.yaml")) if e["name"] == "vacuum_opta")
+        entry = dict(entry, port=0, control_port=0)
+        entry["options"] = dict(entry["options"], channels=[dict(c) for c in entry["options"]["channels"]])
+        for c in entry["options"]["channels"]:
+            if c["id"] == "x1":
+                c["active"] = 0                      # the contact that opens when pressed
+        sim = build(entry, clock=FakeClock())
+        self.assertEqual(sim.process(b"gx1"), [b"o0"])
+        self.assertEqual(sim.process(b"gx2"), [b"o0"])
+        sim.process(b"Ss11")
+        self.assertEqual(sim.process(b"gx1"), [b"o1"])
+
+    def test_forced_switches(self):
+        self.sim.signals["x2"].force(1)          # both pressed: what the control port's set does
+        self.assertEqual((self.values()["x1"], self.values()["x2"]), (1, 1))
+        self.sim.signals["x1"].force(0)          # neither
+        self.sim.signals["x2"].force(0)
+        self.assertEqual((self.values()["x1"], self.values()["x2"]), (0, 0))
+        self.sim.signals["x1"].force(1)          # stuck at the closed end while the valve opens
+        self.sim.signals["x2"].release()
+        self.ask("Ss11")
+        self.clock.advance(self.travel + 0.01)
+        self.assertEqual((self.values()["x1"], self.values()["x2"]), (1, 1))
+        self.sim.signals["x1"].release()
+        self.assertEqual((self.values()["x1"], self.values()["x2"]), (0, 1))
+
+    def test_expansion_lost(self):
+        self.assertEqual(self.ask("Ss11"), "ok")
+        self.assertEqual(self.ask("Ss31"), "ok")
+        self.assertEqual(self.ask("Sr11"), "ok")
+        self.clock.advance(self.travel + 0.01)
+        self.sim.signals["y3"].force(1)
+        self.sim.signals["i4"].force(1)
+        self.assertEqual(self.values()["y3"], 1)
+        self.sim.signals["e1"].force(0)
+        v = self.values()
+        self.assertEqual(v["e1"], 0)
+        self.assertEqual([v[c] for c in VACUUM_MAP if c[0] in "sxy"], [0] * 24)
+        self.assertEqual((v["r1"], v["i4"]), (1, 1))                 # the Opta's own channels stay
+        self.assertEqual(self.ask("Ss21"), "ERR7")                   # refused, nothing changes
+        self.assertEqual(self.ask("Ss20"), "ERR7")
+        self.assertEqual(self.ask("Sr21"), "ok")
+        self.assertEqual(self.ask("gs1"), "o0")
+        self.assertEqual(self.sim.signals["s1"].value, 0.0)           # released, as the plant sees it
+        self.sim.signals["e1"].release()                              # the expansion is back
+        v = self.values()
+        self.assertEqual([v[c] for c in ("e1", "s1", "s2", "s3", "y3")], [1, 0, 0, 0, 1])  # relays stay off
+        self.assertEqual((v["x1"], v["x2"]), (0, 0))                  # the valve is closing
+        self.clock.advance(self.travel + 0.01)
+        self.assertEqual((self.values()["x1"], self.values()["x2"]), (1, 0))
+        self.assertEqual(self.ask("Ss21"), "ok")
+        self.assertEqual(self.values()["s2"], 1)
+
+    def test_read_only_channels_refuse_a_set(self):
+        for c in ("i1", "x1", "y8", "e1"):
+            self.assertEqual(self.ask("S%s1" % c), "ERR7", c)
+
+    def test_restart_releases_every_relay(self):
+        for c in ("s1", "s4", "s8", "r1", "r2"):
+            self.assertEqual(self.ask("S%s1" % c), "ok")
+        self.sim.add_fault("trip")
+        v = self.values()
+        self.assertEqual([v[c] for c in VACUUM_MAP if c[0] in "sr"], [0] * 12)
+        self.sim.clear_faults("trip")
+        self.assertEqual(self.ask("Sr11"), "ok")
+        self.assertEqual(self.values()["r1"], 1)
+
+    def test_configuration_errors(self):
+        def sim(*channels, **options):
+            return build({"name": "v", "type": "libcom1", "port": 0, "options": dict(
+                {"number_format": "g", "channels": list(channels)}, **options)})
+        relay = {"id": "s1", "behaviour": "relay"}
+        for bad in ({"id": "x1", "behaviour": "switch"},                         # follows missing
+                    {"id": "x1", "behaviour": "switch", "follows": "s9"},        # no such relay
+                    {"id": "x1", "behaviour": "switch", "follows": "x1"},        # not a relay
+                    {"id": "x1", "behaviour": "switch", "follows": "s1", "at": 2},
+                    {"id": "x1", "behaviour": "switch", "follows": "s1", "active": 0.5},
+                    {"id": "x1", "behaviour": "switch", "follows": "s1", "travel": -1},
+                    {"id": "x1", "behaviour": "switch", "follows": 1},
+                    {"id": "x1", "gate": "e9"},
+                    {"id": "x1", "gate": "x1"},
+                    {"id": "x1", "behaviour": "relay", "follows": "s1"}):
+            with self.assertRaises(ConfigError, msg=bad):
+                sim(relay, bad)
+        with self.assertRaises(ConfigError):
+            sim(relay, trip_releases_relays=1)
+        with self.assertRaises(Exception) as ctx:
+            sim(relay).add_fault("trip")
+        self.assertIn("no trip", str(ctx.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

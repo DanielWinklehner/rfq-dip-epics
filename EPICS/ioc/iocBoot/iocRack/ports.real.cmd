@@ -6,14 +6,13 @@
 # Device names under /dev/mist2/ come from the udev rules in EPICS/ioc/host: by serial number,
 # as Windows on the rack computer listed them on 2026-11-24
 # (reference/lab-2026/rack-serial-devices.txt), for the interlock box, the valve box and the MFC
-# (99-mist2-serial.rules; seen to work on the rack server for the valve box, the others NOT
-# TESTED), and by USB socket for the two Matsusada adapters, which report no
+# (99-mist2-serial.rules; seen to work on the rack server for the valve box, which the vacuum
+# Opta replaces since T34, the others NOT TESTED), and by USB socket for the two Matsusada adapters, which report no
 # serial number (99-mist2-matsusada.rules; co-u32 and usb-opt seen to work on the rack server).
-# The other names (naim, faradaycup, flowmeters, nt20-1, nt20-2, tic_station) have no rule: replace each with
+# The other names (naim, faradaycup, flowmeters, nt20-1, nt20-2, tic_station, vacuum-opta) have no rule: replace each with
 # its /dev/serial/by-path/ name, found with one device plugged in at a time
 # (docs/emulation/LAB-SETUP.md, section 3).
 # ASSUMED, to be replaced when the real computer is set up:
-#   - Host name of the turbopump Opta (no address plan yet).
 #   - Serial settings: from the firmware or the manual of each device where they disagree with
 #     the lab's st.cmd. The differences are listed in docs/emulation/STATUS.md. The lab's st.cmd
 #     of 2026 (reference/lab-2026/EPICS/st.cmd) agrees with every line it has.
@@ -63,22 +62,22 @@ asynSetOption("AVR11",-1,"stop","1")
 asynSetOption("AVR11",-1,"clocal","Y")
 asynSetOption("AVR11",-1,"crtscts","N")
 
-# Solenoid valve box, Arduino, libcom1. Device name: EPICS/ioc/host/99-mist2-serial.rules
-# An IOC restart must not release the relays (owner, 2026-11-24). An Arduino Mega restarts, with
-# all relays released, when the DTR line of its port goes from off to on. asyn opens a serial
-# port with "hang up on close" (HUPCL) off (drvAsynSerialPort.c: c_cflag = CS8|CLOCAL|CREAD), so
-# DTR stays on when the IOC ends and its next start makes no edge. The first open after the box
-# was plugged in or the computer booted does restart the box. Any other program that opens this
-# port and switches DTR (the Arduino IDE and its serial monitor) restarts it as well.
-# Seen: the flag is off after this IOC had a pseudo-terminal open. NOT SEEN on the box itself.
-# (The interlock box above is an Opta: it restarts only when its port is opened at 1200 baud.)
-drvAsynSerialPortConfigure("AVR12","/dev/mist2/valves")
-asynSetOption("AVR12",-1,"baud","115200")
-asynSetOption("AVR12",-1,"bits","8")
-asynSetOption("AVR12",-1,"parity","none")
-asynSetOption("AVR12",-1,"stop","1")
-asynSetOption("AVR12",-1,"clocal","Y")
-asynSetOption("AVR12",-1,"crtscts","N")
+# The vacuum Opta (T34): an Arduino Opta Lite with the relay expansion D1608E, libcom1 protocol 2
+# on the Opta's USB serial port (AVR/devices/VacuumOpta, T33: compiled and tested on a PC, NOT YET
+# RUN ON THE BOARD). In place of the valve box (Arduino Mega, AVR12) and of the turbopump Opta of
+# the plan (TURBO, never built). The baud rate means nothing to the Opta's USB port; an Opta
+# restarts only when its port is opened at 1200 baud (the upload's touch), so neither the IOC's
+# start nor its end restarts it. A restart of the board releases all its relays (the firmware).
+# Device name: /dev/mist2/vacuum-opta, from a line in EPICS/ioc/host/99-mist2-serial.rules once the
+# board's serial number is known (NOT KNOWN yet). Until then the lab session puts the board's name
+# from `ls -l /dev/serial/by-id/` here (docs/emulation/LAB-SETUP.md, "The vacuum Opta").
+drvAsynSerialPortConfigure("VACOPTA","/dev/mist2/vacuum-opta")
+asynSetOption("VACOPTA",-1,"baud","115200")
+asynSetOption("VACOPTA",-1,"bits","8")
+asynSetOption("VACOPTA",-1,"parity","none")
+asynSetOption("VACOPTA",-1,"stop","1")
+asynSetOption("VACOPTA",-1,"clocal","Y")
+asynSetOption("VACOPTA",-1,"crtscts","N")
 
 # MKS GV50A mass flow controller, RS-485. Device name: EPICS/ioc/host/99-mist2-serial.rules
 drvAsynSerialPortConfigure("MFC","/dev/mist2/mfc")
@@ -107,9 +106,6 @@ asynSetOption("AVR23",-1,"parity","none")
 asynSetOption("AVR23",-1,"stop","1")
 asynSetOption("AVR23",-1,"clocal","Y")
 asynSetOption("AVR23",-1,"crtscts","N")
-
-# Turbopump Opta (both NT 20), libcom1 over TCP
-drvAsynIPPortConfigure("TURBO","opta-turbo:5025")
 
 # Leybold NT 20 no. 1, RS-232 data output, listen only
 drvAsynSerialPortConfigure("NT20_1","/dev/mist2/nt20-1")

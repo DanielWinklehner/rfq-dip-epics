@@ -75,9 +75,22 @@ dbLoadRecords("$(MIST2_DB)/flowmeters.db",     "PORT=AVR23,DEVICE=FLOW")
 dbLoadRecords("$(MIST2_DB)/interlockbox.db",   "PORT=AVR11,DEVICE=INTLK")
 dbLoadRecords("$(MIST2_DB)/libcom1_device.db", "PORT=AVR11,DEVICE=INTLK")
 
-# Solenoid valve box, 8 channels (libcom1)
-dbLoadRecords("$(MIST2_DB)/solenoidbox.db",    "PORT=AVR12,DEVICE=VALVE")
-dbLoadRecords("$(MIST2_DB)/libcom1_device.db", "PORT=AVR12,DEVICE=VALVE")
+# The vacuum Opta (T34): an Arduino Opta Lite with the relay expansion D1608E, libcom1 protocol 2
+# on USB serial (AVR/devices/VacuumOpta). One board, one asyn port VACOPTA, one query per poll, in
+# place of the valve box (Arduino Mega, AVR12) and of the turbopump Opta that was never built
+# (TURBO). It switches the valves, reads the foreline valve's position switches and starts, stops
+# and reads turbopump 1 (owner, 2026-12-08). Its 37 channels: vacuum_opta.db. Which relay or input
+# is which valve, switch or contact is said by the macros below (the lab session's proposal of
+# 2026-12-08, not yet wired); the firmware knows only plain channels.
+# After each poll the board processes, in this order: its expansion's records, the valves' array,
+# the foreline valve's position switches.
+dbLoadRecords("$(MIST2_DB)/vacuum_opta.db",    "PORT=VACOPTA,DEVICE=VACOPTA,FLNK1=VALVE:data,FLNK2=VALVE:s1:_closed")
+# The valves, VALVE:* as on the old box: s1 foreline valve, s2 MFC shutoff valve, s3 vent valve,
+# s4 Faraday cup, s5 to s8 free, on the expansion's relays 1 to 8 (the board's values 0 to 7).
+# VALVE:data takes them from the board's array (no poll of its own) and is INVALID while the
+# expansion is lost. Identity, firmware and channel list of the board: VALVE:id and the others.
+dbLoadRecords("$(MIST2_DB)/solenoidbox.db",    "PORT=VACOPTA,DEVICE=VALVE,DTYP=Soft Channel,INP=VACOPTA:data NPP MS,SCAN=Passive,SIML=VACOPTA:_exp:lost,SIOL=VACOPTA:data NPP")
+dbLoadRecords("$(MIST2_DB)/libcom1_device.db", "PORT=VACOPTA,DEVICE=VALVE")
 dbLoadRecords("$(MIST2_DB)/first_contact.db", "P=VALVE,N=s1,REQ=VALVE:s1:set,RB=VALVE:s1:get")
 dbLoadRecords("$(MIST2_DB)/first_contact.db", "P=VALVE,N=s2,REQ=VALVE:s2:set,RB=VALVE:s2:get")
 dbLoadRecords("$(MIST2_DB)/first_contact.db", "P=VALVE,N=s3,REQ=VALVE:s3:set,RB=VALVE:s3:get")
@@ -86,6 +99,12 @@ dbLoadRecords("$(MIST2_DB)/first_contact.db", "P=VALVE,N=s5,REQ=VALVE:s5:set,RB=
 dbLoadRecords("$(MIST2_DB)/first_contact.db", "P=VALVE,N=s6,REQ=VALVE:s6:set,RB=VALVE:s6:get")
 dbLoadRecords("$(MIST2_DB)/first_contact.db", "P=VALVE,N=s7,REQ=VALVE:s7:set,RB=VALVE:s7:get")
 dbLoadRecords("$(MIST2_DB)/first_contact.db", "P=VALVE,N=s8,REQ=VALVE:s8:set,RB=VALVE:s8:get")
+# The foreline valve's two position switches (the owner's "roughing valve": "Yes, roughing valve =
+# foreline valve on channel 1", 2026-12-08): x1 closed end, x2 open end (the board's values 20
+# and 21), each high when the valve is at its end (ASSUMED, A55: the contact that closes when
+# pressed; CLOSED_ACTIVE=0 or OPEN_ACTIVE=0 turns one round). TRAVEL: seconds the position may
+# differ from a changed request (ASSUMED, default 5). Display and alarm only.
+dbLoadRecords("$(MIST2_DB)/valve_position.db", "DEVICE=VALVE,N=1,BOARD=VACOPTA,CLOSED=20,OPEN=21,CLOSED_ACTIVE=1,OPEN_ACTIVE=1,TRAVEL=5")
 
 # Mass flow controller MKS GV50A (RS-485, address 254)
 dbLoadRecords("$(MIST2_DB)/mfc.db",            "PORT=MFC,DEVICE=MFC,ADDR=254")
@@ -93,11 +112,12 @@ dbLoadRecords("$(MIST2_DB)/mfc.db",            "PORT=MFC,DEVICE=MFC,ADDR=254")
 # Faraday cup readout (Arduino Opta on a USB serial line, libcom1 protocol 1: no identity records)
 dbLoadRecords("$(MIST2_DB)/faradaycup.db",     "PORT=AVR16,DEVICE=FC1")
 
-# Turbopumps: one Opta for both Leybold NT 20 (libcom1 over TCP), one listen-only port per pump
-dbLoadRecords("$(MIST2_DB)/turbo.db",          "PORT=TURBO,DEVICE=TURBO")
-dbLoadRecords("$(MIST2_DB)/libcom1_device.db", "PORT=TURBO,DEVICE=TURBO")
-dbLoadRecords("$(MIST2_DB)/turbo_pump.db",     "P=TURBO1,DEVICE=TURBO,PORT=TURBO,RELAY=r1,RUN=0,NORMAL=4,ACCEL=5,FAILURE=6")
-dbLoadRecords("$(MIST2_DB)/turbo_pump.db",     "P=TURBO2,DEVICE=TURBO,PORT=TURBO,RELAY=r2,RUN=1,NORMAL=7,ACCEL=8,FAILURE=9")
+# Turbopumps (Leybold NT 20): run relay and status contacts on the vacuum Opta (above), one
+# listen-only port per pump for its RS-232 data output. Turbopump 1: Opta relay r1 (the board's
+# value 8), contacts NORMAL, ACCEL, FAILURE on the Opta's inputs I1 to I3 (12 to 14). Turbopump 2
+# (not installed in phase 1): r2 (9), I4 to I6 (15 to 17).
+dbLoadRecords("$(MIST2_DB)/turbo_pump.db",     "P=TURBO1,DEVICE=VACOPTA,PORT=VACOPTA,RELAY=r1,RUN=8,NORMAL=12,ACCEL=13,FAILURE=14")
+dbLoadRecords("$(MIST2_DB)/turbo_pump.db",     "P=TURBO2,DEVICE=VACOPTA,PORT=VACOPTA,RELAY=r2,RUN=9,NORMAL=15,ACCEL=16,FAILURE=17")
 dbLoadRecords("$(MIST2_DB)/first_contact.db", "P=TURBO1,N=start,REQ=TURBO1:start:set,RB=TURBO1:start:get")
 dbLoadRecords("$(MIST2_DB)/first_contact.db", "P=TURBO2,N=start,REQ=TURBO2:start:set,RB=TURBO2:start:get")
 dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO1,PORT=NT20_1")

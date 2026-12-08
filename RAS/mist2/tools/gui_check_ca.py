@@ -8,6 +8,8 @@ with the repository at /repo. Every name comes from the registry.
     clear SIM[:UNIT] ...        clear their faults
     set SIM SIGNAL VALUE        hold a simulator signal (an interlock door)
     release SIM SIGNAL          give it back to the simulator
+    switches SIM CHANNEL        print the simulator's signals of the closed-end and
+                                open-end switch that follow CHANNEL, and their gate
     get PV                      print the PV's value (as a string)
     put PV VALUE                write VALUE and wait for the write to complete
     beat PV SECONDS             add 1 to PV once a second for that long, as the
@@ -103,6 +105,22 @@ def signal(name, sig, value=None):
             print(f"set: {name} {sig} = {value}")
 
 
+def switches(sim, channel):
+    """The switches of a simulator that follow a relay channel, from its configuration."""
+    import glob
+    import yaml
+    for path in sorted(glob.glob("/repo/emulation/sim/config/*.yaml")):
+        entries = yaml.safe_load(open(path))
+        for entry in entries if isinstance(entries, list) else []:
+            if isinstance(entry, dict) and entry.get("name") == sim:
+                found = {c["at"]: c for c in entry["options"]["channels"]
+                         if c.get("behaviour") == "switch" and c.get("follows") == channel}
+                print(found[0]["id"], found[1]["id"], found[0]["gate"])
+                return 0
+    print(f"FAIL no switches follow {sim} {channel}", file=sys.stderr)
+    return 1
+
+
 def same(seen, value):
     a, b = first_number(seen), first_number(value)
     return seen == value or (a is not None and b is not None and abs(a - b) < 1e-6)
@@ -148,6 +166,8 @@ def get(name):
 def put(name, value):
     pv = epics.PV(name)
     number = first_number(value)
+    if number is not None and math.isfinite(number) and number == int(number) and "." not in value:
+        number = int(number)                 # an integer field (PROC) takes no float
     if not pv.wait_for_connection(5) or pv.put(value if number is None else number, wait=True, timeout=10) is None:
         print(f"FAIL {name} := {value}: not written")
         return 1
@@ -241,6 +261,8 @@ def main():
         signal(*args)
     elif command == "release":
         signal(*args)
+    elif command == "switches":
+        return switches(*args)
     elif command == "get":
         return get(*args)
     elif command == "put":

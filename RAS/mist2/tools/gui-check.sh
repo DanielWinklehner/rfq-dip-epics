@@ -25,6 +25,11 @@
 #   9  tabs as windows: a page opened in a window of its own shows the values
 #      Channel Access reads, its tab is marked and brings it to the front,
 #      "attach" and closing bring it back, the windows close with the main window
+#  11  the foreline valve's position switches (T34): at rest it shows closed and
+#      agrees; with its switches forced (open pressed, then both) its position
+#      and the comparison with the request show it in the device window and the
+#      tag; the relay expansion lost shows in the device window and on the
+#      Infrastructure page; everything back after the release
 #  10  the data logger (and any service with a role `alive`): its chip in the
 #      strip, its widget on the Infrastructure page, on no drawing; in the state
 #      Channel Access reads, and when no logger runs also alive, with a stand-in
@@ -71,6 +76,7 @@ faults=""
 ioc_container=""
 ilk_sim=""
 door=""
+released=()  # "simulator signal" pairs the switch check forces, released at the end
 restore=()   # "PV value" pairs the loop check writes back at the end
 # Work files inside the repository, which the tools container sees at /repo.
 work=$(mktemp -d "$here/tools/.work.XXXXXX")
@@ -78,6 +84,7 @@ cwork=/repo/RAS/mist2/tools/$(basename "$work")
 cleanup() {
     [ -n "$faults" ] && ca clear $faults >/dev/null 2>&1
     [ -n "$ilk_sim" ] && ca release "$ilk_sim" "$door" >/dev/null 2>&1
+    for pair in "${released[@]}"; do ca release $pair >/dev/null 2>&1; done
     [ -n "$ioc_container" ] && docker start "$ioc_container" >/dev/null 2>&1
     for pair in "${restore[@]}"; do ca put $pair >/dev/null 2>&1; done
     rm -rf "$work"
@@ -268,6 +275,51 @@ if [ "$alive" != 1 ]; then
     ca put "$count_pv" "$count" >/dev/null
     ca wait "$alive_pv" 0 15; result $?
 fi
+
+# ---- 11: the position switches of a valve ------------------------------------------
+# The channel with the role `position` by the registry; its switches' simulator signals
+# and their gate (the relay expansion) from the simulator's configuration.
+step "11: position switches and the relay expansion"
+read -r pv_id pv_ch pv_sim < <(reg "next(f\"{i} {c} {d[i]['simulators'][0]}\" for i in d for c, ch in d[i].get('channels', {}).items() if 'position' in ch['roles'])")
+read -r sw_closed sw_open gate < <(ca switches "$pv_sim" "$pv_ch")
+position=$(reg "d['$pv_id']['channels']['$pv_ch']['roles']['position']")
+agree=$(reg "d['$pv_id']['channels']['$pv_ch']['roles']['agree']")
+pv_req=$(reg "d['$pv_id']['channels']['$pv_ch']['roles']['cmd']")
+expansion=$(role "$pv_id" expansion)
+echo "  $pv_id $pv_ch on $pv_sim: switches $sw_closed (closed end), $sw_open (open end), expansion $gate"
+ca put "$pv_req" 0; result $?
+ca wait "$position" closed 15; result $?
+browser position "$pv_id" "$pv_ch" rest position=closed:ok agree=agrees:ok; result $?
+released=("$pv_sim $sw_closed" "$pv_sim $sw_open")
+ca set "$pv_sim" "$sw_closed" 0; result $?
+ca set "$pv_sim" "$sw_open" 1; result $?
+ca wait "$position" open 10; result $?
+ca wait "$agree" disagrees 10; result $?
+browser position "$pv_id" "$pv_ch" disagree position=open agree=disagrees:major; result $?
+ca set "$pv_sim" "$sw_closed" 1; result $?
+ca wait "$position" fault 10; result $?
+browser position "$pv_id" "$pv_ch" both position=fault:major agree=disagrees:major; result $?
+for pair in "${released[@]}"; do ca release $pair; result $?; done
+released=()
+ca wait "$position" closed 10; result $?
+ca wait "$agree" agrees 10; result $?
+browser position "$pv_id" "$pv_ch" back position=closed:ok agree=agrees:ok; result $?
+# The expansion lost releases every relay on it, and they stay released when it comes back
+# (the requests keep their values): each request is processed again afterwards, which sends
+# its value.
+requests=$(reg "' '.join(c['roles']['cmd'] for c in d['$pv_id']['channels'].values() if 'cmd' in c['roles'])")
+for pv in $requests; do restore+=("$pv.PROC 1"); done
+released=("$pv_sim $gate")
+ca set "$pv_sim" "$gate" 0; result $?
+ca wait "$expansion" "not found" 10; result $?
+browser position "$pv_id" - lost "expansion=not found:major"; result $?
+ca release "$pv_sim" "$gate"; result $?
+released=()
+ca wait "$expansion" found 10; result $?
+for pair in "${restore[@]}"; do ca put $pair; result $?; done
+restore=()
+ca wait "$position" closed 10; result $?
+browser position "$pv_id" - found expansion=found:ok; result $?
 
 # ---- 6: no PV names in the sources ---------------------------------------------
 step "6: no PV name or prefix in the application sources"

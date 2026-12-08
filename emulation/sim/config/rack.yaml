@@ -72,31 +72,80 @@
       - {id: s1, access: rw, behaviour: relay}
       - {id: s2, access: rw, behaviour: relay}
 
-# --- Solenoid valve box, 8 relays, Arduino Mega, libcom1 (asyn port AVR12) ----------------------
-# s1 foreline valve, s2 MFC shutoff, s3 vent valve, s4 Faraday cup actuator, s5 to s8 spare
-- name: valvebox
+# --- The vacuum Opta: Opta Lite with the relay expansion D1608E, libcom1 on USB serial (asyn port
+# VACOPTA), task T34. In place of the valve box (Arduino Mega, AVR12) and the turbopump Opta
+# (TURBO, never built). Firmware AVR/devices/VacuumOpta (T33); its channel map, in query-all order:
+#   s1..s8  the expansion's relays 1 to 8: s1 foreline valve, s2 MFC shutoff, s3 vent valve,
+#           s4 Faraday cup actuator, s5 to s8 free (as on the valve box). 1 = relay on.
+#   r1..r4  the Opta's relays: r1 run turbopump 1, r2 run turbopump 2 (not installed), r3, r4 free
+#   i1..i8  the Opta's inputs: i1, i2, i3 turbopump 1 NORMAL, ACCEL, FAILURE; i4, i5, i6 turbopump 2
+#           (driven by nt20_1 and nt20_2 below); i7, i8 free
+#   x1..x8  the expansion's inputs I1 to I8: x1 the foreline valve's closed-end switch, x2 its
+#           open-end switch (the lab session's proposal of 2026-12-08, not wired yet); the rest free
+#   y1..y8  the expansion's inputs I9 to I16, free
+#   e1      1 while the expansion is found and answers
+# e1 set to 0 on the control port (the expansion lost): s, x and y read 0, a set of s is answered
+# ERR7 (this simulator's choice of error), the eight relays are released and stay so when e1 comes
+# back. Fault "trip": the board restarts, every relay is released (the firmware's rule).
+# The two switches follow the foreline valve's relay s1: the valve opens while s1 is on (the plant
+# model: foreline_open = s1). travel: ASSUMED 1 s from one end to the other, either way (the real
+# valve's time is not known). active 1: each switch reads high while pressed (A55, ASSUMED). Force a
+# switch on the control port to make it stick, both pressed or neither ({"cmd": "set", "signal":
+# "x1", "value": 1}), and release it to let it follow again.
+# NOT KNOWN: the firmware's output buffer (37 channels need 520 bytes at least), its reply time.
+- name: vacuum_opta
   type: libcom1
-  port: 5012
+  port: 5036
   baud: 115200
-  bits_per_char: 10
+  bits_per_char: 10           # USB serial of the Opta: changes nothing on the wire, sets the delay
   turnaround_ms: 1            # ASSUMED
   in_terminator: "\n"
-  out_terminator: "\r\n"
+  out_terminator: "\r\n"      # Serial.println
   options:
-    identity: SolenoidValveBox
-    firmware: "Nov 21 2026"
-    number_format: avr
-    out_buffer: 160
+    identity: VacuumOpta
+    firmware: "placeholder"   # the sketch reports __DATE__
+    number_format: g          # Opta (ARM): snprintf %g
+    out_buffer: 520           # ASSUMED: the least for 37 channels (min_out_buffer_size)
     in_buffer: 128
+    trip_releases_relays: true
     channels:
-      - {id: s1, access: rw, behaviour: relay}
-      - {id: s2, access: rw, behaviour: relay}
-      - {id: s3, access: rw, behaviour: relay}
-      - {id: s4, access: rw, behaviour: relay}
-      - {id: s5, access: rw, behaviour: relay}
-      - {id: s6, access: rw, behaviour: relay}
-      - {id: s7, access: rw, behaviour: relay}
-      - {id: s8, access: rw, behaviour: relay}
+      - {id: s1, behaviour: relay, gate: e1}
+      - {id: s2, behaviour: relay, gate: e1}
+      - {id: s3, behaviour: relay, gate: e1}
+      - {id: s4, behaviour: relay, gate: e1}
+      - {id: s5, behaviour: relay, gate: e1}
+      - {id: s6, behaviour: relay, gate: e1}
+      - {id: s7, behaviour: relay, gate: e1}
+      - {id: s8, behaviour: relay, gate: e1}
+      - {id: r1, behaviour: relay}
+      - {id: r2, behaviour: relay}
+      - {id: r3, behaviour: relay}
+      - {id: r4, behaviour: relay}
+      - {id: i1, access: r}
+      - {id: i2, access: r}
+      - {id: i3, access: r}
+      - {id: i4, access: r}
+      - {id: i5, access: r}
+      - {id: i6, access: r}
+      - {id: i7, access: r}
+      - {id: i8, access: r}
+      - {id: x1, behaviour: switch, follows: s1, at: 0, travel: 1.0, active: 1, gate: e1}   # foreline valve closed
+      - {id: x2, behaviour: switch, follows: s1, at: 1, travel: 1.0, active: 1, gate: e1}   # foreline valve open
+      - {id: x3, access: r, gate: e1}
+      - {id: x4, access: r, gate: e1}
+      - {id: x5, access: r, gate: e1}
+      - {id: x6, access: r, gate: e1}
+      - {id: x7, access: r, gate: e1}
+      - {id: x8, access: r, gate: e1}
+      - {id: y1, access: r, gate: e1}
+      - {id: y2, access: r, gate: e1}
+      - {id: y3, access: r, gate: e1}
+      - {id: y4, access: r, gate: e1}
+      - {id: y5, access: r, gate: e1}
+      - {id: y6, access: r, gate: e1}
+      - {id: y7, access: r, gate: e1}
+      - {id: y8, access: r, gate: e1}
+      - {id: e1, access: r, behaviour: constant, value: 1}
 
 # --- MKS GV50A mass flow controller, RS-485 (asyn port MFC) -------------------------------------
 - name: mfc
@@ -157,31 +206,6 @@
       - {id: f4, access: rw, behaviour: analog, value: 1.0, noise: 0.05, lo: 0, step: 0.095238}
       - {id: f5, access: rw, behaviour: analog, value: 1.0, noise: 0.05, lo: 0, step: 0.095238}
 
-# --- Turbopump Opta: run relays and status contacts of both NT 20 (asyn port TURBO) -------------
-# Channel map as defined in EPICS/Db/turbo.db. The contacts are driven by nt20_1 and nt20_2.
-- name: turbo_opta
-  type: libcom1
-  port: 5031
-  baud: 115200                # TCP: only sets the reply delay of the simulator
-  turnaround_ms: 1
-  in_terminator: "\n"
-  out_terminator: "\n"
-  options:
-    identity: TurboOpta
-    firmware: "placeholder"
-    number_format: g
-    channels:
-      - {id: r1, behaviour: relay}
-      - {id: r2, behaviour: relay}
-      - {id: r3, behaviour: relay}
-      - {id: r4, behaviour: relay}
-      - {id: n1, access: r}
-      - {id: a1, access: r}
-      - {id: f1, access: r}
-      - {id: n2, access: r}
-      - {id: a2, access: r}
-      - {id: f2, access: r}
-
 # --- Leybold NT 20, RS-232 data output, talk only (asyn ports NT20_1, NT20_2) -------------------
 # The record format is INVENTED, see EPICS/Db/nt20_monitor.proto.
 # Run-up and run-down are shorter than a real pump's, so that a desk session does not wait.
@@ -196,12 +220,12 @@
     ramp_up_s: 60.0           # ASSUMED
     run_down_s: 120.0         # ASSUMED
     brake_s: 30.0             # ASSUMED
-    opta_host: 127.0.0.1      # turbo_opta runs in the same process
-    opta_port: 6031           # its control port
-    run_signal: r1
-    normal_signal: n1
-    accel_signal: a1
-    failure_signal: f1
+    opta_host: 127.0.0.1      # vacuum_opta runs in the same process
+    opta_port: 6036           # its control port
+    run_signal: r1            # the Opta's relay 1
+    normal_signal: i1         # the Opta's inputs I1 to I3
+    accel_signal: i2
+    failure_signal: i3
 - name: nt20_2
   type: nt20_monitor
   port: 5033
@@ -209,10 +233,10 @@
   out_terminator: "\r\n"
   options:
     <<: *pump
-    run_signal: r2
-    normal_signal: n2
-    accel_signal: a2
-    failure_signal: f2
+    run_signal: r2            # the Opta's relay 2
+    normal_signal: i4         # the Opta's inputs I4 to I6
+    accel_signal: i5
+    failure_signal: i6
 
 # --- INFICON VGC401, the foreline gauge's controller, RS-232 (asyn port VGC), task T30 ----------
 # Read only. On the roughing line, the turbopump's foreline (owner, 2026-11-25); the plant model's

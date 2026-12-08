@@ -127,14 +127,14 @@ Existing names are kept as in section 1. New records are marked **new**.
 | platform | REK150-24 | `REK` | `REK-1:*` as in the snapshot. Full-scale macros `VFS=150`, `IFS=24` (55 later). Unit of the current fixed from mA to A |
 | rack | AU x 5 | `mat_opt`, `mat_co` | `AU-20P7-<unit>:*` as in the snapshot, reworked polling; the source supply (unit 1) `AU-20P15-1:*`, the lab's name in its files of 2026-11-24 (T26). **new**: `AU:alloff:set` |
 | rack | MKS GV50A | `MFC` | `MFC:getSP`, `MFC:setSP`, `MFC:getWink`, `MFC:setWink`. **new**: `MFC:getFlow` |
-| rack | Valve box | `AVR12` | `VALVE:s1:get` … `s8`, `VALVE:s1:set` … `s8`, `VALVE:id/firmware/channels` |
+| rack | Valve box | `AVR12` | `VALVE:s1:get` … `s8`, `VALVE:s1:set` … `s8`, `VALVE:id/firmware/channels`. Since T34 (2026-12-08) on the vacuum Opta, port `VACOPTA`, with the same names; **new**: `VACOPTA:expansion:get`, `VACOPTA:channels:check`, `VALVE:s1:closed:get`, `:open:get`, `:position:get`, `:agree:get` |
 | rack | Gauge controller | `AVR6` | `PRESSURE:apg:getpressure`, `PRESSURE:diag_box:getpressure`, `PRESSURE:id/...`. OUT OF THE SYSTEM since 2026-11-25 (owner; task T31): not loaded, not simulated |
 | rack | TIC station (Edwards, since 2026-11-25) | `TIC` | `TIC:gauge<n>:*` (the APG on socket 1 and the AIM on socket 2, both on the six-way cross), `TIC:turbo:*`, `TIC:backing:*`, read only |
 | rack | Foreline gauge (INFICON VGC401, since 2026-11-25) | `VGC` | `PRESSURE:foreline:*`, read only |
 | rack | nAIM | `AIM` | `AIM:getpressure`, `AIM:enable`. Deferred by the owner on 2026-11-25: still loaded and simulated, flagged not installed |
 | rack | Faraday cup Opta | `AVR16` | `FC1:data`, `FC1:i1:getcurrent`, `FC1:i2:getcurrent`, the lab's names in its files of 2026-11-24 (T26; until then the assumed `FC:current:get` over TCP). No identity records: protocol 1 |
 | rack | Flow meter Opta | `AVR23` | `FLOW:data`, `FLOW:f1:getflow` … `f5` (l/min), the lab's names of 2026-11-24 (T26). No identity records: protocol 1 |
-| rack | NT 20 x 2 | `TURBO`, `NT20_1`, `NT20_2` | **new**, see section 4 |
+| rack | NT 20 x 2 | `TURBO`, `NT20_1`, `NT20_2` | **new**, see section 4. Since T34 the relays and contacts are on the vacuum Opta (`VACOPTA`); `TURBO` is gone |
 | rack | Sensor box | `AVR10` | `SENSOR:t<n>:gettemp`, `SENSOR:f<n>:getflow` (see D5). No longer loaded since T26: the flow meter Opta replaces it, as in the lab's `st.cmd` of 2026 |
 | rack | Old interlock box | `AVR11` | `INTLK:i1:get_interlock`, `INTLK:i2:get_interlock`, `interlock_open` (see D5) |
 
@@ -192,6 +192,13 @@ Your proposal holds. The instructions confirm it and add two details.
 **One Opta serves both pumps**: 2 of 4 relays and 6 of 8 inputs. The two spare relays could
 switch HEATING if the pumps have flange heaters.
 
+**Changed by the owner on 2026-12-08 (decision D7, task T34):** "I think Turbo control can go on
+the valve OPTA, they are even thematically close-ish". The pumps' relays and contacts are on the
+vacuum Opta, the Opta Lite with the relay expansion D1608E that also replaces the valve box
+(`EPICS/Db/vacuum_opta.db`): turbopump 1 on the Opta's relay `r1` and inputs I1 to I3, turbopump
+2 on `r2` and I4 to I6. The `TURBO1:*` and `TURBO2:*` PVs below stay; `TURBO:data`, `TURBO:id`,
+`:firmware` and `:channels` end (that Opta was never built); the board's identity is `VALVE:id`.
+
 | PV | Type | Source |
 |---|---|---|
 | `TURBO1:start:set` | bo | Opta relay: 1 = run, 0 = stop and failure reset |
@@ -203,7 +210,7 @@ switch HEATING if the pumps have flange heaters.
 | `TURBO1:raw:get` | text | Last RS-232 record, unparsed (added) |
 | `TURBO1:age:get` | ai, s | Age of the last record, alarm above 20 s |
 | `TURBO1:speed:get`, `:current:get` | ai | Parsed from the record |
-| `TURBO:id`, `:firmware`, `:channels` | | The Opta itself |
+| `TURBO:id`, `:firmware`, `:channels` | | The Opta itself. Gone since T34: the board is the vacuum Opta (`VALVE:id`, ...) |
 
 `TURBO2:*` is the same. The RS-232 parser is one protocol file and one database, loaded per
 pump by one `st.cmd` line. Until you capture real output, simulator and parser share an
@@ -231,5 +238,5 @@ pump by one `st.cmd` line. Until you capture real output, simulator and parser s
 | D4 | Names of the new PVs | Upper-case device prefix as in the lab (`TURBO1`, `FC`, `MFC`), tables above |
 | D5 | Sensor box and old interlock box in the emulator? | Yes. Both are in the 2023 `st.cmd`, cost nothing extra, and give the cooling page and the output gate something to read. (Since T26 the sensor box is out: the lab's `st.cmd` of 2026 loads the flow meter Opta in its place.) |
 | D6 | Where the GUI lives | This repository, `RAS/mist2/` |
-| D7 | NT 20 interface | One Opta for both pumps, RS-232 listen-only, section 4 |
+| D7 | NT 20 interface | One Opta for both pumps, RS-232 listen-only, section 4. **Changed by the owner, 2026-12-08:** "I think Turbo control can go on the valve OPTA, they are even thematically close-ish": the pumps' relays and contacts are on the vacuum Opta (Opta Lite with the relay expansion D1608E, USB serial), together with the valves and the foreline valve's position switches (T33, T34) |
 | D8 | Keep `plan/out/` (10 MB, regenerated by every build) under version control? | Keep the PDFs and the Word file, drop PNG and SVG |
