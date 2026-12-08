@@ -55,6 +55,7 @@ LATE_LIMIT = 5.0       # s after the fault is cleared: the reply timeout (1 s) o
                        # waits, then the next poll (0.5 s)
 STAYS = 1.5            # s a request is watched not to follow its read-back (3 polls)
 ECHO_LIMIT = 5.0       # as test_03: a read-back after a write
+REPLY_TIMEOUT = 1.0    # s: StreamDevice's default reply timeout (libcom1.proto sets none)
 SUPPLY_TAKE_LIMIT = 10.0  # s after the IOC answers: the probe every 1 s, then the echo read by
                        # output:init behind the chain's polls (devtest: taken over within 3 s)
 
@@ -289,10 +290,15 @@ def test_after_the_take_over_writes_and_alarms_are_as_before(restart):
         S.put(WRITTEN_AO, 1 - before)
         assert S.sevr(WRITTEN_AO) == S.INVALID, S.describe([WRITTEN_AO])
     assert device_state(WRITTEN_AO) == before, "the silent box executed the set"
-    # The board's port closes its connection at a read timeout (disconnectOnReadTimeout, T36) and
-    # opens a new one 0.01 s later; a write in between is refused (COMM), as it would be on the
-    # real line. So the next write waits until the board is read again (its read-back valid).
-    S.wait_for(lambda: S.sevr(TAKEN[WRITTEN_AO]) != S.INVALID, LATE_LIMIT,
+    # The board's port closes its connection when a read runs into its timeout
+    # (disconnectOnReadTimeout, T36) and connects again at once; a write that meets the port
+    # then is refused (COMM, not sent: seen twice in this test before the wait below). A poll sent while the box was silent is never answered: its
+    # timeout (1 s) comes after the fault has ended. So the next write waits for that timeout and
+    # for a poll answered after it (the read-back valid with a newer time stamp).
+    after = time.time() + REPLY_TIMEOUT
+    time.sleep(REPLY_TIMEOUT)
+    S.wait_for(lambda: S.read(TAKEN[WRITTEN_AO])["timestamp"] > after and
+               S.sevr(TAKEN[WRITTEN_AO]) != S.INVALID, LATE_LIMIT,
                lambda: "the board read again after the fault: %s" % S.describe([TAKEN[WRITTEN_AO]]))
     S.put(WRITTEN_AO, before)
     assert S.sevr(WRITTEN_AO) == S.NO_ALARM, S.describe([WRITTEN_AO])
