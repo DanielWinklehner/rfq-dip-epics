@@ -31,11 +31,14 @@ class _All:
 ALL = _All()          # route(): the request is for every unit (broadcast)
 REQUIRED = object()   # OPTIONS: this option has no default and must be given
 
-FAULT_MODES = ("silent", "close", "garbage", "trip", "slow", "slow_second")
+FAULT_MODES = ("silent", "close", "garbage", "trip", "slow", "slow_second", "down")
 # slow         every reply (of the unit) comes `ms` later while the fault lasts
 # slow_second  the second reply (of the unit) after the fault was set comes `ms` later, once;
 #              then the fault ends by itself. For a protocol that asks twice in one exchange
 #              (the Matsusada status check before a query, task T22): its second reply late.
+# down         the device is gone from the network (task T36): the client is dropped and the
+#              line's port stops listening, so that a connect is refused; it listens again
+#              when the fault ends. (close, by contrast, accepts a connection and closes it.)
 
 LINE_DEFAULTS = {
     "baud": 9600,
@@ -134,6 +137,8 @@ class Simulator:
         self._conn_id = 0
         self._line_free = 0.0
         self._servers = []
+        self._line_server = None      # the listening socket of the line (closed under fault down)
+        self._host = None
         self._tasks = []
         self.handlers = set()     # connection handler tasks (device and control port)
         self.setup()
@@ -252,8 +257,8 @@ class Simulator:
                 unit = self.find_unit(unit)
             except KeyError:
                 raise ValueError("no unit %r (units: %s)" % (unit, self.units)) from None
-            if mode == "close":
-                raise ValueError("close applies to the whole line, not to one unit")
+            if mode in ("close", "down"):
+                raise ValueError("%s applies to the whole line, not to one unit" % mode)
         if duration is not None and (isinstance(duration, bool) or
                                      not isinstance(duration, numbers.Real) or duration <= 0):
             raise ValueError("duration must be a positive number of seconds")
@@ -271,8 +276,10 @@ class Simulator:
         self.faults.append(fault)
         self.log.info("fault %s%s%s", mode, "" if unit is None else " unit %s" % unit,
                       "" if duration is None else " for %g s" % duration)
-        if mode == "close":
+        if mode in ("close", "down"):
             self._drop_connection()
+        if mode == "down":
+            self._stop_listening()
         if duration is not None and self._loop is not None:
             self._loop.call_later(duration + 0.001, self.expire_faults)
         return fault
@@ -298,6 +305,8 @@ class Simulator:
             self.log.info("fault %s cleared", f["mode"])
             if f["mode"] == "trip":
                 self.trip_cleared(f["unit"])
+            if f["mode"] == "down" and not any(g["mode"] == "down" for g in self.faults):
+                self._start_listening()
 
     def fault_list(self):
         self.expire_faults()
@@ -383,9 +392,8 @@ class Simulator:
         for line in self.outbox:
             self.send(line)
         self.outbox = []
-        server = await asyncio.start_server(self._on_client, host, self.port)
-        self.port = server.sockets[0].getsockname()[1]
-        self._servers.append(server)
+        self._host = host
+        await self._listen()
         control = await serve_control(self, host, self.control_port)
         self.control_port = control.sockets[0].getsockname()[1]
         self._servers.append(control)
@@ -410,7 +418,29 @@ class Simulator:
         for server in self._servers:      # since 3.12 this waits for open connections
             await server.wait_closed()
         self._tasks, self._servers = [], []
+        self._line_server = None
         self.handlers.clear()
+
+    async def _listen(self):
+        """Open the line's port (at the start, and again when a fault `down` ends)."""
+        server = await asyncio.start_server(self._on_client, self._host, self.port)
+        self.port = server.sockets[0].getsockname()[1]
+        self._line_server = server
+        self._servers.append(server)
+
+    def _stop_listening(self):
+        """Close the line's listening socket: a connect is refused until _start_listening."""
+        server, self._line_server = self._line_server, None
+        if server is not None:
+            server.close()
+            self._servers.remove(server)
+            self.log.info("port %d closed: connects are refused", self.port)
+
+    def _start_listening(self):
+        if self._loop is None or self._line_server is not None:
+            return
+        self._tasks.append(self._loop.create_task(self._listen()))
+        self.log.info("port %d listens again", self.port)
 
     def _drop_connection(self):
         self._conn_id += 1

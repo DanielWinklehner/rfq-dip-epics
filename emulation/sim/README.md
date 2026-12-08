@@ -64,6 +64,7 @@ command (`info()`, `fault(mode, unit, duration, ms)`, `clear(mode, unit)`, `get(
 {"cmd": "info"}                                   name, type, port, units, signals, settings, options
 {"cmd": "fault", "mode": "silent", "unit": 2, "duration": 5}   takes input, never answers (5 s)
 {"cmd": "fault", "mode": "close"}                 drops the client, refuses new ones while active
+{"cmd": "fault", "mode": "down", "duration": 5}   gone from the network: drops the client, the port stops listening (a connect is refused) until the fault ends (T36)
 {"cmd": "fault", "mode": "garbage"}               replies corrupted, same length, correctly timed
 {"cmd": "fault", "mode": "trip"}                  device specific (error if the type has none)
 {"cmd": "fault", "mode": "slow", "ms": 200}       extra reply delay

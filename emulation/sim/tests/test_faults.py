@@ -1,4 +1,4 @@
-"""Faults: silent, close, garbage, trip, slow, per unit and timed; bus routing; reconnect."""
+"""Faults: silent, close, garbage, trip, slow, down, per unit and timed; bus routing; reconnect."""
 
 import time
 import unittest
@@ -81,7 +81,8 @@ class ProcessFaultTest(unittest.TestCase):
                        {"mode": "silent", "ms": 5}):
             with self.assertRaises(ValueError, msg=kwargs):
                 self.sim.add_fault(**kwargs)
-        for kwargs in ({"mode": "silent", "unit": 7}, {"mode": "close", "unit": 1}):
+        for kwargs in ({"mode": "silent", "unit": 7}, {"mode": "close", "unit": 1},
+                       {"mode": "down", "unit": 1}):
             with self.assertRaises(ValueError, msg=kwargs):
                 self.bus.add_fault(**kwargs)
 
@@ -133,6 +134,42 @@ class SocketFaultTest(unittest.TestCase):
         self.ctl.fault("close", duration=0.3)
         time.sleep(0.4)
         self.assertEqual(self.client().ask(b"a"), b"re:a")
+
+    def test_down_refuses_connects_then_listens_again(self):
+        """down (T36): the client is dropped, a connect is refused (not accepted and closed, as
+        under close), the control port still answers; after clear the same port takes a client."""
+        c = self.client()
+        self.assertEqual(c.ask(b"a"), b"re:a")
+        port = self.sim.port
+        self.ctl.fault("down")
+        with self.assertRaises((ConnectionError, OSError)):
+            c.ask(b"b")
+            c.ask(b"b")
+        with self.assertRaises(ConnectionRefusedError):
+            LineClient(port)
+        self.assertEqual([f["mode"] for f in self.ctl.call({"cmd": "get"})["faults"]], ["down"])
+        self.ctl.clear()
+        self.assertTrue(wait_until(lambda: self._connects(port), 1.0))
+        self.assertEqual(self.client().ask(b"c"), b"re:c")
+        self.assertEqual(self.sim.port, port)
+
+    def test_down_with_duration_and_twice(self):
+        """A timed down ends by itself; two down faults: the port listens after both ended."""
+        port = self.sim.port
+        self.ctl.fault("down", duration=0.3)
+        self.ctl.fault("down", duration=0.6)
+        time.sleep(0.45)
+        with self.assertRaises(ConnectionRefusedError):
+            LineClient(port)
+        self.assertTrue(wait_until(lambda: self._connects(port), 1.0))
+        self.assertEqual(self.client().ask(b"a"), b"re:a")
+
+    def _connects(self, port):
+        try:
+            LineClient(port).close()
+            return True
+        except OSError:
+            return False
 
     def test_new_connection_replaces_old(self):
         a = self.client()
