@@ -164,6 +164,8 @@ def test_the_37_channels(ctl):
     assert epics.caget("VALVE:channels.VAL$", as_string=True, timeout=2.0) == ",".join(MAP)
     assert read("VACOPTA:channels:check") == (0, NO_ALARM)
     assert sevr("VALVE:firmware") == NO_ALARM
+    # spaces inside FW= (the sketch's __DATE__): read whole, and the channel list after it parses
+    assert value("VALVE:firmware") == "Dec  8 2026 tcp"
     data = wait_for("VACOPTA:data", lambda v, s: s == NO_ALARM)[0]
     assert len(data) == 37
     # a pattern on the free inputs and relays, each at its place in the array
