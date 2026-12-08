@@ -1458,6 +1458,15 @@ nothing of the simulator but a new module with its tests and a line of its READM
     NOT KNOWN. The records' format has to be captured from the unit before the IOC can parse
     them; until then `TURBO1:raw:get` shows the last record as it came.
 
+    **Your answer the same day:** "I was talking about the plug that goes into the NT-20
+    socket and how to wire that to the OPTA." My answer: by the manual that socket is the
+    RS-232 data output and nothing else (rear view Fig. 3, item 4); start, stop and the status
+    contacts are on the terminal strip beside it (item 5, Fig. 5). The Opta Lite has no serial
+    port and its inputs read on and off only, so the 25-pin socket cannot go to the Opta: it
+    goes to a serial adapter on the rack server (B), and the terminal strip goes to the Opta
+    (A, with any connector you like at the box). Open: whether your unit's rear is as the
+    manual draws it (a strip of two rows of ten terminals beside the 25-pin socket).
+
 ## Seen on hardware, lab session
 
 Written by the lab session on the lab computer `mist-at-iba` (`CLAUDE.md`, "Two sessions"). "I"
