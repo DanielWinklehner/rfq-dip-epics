@@ -65,9 +65,10 @@ asynSetOption("AVR11",-1,"crtscts","N")
 # The vacuum Opta (T34): an Arduino Opta Lite with the relay expansion D1608E, libcom1 protocol 2
 # (AVR/devices/VacuumOpta). In place of the valve box (Arduino Mega, AVR12) and of the turbopump
 # Opta of the plan (TURBO, never built). A restart of the board releases all its relays (the
-# firmware). The USB build runs on the board since 2026-12-08 (seen on hardware, a check by hand
-# at the bench). THE ETHERNET BUILD HAS NOT RUN ON A BOARD, AND THE IOC HAS NOT MET THE BOARD on
-# either line (docs/emulation/STATUS.md, P84 and P86).
+# firmware). The firmware runs on the board since 2026-12-08 (seen on hardware: the USB build
+# checked by hand at the bench, then the build with Ethernet flashed, its identity seen over
+# USB). NOTHING HAS BEEN SEEN OVER THE NETWORK YET, AND THE IOC HAS NOT MET THE BOARD on either
+# line (docs/emulation/STATUS.md, P84 and P86).
 #
 # Two ways to the same port, one of them active. Ethernet is for production, USB to bring the
 # board up (owner, answer 80). Ethernet is the active one since 2026-12-08: there was no cable at
