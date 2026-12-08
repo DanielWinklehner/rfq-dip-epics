@@ -1663,6 +1663,73 @@ nothing of the simulator but a new module with its tests and a line of its READM
 Written by the lab session on the lab computer `mist-at-iba` (`CLAUDE.md`, "Two sessions"). "I"
 in this section is the lab session. Newest first.
 
+### Handover: where the lab stands on the evening of 2026-12-08
+
+Owner, at the end of the day: "I put all the lids on an we're calling it a night. More
+tomorrow." A lab session that starts fresh reads this first; the entries below it have the
+details, newest first. The handover of 2026-11-25 further down is still the place for T32's
+first start (the TIC's pumps and the AIM from the GUI), which has not begun.
+
+**As he left it.** He did not say what is on; this is what I read from the lab computer at
+22:23:
+
+- The rack server answers a ping; the rack IOC runs since 20:54 (`IOC-RACK:heartbeat` 5332),
+  with T34: it opens the vacuum Opta over Ethernet and no longer the old valve box.
+- The vacuum Opta (OPTA-0, 10.77.0.20, in the rack since about 21:26) answers: `VALVE:id`
+  VacuumOpta, firmware `Dec  8 2026 tcp`, channel check as expected, expansion found. Every
+  relay off, every request 0 (`VALVE:s1` to `s5`, `TURBO1:start`). The foreline valve reads
+  closed and agrees, its closed-end switch high.
+- The compressed air is off (his word, before 22:13:45).
+- **The interlock Opta does not answer the IOC:** `INTLK:id` COMM INVALID, `interlock_open` 1
+  with LINK INVALID. Why is not known to me (the Optas were moved into the rack this
+  evening); ask him.
+- At 22:18:16 the vacuum Opta's readings were INVALID for 21.0 s and came back by
+  themselves, as after its reset at 21:02. What happened then is not known.
+- Not read and not said: whether the NT 20 is still on (it was "the only device that is
+  switched on" early in the evening), the TIC cart, the gauges.
+
+**Done today,** each with its own entry below:
+
+- OPTA-0, the Opta Lite with the relay expansion in its DIN box with the 24 V, 2.5 A supply:
+  flashed by the owner (first the USB build, then the network build), bench-checked by him,
+  moved into the rack. It answers over Ethernet (ping, probe), the rack IOC reads it, and the
+  IOC found it again by itself after a reset (21.0 s) and after 20 and 24 minutes without
+  power.
+- The foreline valve: its coil on the expansion's relay 1, the closed-end switch on input I1
+  and the open-end switch on I2, each high at its end. He adjusted the closed-end switch
+  ("the switch positioning relative to the piston"). Ten cycles with air: 20 of 20 ends
+  reported. With the air off the valve stays closed and the IOC gives the MAJOR alarm 5.00 s
+  after an open request.
+- The NT 20's data output on a USB adapter at the rack server: two recordings of 60 s, both
+  empty. Its rear DIP switches are the pump code and stay as they are (manual).
+- The owner's decisions of the day: the Opta with the expansion replaces the valve box and
+  also runs the big turbopump; Ethernet in production, USB to bring up; OPTA-X has
+  10.77.0.2X; the NIM crate is to go.
+
+**Open, in the order I would take it:**
+
+1. **The NT 20's cable:** a meter at the cable's 9-pin end (cable in the NT 20, out of the
+   adapter): black on pin 5, red on pin 2, then pin 3. The pin with a steady negative voltage
+   is the one the unit sends on; on pin 3 a null modem adapter goes between. He said "I'll
+   measure it in a sec" at 19:30; no voltages back. Then the recording again. The new
+   adapter's socket path is not in the repository: ask him before it goes into
+   `ports.real.cmd` (`NT20_1`).
+2. **The interlock Opta:** why the IOC does not reach it (above).
+3. **The other three valves** on the expansion's relays 2 to 4 (MFC shutoff, vent valve,
+   Faraday cup), fed from the box's own supply, through a fuse. Not wired as far as I know.
+   The old valve box cannot be switched from the IOC or the GUI any more.
+4. **The big turbopump on the Opta:** run contact on the Opta's relay 1, NORMAL, ACCEL,
+   FAILURE on its inputs I1 to I3. It waits for the NT 20's terminal plugs (P83) and for the
+   development session's questions 30 c, 30 k and 31.
+5. **The IOC's start log:** its lines about VACOPTA, which the development session asked for.
+6. **T36** of the development session: it writes when it is merged and whether the rack
+   server should pull it.
+7. **The GUI on the lab computer:** this checkout is at T34 since 20:47; whether the GUI's
+   containers show the vacuum Opta's new displays I have not looked.
+
+Everything that switches needs his word each time; today's words were for each single test.
+The logs of today's tests are in `lab-logs-2026-12-08`, outside the repository.
+
 ### Handover: where the lab stands on the evening of 2026-11-25
 
 Owner, at the end of the day: "I will be back in two weeks, but may want to prepare some more
