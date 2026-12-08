@@ -1786,6 +1786,11 @@ no second gauge has checked.
   reasoning: with the air on the valve sits where the switch's lever is no longer pressed, or
   a wire of that switch came off at 21:56:02. Next, his step: press the closed-end switch by
   hand while the `camonitor` logs input I1.
+- **The owner: "open the valve".** No event on input I1 in the `camonitor` between the test
+  and this (the hand test had not happened). `caput VALVE:s1:set 1`, the request's stamp
+  22:06:41.83; open switch open, position open, agreement agrees at 22:06:42.09, 0.26 s
+  later; `VALVE:s1:get` 1 at 22:06:42.60. At 22:06:45: request 1, read-back 1, closed no,
+  open open, position open, agrees, no alarm. **The valve is left open** on his word.
 
 ### 2026-12-08: the foreline valve's position switches are wired: with the valve closed the IOC reads closed and agrees
 
