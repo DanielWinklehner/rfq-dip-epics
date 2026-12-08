@@ -1765,8 +1765,9 @@ went to the development session (answer 89). What follows I read myself from the
 
   `VACOPTA:expansion:get` stayed found, with no event between. At the end, 20:58:46: request
   0, read-back 0. So a set through the IOC reaches the board over TCP and the board's
-  read-back follows within the next poll. **Not seen by me:** the relay itself; whether it
-  clicked and its lamp lit is the owner's to say.
+  read-back follows within the next poll. **The relay itself, the owner at the board, before
+  21:01:** to my question whether it clicked twice and its lamp lit in between: "Yes, it clicked
+  twice and the lamp lit". I did not see the relay.
 
 ### 2026-12-08: the vacuum Opta answers over Ethernet: ping and the read-only probe from the lab computer (P84)
 
