@@ -1378,6 +1378,12 @@ nothing of the simulator but a new module with its tests and a line of its READM
     e. What current does the NT 20's remote input draw through the run relay? The Opta's own
        relays need 12.5 mA at 24 V at least, the expansion's 21 mA (their data sheets); below
        that a contact may not switch reliably (P79).
+       **From the manual, 2026-12-08 (by me):** each control input takes at most 10 mA at
+       its high level of 13 to 33 V (GA 05.208/11, section 1.3). Through the run contact
+       flows the current of the STOP input alone (Fig. 6), from the unit's own +15 V: at most
+       150 mW. The Opta's data sheet asks for 300 mW at least, that is 20 mA at 15 V. So the
+       contact is under the maker's least load (P79). What your unit really draws is still
+       worth a meter.
     f. **Answered on 2026-12-08 (answer 80): "Ethernet in prod with USB to bring up."** Was:
        **Ethernet in production?** Your question to the lab session (2026-12-08, about 17:35,
        as it reports your words): "Should we communicate with the OPTA through Ethernet in
@@ -1407,6 +1413,36 @@ nothing of the simulator but a new module with its tests and a line of its READM
     h. **Answered on 2026-12-08 (answer 82): "Yes, that's fine."** Was: May the Optas' address
        scheme go into the public repository? The lab session has asked you. Until you say yes
        it stays out of every tracked file.
+
+31. **The cable between the NT 20 and the vacuum Opta (2026-12-08, your question: "Can you let
+    me know how to wire a 15-pin sub-D cable for reading out the Turbo controller?", "I have a
+    solder-on plug").** The NT 20 has no 15-pin connector by its manual: remote control and
+    status relays are on a strip of 20 terminals (Fig. 5), the only D connector is the 25-pin
+    one for RS-232. So the pins of your plug are ours to choose. My PROPOSAL, which you may
+    change; tell me what you soldered, the databases follow the wiring:
+
+    | Plug pin | NT 20 terminal | Signal | In the Opta's box |
+    |---|---|---|---|
+    | 1 | 10 | +15 V out of the NT 20 | relay 1 of the Opta, one terminal; bridged to pin 2 |
+    | 2 | 2 | REMOTE + | bridged to pin 1 |
+    | 9 | 4 | STOP + | relay 1 of the Opta, the other terminal |
+    | 4 | 11, 14 and 16, joined at the strip | common of the three status contacts | + of the Opta's 24 V supply |
+    | 5 | 12 | NORMAL (closed in normal operation) | Opta input I1 |
+    | 6 | 17 | ACCEL (closed while accelerating) | Opta input I2 |
+    | 7 | 13 | FAILURE, normally open (closes on a failure) | Opta input I3 |
+    | 8 | 15 | FAILURE, normally closed (spare) | not connected |
+    | 3, 10 to 15 | | free; 3, 10 and 11 keep the 15 V wires apart from the 24 V wires | |
+
+    Short links that stay at the NT 20's strip: 10 to 6 (START + on +15 V), 9 to 5 to 3 to 1
+    (every "-" on GND), 11 to 14 to 16. This is the manual's "passive control with contacts;
+    via ON/OFF switch" (Fig. 6) with one change of mine: REMOTE + goes through the plug, so
+    that with the plug out the NT 20's keys work again; in the figure it is linked to +15 V
+    at the strip, which disables the keys for good. Relay closed = run, open = stop (STOP is
+    low-active and dominant). No wire joins the NT 20's GND to the Opta's minus.
+    a. Is there a 15-pin connector on your unit or on an adapter that exists already? Then I
+       need its wiring instead.
+    b. NOT KNOWN: what a running pump does at the moment the plug is pulled (REMOTE and STOP
+       drop together). Not in the manual.
 
 ## Seen on hardware, lab session
 
@@ -3027,7 +3063,7 @@ A19 (the output gate is wanted, and it latches).
 | A57 | The expansion's terminals follow the library's numbering: its relay number k (0 to 7) is the terminal "relay k+1", its input k (0 to 15) the terminal "I(k+1)" | The library's source numbers them and names no terminal | The bench check, steps 5 and 6 of the README |
 | A58 | The D1608E in hand runs a firmware that behaves as the source in the library (version 0.1.5): the timeout counts milliseconds since the last message, every message sets the count back, at the timeout the relays go to the default state, and a reset by message does not switch them | Read in the source; which firmware is on the module is not known, and the timer's class was not read, so the unit is from the timer's frequency and a variable's name | The bench check, steps 8 and 9 (the relays click off about 2 s after the plug is pulled) |
 | A15 | nAIM answers `!C752` as in the Edwards manual | INFICON's description of the protocol | The gauge |
-| A16 | One Opta drives both NT 20, wired as "ON/OFF switch" (Fig. 6) | Manual | You, rear panels |
+| A16 | One Opta drives both NT 20, wired as "ON/OFF switch" (Fig. 6). Read by me on 2026-12-08 in GA 05.208/11 (10/2002), with the same terminal table in GA 05.208/8: terminals 1/2 REMOTE -/+, 3/4 STOP -/+, 5/6 START -/+, 7/8 HEATING -/+, 9 GND, 10 +15 V, 11/12 NORMAL, 13/14/15 FAILURE NO/C/NC, 16/17 ACCEL; in Fig. 6 the switch sits between 10 and 4, with 10, 6 and 2 linked and 9, 5, 3 and 1 linked. Since 2026-12-08 it is the vacuum Opta (answer 77), and the cable is proposed in question 31 | Manual | You: the cable as you solder it (question 31) |
 | A17 | NT 20 RS-232 record format is unknown. Simulator and parser use an invented format | Manual: "more details on request" | A capture from a unit |
 | A20 | Emulation subnet `172.30.0.0/24` | Free choice | You, if it collides with a network of yours |
 | A21 | Linux device names in `ports.real.cmd` are placeholders (`/dev/mist2/<name>`) | Only `/dev/mist2/co-u32` has a udev rule, not tested (`EPICS/ioc/host/`). The others do not exist yet | Work package WP4 |
@@ -3128,7 +3164,7 @@ loop, see "Done").
 | P76 | EXPLAINED the same evening (owner, to the lab session: "I unplugged and replugged a few things toward the end, one of them the inficon"): not a fault of the line; the readings came back valid by themselves each time the plug was back, which is how `vgc401.db` should behave on a pulled cable. Was: During the shut-down `PRESSURE:foreline:*` read "Bad reply or disconnected" and "No reply" three times between 17:19 and 17:26 (lab session's log), INVALID each time. Probably the controller or its cable being switched off; not known | Ask the owner what he switched at those times before it is taken for a fault of the line |
 | P77 | The IOC does not refuse a turbopump start while the cart's turbopump still brakes (T32). What the TIC does with it was not tried; the simulator lets the pump accelerate again from its present speed, an assumption | Your word (question 29 a); the EXT75DX's manual may say whether a restart during the run-down is allowed, it was not read for this |
 | P78 | The three requests of T32 have never met the real TIC through the IOC; the AIM's command and the slave setup's query were never sent to it at all (A54) | The ten steps of `LAB-SETUP.md`, "the first start (T32)", on your return, with the `camonitor` log sent back |
-| P79 | The relays' least load: 300 mW (12.5 mA at 24 V) on the Opta, 500 mW (21 mA at 24 V) on the D1608E (their data sheets, read 2026-12-08). The valves' coils take 125 mA; what the NT 20's remote input draws is not known, and neither is what its status relays can carry into an Opta input (4 mA at 24 V) | The NT 20's operating instructions (GA 05.208/8) for the remote input's current, before the run contact is wired; question 30 e |
+| P79 | The relays' least load: 300 mW (12.5 mA at 24 V) on the Opta, 500 mW (21 mA at 24 V) on the D1608E (their data sheets, read 2026-12-08). The valves' coils take 125 mA; what the NT 20's remote input draws is not known, and neither is what its status relays can carry into an Opta input (4 mA at 24 V) **2026-12-08, from the NT 20's manual (section 1.3): a control input takes at most 10 mA at 13 to 33 V, so the run contact carries at most 150 mW at the unit's +15 V, under the Opta relay's 300 mW (20 mA at 15 V). The status contacts carry the Opta inputs' current, about 2.7 mA at 24 V (input impedance 8.9 kOhm, data sheet); the manual gives no least load for them.** | The NT 20's operating instructions (GA 05.208/8) for the remote input's current, before the run contact is wired; question 30 e |
 | P80 | The vacuum Opta's firmware (T33) has never run on an Opta or an expansion: whether the Lite finds the expansion at all (A56), the lamps, the times (about 5.7 s for the start-up, about 3.7 s for a new address assignment, both from the library's delays), a pass of the loop, the relays during an upload | The bench check of its README, twelve steps with nothing wired to the relays; each is the owner's step |
 | P81 | An expansion that pulls the DETECT line low and never takes an address (for example with its supply off and the plug in, if its pin then pulls the line low) makes the library's address assignment loop without end; the watchdog restarts the Opta and the next start-up loops again. The box then does not answer, with every relay off | Step 11 of the bench check tries it. If it happens: a time limit around the assignment, in the sketch |
 | P82 | A stall of the Opta's loop of more than 1 s makes it give up `s1..s8` (decision above). The core's TCP client waits up to 1.5 s in a write by default (`MbedClient.cpp`, read by the engineer), and `Ethernet.begin()` waits up to 60 s for a link | For T35: a shorter socket time, the network's start before the watchdog or with a short time, and a bench test with the cable pulled |
