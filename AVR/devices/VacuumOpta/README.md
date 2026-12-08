@@ -515,8 +515,9 @@ The board's asyn port in the rack IOC is `VACOPTA` (task T34). Since 2026-12-08
 asked to test Ethernet right away and had no USB-A to USB-C cable for the rack server); the USB
 serial lines stay in the port file as comments, with a sentence on how to change over. The
 board's host name `opta-0` (you numbered this board OPTA-0 on 2026-12-08) stands in place of
-its address; the address is written in `docs/emulation/LAB-SETUP.md`, not here. **The IOC has
-not met the board on either line.** Task T36 measures, against the simulator, what the paragraph
+its address; the address is written in `docs/emulation/LAB-SETUP.md`, not here. **The rack IOC reads
+the board through these lines since 2026-12-08** (identity, firmware, channel order, expansion,
+read-backs; it has set nothing yet). Task T36 measures, against the simulator, what the paragraph
 below says from asyn's source:
 
     drvAsynIPPortConfigure("VACOPTA","opta-0:5025")
