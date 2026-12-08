@@ -1190,12 +1190,65 @@ of task T36):
   asyn's 20 s between its attempts to connect; a pulled cable and a power cut are not seen,
   and the times against the simulator come with T36.
 
+**The emulation as production for the vacuum Opta's link, and the times of a reconnect**
+(subagent, task T36, one round, merged 2026-12-08; answers 80 and 87):
+
+- **What it brings.** `ports.sim.cmd` and the device case set `disconnectOnReadTimeout` on
+  `VACOPTA`, as the real port file does. The simulator has a new fault `down`: the device is
+  gone from the network, its client dropped and a connect refused until the fault ends. A new
+  test of the device case makes four outages, each with the option and without it, and checks
+  that the requests keep their values, that nothing is sent by itself when the link is back,
+  and that the read-backs show a board that restarted meanwhile. No PV is added, renamed or
+  removed. In the real port file only comments changed.
+- **Measured against the simulator** (the engineer's run and mine agree within 0.06 s):
+
+  | Outage | Valid readings after the board is back | Without readings in all | With and without the option |
+  |---|---|---|---|
+  | The board silent for 3 s | 0.4 s | 3.5 s | the same; with it a new connection at each read timeout |
+  | The connection closed by the board | 0.4 s | 0.5 s | the same |
+  | The board gone for 5 s (a connect refused) and restarted | 15.9 s | 21.0 s | the same |
+  | The board gone for 30 s and restarted | 11.0 s | 41.0 s | the same |
+
+  The 21 s and 41 s are asyn's 20 s between its attempts to connect after one that failed.
+  **Seen on the board the same evening** (the lab session's sections): 21.0 s without readings
+  after a reset at 21:02 and once more at 22:18 without a known cause (P91), and the IOC found
+  the board again without a restart after two power-offs of 20 and 24 minutes.
+- **What the option changes, seen in the tests.** A write that meets the port while it gives up
+  a connection (a question before it ran into its timeout) is refused: the request gets INVALID
+  with COMM, and the command is not sent, neither then nor later. Without the option it would
+  go out after the timeout. One system test (`test_11`) now waits for the timeout before it
+  writes. Question 30 l.
+- **Verified by me**, on the branch's last commit: the simulators' tests (205, two of them
+  new); six device cases (the vacuum Opta's with 21 tests, 8 of them new; `libcom1_devices`
+  82, `tic_control` 23, `tic` 13, `vgc401` 23, `turbo` 10); the plan check without a warning;
+  the system suite (293 passed, 2 deselected); the GUI check (exit code 0, 351 checks); the
+  rack IOC's start with the real port file. The table above is from my run. Two faults of my
+  own against the new test, one at a time: the request made to follow its read-back at every
+  reading (caught: "VALVE:s2:set lost its value"), and a simulated board that keeps its relays
+  through a restart (caught at the read-back). One claim of the engineer's report is wrong and
+  stands in no file: that `asynSetAutoConnectTimeout` would shorten the 20 s. Read by me in
+  asyn 4-46: that command sets how long the IOC waits for the first connection at its start;
+  the 20 s is a constant of asyn without a command (`asynManager.c:48`, `:3280`, `:3312`).
+  On the merged head, with the texts brought up to date: the plan check without a warning,
+  the simulators' tests (205), the vacuum Opta's device case (21), the rack IOC's start with
+  the real port file, the system suite (293 passed, 2 deselected), the GUI check (exit code
+  0, 351 checks), and `test_11`, the one system test T36 changed, three more times alone (12
+  passed each time): with the engineer's run and my two suite runs it has passed six times.
+- **After the merge I brought the texts up to the evening's bench results** (the real port
+  file's comment, the plan's flag and notes, `LAB-SETUP.md`): the foreline valve's relay and
+  its two switches are wired and seen working, the rest is not wired yet.
+- **Not verified:** against the simulator, a board that vanishes without closing anything (a
+  container network cannot make it); on hardware that case was seen twice as a power-off, the
+  time from power-on to valid readings not known. How the option behaves with the real board
+  when one answer is late.
+
 ## Running
 
-State of 2026-12-08, evening. **T36 is running** (the rack IOC's port for the vacuum Opta on
-Ethernet: the option in the emulation, the measured times of a reconnect, the texts): the
-engineer of T34 resumed, branch `emu/t36-vacuum-opta-ioc-ethernet`, brief
-`briefs/T36-vacuum-opta-ioc-ethernet.md`. Pushed that evening: T34 merged and the rack IOC's
+State of 2026-12-08, late evening. **Nothing is running.** T36 is merged (the Done block of
+that name). In the lab the rack server and the vacuum Opta are off, or off the network, since
+about 22:25:45 (the lab session: its monitor lost every channel of the rack IOC then, and at
+23:07 neither answers a ping), so the rack IOC is not running: the next day starts with the
+rack server switched on and an IOC start, your step and your word. Pushed that evening: T34 merged and the rack IOC's
 port file on Ethernet (`origin/emulated-iocs` at `2ee61ba`). At the bench: the network build
 is on the board and answers a ping and the probe from the lab computer (lab session, 20:47);
 then the hosts line on the rack server, the pull, and the rack IOC's start: it reads the
@@ -1606,6 +1659,16 @@ nothing of the simulator but a new module with its tests and a line of its READM
        after the request (on the last air in the line). Shall I shorten it, and to what? My
        proposal: 2 s. The position itself (`moving`, and the valve drawn so in the GUI) is
        shown at the next reading in any case; the question is only when the alarm comes.
+    l. **New, 2026-12-08 (T36): a command refused while the IOC gives up the board's
+       connection.** With the option that makes the IOC find the Opta again
+       (`disconnectOnReadTimeout`), a command written in the moment a question to the board
+       ran into its timeout is refused: the request shows an alarm, the command is not sent
+       and not repeated by itself; you send it again. Without the option it would go out up
+       to a second late. I kept the option. Is that right for you?
+    m. **New, 2026-12-08 (T36): about 21 s without readings after a restart of the Opta**
+       (seen on the board at 21:02 and 22:18; against the simulator the same). It is asyn's
+       fixed 20 s between attempts to connect. Is that acceptable? If not, I add records
+       that make the IOC try every few seconds: a small task of its own.
 
 31. **The cable between the NT 20 and the vacuum Opta (2026-12-08, your question: "Can you let
     me know how to wire a 15-pin sub-D cable for reading out the Turbo controller?", "I have a
@@ -3556,6 +3619,7 @@ exit code: 1
 - 2026-11-25: T31 one round with one restart: the first run stalled after about 40 minutes without a commit and was resumed; about 105 minutes in all. Model reported: `claude-opus-5-5`.
 - 2026-11-25: T32 two rounds: the first 136 minutes; the second 70 minutes after my review (the hold after an acknowledged command, a wording in the lab steps, a label in the GUI). Model reported both times: `claude-opus-5-5`.
 - 2026-12-08: T33 (the vacuum Opta's firmware) and T34 (its IOC side) started side by side, each in its own worktree. T33 one round, 24 minutes.
+- 2026-12-08: T36 (the vacuum Opta's link in the emulation, the times of a reconnect) by the engineer of T34, resumed with its context; one round, about 80 minutes, most of it waiting for full runs; three notes from me while it ran, with the bench's facts for its texts. Model reported: `claude-opus-5-5`.
 - 2026-12-08: T34 (the IOC's side of the vacuum Opta) by a second engineer, one round, about two and a half hours, most of it waiting for full runs (the system suite takes 13 minutes, the GUI check about as long). Its first hand-back came without a report while its last run was still going; one message from me brought the last commits and the report. Its first full runs failed on three of its own new tests; it fixed them and said so.
 - 2026-12-08: T35 (the TCP server beside USB) by the engineer of T33, two rounds: 24 minutes, then 6 minutes after my review (one test for a fault of mine that had passed).
 - 2026-11-24: the engineer of T23 stopped once without a report (the harness: "no progress for
@@ -3690,6 +3754,8 @@ exit code: 1
 | The board's identity stays `VALVE:id`, `VALVE:firmware`, `VALVE:channels`; its own new records are `VACOPTA:*` (T34) | No existing PV is renamed. The price: the identity of a board that also runs the turbopump stands under the valves' prefix |
 | The position switches' roles in the plan are `closed_end` and `open_end` (T34) | The role `open` already means the interlock in the GUI. The PV names are `VALVE:s1:closed:get` and `VALVE:s1:open:get` all the same |
 | The rack IOC's port file opens the vacuum Opta over Ethernet (`opta-0:5025`); the USB serial lines stay as comments, with a sentence on how to change over. Put in by me on 2026-12-08, ahead of task T36 | You asked to test Ethernet right away and had no USB-A to USB-C cable for the rack server (answer 87); Ethernet is the link for production anyway (answer 80). Two configuration lines that the hardware proves or refutes, the same two the firmware's README gave. T34 came with the USB lines, it was written before answer 80. T36 keeps the rest: the option in the emulation, the measured times of a reconnect, the texts |
+| `disconnectOnReadTimeout` stays on for the vacuum Opta, in production and in the emulation (T36) | Measured against the simulator it costs no time in any outage that could be made, and on the board the IOC found the Opta again by itself after a reset and after two power-offs with it on. What it is for (a board that vanishes without closing its connection) cannot be made against the simulator. Its price: a write in the moment the port gives up a connection is refused with an alarm and not sent late. For a valve I take the refused command with an alarm for the safer side of the two; question 30 l |
+| asyn's 20 s between its attempts to connect stay as they are (T36) | asyn 4-46 has no command for it (a constant). A shorter time would need records of our own that ask the port to connect; about 21 s without readings after a restart of the Opta, with every relay released by the restart anyway, did not seem worth a mechanism without your word; question 30 m |
 | `disconnectOnReadTimeout` is on for the board from the first day on Ethernet | Without it a connection the Opta has forgotten (a restart, a long cable pull) is kept until a write fails. Checked before I put it in: asyn 4-46 closes the connection only on a read with a timeout above 0 (`drvAsynIPPort.c:853`), so StreamDevice's read with timeout 0 before each write does not close it; and the device case passed with the option (one connection through 46 s of polling, a new one 10 ms after a missed answer). The price: one late answer costs a reconnect (10 ms against the simulator, NOT KNOWN on the board) |
 | The system test that compares each simulator's line settings with the real port file reads that file without its comment lines | The port file now carries a second variant of one port as comment lines. The test took a commented `baud` line for a setting of the active Ethernet port and would have failed. A comment is not a setting |
 | The bench check's steps with the plug between the Opta and the expansion pulled under power, and the expansion's supply taken off (README, steps 9 to 11), are held back | I found no statement by the maker that the plug may be pulled under power. The expansion's own timeout shows at the restart of step 8 as well. Yours to decide (P87) |
