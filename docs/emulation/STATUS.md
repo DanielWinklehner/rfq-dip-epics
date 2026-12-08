@@ -1730,6 +1730,29 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-08: the rack IOC reads the vacuum Opta over Ethernet: read from the lab computer (P86)
+
+The owner pulled and started the rack IOC on the rack server; his paste of the first `caget`
+went to the development session (answer 89). What follows I read myself from the lab computer
+(`caget` in the GUI's container, reading only), at 20:57:14. Nothing is wired to the board.
+
+- **Seen on hardware, 20:57:14, all without alarm:** `IOC-RACK:heartbeat` 172; `VALVE:id`
+  VacuumOpta; `VALVE:firmware` Dec  8 2026 tcp; `VACOPTA:channels:check` as expected;
+  `VACOPTA:expansion:get` found; `VALVE:s1:get` 0; `TURBO1:start:set` and `TURBO1:start:get`
+  stop. The readings' time stamps are of the same second, so the IOC polls the board; the two
+  requests carry 20:54:24.09 and 20:54:23.59, the start.
+- **`VALVE:s1:set`** prints empty with `caget -a` and **0 with `caget -n`**; `TURBO1:start:set`
+  is 0 with `-n` too. So the request is 0, as the development session read the empty value.
+- **The foreline valve's position with no switch wired:** `VALVE:s1:closed:get` no,
+  `VALVE:s1:open:get` no, `VALVE:s1:position:get` moving, `VALVE:s1:agree:get` disagrees with
+  STATE MAJOR. As the development session expected for an unwired board; the GUI will show
+  this on the foreline valve until the switches are wired.
+- **Turbopump 1 with nothing wired:** `TURBO1:atspeed:get` no, `TURBO1:accel:get` no,
+  `TURBO1:failure:get` ok, `TURBO1:state:get` stopped, without alarm.
+- **Not seen by me:** the IOC's log on the rack server (its lines about VACOPTA at the start);
+  a relay switched through the IOC; a restart of the board with the IOC connected. The last
+  two wait for the owner's word.
+
 ### 2026-12-08: the vacuum Opta answers over Ethernet: ping and the read-only probe from the lab computer (P84)
 
 The first time the firmware's TCP side is seen on a board. The owner did not tell me that the
