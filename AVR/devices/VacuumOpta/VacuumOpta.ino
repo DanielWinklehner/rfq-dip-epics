@@ -14,12 +14,34 @@
 // core 4.6.0. The library's calls: its sources of version 0.2.9 (src/OptaController.*,
 // src/DigitalExpansion.*, src/OptaMsgCommon.h).
 //
+// Two builds from this one file (task T35, E2):
+//  - without network_local.h beside this file: USB serial only, the firmware of task T33;
+//  - with network_local.h (made from network_local.h.example; git ignores it): USB serial and a
+//    TCP server on the Opta's Ethernet port, both at the same time. Which transport and which
+//    client a line came from, the client places and dropped replies are decided in
+//    net_lines.hpp, tested on a PC. The identity's FW field ends in " tcp" in this build.
+//
 // Status: compiled only. It has NOT been run on an Opta.
 
 #include <mbed.h>          // mbed::Watchdog (cores/arduino/mbed/drivers/include/drivers/Watchdog.h)
 #include <OptaBlue.h>
 #include <libcom1.hpp>
 #include "vacuum_device.hpp"
+
+#if __has_include("network_local.h")
+#include "network_local.h"
+#define VACUUM_OPTA_TCP 1
+#else
+#define VACUUM_OPTA_TCP 0
+#endif
+
+#if VACUUM_OPTA_TCP
+#include <Ethernet.h>
+#include "net_lines.hpp"
+#ifndef VACUUM_OPTA_PORT
+#define VACUUM_OPTA_PORT 5025
+#endif
+#endif
 
 // ---- Constants ----------------------------------------------------------------------------------
 
@@ -36,7 +58,12 @@ const uint8_t RELAY_LAMPS[vacuum_opta::OPTA_RELAYS] = { LED_RELAY1, LED_RELAY2, 
 const uint8_t LAMP_EXPANSION_IN_USE = LEDG;   // green lamp of the RESET button: e1 = 1
 const uint8_t LAMP_NO_EXPANSION = LEDR;       // red lamp of the RESET button: e1 = 0
 
-// ---- Transport: USB serial (D8). Ethernet later changes these two functions only. ---------------
+// ---- Transport ----------------------------------------------------------------------------------
+
+#if !VACUUM_OPTA_TCP
+
+// USB serial only (D8 of T33)
+const char* const FIRMWARE = __DATE__;
 
 mist1::com1::LineBuffer<vacuum_opta::IN_BUFFER> rx;
 
@@ -53,6 +80,112 @@ void transport_write(char* line)
 {
   Serial.println(line);
 }
+
+#else // VACUUM_OPTA_TCP
+
+// USB serial and TCP (T35). The FW field of the identity tells this build from the other one;
+// the identity's format and the channel list stay as they are.
+const char* const FIRMWARE = __DATE__ " tcp";
+
+// Sockets: the listening one, the clients, and a new connection while it replaces a client.
+// The core's network stack has MBED_CONF_LWIP_SOCKET_MAX of them (variants/OPTA/mbed_config.h).
+static_assert(1 + vacuum_opta::TCP_CLIENTS + 1 <= MBED_CONF_LWIP_SOCKET_MAX,
+              "more TCP clients than the network stack has sockets");
+
+EthernetServer server(VACUUM_OPTA_PORT);
+EthernetClient clients[vacuum_opta::TCP_CLIENTS];
+EthernetClient held;          // a new connection between net_accept() and net_place()
+bool server_started = false;
+
+// The byte level for net_lines.hpp. Every call returns without waiting for the network (E3):
+// see README.md, "Ethernet", for each call and the line of the core's source it relies on.
+class OptaWire : public vacuum_opta::Wire {
+public:
+  int usb_read() override
+  {
+    return Serial.available() > 0 ? Serial.read() : -1;
+  }
+
+  void usb_write(const char* line) override
+  {
+    Serial.println(line);     // as T33's firmware
+  }
+
+  bool net_accept() override
+  {
+    if (!server_started) {
+      // The listening socket is opened once the link is up with the address, so that a cable
+      // plugged in after the start works without a restart.
+      if (Ethernet.linkStatus() != LinkON)
+        return false;
+      server.begin();
+      server_started = true;
+    }
+    held = server.accept();   // the listening socket is non-blocking (MbedServer.cpp:23)
+    if (!held)
+      return false;
+    held.setSocketTimeout(0); // write() then sets timeout 0 = non-blocking (MbedClient.cpp:204)
+    return true;
+  }
+
+  // `held` keeps sharing the connection until the next accept() replaces it; the client object
+  // is a shared pointer to the connection (AClient.h:62), stop() ends it for both.
+  void net_place(uint8_t place) override
+  {
+    clients[place] = held;
+  }
+
+  bool net_open(uint8_t place) override
+  {
+    return clients[place].connected();
+  }
+
+  int net_read(uint8_t place) override
+  {
+    return clients[place].read();
+  }
+
+  size_t net_write(uint8_t place, const char* data, size_t n) override
+  {
+    return clients[place].write(reinterpret_cast<const uint8_t*>(data), n);
+  }
+
+  void net_close(uint8_t place) override
+  {
+    clients[place].stop();    // afterwards read() gives -1 and connected() false
+  }
+};
+
+OptaWire wire;
+vacuum_opta::Lines<vacuum_opta::IN_BUFFER, vacuum_opta::OUT_BUFFER> lines;
+
+char* transport_read()          // one complete line of any source, or ""; never waits
+{
+  return lines.read();
+}
+
+void transport_write(char* line)  // to the source of the line (net_lines.hpp)
+{
+  lines.write(line);
+}
+
+// Fixed address, no DHCP; the MAC address stays the board's own (nullptr: Ethernet.cpp:12).
+// Timeout 0: begin() does not wait for the link (the loop in Ethernet.cpp:20 is not entered),
+// the interface connects in the background (non-blocking, Ethernet.cpp:17-18).
+void network_begin()
+{
+  const IPAddress address(VACUUM_OPTA_ADDRESS);
+  const IPAddress mask(VACUUM_OPTA_MASK);
+#ifdef VACUUM_OPTA_GATEWAY
+  const IPAddress gateway(VACUUM_OPTA_GATEWAY);
+#else
+  const IPAddress gateway(0, 0, 0, 0);
+#endif
+  Ethernet.begin(nullptr, address, gateway, gateway, mask, 0, 0);
+  lines.begin(wire, millis());
+}
+
+#endif // VACUUM_OPTA_TCP
 
 // ---- The hardware as vacuum_device.hpp sees it --------------------------------------------------
 
@@ -197,8 +330,13 @@ void setup()
   OptaController.begin();
 
   // D1: every relay off, on the Opta and on the expansion, before the first command is read.
-  vacuum_opta::begin(board, &transport_read, &transport_write, __DATE__,
+  vacuum_opta::begin(board, &transport_read, &transport_write, FIRMWARE,
                      vacuum_opta::IOC_TIMEOUT_MS, millis());
+
+#if VACUUM_OPTA_TCP
+  // T35: the network starts with every relay off, and before the watchdog
+  network_begin();
+#endif
 
   // D4, after the expansion's start-up, which the watchdog must not cut short
   if (WATCHDOG_MS != 0) {
@@ -210,6 +348,9 @@ void setup()
 
 void loop()
 {
+#if VACUUM_OPTA_TCP
+  lines.service(millis());       // clients gone, at most one close, at most one new connection
+#endif
   vacuum_opta::step(millis());   // inputs, expansion, at most one command; never waits for input
   if (WATCHDOG_MS != 0)
     mbed::Watchdog::get_instance().kick();
