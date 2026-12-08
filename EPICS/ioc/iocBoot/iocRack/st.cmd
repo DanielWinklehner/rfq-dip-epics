@@ -99,7 +99,8 @@ dbLoadRecords("$(MIST2_DB)/first_contact.db", "P=VALVE,N=s5,REQ=VALVE:s5:set,RB=
 dbLoadRecords("$(MIST2_DB)/first_contact.db", "P=VALVE,N=s6,REQ=VALVE:s6:set,RB=VALVE:s6:get")
 dbLoadRecords("$(MIST2_DB)/first_contact.db", "P=VALVE,N=s7,REQ=VALVE:s7:set,RB=VALVE:s7:get")
 dbLoadRecords("$(MIST2_DB)/first_contact.db", "P=VALVE,N=s8,REQ=VALVE:s8:set,RB=VALVE:s8:get")
-# The foreline valve's two position switches: x1 closed end, x2 open end (the board's values 20
+# The foreline valve's two position switches (the owner's "roughing valve": "Yes, roughing valve =
+# foreline valve on channel 1", 2026-12-08): x1 closed end, x2 open end (the board's values 20
 # and 21), each high when the valve is at its end (ASSUMED, A55: the contact that closes when
 # pressed; CLOSED_ACTIVE=0 or OPEN_ACTIVE=0 turns one round). TRAVEL: seconds the position may
 # differ from a changed request (ASSUMED, default 5). Display and alarm only.
