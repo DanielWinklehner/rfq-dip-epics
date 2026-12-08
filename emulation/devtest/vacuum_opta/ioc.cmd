@@ -2,6 +2,9 @@
 # emulation's simulators (sim_from_rack.py) and with the rack IOC's own lines. Every
 # dbLoadRecords line below is a copy of iocBoot/iocRack/st.cmd (the test compares them).
 drvAsynIPPortConfigure("VACOPTA", "$(SIM_HOST):5036")
+# As in ports.real.cmd and ports.sim.cmd (T36): a read that runs into its timeout closes the
+# connection. test_vacuum_opta_reconnect.py runs once without it (a last line switches it off).
+asynSetOption("VACOPTA",0,"disconnectOnReadTimeout","Y")
 drvAsynIPPortConfigure("NT20_1", "$(SIM_HOST):5032")
 drvAsynIPPortConfigure("NT20_2", "$(SIM_HOST):5033")
 

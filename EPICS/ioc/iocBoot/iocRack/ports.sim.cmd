@@ -24,6 +24,9 @@ drvAsynIPPortConfigure("AVR11","sim-rack:5011")
 # contacts (Arduino Opta Lite with the relay expansion D1608E, libcom1). In place of the valve box
 # (AVR12) and the turbopump Opta (TURBO) since T34.
 drvAsynIPPortConfigure("VACOPTA","sim-rack:5036")
+# As on the real line (ports.real.cmd, Ethernet): a read that runs into its timeout closes the
+# connection and asyn connects again (T36: the times are measured in the device case vacuum_opta).
+asynSetOption("VACOPTA",0,"disconnectOnReadTimeout","Y")
 
 # MKS GV50A mass flow controller, RS-485
 drvAsynIPPortConfigure("MFC","sim-rack:5013")
