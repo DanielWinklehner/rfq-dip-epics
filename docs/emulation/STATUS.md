@@ -1791,6 +1791,16 @@ no second gauge has checked.
   22:06:41.83; open switch open, position open, agreement agrees at 22:06:42.09, 0.26 s
   later; `VALVE:s1:get` 1 at 22:06:42.60. At 22:06:45: request 1, read-back 1, closed no,
   open open, position open, agrees, no alarm. **The valve is left open** on his word.
+- **Read on his words "switch signals?" and "read again", 22:07:39 and 22:08:16:** both times
+  I1 low (`x1` = 0), I2 high (`x2` = 1) on the board itself (probe) and closed no, open open,
+  position open, agrees in the IOC; no event in the `camonitor` since the opening.
+- **The owner: "now close".** `caput VALVE:s1:set 0`, the request's stamp 22:08:30.55. At
+  22:08:31.09, the IOC's next reading 0.55 s later: `VALVE:s1:get` 0, **closed switch closed**,
+  open switch no, position closed, agreement agrees. At 22:08:37 the same, without alarm;
+  on the board `s1` = 0, `x1` = 1, `x2` = 0. **So this time the closed-end switch reports the
+  closed end with the air on.** At 21:56 it did not. **Not known to me:** what the owner
+  changed at the valve or the switch in between; he has not said. One full cycle with both
+  ends reported is seen: open at 22:06:42, closed at 22:08:31.
 
 ### 2026-12-08: the foreline valve's position switches are wired: with the valve closed the IOC reads closed and agrees
 
