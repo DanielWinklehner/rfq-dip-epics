@@ -23,7 +23,7 @@
 meta:
   title: "MIST-2 Control System Rebuild at IBA"
   subtitle: "Device inventory, connections, process variables and work plan"
-  revision: "0.40"
+  revision: "0.41"
   date: "2026-12-08"
   author: "D. Winklehner"
   basis:
@@ -54,7 +54,8 @@ meta:
     - "Revision 0.33: the rack IOC reads the TIC station on the rack server (lab session, 2026-11-25, 15:06): identity, variant, the APG on socket 1 and both pumps' states valid. Its serial line is named tic_station (owner). No record changed."
     - "Revision 0.35 (T31): the homemade gauge box is out of the system (owner, 2026-11-25: 'Yes, drop it'): the rack IOC no longer loads pressure.db and libcom1_device.db on AVR6, and its PVs (PRESSURE:apg:*, PRESSURE:diag_box:*, PRESSURE:id and the box's others) end. The six-way cross's pressures are TIC:gauge1 (APG) and TIC:gauge2 (AIM, socket 2, owner); TIC socket 3 is empty and marked so (channel_flags, not installed). The GUI draws the TIC's gauges and the foreline gauge."
     - "Revision 0.37 (T32): the TIC cart's pumps are started and stopped from the IOC and the GUI, and the AIM on the TIC's socket 2 is switched on and off (owner, 2026-11-25: 'yes, I want to start and stop the pumps from the GUI', and the AIM 'definitely through the GUI too'). New database tic_control.db beside tic.db (which stays read only): three acknowledged requests (TIC:turbo:start:set, TIC:backing:start:set, TIC:gauge2:on:set), their read-backs from the TIC's own states, the turbopump's at-speed, three refusals in the IOC (turbopump start without the backing pump on, backing pump stop under a running turbopump, AIM on unless the APG reads 1e-2 torr or lower), the take-over at the first contact, and the AIM's slave setup read only. The device tic shows its pumps as channels with the widget class turbo; their start and stop ask for confirmation, the turbopump's stop warns while the foreline valve is not known closed."
-    - "Revision 0.40: the vacuum Opta's firmware ran on the board for the first time (owner, 2026-12-08, answer 85): flashed over USB with the Arduino IDE, the identity and the first query-all as the PC build gives them, the Opta Lite finds the relay expansion (e1 = 1), RESET lamp and the expansion's power lamp green. The expansion is fed from the Opta's second pair of supply terminals (answer 84). The device's flag says what is still open. No record changed."
+    - "Revision 0.41: the rack IOC opens the vacuum Opta over Ethernet (the firmware's TCP server, port 5025, host name opta-0 in the port file; the USB serial lines stay there as comments). Owner, 2026-12-08: 'Ethernet in prod with USB to bring up.' (answer 80) and 'Can we test the Ethernet right away? I don't have a USB-A to USB-C cable, I think.' (answer 87). The network build has not run on a board, and the IOC has not met the board. No record changed."
+    - "Revision 0.40: the vacuum Opta's firmware ran on the board for the first time (owner, 2026-12-08, answer 85): flashed over USB with the Arduino IDE, the identity and the first query-all as the PC build gives them, the Opta Lite finds the relay expansion (e1 = 1), RESET lamp and the expansion's power lamp green; then the bench check of inputs, relays, restart and power cycle as expected (owner's word, answer 86). The expansion is fed from the Opta's second pair of supply terminals (answer 84). The device's flag says what is still open. No record changed."
     - "Revision 0.39 (T34): the vacuum Opta (owner, 2026-12-08: 'I would like to switch out the existing Arduino-based 8-relay board for the OPTA with the relay extension (AFX00005). That OPTA could also read the valve state.' and 'I think Turbo control can go on the valve OPTA'): one Arduino Opta Lite with the relay expansion D1608E on USB serial, asyn port VACOPTA, in place of the valve box (AVR12, retired as device valve_box) and of the turbopump Opta of decision D7 (TURBO, never built). New databases vacuum_opta.db (the board's 37 channels in one poll, VACOPTA:*: the expansion's state, the channel list checked) and valve_position.db (the foreline valve's two position switches, its position, whether it agrees with the request after a travel time). The PV names VALVE:* and TURBO1:*, TURBO2:* stay with their meaning; VALVE:id and the other identity records now read the vacuum Opta; TURBO:data, TURBO:id, TURBO:firmware and TURBO:channels end. Firmware AVR/devices/VacuumOpta (T33): compiled and tested on a PC, never run on a board."
     - "Revision 0.38: the flag of the TIC station says what is open after T32 and the first pump-down: its three requests have not met the real TIC through the IOC, and the AIM's command is from the manual only. No record changed."
     - "Revision 0.36: the roughing line as the owner described it on 2026-11-25 (six-way cross, big turbopump, foreline valve, INFICON, TIC cart), what the first pump-down showed of the gauges, and his start-up order for a later task on procedures. No record changed."
@@ -589,7 +590,7 @@ devices:
     location: rack
     host: ioc_rack
     link: "remote-control inputs and status relays wired to the vacuum Opta's relays and inputs, RS-232 monitor output in addition"
-    protocol: "libcom1 on USB serial (the vacuum Opta) for start, stop, status. StreamDevice, listen only, for the RS-232 data"
+    protocol: "libcom1 (the vacuum Opta, Ethernet) for start, stop, status. StreamDevice, listen only, for the RS-232 data"
     status: new
     notes:
       - "Phase 1 (owner, 2026-11-21): one turbopump only, on the bottom flange of the six-way cross. Turbopump 2 comes later. Its records and its simulator exist already, and the plan flags it as not installed."
@@ -609,7 +610,7 @@ devices:
     location: rack
     host: ioc_rack
     link: "run relay r1 and status contacts on inputs I1 to I3 of the vacuum Opta, RS-232 data output"
-    protocol: "libcom1 on USB serial (through the vacuum Opta), StreamDevice listen only (nt20_monitor.proto)"
+    protocol: "libcom1 (through the vacuum Opta, Ethernet), StreamDevice listen only (nt20_monitor.proto)"
     epics:
       - {db: turbo_pump.db, macros: {P: TURBO1, DEVICE: VACOPTA, PORT: VACOPTA, RELAY: r1, RUN: "8", NORMAL: "12", ACCEL: "13", FAILURE: "14"}}
       - {db: first_contact.db, macros: {P: TURBO1, N: start, REQ: "TURBO1:start:set", RB: "TURBO1:start:get"}}
@@ -629,7 +630,7 @@ devices:
     location: rack
     host: ioc_rack
     link: "run relay r2 and status contacts on inputs I4 to I6 of the vacuum Opta, RS-232 data output"
-    protocol: "libcom1 on USB serial (through the vacuum Opta), StreamDevice listen only (nt20_monitor.proto)"
+    protocol: "libcom1 (through the vacuum Opta, Ethernet), StreamDevice listen only (nt20_monitor.proto)"
     epics:
       - {db: turbo_pump.db, macros: {P: TURBO2, DEVICE: VACOPTA, PORT: VACOPTA, RELAY: r2, RUN: "9", NORMAL: "15", ACCEL: "16", FAILURE: "17"}}
       - {db: first_contact.db, macros: {P: TURBO2, N: start, REQ: "TURBO2:start:set", RB: "TURBO2:start:get"}}
@@ -666,7 +667,7 @@ devices:
     subsystem: vacuum
     location: rack
     host: ioc_rack
-    link: "USB serial"
+    link: "Ethernet (TCP port 5025, no password: the lab's private network only); USB serial to bring up"
     protocol: "libcom1 protocol 2, acknowledged sets, one query-all of 37 channels per poll"
     epics:
       - {db: vacuum_opta.db, macros: {PORT: VACOPTA, DEVICE: VACOPTA, FLNK1: "VALVE:data", FLNK2: "VALVE:s1:_closed"}}
@@ -682,7 +683,7 @@ devices:
       - {db: first_contact.db, macros: {P: VALVE, N: s8, REQ: "VALVE:s8:set", RB: "VALVE:s8:get"}}
       - {db: valve_position.db, macros: {DEVICE: VALVE, N: "1", BOARD: VACOPTA, CLOSED: "20", OPEN: "21", CLOSED_ACTIVE: "1", OPEN_ACTIVE: "1", TRAVEL: "5"}}
     status: new
-    flags: {assumed: "The firmware (AVR/devices/VacuumOpta, T33) runs on the board since 2026-12-08: identity and first query seen, the expansion found. Not yet checked on the board: its inputs, its relays, a restart. Nothing is wired to it yet; the terminals are the lab session's proposal and the switches' sense is assumed (A55)"}
+    flags: {assumed: "The firmware (AVR/devices/VacuumOpta, T33) runs on the board since 2026-12-08: identity and first query seen, the expansion found; inputs, relays, a restart and a power cycle checked on the bench by the owner (answers 85, 86), all with the USB build. The network build has not run on a board, and the rack IOC has not met the board. Nothing is wired to it yet; the terminals are the lab session's proposal and the switches' sense is assumed (A55)"}
     libcom1: true
     labels: {s1: "Foreline Valve", s2: "MFC Shutoff Valve", s3: "Vent Valve", s4: "Faraday Cup"}
     states: {s1: [closed, open], s2: [closed, open], s3: [closed, open], s4: [out, in]}
