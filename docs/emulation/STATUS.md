@@ -1527,13 +1527,16 @@ Nothing seen on hardware in this entry.
   30 f): Ethernet in production, USB for the first bring-up and for flashing.
 - **His decision, shortly before 17:41:** "Ethernet in prod with USB to bring up." This answers
   question 30 f.
-- **He gave an address scheme for the Optas in the same message. It is not written here:** it
-  is a new detail of the lab's network, and `CLAUDE.md` has me ask him before such a detail
-  goes into this public repository. I have asked. The development session has the scheme from
-  me by message, with the same reserve.
+- **The address scheme, his words in the same message:** "Address: 10.77.0.2X with OPTA-X
+  (OPTA-0 - OPTA-9) hopefully more than enough for now." So OPTA-0 has 10.77.0.20, up to
+  OPTA-9 with 10.77.0.29. It is a new detail of the lab's network, so I left it out at first
+  and asked him twice: "May the address scheme be written into the public repository: yes,
+  write it in, or keep it out?" **His answer, shortly before 17:48: "Yes, that's fine."** It came
+  right after his word on OPTA-0 and that question was the only one open with him, so I read
+  it as the yes to it; I told him so. This answers the development session's question 30 h.
 - **The new Opta's number, his words, shortly before 17:48:** "Let's start with OPTA-0 on this
-  one." So the Lite with the D1608E, the vacuum Opta, is OPTA-0; its address follows from his
-  scheme, which stays unwritten here. Beside it: OPTA-1, OPTA-2 (flow meters by his memory)
+  one." So the Lite with the D1608E, the vacuum Opta, is OPTA-0, with 10.77.0.20 by his
+  scheme. Beside it: OPTA-1, OPTA-2 (flow meters by his memory)
   and OPTA3 (Faraday cup).
 - **Not said by him:** when the change to Ethernet is to happen. The development session's
   point (30 f): every later change of firmware restarts the Opta and releases its relays, so
