@@ -219,7 +219,8 @@ section "Ethernet"). The bring-up is on USB and needs none of this.
   is OPTA-0: **10.77.0.20**.
 - **The sketch's address file,** on the laptop you flash from, in your clone: copy
   `AVR/devices/VacuumOpta/network_local.h.example` to `network_local.h` in the same folder and
-  set these two lines in the copy (the mask is ASSUMED, A60; no gateway line):
+  set these two lines in the copy (the mask as seen on the lab computer on 2026-12-08; no
+  gateway line):
 
       #define VACUUM_OPTA_ADDRESS 10, 77, 0, 20
       #define VACUUM_OPTA_MASK 255, 255, 255, 0
