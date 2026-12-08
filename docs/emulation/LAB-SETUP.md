@@ -212,8 +212,12 @@ real name before the device is used.
 
 ### The vacuum Opta on Ethernet: its name and its address (T35)
 
-Only for the network build of the vacuum Opta's firmware (`AVR/devices/VacuumOpta/README.md`,
-section "Ethernet"). The bring-up is on USB and needs none of this.
+For the network build of the vacuum Opta's firmware (`AVR/devices/VacuumOpta/README.md`,
+section "Ethernet"). **Since 2026-12-08 the rack IOC's port file opens the board over Ethernet**
+(`opta-0:5025`; the USB serial lines stay there as comments), so the rack server needs the
+hosts line below before the IOC can reach the board. The network build is on the board since
+2026-12-08 (its identity seen over USB, `FW=Dec  8 2026 tcp`); nothing has been seen over the
+network yet, and the IOC has not met the board.
 
 - **The address.** By your scheme (answers 80 to 82) OPTA-X has 10.77.0.2X. The vacuum Opta
   is OPTA-0: **10.77.0.20**.
@@ -227,12 +231,34 @@ section "Ethernet"). The bring-up is on USB and needs none of this.
 
   git ignores the file, so it never reaches the repository. Without the file the sketch
   builds as the USB-only firmware.
-- **The name on the rack server.** The IOC's port file will name the host `opta-0`. One line
-  in the rack server's hosts file gives it the address (yours to run, once):
+- **The name on the rack server.** The IOC's port file names the host `opta-0`
+  (`EPICS/ioc/iocBoot/iocRack/ports.real.cmd`, the block of the vacuum Opta). One line in the
+  rack server's hosts file gives it the address (yours to run, once):
 
   ```bash
   echo "10.77.0.20 opta-0" | sudo tee -a /etc/hosts
   ```
+
+  Then, reading only, on the rack server: the name must give the address, and the board must
+  answer.
+
+  ```bash
+  getent hosts opta-0
+  ```
+
+  ```bash
+  ping -c 3 opta-0
+  ```
+
+- **The first look over the network** (reading only, from the lab computer or the rack server,
+  after the flash and with the Opta's Ethernet cable in): the probe asks for the identity and
+  all 37 values and sets nothing.
+
+  ```bash
+  python3 AVR/devices/VacuumOpta/vacuum_opta_probe.py 10.77.0.20:5025
+  ```
+
+  Expected: exit 0, `build: USB and TCP`, 37 values with `e1` = 1, each answer well under 1 s.
 
 - **Flashing the network build restarts the Opta and releases every relay.** Then the bench
   test of the README, 13 steps, with nothing wired to the relays.
@@ -272,7 +298,7 @@ caget -a IOC-RACK:heartbeat interlock_open AU-20P7-3:status:read AU-20P7-3:volta
 |---|---|---|---|
 | AU 3, 4 on CO-U32 (`mat_co`); AU 1, 2 on USB-OPT (`mat_opt`) | 9600 8N1 | `AU-20P15-1:` (the source supply, the lab's name) and `AU-20P7-<n>:` (2, 3, 4) `status:read`, `:voltage:read`, `:current:limit` | A41 reply format; A24 behaviour in local control; the lab's `st.cmd` puts units 2, 3, 4 on one line and 1, 5 on the other (question 18) |
 | Interlock box, an Opta now (`AVR11`) | USB serial | `INTLK:id` (InterlockOpta), `interlock_open` | "The interlock box is an Opta", below |
-| The vacuum Opta (`VACOPTA`): valves, the foreline valve's switches, turbopump 1's relay and contacts; in place of the valve box (`AVR12`) since T34 | USB serial | `VALVE:id` (VacuumOpta), `VACOPTA:expansion:get`, `VALVE:s1:get` | firmware never run on a board: "The vacuum Opta", below |
+| The vacuum Opta (`VACOPTA`): valves, the foreline valve's switches, turbopump 1's relay and contacts; in place of the valve box (`AVR12`) since T34 | Ethernet (`opta-0:5025`) since 2026-12-08; the USB serial lines are comments in the port file | `VALVE:id` (VacuumOpta), `VACOPTA:expansion:get`, `VALVE:s1:get` | the USB build on the board since 2026-12-08, its bench check passed by the owner's word; the network build on the board the same day (its identity seen over USB, nothing over the network yet); the IOC has not met the board: "The vacuum Opta", below |
 | Flow meter Opta (`AVR23`, the lab's COM23) | 115200 8N1 | `FLOW:f1:getflow` to `FLOW:f5:getflow` (l/min) | which circuit each is (question 18 c); no identity records (protocol 1) |
 | nAIM (`AIM`) | 9600 8N1 | deferred (owner, 2026-11-25): not connected, its PVs INVALID | protocol from INFICON's description (A15, A40) |
 | Foreline gauge, INFICON VGC401 (`VGC`) | 9600 8N1, the controller's default | `PRESSURE:foreline:getpressure`, `:getstate`, `:getgauge`, `:getunit` | never run on the controller (A51): "The foreline gauge and the TIC", below |
@@ -540,14 +566,29 @@ docker exec mist2ras-pvserver-1 /epics/base/bin/linux-x86_64/camonitor TIC:backi
 
 Since T34 the rack IOC talks to one board for the valves and the big turbopump: the Opta Lite
 with the relay expansion D1608E (`EPICS/Db/vacuum_opta.db`), asyn port `VACOPTA`, in place of
-the valve box (`AVR12`). Its firmware is `AVR/devices/VacuumOpta` (T33): **compiled and tested on
-a PC, never run on a board.** Flash it and check it on the bench first, with nothing wired to its
-relays, as its own `AVR/devices/VacuumOpta/README.md` says (flashing with the Arduino IDE, the
-bench check). Only then these steps, each on its own, reading first. **Every relay is switched
+the valve box (`AVR12`). Its firmware is `AVR/devices/VacuumOpta` (T33): **flashed for the first
+time on 2026-12-08 (the USB build; identity and first query as expected, the expansion found),
+and its bench check passed the same day by the owner's word (inputs, relays, restart, power
+cycle; `STATUS.md`, answers 85 and 86).** The IOC has not met the board. These steps, each on
+its own, reading first. **After a pull of T34 the rack IOC no longer opens
+the valve box** (`/dev/mist2/valves`): until the vacuum Opta hangs on the rack server, every
+`VALVE:*` and `TURBO1:*` PV is INVALID there. The last commit with the valve box in the IOC is
+`e17e7cc`. **Since 2026-12-08 the port file opens the board over Ethernet** (`opta-0:5025`): the
+board needs the network build (`FW=... tcp`) and the rack server the hosts line of section 3.
+The firmware serves USB and TCP at once, so the Arduino IDE's Serial Monitor may stay open on
+the laptop (by the firmware's tests on a PC, not seen on the board). If the port file is changed
+back to USB: only one program can hold the board's USB port, close the Serial Monitor before
+the IOC starts. **Every relay is switched
 only on the owner's word, each time** (`CLAUDE.md`): a `caput` to `VALVE:s<n>:set` or
 `TURBO<n>:start:set` moves a valve or starts a pump once things are wired.
 
-1. **The device name** (reading only). With the board on a USB socket of the rack server:
+1. **The way to the board** (reading only). **On Ethernet, as the port file stands:** the checks
+   at the end of section 3, on the rack server: `getent hosts opta-0`, `ping -c 3 opta-0`, and
+   the probe with `opta-0:5025`. All three must be right before the IOC starts. Without the hosts
+   line the IOC still starts, its log says `VACOPTA -1 autoConnect could not connect: Unknown
+   host "opta-0"` (seen here), and every `VALVE:*` and `TURBO1:*` PV stays INVALID.
+   **On USB, if the port file is changed back** (its comment says which lines), with the board
+   on a USB socket of the rack server:
 
    ```bash
    ls -l /dev/serial/by-id/
@@ -609,6 +650,9 @@ only on the owner's word, each time** (`CLAUDE.md`): a `caput` to `VALVE:s<n>:se
    that matters on: every relay is released (the firmware's rule), the read-backs show 0, the
    requests keep what was asked, `VALVE:s1:agree:get` reads `disagrees` (MAJOR) for an open
    foreline valve, and the IOC sends nothing by itself. Set each request again by hand.
+   Over Ethernet the IOC has to connect again: the PVs are INVALID meanwhile, by asyn's source
+   for up to about 26 s (NOT MEASURED). **Send back** how long it took until
+   `VACOPTA:expansion:get` was valid again (`camonitor` time stamps).
 7. **Send back** the `camonitor` log and anything the board's lamps showed that the GUI did not.
 
 ## 5. First high voltage

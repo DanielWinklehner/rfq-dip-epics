@@ -11,8 +11,16 @@ with eight relays), reads the valves' position switches, and starts, stops and r
 turbopump's controller (NT 20). The IOC talks to it with libcom1 protocol 2 over the Opta's USB
 port, as to the other Optas, or over Ethernet (TCP) with the same lines: section "Ethernet".
 
-**Status: compiled for the Opta (with and without Ethernet), tested on a PC. It has never run on
-an Opta or an expansion.**
+**Status: compiled for the Opta (with and without Ethernet), tested on a PC. The USB build
+runs on the board since 2026-12-08 (you flashed it): RESET lamp and the expansion's power lamp
+green, the identity and the first `A` as steps 2 and 3 of the bench check say, `e1` = 1, so the
+Opta Lite finds the expansion. The same day, by your word, the bench check below came as
+expected for seven input terminals (the Opta's I1 and I8, the expansion's I1, I2, I8, I9,
+I16), all twelve relays, a restart by the RESET button and a power cycle. Later that day you
+flashed the build with Ethernet: its identity over USB ends in ` tcp`. Not yet checked on the
+board: the other input terminals, the plug pulled under power (steps 9 to 11, held back: no
+statement of the maker that it may be pulled under power), and anything over the network.**
+What follows was written before that first run:
 No board and no Windows computer were available. The first run is on your bench (section
 "First check on the bench"); what it must show is written there step by step.
 
@@ -352,7 +360,9 @@ Wrong answers to look out for: `ERR7` to `Ss11` means the expansion is not in us
 ## Ethernet
 
 Your word (2026-12-08): "Ethernet in prod with USB to bring up." The same sketch has a TCP
-server beside USB. **It has not run on an Opta**; what it must show is the bench test below.
+server beside USB. **It is on the board since 2026-12-08** (step 1 of the bench test below: the
+identity over USB ends in ` tcp`). **Nothing has been seen over the network yet**; what it must
+show is the rest of the bench test.
 
 ### Two builds from one sketch
 
@@ -386,6 +396,15 @@ Flashing: as in "Flashing with the Arduino IDE on Windows"; the IDE compiles `ne
 along with the sketch because it is in the sketch's folder. The compile then says about
 241 kB ("Sketch uses 241464 bytes" here). Step 5 there must then show `FW=<date> tcp`. To go
 back to USB only: delete (or rename) `network_local.h` and flash again.
+
+The sketch includes `Ethernet.h`, and it must be the core's own library (in the core's folder,
+`...\packages\arduino\hardware\mbed_opta\4.6.0\libraries\Ethernet`; its properties name
+`mbed_opta`). A laptop's IDE can also have the general Arduino library called "Ethernet" (for
+other boards). If the compile prints "Multiple libraries were found for "Ethernet.h"", its
+"Used:" line must name the core's folder. By the IDE's rule as I know it, a library that names
+the board's architecture is taken before a general one; NOT TRIED on Windows (the container
+here has only the core's). A size far from 241 kB, or a compile error in a file that is not of
+this repository, points to the wrong library: send the output.
 
 ### What the TCP side does
 
@@ -484,14 +503,19 @@ Step 12 is also what the IOC sees when the Opta restarts: its connection is gone
 connect again (section "For the IOC" below). The relays then are all off (D1), as after every
 restart.
 
-### For the IOC (task T34's side, not changed here)
+### For the IOC
 
-The port line, with the board's host name `opta-0` (you numbered this board OPTA-0 on
-2026-12-08) in place of its address; the address is written in `docs/emulation/LAB-SETUP.md`,
-not here. `<port>` is the board's asyn port (its name is the IOC side's, task T34):
+The board's asyn port in the rack IOC is `VACOPTA` (task T34). Since 2026-12-08
+`EPICS/ioc/iocBoot/iocRack/ports.real.cmd` opens it over Ethernet with the two lines below (you
+asked to test Ethernet right away and had no USB-A to USB-C cable for the rack server); the USB
+serial lines stay in the port file as comments, with a sentence on how to change over. The
+board's host name `opta-0` (you numbered this board OPTA-0 on 2026-12-08) stands in place of
+its address; the address is written in `docs/emulation/LAB-SETUP.md`, not here. **The IOC has
+not met the board on either line.** Task T36 measures, against the simulator, what the paragraph
+below says from asyn's source:
 
-    drvAsynIPPortConfigure("<port>","opta-0:5025")
-    asynSetOption("<port>",0,"disconnectOnReadTimeout","Y")
+    drvAsynIPPortConfigure("VACOPTA","opta-0:5025")
+    asynSetOption("VACOPTA",0,"disconnectOnReadTimeout","Y")
 
 What asyn does when the Opta restarts (asyn 4-46 as in the IOC image, `drvAsynIPPort.c`,
 `asynManager.c`): the IOC's next read gets the connection reset or closed, asyn closes the
@@ -504,6 +528,14 @@ and asyn then tries again every 20 s (`asynManager.c:48`, `:3299-3314`): count o
 connection the Opta no longer knows (a restart, a long cable pull) is given up at the first
 missed answer instead of being kept. The new connection takes a free place on the Opta or
 replaces the dead one (silent longest). Nothing on the Opta needs the old connection.
+
+Seen against the simulator on 2026-12-08 (the device case `emulation/devtest/vacuum_opta` with
+the option switched on in a copy, 13 tests passed): one connection through 46 s of polling
+twice a second; after an answer that did not come, asyn closed the connection and had a new one
+10 ms later (twice). StreamDevice reads with timeout 0 before each write to drop old input;
+asyn 4-46 does not take that for a timeout (`drvAsynIPPort.c:853`: only with
+`pasynUser->timeout > 0`), so the option does not close the connection at every write. Not
+seen: any of this with the board.
 
 ## Constants
 
