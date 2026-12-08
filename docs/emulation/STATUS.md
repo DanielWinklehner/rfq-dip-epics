@@ -1183,6 +1183,15 @@ of task T36):
 
 ## Running
 
+State of 2026-12-08, evening. **T36 is running** (the rack IOC's port for the vacuum Opta on
+Ethernet: the option in the emulation, the measured times of a reconnect, the texts): the
+engineer of T34 resumed, branch `emu/t36-vacuum-opta-ioc-ethernet`, brief
+`briefs/T36-vacuum-opta-ioc-ethernet.md`. Pushed that evening: T34 merged and the rack IOC's
+port file on Ethernet (`origin/emulated-iocs` at `2ee61ba`). At the bench: the network build
+is on the board; the ping and the probe over the network are the next step, then the hosts
+line on the rack server and the rack IOC's first start against the board (the lab session,
+on your word).
+
 State of 2026-11-24, evening. Nothing is running. T23 to T27 are merged (see "Done"). The
 table of the tasks ordered today:
 
