@@ -1741,6 +1741,32 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-08: the same ten cycles with the compressed air off: the valve moves four more times, then stays closed; no alarm in 3 s
+
+- **The owner:** "Air is off. Test again". I took it as the same test: ten cycles, 3 s after
+  each move.
+- **Seen on hardware, switched by me from the lab computer on his word, 22:13:47 to
+  22:14:49,** `camonitor -n` as before (log outside the repository). Before: request 0,
+  read-back 0, closed switch 1, open switch 0, position closed, agrees. 20 requests, 3.10 s
+  apart; the relay's read-back followed all 20 (0.51 to 1.00 s after the request).
+
+  | Cycles | The valve by its switches | The IOC |
+  |---|---|---|
+  | 1 to 3 | both ends reported in 6 of 6 moves, 0.13 to 0.53 s after the request | agrees after each move |
+  | 4 | opening: closed switch low at 0.22 s, open switch high only at 0.72 s, one reading "moving" between; closing reported at 0.11 s | agrees after each move |
+  | 5 to 10 | **no move:** closed switch 1 and open switch 0 through all 12 requests | travelling during each open request, agrees again with each close request |
+
+  After: request 0, read-back 0, closed switch 1, open switch 0, position closed, agrees,
+  expansion found. No alarm on any logged PV in the whole run.
+- **So:** the air left in the line moved the valve four more times, the fourth opening
+  slower; after that the valve stays at its closed end whatever the relay does, and the
+  closed-end switch stays pressed there without air.
+- **Why no alarm, although six openings did not happen:** each open request lasted 3.10 s,
+  and the agreement counts as travelling for 5 s (`TRAVEL=5` in `st.cmd`) before it becomes
+  disagrees with MAJOR. That the 5 s then gives the alarm was seen at 21:27:32, 21:28:50 and
+  21:56:57. With the air off and an open request of more than 5 s it is **not seen yet**;
+  offered to the owner.
+
 ### 2026-12-08: the foreline valve cycled ten times: both ends reported in 20 of 20 moves, no alarm (P89)
 
 - **The owner, to my question what he changed between the closing of 21:56 and that of
