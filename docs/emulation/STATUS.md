@@ -1387,6 +1387,42 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-08: new Optas and a relay expansion; the owner's wish for the next pump-down; the roughing valve's position switches
+
+Nothing seen on hardware in this entry: the owner's words, and what the repository has for them.
+
+**Owner, about 16:40:** "Ok, time to do some work. I have the new OPTAs and one relay extension
+(giving us 12 relays on one OPTA, i believe). I think I want to start the vacuum pumps again,
+but this time with all the controls and readouts available. I think we need to control the
+vent valve, the roughing valve, and the turbo pump in addition to what we have right now, yes?
+The roughing valve actually has an output signal too. Two microswitches for both positions of
+the valve. Both switches have an open and closed signal that switches when they are pressed.
+So closing for signal or opening for signal are both an option."
+
+**What the repository has for it** (read today, `b130c8d`):
+
+| His item | In the IOC and the GUI | Missing |
+|---|---|---|
+| Roughing valve | I take it to be the foreline valve, `VALVE:s1` on the valve box (Arduino Mega), switched from the GUI on 2026-11-25. **Not confirmed by him today** | Nothing for switching |
+| Its two position switches | Nothing: no input in any firmware (the valve box's sketch has outputs only), no record, nothing in the GUI | An input for each switch, records, the GUI: development |
+| Vent valve | `VALVE:s3` on the same box, with the GUI's confirmation. Whether a valve is wired to relay 3 I do not know; never switched in my view | The wiring, and a first switch on his word |
+| Big turbopump (NT 20) | Records and GUI for `TURBO1:*` (start, NORMAL, ACCEL, FAILURE) over an Opta on Ethernet | **The Opta's firmware does not exist** (P13; `turbo.db` is its specification), and the Opta's network name is an assumption. The NT 20's data output has an invented format until a capture exists (P14) |
+| An Opta with the relay expansion as valve box | Plan only (`valves_opta`: the same PVs as today's box) | Firmware, and the decision what each relay does without communication |
+
+**What I told him about the switches:** on each switch the contact that closes when the switch
+is pressed, fed from the rail that feeds the Opta, to an input of its own. High then means
+"the valve is at this end", and a broken wire or a pulled plug reads as "not there", never as
+a position. Two inputs give closed, open, travelling (neither) and fault (both). It is the
+convention of the door switches on the interlock Opta (A48). Where the two inputs are (the
+valve Opta with its expansion, or a free input elsewhere) is the development session's and his
+to decide.
+
+**Open:** how many Optas arrived and of which type, the expansion's type (the labels); that
+4 + 8 relays make his 12 is from my memory of the maker's data, the page I asked for today was
+not found (HTTP 404), so it is **not checked**. The development session has pushed nothing
+since 2026-11-25; question 27 (what to prepare) is unanswered. The rack server did not answer a
+ping at 16:42.
+
 ### 2026-12-08: the owner's answer to question 28: the lab details in the repository may stay
 
 On the evening of 2026-11-25 I told the owner what the two days had put into the public
