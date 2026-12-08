@@ -276,7 +276,7 @@ core's `boards.txt`.
    second tab. Tools > Board > Arduino Mbed OS Opta Boards > **Opta** (the same entry for the
    Lite; leave the menus below it at their defaults: Target core "Main Core", Flash split
    "2MB M7", Security setting "None"). Plug in the Opta's USB-C cable, Tools > Port: the port
-   the IDE names "Opta". Upload. The compile says "Sketch uses 177040 bytes ... of program
+   the IDE names "Opta". Upload. The compile says "Sketch uses 177104 bytes ... of program
    storage space" (the size here; another build date changes it by a few bytes at most); the
    core uploads with `dfu-util` (its `platform.txt`), whose output ends with the download at
    100 %, and the IDE then says "Done uploading". The exact wording of `dfu-util` on Windows I
@@ -390,10 +390,10 @@ Tests (Docker): from the repository's root,
 
 | Verified here (PC and container) | Not verified |
 |---|---|
-| Compiles for the Opta (core 4.6.0, arduino-cli 1.5.1, Arduino_Opta_Blueprint 0.2.9) with `-Wall -Wextra`, no warning at all: 177040 bytes of flash, 65720 bytes of RAM | anything on an Opta or an expansion: none was available |
+| Compiles for the Opta (core 4.6.0, arduino-cli 1.5.1, Arduino_Opta_Blueprint 0.2.9) with `-Wall -Wextra`, no warning at all: 177104 bytes of flash, 65720 bytes of RAM | anything on an Opta or an expansion: none was available |
 | The channel map, its order, the identity; every set and read; the refusals; D1, D2 with the timeout off and on; the expansion found, missing, of the wrong kind, lost, back and restarted; unacknowledged writes; 30 000 random and overlong lines; 200 000 passes of random faults with the read-back checked after each (`make`, part a) | that the expansion's firmware behaves as the library's source of it (version 0.1.5) |
 | A conversation as the IOC holds it, with the faults in between (`make`, part b) | the terminal numbering of the expansion (ASSUMED) |
-| Each property of the tests fails when the line that makes it is changed (23 changes, task T33's report) | how long a pass of the loop takes; that the address assignment ends with a module whose supply is off |
+| Each property of the tests fails when the line that makes it is changed (24 changes, task T33's report) | how long a pass of the loop takes; that the address assignment ends with a module whose supply is off |
 | | the probe against the board (it was run against a fake device only) |
 
 ## Open questions
