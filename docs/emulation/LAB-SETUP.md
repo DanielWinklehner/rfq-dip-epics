@@ -218,7 +218,8 @@ section "Ethernet"). **Since 2026-12-08 the rack IOC's port file opens the board
 hosts line below before the IOC can reach the board. Seen on hardware by 2026-12-08: the USB
 build's bench check, the network build's identity over USB (`FW=Dec  8 2026 tcp`), a ping and the
 probe's reading over the network from the lab computer; the rack IOC reads the board over
-Ethernet since 2026-12-08 and has set nothing on it yet. The current state:
+Ethernet since 2026-12-08 and has switched one free relay through it; nothing is wired to the
+board yet. The current state:
 `docs/emulation/STATUS.md`, P84, P86 and answer 89.
 
 - **The address.** By your scheme (answers 80 to 82) OPTA-X has 10.77.0.2X. The vacuum Opta
@@ -300,7 +301,7 @@ caget -a IOC-RACK:heartbeat interlock_open AU-20P7-3:status:read AU-20P7-3:volta
 |---|---|---|---|
 | AU 3, 4 on CO-U32 (`mat_co`); AU 1, 2 on USB-OPT (`mat_opt`) | 9600 8N1 | `AU-20P15-1:` (the source supply, the lab's name) and `AU-20P7-<n>:` (2, 3, 4) `status:read`, `:voltage:read`, `:current:limit` | A41 reply format; A24 behaviour in local control; the lab's `st.cmd` puts units 2, 3, 4 on one line and 1, 5 on the other (question 18) |
 | Interlock box, an Opta now (`AVR11`) | USB serial | `INTLK:id` (InterlockOpta), `interlock_open` | "The interlock box is an Opta", below |
-| The vacuum Opta (`VACOPTA`): valves, the foreline valve's switches, turbopump 1's relay and contacts; in place of the valve box (`AVR12`) since T34 | Ethernet (`opta-0:5025`) since 2026-12-08; the USB serial lines are comments in the port file | `VALVE:id` (VacuumOpta), `VACOPTA:expansion:get`, `VALVE:s1:get` | the USB build on the board since 2026-12-08, its bench check passed by the owner's word; the network build on the board the same day (its identity seen over USB; a ping and the probe's reading over the network from the lab computer); the rack IOC reads the board over Ethernet since 2026-12-08 and has set nothing on it yet (the current state: `STATUS.md`, P84, P86, answer 89): "The vacuum Opta", below |
+| The vacuum Opta (`VACOPTA`): valves, the foreline valve's switches, turbopump 1's relay and contacts; in place of the valve box (`AVR12`) since T34 | Ethernet (`opta-0:5025`) since 2026-12-08; the USB serial lines are comments in the port file | `VALVE:id` (VacuumOpta), `VACOPTA:expansion:get`, `VALVE:s1:get` | the USB build on the board since 2026-12-08, its bench check passed by the owner's word; the network build on the board the same day (its identity seen over USB; a ping and the probe's reading over the network from the lab computer); the rack IOC reads the board over Ethernet since 2026-12-08 and has switched one free relay through it; nothing is wired to the board yet (the current state: `STATUS.md`, P84, P86, answer 89): "The vacuum Opta", below |
 | Flow meter Opta (`AVR23`, the lab's COM23) | 115200 8N1 | `FLOW:f1:getflow` to `FLOW:f5:getflow` (l/min) | which circuit each is (question 18 c); no identity records (protocol 1) |
 | nAIM (`AIM`) | 9600 8N1 | deferred (owner, 2026-11-25): not connected, its PVs INVALID | protocol from INFICON's description (A15, A40) |
 | Foreline gauge, INFICON VGC401 (`VGC`) | 9600 8N1, the controller's default | `PRESSURE:foreline:getpressure`, `:getstate`, `:getgauge`, `:getunit` | never run on the controller (A51): "The foreline gauge and the TIC", below |
@@ -572,7 +573,8 @@ the valve box (`AVR12`). Its firmware is `AVR/devices/VacuumOpta` (T33): **flash
 time on 2026-12-08 (the USB build; identity and first query as expected, the expansion found),
 and its bench check passed the same day by the owner's word (inputs, relays, restart, power
 cycle; `STATUS.md`, answers 85 and 86).** The rack IOC reads the board over Ethernet since
-2026-12-08 (step 2 seen) and has set nothing on it yet (`STATUS.md`, P84, P86, answer 89).
+2026-12-08 (step 2 seen) and has switched one free relay through it; nothing is wired to the
+board yet (`STATUS.md`, P84, P86, answer 89).
 These steps, each on
 its own, reading first. **After a pull of T34 the rack IOC no longer opens
 the valve box** (`/dev/mist2/valves`): until the vacuum Opta hangs on the rack server, every
@@ -657,7 +659,8 @@ only on the owner's word, each time** (`CLAUDE.md`): a `caput` to `VALVE:s<n>:se
    Over Ethernet the IOC has to connect again: the PVs are INVALID meanwhile. asyn connects
    again at once, and after a connect that fails (the board still starting) every 20 s; against
    the simulator (T36) a board gone for 5 s left the IOC 21 s without readings, gone for 30 s
-   41 s. With the real board NOT MEASURED. **Send back** how long it took until
+   41 s. Seen on the board on 2026-12-08, one run: 21.0 s after a reset (`STATUS.md`, P86).
+   **Send back** how long it took until
    `VACOPTA:expansion:get` was valid again (`camonitor` time stamps).
 7. **Changing over to Ethernet** (or back to USB). The port file opens the board over Ethernet
    since 2026-12-08; a pull of T34 or later needs no build on the rack server (nothing the build

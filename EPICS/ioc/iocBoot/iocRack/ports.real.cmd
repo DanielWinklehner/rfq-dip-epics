@@ -67,8 +67,9 @@ asynSetOption("AVR11",-1,"crtscts","N")
 # Opta of the plan (TURBO, never built). A restart of the board releases all its relays (the
 # firmware). Seen on hardware by 2026-12-08: the USB build's bench check, the network build's
 # identity over USB, a ping and the probe's reading over the network from the lab computer; the
-# rack IOC reads the board over Ethernet since 2026-12-08 and has set nothing on it yet. The
-# current state: docs/emulation/STATUS.md, P84, P86 and answer 89.
+# rack IOC reads the board over Ethernet since 2026-12-08 and has switched one free relay through
+# it; nothing is wired to the board yet. The current state: docs/emulation/STATUS.md, P84, P86
+# and answer 89.
 #
 # Two ways to the same port, one of them active. Ethernet is for production, USB to bring the
 # board up (owner, answer 80). Ethernet is the active one since 2026-12-08: there was no cable at
@@ -86,6 +87,8 @@ asynSetOption("AVR11",-1,"crtscts","N")
 # (21 s without readings), for 30 s, 11 s after (41 s without): the 20 s between attempts. The
 # option makes the difference only when the board vanishes without closing the connection (off,
 # or a cable pulled long): that cannot be made in a container network, NOT MEASURED.
+# Seen on the board on 2026-12-08, one run: 21.0 s without readings after a reset (STATUS.md,
+# P86), as against the simulator for a board gone 5 s.
 drvAsynIPPortConfigure("VACOPTA","opta-0:5025")
 asynSetOption("VACOPTA",0,"disconnectOnReadTimeout","Y")
 
