@@ -1717,7 +1717,10 @@ first start (the TIC's pumps and the AIM from the GUI), which has not begun.
    measure it in a sec" at 19:30; no voltages back. Then the recording again. The new
    adapter's socket path is not in the repository: ask him before it goes into
    `ports.real.cmd` (`NT20_1`).
-2. **The interlock Opta:** why the IOC does not reach it (above).
+2. **The interlock Opta:** why the IOC does not reach it (above; P91). First two reads on the
+   rack server, the owner's pastes: `ls -l /dev/mist2/ /dev/serial/by-id/` (is the board's USB
+   device there, does `/dev/mist2/interlock` point to it) and the IOC log's lines about
+   `AVR11`. Say what they show before anyone restarts the IOC; a restart is his word.
 3. **The other three valves** on the expansion's relays 2 to 4 (MFC shutoff, vent valve,
    Faraday cup), fed from the box's own supply, through a fuse. Not wired as far as I know.
    The old valve box cannot be switched from the IOC or the GUI any more.
