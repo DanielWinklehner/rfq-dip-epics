@@ -1416,33 +1416,47 @@ nothing of the simulator but a new module with its tests and a line of its READM
 
 31. **The cable between the NT 20 and the vacuum Opta (2026-12-08, your question: "Can you let
     me know how to wire a 15-pin sub-D cable for reading out the Turbo controller?", "I have a
-    solder-on plug").** The NT 20 has no 15-pin connector by its manual: remote control and
-    status relays are on a strip of 20 terminals (Fig. 5), the only D connector is the 25-pin
-    one for RS-232. So the pins of your plug are ours to choose. My PROPOSAL, which you may
-    change; tell me what you soldered, the databases follow the wiring:
+    solder-on plug", then "Sorry, I meant 25-pin. My bad. I have a spare 25-pin plug that I
+    mean to use.").** By its manual the NT 20 has two things at the back that this can mean,
+    and I do not know which you mean (asked on 2026-12-08):
+
+    **A. The 25-pin plug as the connector at the Opta's box**, for the cable from the NT 20's
+    strip of 20 terminals (Fig. 5: remote control and status relays). The pins are ours to
+    choose. My PROPOSAL (it replaces the 15-pin table of earlier the same day); tell me what
+    you soldered, the databases follow the wiring:
 
     | Plug pin | NT 20 terminal | Signal | In the Opta's box |
     |---|---|---|---|
-    | 1 | 10 | +15 V out of the NT 20 | relay 1 of the Opta, one terminal; bridged to pin 2 |
-    | 2 | 2 | REMOTE + | bridged to pin 1 |
-    | 9 | 4 | STOP + | relay 1 of the Opta, the other terminal |
-    | 4 | 11, 14 and 16, joined at the strip | common of the three status contacts | + of the Opta's 24 V supply |
-    | 5 | 12 | NORMAL (closed in normal operation) | Opta input I1 |
-    | 6 | 17 | ACCEL (closed while accelerating) | Opta input I2 |
-    | 7 | 13 | FAILURE, normally open (closes on a failure) | Opta input I3 |
-    | 8 | 15 | FAILURE, normally closed (spare) | not connected |
-    | 3, 10 to 15 | | free; 3, 10 and 11 keep the 15 V wires apart from the 24 V wires | |
+    | 10 | 10 | +15 V out of the NT 20 | relay 1 of the Opta, one terminal; bridged to pin 22 |
+    | 22 | 2 | REMOTE + | bridged to pin 10 |
+    | 24 | 4 | STOP + | relay 1 of the Opta, the other terminal |
+    | 16 | 16, linked to 11 and 14 at the strip | common of the three status contacts | + of the Opta's 24 V supply |
+    | 12 | 12 | NORMAL (closed in normal operation) | Opta input I1 |
+    | 17 | 17 | ACCEL (closed while accelerating) | Opta input I2 |
+    | 13 | 13 | FAILURE, normally open (closes on a failure) | Opta input I3 |
+    | 15 | 15 | FAILURE, normally closed (spare) | not connected |
 
-    Short links that stay at the NT 20's strip: 10 to 6 (START + on +15 V), 9 to 5 to 3 to 1
-    (every "-" on GND), 11 to 14 to 16. This is the manual's "passive control with contacts;
-    via ON/OFF switch" (Fig. 6) with one change of mine: REMOTE + goes through the plug, so
-    that with the plug out the NT 20's keys work again; in the figure it is linked to +15 V
-    at the strip, which disables the keys for good. Relay closed = run, open = stop (STOP is
-    low-active and dominant). No wire joins the NT 20's GND to the Opta's minus.
-    a. Is there a 15-pin connector on your unit or on an adapter that exists already? Then I
-       need its wiring instead.
-    b. NOT KNOWN: what a running pump does at the moment the plug is pulled (REMOTE and STOP
-       drop together). Not in the manual.
+    The pin has the terminal's number, except terminals 2 and 4 on pins 22 and 24. Pins 1 to
+    8 and 20 stay empty on purpose: they are the data, ground and handshake pins of RS-232,
+    and this plug also fits the NT 20's own 25-pin RS-232 socket and a computer's serial cable
+    fits the box. Short links that stay at the NT 20's strip: 10 to 6 (START + on +15 V), 9 to
+    5 to 3 to 1 (every "-" on GND), 11 to 14 to 16. This is the manual's "passive control with
+    contacts; via ON/OFF switch" (Fig. 6) with one change of mine: REMOTE + goes through the
+    plug, so that with the plug out the NT 20's keys work again; in the figure it is linked to
+    +15 V at the strip, which disables the keys for good. Relay closed = run, open = stop
+    (STOP is low-active and dominant). No wire joins the NT 20's GND to the Opta's minus.
+    NOT KNOWN: what a running pump does at the moment the plug is pulled (REMOTE and STOP drop
+    together). Not in the manual.
+
+    **B. The NT 20's own 25-pin socket**, its RS-232 data output (speed and current, about
+    every 8 s, 9600 baud; the manual gives no pin assignment and no format, "more details on
+    request", A17). By the RS-232 standard for a 25-pin connector the data are on pin 2 or 3
+    and the signal ground is pin 7. Which of the two the NT 20 sends on is NOT KNOWN: a meter
+    between pin 7 and each of them shows it (the sending pin rests at a steady negative voltage
+    of several volts). The cable to a 9-pin serial adapter is then two leads: the sending pin
+    to pin 2 of the 9-pin side, pin 7 to pin 5. Whether the NT 20 waits for a handshake line is
+    NOT KNOWN. The records' format has to be captured from the unit before the IOC can parse
+    them; until then `TURBO1:raw:get` shows the last record as it came.
 
 ## Seen on hardware, lab session
 
@@ -3063,7 +3077,7 @@ A19 (the output gate is wanted, and it latches).
 | A57 | The expansion's terminals follow the library's numbering: its relay number k (0 to 7) is the terminal "relay k+1", its input k (0 to 15) the terminal "I(k+1)" | The library's source numbers them and names no terminal | The bench check, steps 5 and 6 of the README |
 | A58 | The D1608E in hand runs a firmware that behaves as the source in the library (version 0.1.5): the timeout counts milliseconds since the last message, every message sets the count back, at the timeout the relays go to the default state, and a reset by message does not switch them | Read in the source; which firmware is on the module is not known, and the timer's class was not read, so the unit is from the timer's frequency and a variable's name | The bench check, steps 8 and 9 (the relays click off about 2 s after the plug is pulled) |
 | A15 | nAIM answers `!C752` as in the Edwards manual | INFICON's description of the protocol | The gauge |
-| A16 | One Opta drives both NT 20, wired as "ON/OFF switch" (Fig. 6). Read by me on 2026-12-08 in GA 05.208/11 (10/2002), with the same terminal table in GA 05.208/8: terminals 1/2 REMOTE -/+, 3/4 STOP -/+, 5/6 START -/+, 7/8 HEATING -/+, 9 GND, 10 +15 V, 11/12 NORMAL, 13/14/15 FAILURE NO/C/NC, 16/17 ACCEL; in Fig. 6 the switch sits between 10 and 4, with 10, 6 and 2 linked and 9, 5, 3 and 1 linked. Since 2026-12-08 it is the vacuum Opta (answer 77), and the cable is proposed in question 31 | Manual | You: the cable as you solder it (question 31) |
+| A16 | One Opta drives both NT 20, wired as "ON/OFF switch" (Fig. 6). Read by me on 2026-12-08 in GA 05.208/11 (10/2002), with the same terminal table in GA 05.208/8: terminals 1/2 REMOTE -/+, 3/4 STOP -/+, 5/6 START -/+, 7/8 HEATING -/+, 9 GND, 10 +15 V, 11/12 NORMAL, 13/14/15 FAILURE NO/C/NC, 16/17 ACCEL; in Fig. 6 the switch sits between 10 and 4, with 10, 6 and 2 linked and 9, 5, 3 and 1 linked. Since 2026-12-08 it is the vacuum Opta (answer 77), and the cable is proposed in question 31 A | Manual | You: the cable as you solder it (question 31) |
 | A17 | NT 20 RS-232 record format is unknown. Simulator and parser use an invented format | Manual: "more details on request" | A capture from a unit |
 | A20 | Emulation subnet `172.30.0.0/24` | Free choice | You, if it collides with a network of yours |
 | A21 | Linux device names in `ports.real.cmd` are placeholders (`/dev/mist2/<name>`) | Only `/dev/mist2/co-u32` has a udev rule, not tested (`EPICS/ioc/host/`). The others do not exist yet | Work package WP4 |
