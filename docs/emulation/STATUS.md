@@ -1733,6 +1733,37 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-08: the vacuum Opta moved into the rack; the IOC found it again after its power was off; the foreline valve's relay switched on
+
+- **The owner:** "But first, I'm moving the optas into the rack", and later "The Optas are in
+  the rack, power and network back on. Test switching on the foreline valve".
+- **Seen on hardware, a `camonitor` from the lab computer (log outside the repository), the
+  IOC's time stamps:** the board's readings INVALID from 21:06:37.59 (`VALVE:id` and the
+  channel check already at 21:06:33.59), valid again at 21:26:23.09 (`VACOPTA:expansion:get`
+  found; `VALVE:s1:get` 0 at 21:26:23.59; `VALVE:id` at 21:26:32.60). So the board was away
+  for 19 min 46 s and **the IOC found it again by itself, without a restart**
+  (`IOC-RACK:heartbeat` 1969 at 21:27:11, the start of 20:54). This is the case that was not
+  tested before: the board's power off and its network cable out. **Not known:** when power
+  and cable came back, so not the time from there to valid readings.
+- **Before the switching, 21:27:12:** `VALVE:s1:set` 0 (`caget -n`), `VALVE:s1:get` 0,
+  `VALVE:s1:closed:get` no, `VALVE:s1:open:get` no, position moving, agreement disagrees with
+  STATE MAJOR; expansion found, channel check as expected.
+- **On his word, from the lab computer:** `caput VALVE:s1:set 1`, the request's stamp
+  21:27:27.88; `VALVE:s1:get` 1 at 21:27:28.59, 0.71 s later. `VALVE:s1:agree:get` went to
+  travelling at 21:27:27.88 and to disagrees with STATE MAJOR at 21:27:32.88, 5.0 s later
+  (the travel time of `st.cmd`). **Both switch inputs stayed low** (closed no, open no,
+  position moving) before and after: the position switches are not wired, or do not reach
+  the inputs. At 21:27:36: request 1, read-back 1.
+- **The owner, right after:** "Works". He did not say what he saw; I take it that the relay
+  or the valve switched. What is wired to relay 1 he has not told me.
+- **The relay is left on** (his word was to switch it on); I asked him whether to switch it
+  off again.
+- **For the development session, as seen:** `VALVE:s1:set` is a `bo` without state names, so
+  `caput` printed an empty old and new value and `caget -a` prints it empty; `caget -n`
+  gives 1. The `camonitor` (values as strings) logged no line for `VALVE:s1:set` at the
+  change, although the record's time stamp moved; for `VALVE:s5:set` (an `ao`) it logged
+  both changes earlier.
+
 ### 2026-12-08: the rack IOC reads the vacuum Opta over Ethernet: read from the lab computer (P86)
 
 The owner pulled and started the rack IOC on the rack server; his paste of the first `caget`
