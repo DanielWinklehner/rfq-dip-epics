@@ -1497,6 +1497,26 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-08: the vacuum Opta's firmware (T33) on the lab computer: pulled, its probe's test run
+
+Nothing seen on hardware in this entry: no board has run this firmware.
+
+- **Pulled at 17:46:** `a062319`, with `AVR/devices/VacuumOpta/` (sketch, header, tests, README,
+  the read-only probe `vacuum_opta_probe.py`). The channels are those of my terminal table:
+  `s1` to `s8` the D1608E's relays, `r1` to `r4` the Opta's, `i1` to `i8` the Opta's inputs,
+  `x1` to `y8` the D1608E's sixteen, `e1` "expansion in use".
+- **Run here by me:** the probe's own test, `python3 AVR/devices/VacuumOpta/tests/test_probe.py`
+  (no board needed, it talks to a stand-in): exit code 0, "sends only ['I', 'A', 'ge1']".
+  The probe compiles as Python on this computer (3, standard library).
+- **Not run here:** the firmware's tests on a PC (this computer has no `g++`), and the compile
+  (the image `mist2-arduino:dev` is not built here, and building it downloads, which I do
+  only on the owner's word). I take both from the development session's record, not from my
+  own run.
+- **Next, all the owner's:** flashing from his laptop by the README's section "Flashing with
+  the Arduino IDE on Windows", then its "First check on the bench" with nothing wired to the
+  relays. With the board on a USB socket of the lab computer I can run the probe, which reads
+  only.
+
 ### 2026-12-08: the owner's decision: Ethernet to the Optas in production, USB to bring them up
 
 Nothing seen on hardware in this entry.
