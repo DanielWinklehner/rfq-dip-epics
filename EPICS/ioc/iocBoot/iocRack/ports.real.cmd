@@ -67,9 +67,11 @@ asynSetOption("AVR11",-1,"crtscts","N")
 # Opta of the plan (TURBO, never built). A restart of the board releases all its relays (the
 # firmware). Seen on hardware by 2026-12-08: the USB build's bench check, the network build's
 # identity over USB, a ping and the probe's reading over the network from the lab computer; the
-# rack IOC reads the board over Ethernet since 2026-12-08 and has switched one free relay through
-# it; nothing is wired to the board yet. The current state: docs/emulation/STATUS.md, P84, P86
-# and answer 89.
+# rack IOC reads the board over Ethernet since 2026-12-08 and switches relays through it; the
+# foreline valve's relay and its two position switches are wired and seen working; the board is
+# in the rack and was found again by the IOC after each of two power-offs. The other valves and
+# the turbopump are not wired yet. The current state: docs/emulation/STATUS.md, P84, P86, P89,
+# P90 and answer 89.
 #
 # Two ways to the same port, one of them active. Ethernet is for production, USB to bring the
 # board up (owner, answer 80). Ethernet is the active one since 2026-12-08: there was no cable at
