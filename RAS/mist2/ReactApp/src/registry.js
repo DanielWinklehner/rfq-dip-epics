@@ -84,11 +84,14 @@ export const channelLabel = (id, channel) => channelOf(id, channel).label;
 // TIC station's pumps are shown as turbopumps), else undefined.
 export const channelClass = (id, channel) => channelOf(id, channel).class;
 
-// The words of a role's values (index = value): those of the channel, else
-// the device's words for the role, else the record's own state strings.
+// The words of a role's values (index = value): of a channel, the record's own
+// state strings where it has them (a valve's position switches, T34), else the
+// channel's words; of a device, the device's words for the role, else the
+// record's own state strings.
 export const wordsOf = (id, channel, role) =>
-  (channel ? channelOf(id, channel).states : devices[id].states?.[role]) ??
-  pvInfo(rolesOf(id, channel)[role]).states;
+  channel
+    ? (pvInfo(rolesOf(id, channel)[role]).states ?? channelOf(id, channel).states)
+    : (devices[id].states?.[role] ?? pvInfo(rolesOf(id, channel)[role]).states);
 
 // The label of a device-level role, if the registry has one.
 export const roleLabel = (id, role) => devices[id].labels?.[role];

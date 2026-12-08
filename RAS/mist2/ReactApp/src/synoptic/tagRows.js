@@ -5,7 +5,7 @@ import { roleText } from "../roles";
 // A class not listed (a controller of other devices) shows its identity.
 const tagRoles = {
   supply: ["vread", "iread", "out_state"],
-  valve: ["state"],
+  valve: ["state", "position", "agree"],
   gauge: ["p", "result"],
   turbo: ["state", "speed", "result"],
   mfc: ["flow", "sp"],

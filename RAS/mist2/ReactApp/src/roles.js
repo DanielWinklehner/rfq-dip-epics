@@ -52,6 +52,13 @@ const roleWords = {
   id: "device name",
   firmware: "firmware",
   channel_list: "channels",
+  // The vacuum Opta (T34): the position switches of a valve and the relay expansion.
+  closed_end: "closed switch",
+  open_end: "open switch",
+  position: "position",
+  agree: "against request",
+  expansion: "relay expansion",
+  channels_check: "channel list check",
   heartbeat: "heartbeat",
   // The control loop (docs/emulation/LOOP.md section 3).
   mode_cmd: "mode request",

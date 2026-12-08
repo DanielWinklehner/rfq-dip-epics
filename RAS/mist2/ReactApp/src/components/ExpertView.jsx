@@ -80,7 +80,7 @@ const ExpertView = ({ id }) => {
   return (
     <Stack spacing={1.5}>
       <Stack spacing={0.5}>
-        {["id", "firmware", "channel_list"]
+        {["id", "firmware", "channel_list", "expansion", "channels_check"]
           .filter((role) => roles[role])
           .map((role) => (
             <Fact key={role} label={roleText(id, role)}>
