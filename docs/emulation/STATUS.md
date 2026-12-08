@@ -1673,8 +1673,16 @@ tomorrow." A lab session that starts fresh reads this first; the entries below i
 details, newest first. The handover of 2026-11-25 further down is still the place for T32's
 first start (the TIC's pumps and the AIM from the GUI), which has not begun.
 
-**As he left it.** He did not say what is on; this is what I read from the lab computer at
-22:23:
+**As he left it.** He did not say what is on. **Seen after this handover was first written:**
+my `camonitor` lost every channel of the rack IOC at 22:25:45 ("Virtual circuit disconnect"),
+and at 23:07 neither the rack server (10.77.0.6) nor the vacuum Opta (10.77.0.20) answers a
+ping, while the lab computer's `eno1` is up. So the rack server and the Opta's box are off, or
+off the network, since about 22:25:45, and the rack IOC is not running. Tomorrow starts with
+the rack server on and the rack IOC started, which is his step and his word (the start sends
+nothing to the vacuum Opta, and with T34 it no longer opens the old valve box). The hosts
+line for `opta-0` is in the rack server's hosts file and stays.
+
+What I had read from the lab computer at 22:23, while everything was still on:
 
 - The rack server answers a ping; the rack IOC runs since 20:54 (`IOC-RACK:heartbeat` 5332),
   with T34: it opens the vacuum Opta over Ethernet and no longer the old valve box.
