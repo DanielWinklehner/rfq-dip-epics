@@ -985,6 +985,62 @@ merged 2026-11-25; answers 67 and 69, question 26):
   from the IOC: the first start (T32)", ten steps with what you should see and what to send
   back. Each step that switches something is yours to take.
 
+**The vacuum Opta's firmware** (subagent, task T33, one round, merged 2026-12-08; answers 75
+and 77 to 79):
+
+- **What it is:** `AVR/devices/VacuumOpta/`: the sketch for the Opta Lite with the relay
+  expansion D1608E, the device logic in a header of its own that touches no pin
+  (`vacuum_device.hpp`), tests on a PC against a fake Opta and a fake expansion, a recorded
+  conversation that is replayed, a read-only probe (`vacuum_opta_probe.py`, it sends `I`, `A`
+  and `ge1` only) and the README for the bench. **It has never run on a board.**
+- **Channels:** 37, identity `VacuumOpta`, libcom1 protocol 2 on the USB port, in the order of
+  the brief: `s1..s8` (the expansion's relays), `r1..r4` (the Opta's relays), `i1..i8` (the
+  Opta's inputs), `x1..x8` and `y1..y8` (the expansion's inputs 1 to 16), `e1` (the expansion
+  is in use). No logic between channels: which relay is a valve is the IOC's business.
+- **A set:** exactly 1 switches on, any other number off. A set of `s1..s8` is answered `ok`
+  only after the expansion acknowledged it. Refused with `ERR7`, and nothing changes: a set
+  of `s` while `e1` is 0, a set the expansion did not acknowledge, a set of a read-only
+  channel.
+- **What a relay reads:** what the firmware last commanded and the expansion acknowledged. The
+  expansion's protocol has no message that reads its outputs back (the library's source).
+- **Restart, power-on:** every relay off before the first command is read. **No timeout
+  towards the IOC** (question 30 c): the relays keep their state when the IOC stops.
+- **The expansion without the Opta:** the firmware sets the expansion's own timeout to 2 s
+  with "all off" as its default state, so the expansion releases its relays 2 s after the
+  Opta stops talking to it. The Opta counts the expansion as lost after 1 s without an
+  answer, looks for it again every second, and takes it back with all relays off; they stay
+  off until the IOC sets them. The Opta's own relays (`r1`: the turbopump's run contact) are
+  not touched by that. Watchdog 8 s, started after the expansion's start-up.
+- **The compile image** has Arduino's library for the expansions, `Arduino_Opta_Blueprint`
+  0.2.9, pinned by version and by the SHA-256 of its archive (`AVR/tools/arduino.Dockerfile`).
+  An image `mist2-arduino:dev` built before 2026-12-08 lacks it and must be rebuilt.
+- **Read in the library's source by the engineer, and again by me** (version 0.2.9, in the
+  image): `updateDigitalOutputs()` throws the result of its transfer away, and
+  `Expansion::i2c_transaction()` reports success for an answer that did not parse, so the
+  sketch calls the transfer itself and checks the answer once more; `setDefault()` stores
+  default state and timeout per position and `startUp()` sends them after every address
+  assignment, followed by the outputs last sent (so a lost expansion is written "all off"
+  first); the DETECT pin is an input with pull-up that the library reads the same way. In the
+  core (4.6.0), by me: a `digitalWrite()` on a pin without a mode makes it an output with
+  that level in one step; a write to the USB port ends, without success, when the computer
+  closes the port.
+- **Verified by me** on the merged files: the tests on a PC, exit code 0: 308796 checks in
+  each of three compiler settings, the replayed conversation 40 replies of 40 three times,
+  the probe's test. The compile in the container: exit code 0, no warning, 177104 bytes of
+  flash and 65720 bytes of RAM, the numbers of the engineer. `InterlockOpta`, `InterlockBox`
+  and `SolenoidValveBox` still compile. Eight faults of my own in `vacuum_device.hpp`: six
+  made the tests fail (the lost time never reached, a failed set kept as commanded, the value
+  2 switching on, `y1` reading input 1, a restarted module keeping its relays, an Opta relay
+  not carried to its pin); two changed nothing because each removes a guard that a second
+  line repeats (the returning module's relays are already zero, and so is the read-back
+  without `e1`).
+- **Not verified:** anything on an Opta or an expansion; the steps in the Arduino IDE on
+  Windows; that the expansion's firmware behaves as the source that comes with the library
+  (A58); the terminal numbering (A57); the probe on a real port.
+- **The first use:** `AVR/devices/VacuumOpta/README.md`, "Flashing with the Arduino IDE on
+  Windows" (from your clone, answer 78) and "First check on the bench", twelve steps **with
+  nothing wired to the relays**. Flashing and every step are yours to take.
+
 ## Running
 
 State of 2026-11-24, evening. Nothing is running. T23 to T27 are merged (see "Done"). The
@@ -1083,6 +1139,7 @@ nothing of the simulator but a new module with its tests and a line of its READM
 | 31 | The monitors, the push, the first day with hardware (2026-11-24) | "Leave them and commit/push everything. I'll be at the lab in about three hours and will install the new control system/check everything with real hardware. Send me concise instructions for the setup." | Answers question 16: the monitors stay unchecked (P51 is a known behaviour). `emulated-iocs` pushed to `origin` under its own name; no pull request, which you did not ask for. Instructions: `LAB-SETUP.md`, with `EPICS/ioc/host/build-epics.sh` |
 | 32 | The state of the lab, the rack computer, the logger's home (2026-11-24) | "Nothing is running in the lab right now. We moved to a new location and everything was in storage for over a year. I expect to bring devices back online one by one. My plan, thus, is to copy the data from the rack computer then wipe it and do a fresh install of Ubuntu. Then install epics and the Matsusada driver, proto and db files according to your instructions as the first step. Where should the logger live? Main control computer? It has the most modern hardware, the largest disk and easiest to add more disks." | `LAB-SETUP.md` section 1 rewritten for it: what to save from Windows before the wipe (the lab IOC's folder, the list of adapters Windows remembers), a check of the CO-U32 from the installer stick before Windows is gone, Ubuntu 24.04. There is no lab IOC to protect or to ask for `dbl`. The logger: my answer is under question 11; it waits for the operating system of the main control computer |
 | 33 | The main lab computer (2026-11-24) | "The main lab computer already runs ubuntu, so I can test the CO-U32 there, right?" | Yes. `LAB-SETUP.md` section 1: the adapter check is done there with the rule file itself, before the rack computer's Windows is wiped. It also settles the logger's home (question 11): the main lab computer, if it stays on whenever the IOCs are on. In the plan since revision 0.21 |
+| 80 | Ethernet for the Optas (2026-12-08, shortly before 17:41, to the lab session) | "Ethernet in prod with USB to bring up." | As the lab session reports your words. Answers question 30 f. You named an address scheme with it; it is in no tracked file until you say it may be public (the lab session asks you; question 30 h). T33's firmware stays as it is for the bring-up on USB; the TCP side is task T35, in the same firmware beside USB. The IOC's port file will name a host, the sketch takes its address from a file that git ignores |
 | 79 | The roughing valve (2026-12-08, 17:34 by the lab's clock, to the lab session) | "Yes, roughing valve = foreline valve on channel 1" | As the lab session reports your words. Answers question 30 a: the valve with the two position switches is `VALVE:s1`. A55 keeps only its second half, the contact of each switch (question 30 b). Passed to the engineer of T34 the same hour |
 | 78 | Who writes the sketch and who flashes (2026-12-08, shortly before 17:34, to the lab session) | "I remember now. I cloned the repo and opened the sketch from there in the IDE. Let's do that. Dev session gets updated, writes the sketch. I flash from my laptop." | As the lab session reports your words. It settles what answer 77 left open: the development session writes the vacuum Opta's sketch (T33), you flash it with the Arduino IDE on your laptop from a clone of the repository. The README of T33 describes that path: pull in the clone, copy the repository's libraries from the clone into the sketchbook, open the sketch from the clone. Flashing stays your step and your word each time |
 | 77 | Start on the valve and turbopump Opta (2026-12-08, to the lab session) | "I think Turbo control can go on the valve OPTA, they are even thematically close-ish", then "OK, let's get started on the setup for the Valves and Turbo OPTA+Expansion. I have it set up in a DIN enclosure with the 2.5 A power supply." | As the lab session reports your words; I have not had them from you here. **One Opta, the Lite (AFX00003) with the D1608E (AFX00005), switches the valves, reads their position switches and starts, stops and reads the big turbopump's controller.** This changes decision D7 (an Opta of its own for the turbopumps). Tasks **T33** (its firmware) and **T34** (IOC, simulator, plan, GUI), started the same hour in the development session, which develops by `CLAUDE.md`; you had not yet answered the lab session's question who writes the sketch (you did the same day: answer 78). Flashing stays your step |
@@ -1319,7 +1376,8 @@ nothing of the simulator but a new module with its tests and a line of its READM
     e. What current does the NT 20's remote input draw through the run relay? The Opta's own
        relays need 12.5 mA at 24 V at least, the expansion's 21 mA (their data sheets); below
        that a contact may not switch reliably (P79).
-    f. **Ethernet in production?** Your question to the lab session (2026-12-08, about 17:35,
+    f. **Answered on 2026-12-08 (answer 80): "Ethernet in prod with USB to bring up."** Was:
+       **Ethernet in production?** Your question to the lab session (2026-12-08, about 17:35,
        as it reports your words): "Should we communicate with the OPTA through Ethernet in
        production?" Not decided. My recommendation, the same as the lab session's: yes for
        this board, in this order. First the bring-up on USB with the firmware of T33 as it is
@@ -1342,6 +1400,10 @@ nothing of the simulator but a new module with its tests and a line of its READM
        port file names a host (as it does for `opta-turbo` today), and the sketch would take
        its address from a file that git ignores. On the IOC's side it is one line of the
        port file.
+    g. Is the D1608E fed from the same 24 V supply as the Opta in your DIN box? Neither data
+       sheet says whether the two modules must share one.
+    h. May the Optas' address scheme go into the public repository? The lab session has asked
+       you. Until you say yes it stays out of every tracked file.
 
 ## Seen on hardware, lab session
 
@@ -2777,6 +2839,7 @@ exit code: 1
 - 2026-11-25: T29 one round (64 min), T30 one round (45 min). Both reports named the model `claude-opus-5-5`.
 - 2026-11-25: T31 one round with one restart: the first run stalled after about 40 minutes without a commit and was resumed; about 105 minutes in all. Model reported: `claude-opus-5-5`.
 - 2026-11-25: T32 two rounds: the first 136 minutes; the second 70 minutes after my review (the hold after an acknowledged command, a wording in the lab steps, a label in the GUI). Model reported both times: `claude-opus-5-5`.
+- 2026-12-08: T33 (the vacuum Opta's firmware) and T34 (its IOC side) started side by side, each in its own worktree. T33 one round, 24 minutes.
 - 2026-11-24: the engineer of T23 stopped once without a report (the harness: "no progress for
   600 s") near its end; resumed with a message, it finished in four minutes. Its work was
   committed up to that point.
@@ -2895,6 +2958,12 @@ exit code: 1
 | An acknowledged turbopump start and an acknowledged backing pump stop count for 10 s for the other pump's refusal, whatever the TIC's state shows (by me, from the review of T32; A53) | The TIC's state lags a command by up to 5 s (seen) and is read every 2 s; without the hold the request the refusal is there to stop went through in that time (shown by two tests) |
 | No refusal of a turbopump stop with the foreline valve open: the GUI warns (T32) | Your word (answer 69): "No, but pop up a warning" |
 | The tracked screenshots of the GUI check are those of my run on the merged branch (by me) | They are the record of how the pages look; the drawings changed |
+| The vacuum Opta's expansion releases its relays 2 s after the Opta stops talking to it; the Opta counts the expansion as lost after 1 s without an answer (T33, the engineer's values, accepted by me) | A hung Opta must not leave a valve open until the watchdog's 8 s have passed, and the Opta must have given the relays up before the expansion can have dropped them, so that a relay never reads "on" that is off. The cost: a stall of the Opta's loop of more than 1 s closes whatever hangs on `s1..s8`. On USB I found nothing in the sketch that waits that long outside an address assignment; for the Ethernet side see P82 |
+| A lost or restarted expansion comes back with all its relays off, and they stay off until the IOC sets them (T33) | The firmware never switches a relay on by itself. The library sends the outputs it last sent again after every address assignment, so "all off" is written before the assignment |
+| A refused set is answered `ERR7` for `s` as for `S`; libcom1 itself is not changed (T33) | An unacknowledged set that failed silently would leave the IOC believing it. `ERR7` is libcom1's "not writable", the nearest of its codes; a code of its own would have meant a change of the library and of every other sketch's tests |
+| `e1` is 1 only for exactly one digital expansion with electromechanical relays; analog expansions are ignored (T33) | The channel map is the contract with the databases: with two digital expansions or a solid-state one, "relay 1" would not be the terminal the wiring table names. The two AFX00007 can be added later without a change |
+| The vacuum Opta's read-only probe stays beside the sketch, not in `EPICS/ioc/host` (by me) | It is used at the bench from your clone, beside the README that names it; the other probes are for the IOC's computers |
+| Ethernet for the vacuum Opta in production, USB to bring it up (answer 80): a TCP server is added to the same firmware beside USB, as task T35 | Your decision. Beside USB, not in place of it, so that the bench check, the probe and the flashing stay as they are. Its own task, so that the firmware you flash first is the one already reviewed |
 
 ## Assumptions that need your confirmation
 
@@ -2926,6 +2995,8 @@ A19 (the output gate is wanted, and it latches).
 | A54 | The TIC switches the gauge on socket 2 by `!C914 1` / `!C914 0` and answers `*C914 0`, and answers `?S914 4` in the form it gave for the turbopump's object (`=S904 4;0;59;...`) (T32) | D397-30-880 Table 1 (object 914, "On/off", config type 4) and 1.7.5; never sent to the controller. The manual's own example of a slave setup has another form | Steps 1 and 7 of the first use; another form of the setup's reply is shown as INVALID with its text, the switch does not depend on it |
 | A55 | **First half confirmed by you on 2026-12-08 (answer 79): the valve with the two position switches is the foreline valve, `VALVE:s1`. Still assumed: the contact.** Was: "The roughing valve" with two position switches (answer 74) is the foreline valve, `VALVE:s1`; each switch is wired with the contact that closes when pressed, to an input of the relay expansion, fed from the Opta's own 24 V supply, so that a high input means "the valve is at this end" (T34: one macro per switch turns it round) | The lab session's reading of your words and its recommendation to you (2026-12-08); you named neither the valve's channel nor the contact | You (question 30 b; 30 a is answered) |
 | A56 | The Opta Lite carries the relay expansion like the other variants | The Opta's data sheet (read 2026-12-08) describes the expansion port for the family and lists as differences of the Lite only RS-485, Wi-Fi and Bluetooth; no sentence names the Lite and the expansion together | The first power-on with the firmware: its channel `e1` reads 1 when the expansion was found |
+| A57 | The expansion's terminals follow the library's numbering: its relay number k (0 to 7) is the terminal "relay k+1", its input k (0 to 15) the terminal "I(k+1)" | The library's source numbers them and names no terminal | The bench check, steps 5 and 6 of the README |
+| A58 | The D1608E in hand runs a firmware that behaves as the source in the library (version 0.1.5): the timeout counts milliseconds since the last message, every message sets the count back, at the timeout the relays go to the default state, and a reset by message does not switch them | Read in the source; which firmware is on the module is not known, and the timer's class was not read, so the unit is from the timer's frequency and a variable's name | The bench check, steps 8 and 9 (the relays click off about 2 s after the plug is pulled) |
 | A15 | nAIM answers `!C752` as in the Edwards manual | INFICON's description of the protocol | The gauge |
 | A16 | One Opta drives both NT 20, wired as "ON/OFF switch" (Fig. 6) | Manual | You, rear panels |
 | A17 | NT 20 RS-232 record format is unknown. Simulator and parser use an invented format | Manual: "more details on request" | A capture from a unit |
@@ -3029,6 +3100,9 @@ loop, see "Done").
 | P77 | The IOC does not refuse a turbopump start while the cart's turbopump still brakes (T32). What the TIC does with it was not tried; the simulator lets the pump accelerate again from its present speed, an assumption | Your word (question 29 a); the EXT75DX's manual may say whether a restart during the run-down is allowed, it was not read for this |
 | P78 | The three requests of T32 have never met the real TIC through the IOC; the AIM's command and the slave setup's query were never sent to it at all (A54) | The ten steps of `LAB-SETUP.md`, "the first start (T32)", on your return, with the `camonitor` log sent back |
 | P79 | The relays' least load: 300 mW (12.5 mA at 24 V) on the Opta, 500 mW (21 mA at 24 V) on the D1608E (their data sheets, read 2026-12-08). The valves' coils take 125 mA; what the NT 20's remote input draws is not known, and neither is what its status relays can carry into an Opta input (4 mA at 24 V) | The NT 20's operating instructions (GA 05.208/8) for the remote input's current, before the run contact is wired; question 30 e |
+| P80 | The vacuum Opta's firmware (T33) has never run on an Opta or an expansion: whether the Lite finds the expansion at all (A56), the lamps, the times (about 5.7 s for the start-up, about 3.7 s for a new address assignment, both from the library's delays), a pass of the loop, the relays during an upload | The bench check of its README, twelve steps with nothing wired to the relays; each is the owner's step |
+| P81 | An expansion that pulls the DETECT line low and never takes an address (for example with its supply off and the plug in, if its pin then pulls the line low) makes the library's address assignment loop without end; the watchdog restarts the Opta and the next start-up loops again. The box then does not answer, with every relay off | Step 11 of the bench check tries it. If it happens: a time limit around the assignment, in the sketch |
+| P82 | A stall of the Opta's loop of more than 1 s makes it give up `s1..s8` (decision above). The core's TCP client waits up to 1.5 s in a write by default (`MbedClient.cpp`, read by the engineer), and `Ethernet.begin()` waits up to 60 s for a link | For T35: a shorter socket time, the network's start before the watchdog or with a short time, and a bench test with the cable pulled |
 
 ## Found in RAS V8.1.0
 

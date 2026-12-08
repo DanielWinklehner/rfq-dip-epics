@@ -319,9 +319,13 @@ The repository's read-only probe does steps 1 to 3 and 5 in one go and changes n
     python3 AVR/devices/VacuumOpta/vacuum_opta_probe.py /dev/ttyACM0      (Linux)
     python AVR\devices\VacuumOpta\vacuum_opta_probe.py COM5               (Windows, needs pyserial)
 
-It sends only `I`, `A` and `g` and prints every channel by name. Send me its output.
+It sends only `I`, `A` and `ge1` and prints every channel by name. Send its output back.
 
-| Step | Do | Send / type | Must come back, must be seen | Send me |
+"Send back" here and in the table means: to the development session, through the lab session
+or pasted into it. Lines with a serial number or an address of the lab stay out of the
+repository.
+
+| Step | Do | Send / type | Must come back, must be seen | Send back |
 |---|---|---|---|---|
 | 1 | Power on (24 V, then USB). Wait 6 s | | RESET lamp green after about 6 s (red until then). STATUS 1 to 4 dark. No relay clicks | the colour of the RESET lamp, and the lamps on the D1608E |
 | 2 | | `I` | `oID=VacuumOpta;FW=<build date>;PROTO=2;CH=s1,...,e1` (37 names) | the line |
@@ -333,7 +337,7 @@ It sends only `I`, `A` and `g` and prints every channel by name. Send me its out
 | 8 | **D1, restart:** `Ss11`, `Ss21`, `Sr11`, then press the Opta's RESET button once | `A` after the RESET lamp is green again | all relays click off at the reset or within 2 s; after it `A` reads all relays 0 | what you heard and saw, and the time to green |
 | 9 | **D3, the plug:** `Ss11`, `Ss21`, then pull the plug between the two modules (24 V stays on both) | `A` after 2 s | the D1608E's relays 1 and 2 click off about 2 s after the plug was pulled (its own timeout); `A` shows `e1` = 0 and `s1`, `s2` = 0; the RESET lamp red | the time until the click, and the `A` line |
 | 10 | plug it back in | `A` after 2 s | `e1` = 1, all `s` 0, no relay clicks on; the RESET lamp green | the `A` line |
-| 11 | **D5, the module's power:** `Ss11`, then take the 24 V off the D1608E only (if it has its own wire) for 2 s and back | `A` after 6 s | the relay off; `e1` back to 1 after a few seconds with all `s` 0. If the box stops answering altogether: the case of "an expansion that pulls DETECT low" above; send me that | what came back, and how long the box did not answer |
+| 11 | **D5, the module's power:** `Ss11`, then take the 24 V off the D1608E only (if it has its own wire) for 2 s and back | `A` after 6 s | the relay off; `e1` back to 1 after a few seconds with all `s` 0. If the box stops answering altogether: the case of "an expansion that pulls DETECT low" above; send that back | what came back, and how long the box did not answer |
 | 12 | **power-off:** `Ss11`, `Sr11`, then the 24 V off and on (USB stays) | `A` after 6 s | everything off, `e1` = 1 | the `A` line |
 
 Wrong answers to look out for: `ERR7` to `Ss11` means the expansion is not in use (`e1` = 0);
