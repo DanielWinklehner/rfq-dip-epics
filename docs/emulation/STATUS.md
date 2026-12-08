@@ -1773,8 +1773,17 @@ no second gauge has checked.
 - **Why no alarm, although six openings did not happen:** each open request lasted 3.10 s,
   and the agreement counts as travelling for 5 s (`TRAVEL=5` in `st.cmd`) before it becomes
   disagrees with MAJOR. That the 5 s then gives the alarm was seen at 21:27:32, 21:28:50 and
-  21:56:57. With the air off and an open request of more than 5 s it is **not seen yet**;
-  offered to the owner.
+  21:56:57. With the air off and an open request of more than 5 s it was not seen in this
+  run; offered to the owner.
+- **Seen on hardware right after, on his word ("Yes, hold 7 s"), the air still off:**
+  `caput VALVE:s1:set 1`, the request's stamp 22:17:02.61: agreement travelling at once;
+  `VALVE:s1:get` 1 at 22:17:03.59; **agreement disagrees with STATE MAJOR at 22:17:07.61,
+  5.00 s after the request.** The valve stayed at its closed end throughout (closed switch
+  high, open switch low, position closed). `caput VALVE:s1:set 0` at 22:17:09.79: agreement
+  agrees at once, the alarm gone; `VALVE:s1:get` 0 at 22:17:10.59. The relay was on for
+  7.2 s. At 22:17:12: request 0, read-back 0, closed, agrees. So a valve that does not move
+  gives the MAJOR alarm 5 s after the request, and the alarm clears with the request taken
+  back.
 
 ### 2026-12-08: the foreline valve cycled ten times: both ends reported in 20 of 20 moves, no alarm (P89)
 
