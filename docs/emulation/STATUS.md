@@ -1776,6 +1776,16 @@ no second gauge has checked.
   owner has to look at the valve. The IOC shows the foreline valve as moving with a MAJOR
   alarm meanwhile, which is what it is built to show.
 - The relay is off at the end (request 0, read-back 0).
+- **Read again at 22:02:23, on his question "is it closed now?":** unchanged, request 0,
+  read-back 0, closed no, open no, moving, disagrees (MAJOR); no event in the `camonitor`
+  since the test.
+- **The owner at the valve, before 22:03:** "the valve is at the closed end, looks like the
+  switch is not triggering?" So the valve closes and the closed-end switch does not report
+  it with the air on. What the readings rule out: the wrong contact (the input was low while
+  the valve was open, and high at the closed end before the air was on). What they leave, my
+  reasoning: with the air on the valve sits where the switch's lever is no longer pressed, or
+  a wire of that switch came off at 21:56:02. Next, his step: press the closed-end switch by
+  hand while the `camonitor` logs input I1.
 
 ### 2026-12-08: the foreline valve's position switches are wired: with the valve closed the IOC reads closed and agrees
 
