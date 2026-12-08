@@ -535,6 +535,11 @@ connection the Opta no longer knows (a restart, a long cable pull) is given up a
 missed answer instead of being kept. The new connection takes a free place on the Opta or
 replaces the dead one (silent longest). Nothing on the Opta needs the old connection.
 
+Seen on the board on 2026-12-08, one run (RESET pressed with the rack IOC connected, every
+relay off): the IOC's readings were INVALID for 21.0 s and came back by themselves, which fits
+the 20 s between asyn's attempts. Not seen: a restart with a relay on, a pulled cable, a power
+cut.
+
 Seen against the simulator on 2026-12-08 (the device case `emulation/devtest/vacuum_opta` with
 the option switched on in a copy, 13 tests passed): one connection through 46 s of polling
 twice a second; after an answer that did not come, asyn closed the connection and had a new one
