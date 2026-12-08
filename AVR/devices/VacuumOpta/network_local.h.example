@@ -1,0 +1,21 @@
+// network_local.h.example: the network settings of the vacuum Opta (task T35, E2).
+//
+// Copy this file to network_local.h in the same folder and write the Opta's own settings into
+// the copy. git ignores network_local.h (.gitignore): the repository is public, and the lab's
+// addresses do not go into it. The addresses below are from 192.0.2.0/24, a range reserved for
+// examples (RFC 5737); they reach nothing.
+//
+// With network_local.h beside VacuumOpta.ino the sketch builds with the TCP server beside USB.
+// Without it the sketch builds without any network code, as the USB-only firmware of T33.
+//
+// Fixed address, no DHCP. The MAC address is the Opta's own (from the board, not set here).
+
+#define VACUUM_OPTA_ADDRESS 192, 0, 2, 10     // the Opta's IPv4 address
+#define VACUUM_OPTA_MASK 255, 255, 255, 0     // the network's mask
+
+// Optional: the gateway. Leave the line out (or as a comment) on a network without one, which
+// is the case when the IOC's computer is on the same network as the Opta.
+// #define VACUUM_OPTA_GATEWAY 192, 0, 2, 1
+
+// Optional: the TCP port the Opta listens on. 5025 when the line is left out.
+// #define VACUUM_OPTA_PORT 5025

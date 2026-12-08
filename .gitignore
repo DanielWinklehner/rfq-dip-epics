@@ -26,3 +26,7 @@ node_modules/
 plan/out/*
 !plan/out/*.pdf
 !plan/out/*.docx
+
+# The vacuum Opta's network settings (T35): written on the lab's computer from
+# network_local.h.example, never in the repository (it is public)
+AVR/devices/VacuumOpta/network_local.h
