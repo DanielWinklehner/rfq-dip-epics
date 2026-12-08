@@ -1601,6 +1601,50 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-08: the NT 20's data output on the rack server: a first recording of 60 s is empty; the DIP switches at its rear
+
+- **The owner, this evening:** "The NT-20 is connected to the rack computer" and "NT-20 is the
+  only device that is switched on right now." Its 25-pin data output goes through a USB to
+  RS-232 adapter to the rack server. Which cable is between the socket and the adapter: not
+  known to me.
+- **Seen in his paste of the rack server's serial adapters:** five, one more than in November.
+  The new one is a second Prolific adapter (`067b:2303`) on a USB socket that was empty in
+  November, as `/dev/ttyUSB1`. The TIC's adapter is the same type and sits on the socket that
+  `ports.real.cmd` names, as `/dev/ttyUSB2`. **Assumption of mine:** he left the TIC's adapter
+  in its socket; the two have no serial number, so only the socket tells them apart. The new
+  socket's path is not written here: a new detail of the lab's computers, the owner is asked
+  first.
+- **Seen in his paste, before 19:06:** on `/dev/ttyUSB1`, set with `stty` to 9600 baud, 8 data
+  bits, no parity, one stop bit, no handshake, raw, a `timeout 60 cat` into a file wrote
+  **0 bytes** (`wc -c`; `xxd` printed nothing). By the manual a record comes every 8 s, so
+  about seven were due. Nothing arrived on the receive line at all; a wrong speed or parity
+  would have given bytes, garbled. What it can be, none of it seen: the other adapter; the
+  cable (the unit's sending pin on the adapter's own sending pin; the manual gives no pin
+  assignment); the unit waits for a handshake line; the unit sends only under a condition the
+  manual does not name. The listening sent nothing; opening the port raises the adapter's two
+  handshake lines.
+- **Seen from the lab computer, 19:09:** the rack server answers a ping; `VALVE:id` and
+  `TURBO1:raw:get` do not answer (`caget`, 3 s). So the rack IOC is not running, or not
+  reachable from here, and no IOC of ours holds a port there.
+- **The owner's question:** "Do I need to set any dip switches on the back of the NT-20?"
+  **Read by me in the operating instructions GA 05.208/11 (10/2002), a copy from the web:**
+  the rear has one block of four DIP switches, labelled "INTERFACE" on the panel (Fig. 3,
+  item 7: "DIP switches for setting the pump code"). Section 3.1: they must be set to match
+  the pump model, Table 4, and by section 1.1 the pump does not start unless the code fits.
+  Table 4, switches 1 to 4: TURBOVAC 1000 OFF OFF OFF OFF; 1100 ON OFF OFF ON (only for
+  units from a serial number on); 600 OFF ON ON OFF; three settings are named as not
+  permissible. The manual names no switch for the serial output. On that output it has only:
+  RS 232/V.24, 25-pin D-shell female, 9,600 baud (technical data), all main internal
+  parameters cyclically every 8 seconds, "More details on request" (section 1.1). No pin
+  assignment, no data format, no handshake, no condition for sending (searched the English
+  part's text for RS 232, baud, interface, serial).
+  **My answer to him:** no, leave them as they are; the label misleads. By his words of
+  2026-11-25 the big turbopump ran with them. Their position, read off the panel, would
+  name the pump model (A25: "probably a TURBOVAC 1000 C"); asked.
+- **Next, the owner's steps:** the same recording on the other Prolific adapter; if that is
+  empty too, a meter between pin 7 and pins 2 and 3 of the 25-pin socket (the sending pin
+  rests at a steady negative voltage), as question 31 B proposes.
+
 ### 2026-12-08: the experiment network's mask on the lab computer; the firmware with the TCP side (T35) pulled
 
 - **Seen on the lab computer, 18:24** (`ip -br -4 addr show dev eno1`, asked by the development
