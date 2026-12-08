@@ -1387,6 +1387,42 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-08: the owner's decision: an Opta with the relay expansion replaces the valve box; the NIM crate is to go
+
+Nothing seen on hardware in this entry.
+
+**Owner, about 16:45:** "I would like to switch out the existing Arduino-based 8-relay board
+for the OPTA with the relay extension (AFX00005). That OPTA could also read the valve state.
+Should it do anything else than compressed air valves (Faraday cup, MFC shutoff, Foreline,
+Vent, more to come). I would like to get rid of everything we have in the NIM crate and gutted
+NIM modules."
+
+- **Decided by him:** the valve box (Arduino Mega with the 8-relay board, `VALVE:*`) is
+  replaced by an Opta with the relay expansion AFX00005, and that Opta also reads the valves'
+  position switches. It is `valves_opta` of the plan, which has no firmware. **Wanted by him:**
+  the NIM crate and the gutted NIM modules gone.
+- **The expansion:** AFX00005 is the "Opta Ext D1608E" by the maker's shop page and the title
+  of its data sheet, as a web search returned them today: 16 programmable inputs (0 to 24 V),
+  8 electromechanical relays (the shop: 250 VAC, 6 A). So 4 + 8 = 12 relays and 8 + 16 = 24
+  inputs on that Opta. **I did not read the data sheet itself**, and have not seen the module.
+- **My recommendation to him, not his decision:** on this Opta the valves and what belongs to
+  a valve (the solenoids, the position switches, a compressed-air pressure switch if there is
+  one). Not on it: the big turbopump's run contact and status contacts (their own Opta, as
+  decision D7 has it), because this Opta gets new firmware with every valve that is added and
+  a restart releases its relays (not seen on a board, P61), which closes valves and would stop
+  the pump; and not the doors' interlock, for the same reason.
+- **What follows when the crate goes** (from answers 55 to 57 and A50): its +24 V rail feeds
+  the Optas, the door switches and the valves today, so another 24 V supply is needed, and
+  that supply is then part of the interlock as the crate is now (no 24 V: the doors read as
+  open). Sum of the rated values so far: 0.96 A for five Optas and four valves, the expansions
+  not counted. Still not known: whether the valve coils have a diode across them (answer 57).
+  **What is in the gutted NIM modules the repository does not say:** asked him.
+- **For the development session, not started:** firmware for the Opta with the D1608E as valve
+  box (the old box's channels under the same PV names, the further relays, inputs for the
+  position switches and their records and GUI), the transport (the lab's Optas are on USB
+  serial; the plan says Ethernet for this one), `valves_opta` in the plan. Who builds it is
+  asked of him.
+
 ### 2026-12-08: new Optas and a relay expansion; the owner's wish for the next pump-down; the roughing valve's position switches
 
 Nothing seen on hardware in this entry: the owner's words, and what the repository has for them.
