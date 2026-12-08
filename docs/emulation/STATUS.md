@@ -1530,8 +1530,11 @@ Nothing seen on hardware in this entry.
   is a new detail of the lab's network, and `CLAUDE.md` has me ask him before such a detail
   goes into this public repository. I have asked. The development session has the scheme from
   me by message, with the same reserve.
-- **Not said by him:** which number the new Opta (the Lite with the D1608E) gets beside
-  OPTA-1, OPTA-2 and OPTA3; when the change to Ethernet is to happen. The development session's
+- **The new Opta's number, his words, shortly before 17:48:** "Let's start with OPTA-0 on this
+  one." So the Lite with the D1608E, the vacuum Opta, is OPTA-0; its address follows from his
+  scheme, which stays unwritten here. Beside it: OPTA-1, OPTA-2 (flow meters by his memory)
+  and OPTA3 (Faraday cup).
+- **Not said by him:** when the change to Ethernet is to happen. The development session's
   point (30 f): every later change of firmware restarts the Opta and releases its relays, so
   the change belongs before the pumps run for weeks, or at a planned stop.
 
