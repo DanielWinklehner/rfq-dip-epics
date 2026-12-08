@@ -1601,6 +1601,22 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-08: the experiment network's mask on the lab computer; the firmware with the TCP side (T35) pulled
+
+- **Seen on the lab computer, 18:24** (`ip -br -4 addr show dev eno1`, asked by the development
+  session for A60): `eno1 UP 10.77.0.1/24`, and the route `10.77.0.0/24` on it. So the mask of
+  the experiment network is 255.255.255.0 on this computer, as A60 assumes for the vacuum
+  Opta's address file. Not seen: the rack server's own setting.
+- **Pulled at 18:24:** `de4ff2e`, the vacuum Opta's firmware with the TCP server beside USB
+  (T35). Run here by me: `tests/test_probe.py` again, exit code 0. `git check-ignore` names
+  `AVR/devices/VacuumOpta/network_local.h` as ignored (`.gitignore`, line 32), and the file
+  does not exist in this checkout, so a compile from here would be the USB build. Not run
+  here, as before: the firmware's tests on a PC and the compile.
+- **From the development session, the owner's words to it today, not to me:** the NT 20's
+  rear has the block of 2 x 10 terminals, its two plug-in strips are missing; he wires with
+  single slip-on sockets; the 25-pin socket is the RS-232 output and goes to a serial adapter
+  on the rack server. Its answer 83 and question 31 have them.
+
 ### 2026-12-08: the vacuum Opta's firmware (T33) on the lab computer: pulled, its probe's test run
 
 Nothing seen on hardware in this entry: no board has run this firmware.
