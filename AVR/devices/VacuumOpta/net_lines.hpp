@@ -98,10 +98,9 @@ public:
         closed_one = true;
       }
     }
-    // A new connection is taken only when it can be placed within this pass's one close.
+    // A new connection. After a close above a place is free, so a replacement (the second
+    // close) happens only in a pass without one.
     uint8_t place = free_place();
-    if (place == NO_SOURCE && closed_one)
-      return;
     if (!m_wire->net_accept())
       return;
     if (place == NO_SOURCE) {

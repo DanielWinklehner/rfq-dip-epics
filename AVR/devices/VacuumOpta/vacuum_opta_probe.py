@@ -1,19 +1,29 @@
 #!/usr/bin/env python3
-"""Read-only first contact with the vacuum Opta (AVR/devices/VacuumOpta) on its USB port.
+"""Read-only first contact with the vacuum Opta (AVR/devices/VacuumOpta), on USB or over TCP.
 
-    vacuum_opta_probe.py /dev/ttyACM0        Linux (Python 3 standard library only)
-    vacuum_opta_probe.py COM5                Windows (needs pyserial: pip install pyserial)
+    vacuum_opta_probe.py /dev/ttyACM0        USB, Linux (Python 3 standard library only)
+    vacuum_opta_probe.py COM5                USB, Windows (needs pyserial: pip install pyserial)
+    vacuum_opta_probe.py 192.0.2.10:5025     TCP: the Opta's address and port (standard library)
+    ... --stay 60                            then stay connected for 60 s and ask "ge1" twice a
+                                             second, printing each reply (as the IOC polls)
 
-Sends only "I" (identity), "A" (all channels) and "ge1", each once, and prints every reply
-with the time it took and every channel by name. Sends no set and no "P", so it switches
-nothing. Opens the port at 115200 baud (the USB port ignores the rate; 1200 would restart the
-Opta into its bootloader, so it is never used). Stop the IOC first: one program per port.
+Sends only "I" (identity), "A" (all channels) and "ge1", and prints every reply with the time
+it took and every channel by name. Sends no set and no "P", so it switches nothing. Opens a USB
+port at 115200 baud (the USB port ignores the rate; 1200 would restart the Opta into its
+bootloader, so it is never used). On USB stop the IOC first: one program per port. Over TCP
+the Opta takes two clients at a time; a third replaces the one that has been silent longest.
+
+Says which firmware build answers: the FW field of the identity ends in " tcp" in the build
+with the TCP server.
 
 Exit code 0: the identity is VacuumOpta with the 37 channels in the expected order and "A"
-gave 37 values; 1: not; 2: the port cannot be opened.
+gave 37 values (and with --stay: every "ge1" answered); 1: not; 2: the port or the address
+cannot be opened.
 """
 
 import os
+import re
+import socket
 import sys
 import time
 
@@ -59,6 +69,27 @@ class PyserialPort:
         return self.port.read(256)
 
 
+class TcpPort:
+    def __init__(self, host, port):
+        self.sock = socket.create_connection((host, port), timeout=TIMEOUT_S)
+
+    def write(self, data):
+        self.sock.sendall(data)
+
+    def read(self, timeout):
+        import select
+        ready, _, _ = select.select([self.sock], [], [], timeout)
+        return self.sock.recv(256) if ready else b""
+
+
+def open_port(name):
+    """host:port is TCP; anything else a serial port."""
+    match = re.fullmatch(r"(.+):(\d+)", name)
+    if match and not name.startswith("/"):
+        return TcpPort(match.group(1), int(match.group(2)))
+    return PosixPort(name) if os.name == "posix" else PyserialPort(name)
+
+
 def ask(port, command):
     """Sends one line, returns (reply without line end, seconds) or (None, seconds)."""
     start = time.monotonic()
@@ -81,11 +112,20 @@ def name_of(channel):
 
 
 def main(argv):
-    if len(argv) != 2:
+    stay = None
+    if len(argv) == 4 and argv[2] == "--stay":
+        try:
+            stay = float(argv[3])
+        except ValueError:
+            stay = None
+        if stay is None or stay <= 0:
+            print(__doc__)
+            return 2
+    elif len(argv) != 2:
         print(__doc__)
         return 2
     try:
-        port = PosixPort(argv[1]) if os.name == "posix" else PyserialPort(argv[1])
+        port = open_port(argv[1])
     except Exception as error:  # noqa: BLE001 - any failure to open is reported the same way
         print("cannot open %s: %s" % (argv[1], error))
         return 2
@@ -99,6 +139,9 @@ def main(argv):
     elif not identity.endswith(";CH=" + ",".join(CHANNELS)):
         print("   the channel list differs from the one this probe knows")
         good = False
+    else:
+        firmware = identity.split(";FW=", 1)[1].split(";", 1)[0]
+        print("   build: %s" % ("USB and TCP" if firmware.endswith(" tcp") else "USB only"))
     reply, seconds = ask(port, "A")
     print("A  -> %s  (%.3f s)" % (reply, seconds))
     values = reply[1:].split(":") if reply and reply.startswith("o") else []
@@ -109,6 +152,15 @@ def main(argv):
         print("   %-3s %-4s %s" % (channel, value, name_of(channel)))
     reply, seconds = ask(port, "ge1")
     print("ge1 -> %s  (%.3f s)" % (reply, seconds))
+    if stay is not None:
+        end = time.monotonic() + stay
+        while time.monotonic() < end:
+            time.sleep(0.5)
+            reply, seconds = ask(port, "ge1")
+            print("%s ge1 -> %s  (%.3f s)" % (time.strftime("%H:%M:%S"), reply, seconds))
+            sys.stdout.flush()
+            if reply is None:
+                good = False
     print("result: %s" % ("as expected" if good else "NOT as expected"))
     return 0 if good else 1
 

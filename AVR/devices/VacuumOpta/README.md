@@ -9,7 +9,7 @@ Turbo control can go on the valve OPTA, they are even thematically close-ish".
 So this one box takes the place of the valve box (`AVR/devices/SolenoidValveBox`, an Arduino Mega
 with eight relays), reads the valves' position switches, and starts, stops and reads the big
 turbopump's controller (NT 20). The IOC talks to it with libcom1 protocol 2 over the Opta's USB
-port, as to the other Optas.
+port, as to the other Optas, or over Ethernet (TCP) with the same lines: section "Ethernet".
 
 **Status: compiled for the Opta, tested on a PC. It has never run on an Opta or an expansion.**
 No board and no Windows computer were available. The first run is on your bench (section
@@ -89,7 +89,8 @@ No board and no Windows computer were available. The first run is on your bench 
 - **Lamps (D7):** STATUS 1 to 4 light with relays `r1` to `r4`. The lamp of the RESET button is
   green while the expansion is in use (`e1` = 1) and red while it is not.
 - **Transport (D8):** USB serial. The two functions that read and write a line are the only part
-  that knows the USB port (`VacuumOpta.ino`); Ethernet later changes only those.
+  that knows the USB port (`VacuumOpta.ino`). With `network_local.h` beside the sketch, also a
+  TCP server at the same time (task T35, section "Ethernet").
 - **Not in it (D9):** nothing of the door interlock, no logic between channels, no sequence. A
   valve and the turbopump are independent channels; the order of a pump-down is the IOC's and
   the operator's.
@@ -343,6 +344,163 @@ repository.
 Wrong answers to look out for: `ERR7` to `Ss11` means the expansion is not in use (`e1` = 0);
 `ERR4` a channel name typed wrong; `ERR0` an unknown command or a line too long.
 
+## Ethernet
+
+Your word (2026-12-08): "Ethernet in prod with USB to bring up." The same sketch has a TCP
+server beside USB. **It has not run on an Opta**; what it must show is the bench test below.
+
+### Two builds from one sketch
+
+| | Without `network_local.h` | With `network_local.h` beside `VacuumOpta.ino` |
+|---|---|---|
+| Transports | USB only | USB and TCP, both at the same time |
+| Network code | none at all (the sketch includes no network library) | fixed address, a TCP server on port 5025 |
+| Identity (`I`) | `oID=VacuumOpta;FW=Dec  8 2026;PROTO=2;CH=s1,...,e1` | `oID=VacuumOpta;FW=Dec  8 2026 tcp;PROTO=2;CH=s1,...,e1` |
+| Flash, RAM (compiled here) | 177104, 65720 bytes (T33's firmware, byte for byte the same size) | 241464, 68832 bytes |
+
+Which build runs is seen from outside by the `FW` field of the identity: it ends in ` tcp` in
+the build with the TCP server. The format of the identity line and the channel list are the
+same in both (the IOC parses them). The probe prints `build: USB only` or `build: USB and TCP`.
+
+### The address file
+
+The Opta's address is not in the repository: the repository is public, and the lab's addresses
+stay out of it. It goes into a file of your clone that git ignores (`.gitignore`):
+
+1. In the clone, copy `AVR\devices\VacuumOpta\network_local.h.example` to
+   `AVR\devices\VacuumOpta\network_local.h` (same folder; Windows: `copy network_local.h.example
+   network_local.h`).
+2. Edit the copy: `VACUUM_OPTA_ADDRESS` (the Opta's address, four numbers with commas),
+   `VACUUM_OPTA_MASK`; `VACUUM_OPTA_GATEWAY` only if the network has one the Opta needs (not
+   when the IOC's computer is on the same network); `VACUUM_OPTA_PORT` only if not 5025.
+   No DHCP; the MAC address is the board's own.
+3. `git status` must not list `network_local.h` (it is ignored). Do not commit it, and do not
+   paste it into a request to an outside service.
+
+Flashing: as in "Flashing with the Arduino IDE on Windows"; the IDE compiles `network_local.h`
+along with the sketch because it is in the sketch's folder. The compile then says about
+241 kB ("Sketch uses 241464 bytes" here). Step 5 there must then show `FW=<date> tcp`. To go
+back to USB only: delete (or rename) `network_local.h` and flash again.
+
+### What the TCP side does
+
+- **Same protocol, same lines as on USB.** A line ends with LF; a CR before it is ignored (the
+  same line buffer as on USB). Over TCP a reply ends with LF only (USB: CR LF, as before), and a
+  reply and its LF go out in one write. Every line is answered on the transport and the client
+  it came from. A stream (`P<ms>`) goes to the transport and client that sent the `P`.
+- **USB and TCP at the same time.** USB stays as it is: the serial monitor and the probe work on
+  USB while the IOC is connected over TCP. A valid command on either counts for the timeout
+  towards the IOC (`IOC_TIMEOUT_MS`, 0 = off as built). One line per pass, the sources in turn.
+- **Two TCP clients at a time** (the IOC and one probe). A new connection while both places are
+  taken replaces the client that has been silent longest. The IOC asks twice a second, so when
+  the IOC restarts and connects again, its old dead connection is the one replaced. A third
+  client while two are asking pushes one of them out (the one that asked least recently).
+- **A reply that cannot be written** (the client stopped reading and the Opta's send buffer is
+  full) is dropped, and that client is closed.
+- **No relay changes because of the network.** A lost link, a pulled cable, a closed or vanished
+  client, a dropped reply: the relays stay as they are (D2 of the firmware: the relays keep their
+  state when the IOC is gone; `IOC_TIMEOUT_MS` is 0).
+- **No password.** The protocol has none. Whoever can reach port 5025 of the Opta can switch its
+  relays, the foreline valve and the turbopump among them, so the Opta belongs on a private
+  network that only the control system's computers reach.
+- **Starting without a cable** is fine: the Opta starts, USB works, and the TCP server opens as
+  soon as the link is up with the address, without a restart.
+
+What the core's network library (arduino:mbed_opta 4.6.0, `libraries/SocketWrapper`) does that
+matters here:
+
+- A client that closes its end is not noticed by the library: on a read of 0 bytes the
+  connection's reader thread goes back to waiting and keeps the connection "connected"
+  (`MbedClient.cpp:36-39`, `:46`; only an error ends it, `:33-34`, `:48-49`). So a closed client
+  keeps its place until a new connection replaces it (it is then the silent one) or a reply to
+  it fails. With two places, the third connection always gets in.
+- Each connection has a reader thread of the library (`MbedClient.cpp:74-75`). After its first
+  wake-up (at most 100 ms, `:21`) it polls its socket in a loop with `yield()` instead of going
+  back to sleep: on "would block" the do-while repeats (`:22-46`). This
+  costs time of the loop; the bench test measures the answer times over USB while TCP clients
+  come and go.
+- The network stack has 4 sockets (`MBED_CONF_LWIP_SOCKET_MAX`, `variants/OPTA/mbed_config.h`
+  line 230): the listening one, two clients and one new connection while it replaces a client.
+  The sketch checks this at compile time.
+
+### What may wait in the loop, and how long (E3 of T35)
+
+No call of the network side may keep a pass of the loop long: the expansion counts as lost after
+1 s without an answer (`EXPANSION_LOST_MS`), the watchdog fires after 8 s. Each call, with the
+line of the core's source (core 4.6.0) it relies on:
+
+| Call | When | Why it does not wait | Bound |
+|---|---|---|---|
+| `Ethernet.begin(..., timeout 0)` | `setup()`, all relays off, before the watchdog | the loop that waits for the link is not entered with timeout 0 (`Ethernet.cpp:20-22`); the interface connects non-blocking (`Ethernet.cpp:17-18`; `NetworkInterface.h:216-222`: "In asynchronous mode this starts the connection sequence and returns immediately") | NOT KNOWN in the precompiled part; in `setup()` only |
+| `Ethernet.linkStatus()` | each pass until the server is open | reads the interface's state (`Ethernet.cpp:72-77`) | NOT KNOWN (precompiled), a state read |
+| `server.begin()` | once, when the link is up | opens, binds, listens, sets non-blocking (`MbedServer.cpp:13-24`) | NOT KNOWN (precompiled network stack) |
+| `server.accept()` | each pass with a free place, at most once | the listening socket is non-blocking (`MbedServer.cpp:23`); accept then returns `NSAPI_ERROR_WOULD_BLOCK` (`TCPSocket.h:202-207`); a new connection starts a reader thread (`MbedClient.cpp:62-80`) | NOT KNOWN (precompiled), no wait by the documentation |
+| `client.connected()` | each pass, per client | `MbedClient.cpp:292-294`, `:12-14`: a flag and the interface's state | as `linkStatus()` |
+| `client.read()` | at most 256 bytes per client per pass (`READ_LIMIT`) | from the library's ring buffer, under a mutex the reader thread holds only around a non-blocking `recv` (`MbedClient.cpp:215-227`, `:24-44`) | the mutex: NOT KNOWN |
+| `client.write()` | at most 2 per pass (a reply, a stream frame) | the sketch sets the client's timeout to 0, so `write()` calls `set_timeout(0)` (`MbedClient.cpp:204`), which is `set_blocking(false)` (`Socket.h:237-241`); a non-blocking `send` writes what fits and returns (`TCPSocket.h:70-72`) | NOT KNOWN (precompiled), no wait by the documentation |
+| `client.stop()` | at most one per pass | closes the socket non-blocking (`MbedClient.cpp:267-268`), then waits for the reader thread to end (`:275-276`); that thread sees the socket gone at its next lock (`:24`, `:29-30`), at the latest after its wait of 100 ms (`:21`; `EventFlags.h:130`: the time is in ms) | about 100 ms plus `close()`, which is NOT KNOWN (precompiled) |
+
+So one pass waits at most for one `stop()` (about 100 ms), one `accept()`, 3 x 256 byte reads
+and two writes: far below 1 s, if the precompiled network stack does what its headers say.
+That part cannot be read here; the bench test measures it (steps 6 to 10: the answer times
+over USB and `e1`, which falls to 0 if a pass ever stood still for 1 s).
+
+### Bench test of Ethernet
+
+**With NOTHING wired to the relays, and USB still plugged in.** The firmware with
+`network_local.h` flashed; the Opta's Ethernet port on the network of the lab computer. Below,
+`OPTA` stands for the Opta's address (from `network_local.h`): when you send output back,
+**write `OPTA` in place of the address**, as here.
+
+Tools: the probe (`AVR/devices/VacuumOpta/vacuum_opta_probe.py`, Python 3, read-only),
+`ping`, and `nc` (netcat) for the two sets of step 4. Each probe below runs in its own terminal.
+`... --stay 120` keeps a probe connected for 120 s, asking `ge1` twice a second as the IOC does
+and printing each answer with its time.
+
+| Step | Do | Must be seen | Send back |
+|---|---|---|---|
+| 1 | Serial monitor on USB: `I` | `FW=<date> tcp` | the line |
+| 2 | `ping -c 5 OPTA` | 5 answers, 0 % loss | the last two lines |
+| 3 | `python3 vacuum_opta_probe.py OPTA:5025` | exit 0, `build: USB and TCP`, 37 values with `e1` = 1, each answer well under 1 s | the output |
+| 4 | Serial monitor: `Ss11`, `Sr11` (relays on, nothing wired). Then `nc OPTA 5025`, type `Ss21` and Enter, then `gs1` and Enter, then Ctrl+C | `ok` for each set, the relays click; `gs1` over TCP gives `o1` | what clicked, the `nc` lines |
+| 5 | Close the serial monitor. Start the USB watch: `python3 vacuum_opta_probe.py /dev/ttyACM0 --stay 600` (its port; it stays on for steps 6 to 10) | `ge1 -> o1` twice a second, each in a few ms | nothing yet |
+| 6 | **Cable pulled for 10 s (P82):** `python3 vacuum_opta_probe.py OPTA:5025 --stay 60`, then pull the Opta's Ethernet cable for 10 s, then put it back | no relay clicks, the STATUS lamp of relay 1 stays on; the USB watch shows `o1` without a gap (`e1` stays 1) and its times stay as before; the TCP probe gets no answers while the cable is out (`None`); after it, it either answers again or stays without answers (if the library reported the link down, the Opta closed that connection: which of the two is NOT KNOWN, both are right) | the USB watch's lines during the 10 s, the TCP probe's output |
+| 7 | **Cable back:** 5 s after the cable is back, `python3 vacuum_opta_probe.py OPTA:5025` | exit 0; `A` shows `s1`, `s2`, `r1` = 1 (still on) and `e1` = 1 | the output, and how long after the cable it first answered |
+| 8 | **A client closed and opened again:** run the probe 5 times in a row (`python3 vacuum_opta_probe.py OPTA:5025`) | exit 0 each time | the exit codes and the answer times |
+| 9 | **Two clients, then a third:** two probes with `--stay 120` (A, then B), then 10 s later a third probe once (C) | A and B both answer until C comes; C answers (exit 0); from then on exactly one of A and B gets `None` (it was replaced), the other goes on | the three outputs |
+| 10 | **A killed client:** one probe with `--stay 120`, kill it (`kill -9 <its PID>`, or close its terminal), then run two probes once, one after the other | both exit 0 | the outputs |
+| 11 | Stop the USB watch (Ctrl+C) | it says `result: as expected`: every `ge1` during steps 6 to 10 was answered | its last 20 lines, and the longest answer time it printed |
+| 12 | **The Opta restarts with a client connected** (relays click off: D1, nothing wired): a probe with `--stay 60`, press the Opta's RESET once | the probe gets `None` from the reset on; 10 s later a new probe answers (exit 0), all relays 0 | both outputs, the time until the new probe answered |
+| 13 | **Start without a cable:** Ethernet cable out, 24 V off and on, wait 10 s; USB `I` answers. Plug the cable in, wait 10 s, then the probe over TCP | exit 0 without another restart | the output, and how long after plugging it answered |
+
+Step 12 is also what the IOC sees when the Opta restarts: its connection is gone, it must
+connect again (section "For the IOC" below). The relays then are all off (D1), as after every
+restart.
+
+### For the IOC (task T34's side, not changed here)
+
+The port line, with a host name in place of the address (the name goes into the rack server's
+`/etc/hosts` or the lab's DNS; it is not in the repository). The port name of the valve box
+stays, so no record changes:
+
+    drvAsynIPPortConfigure("AVR12","opta-vacuum:5025")
+    asynSetOption("AVR12",0,"disconnectOnReadTimeout","Y")
+
+`opta-vacuum` stands for whatever name the lab gives the Opta (as `opta-turbo` for the
+turbopump's Opta in `EPICS/ioc/iocBoot/iocRack/ports.real.cmd`).
+
+What asyn does when the Opta restarts (asyn 4-46 as in the IOC image, `drvAsynIPPort.c`,
+`asynManager.c`): the IOC's next read gets the connection reset or closed, asyn closes the
+socket (`drvAsynIPPort.c:851-875`) and, with auto-connect on (the default: the fourth argument
+of `drvAsynIPPortConfigure`, `noAutoConnect`, is 0), tries to connect again after 0.01 s
+(`asynManager.c:2182-2184`). While the Opta is still starting (about 6 s) that attempt fails,
+and asyn then tries again every 20 s (`asynManager.c:48`, `:3299-3314`): count on up to about
+26 s without readings after a restart of the Opta. `disconnectOnReadTimeout` = `Y`
+(`drvAsynIPPort.c:853`, `:978-983`) makes a read timeout close the connection too, so that a
+connection the Opta no longer knows (a restart, a long cable pull) is given up at the first
+missed answer instead of being kept. The new connection takes a free place on the Opta or
+replaces the dead one (silent longest). Nothing on the Opta needs the old connection.
+
 ## Constants
 
 | Constant | File | Value | Meaning |
@@ -352,7 +510,10 @@ Wrong answers to look out for: `ERR7` to `Ss11` means the expansion is not in us
 | `EXPANSION_LOST_MS` | `vacuum_device.hpp` | 1000 | D5: no answer from the expansion for this long counts it as lost (half the above) |
 | `EXPANSION_RETRY_MS` | `vacuum_device.hpp` | 1000 | D5: how often a lost or missing expansion is looked for |
 | `WATCHDOG_MS` | `VacuumOpta.ino` | 8000 | D4: watchdog time, 0 = none; limited to `Watchdog::get_max_timeout()` |
-| `IDENTITY` | `vacuum_device.hpp` | `VacuumOpta` | reported by `I`; the firmware version is `__DATE__` |
+| `IDENTITY` | `vacuum_device.hpp` | `VacuumOpta` | reported by `I`; the firmware version is `__DATE__` (with ` tcp` after it in the build with Ethernet) |
+| `TCP_CLIENTS` | `net_lines.hpp` | 2 | TCP clients at a time; a new one replaces the one silent longest |
+| `READ_LIMIT` | `net_lines.hpp` | 256 | bytes read from one source in one pass at most |
+| `VACUUM_OPTA_ADDRESS`, `_MASK`, `_GATEWAY`, `_PORT` | `network_local.h` (not in the repository) | port 5025 | the Opta's network settings; without the file no network code |
 | `OUT_BUFFER`, `IN_BUFFER` | `vacuum_device.hpp` | 537, 128 | libcom1's output buffer (the least for 37 channels with streaming) and the longest line |
 
 ### libcom1 and 37 channels
@@ -382,8 +543,15 @@ Limits I looked for in `AVR/libcom1`, and what 37 channels meet:
   4.6.0: `I1`..`I8`, `RELAY1`..`RELAY4`, `LED_RELAY1`..`LED_RELAY4`, `LEDG`, `LEDR`) and for the
   expansion (the library's `OptaController`, `DigitalExpansion`), the USB transport, the
   watchdog.
+- `net_lines.hpp`: the lines when there is more than one transport (USB and TCP clients):
+  which source a line came from, where its reply goes, the client places, dropped replies. No
+  Arduino types; the sketch gives it the bytes through the interface `Wire`.
+- `network_local.h.example`: the network settings to copy to `network_local.h` (section
+  "Ethernet").
 - `tests/`: `make` runs the tests on a PC against a fake Opta and a fake expansion that behaves
-  as the library's source describes (`tests/box.hpp`), and replays `tests/conversation.txt`.
+  as the library's source describes (`tests/box.hpp`), the lines of `net_lines.hpp` against a
+  fake network (`tests/wire.hpp`, `tests/test_lines.cpp`), and replays `tests/conversation.txt`
+  over the T33 transport, over USB and over a TCP client.
 - `vacuum_opta_probe.py`: the read-only probe of the bench check.
 
 Compile without the IDE (Docker): `AVR/tools/compile.sh AVR/devices/VacuumOpta arduino:mbed_opta:opta`.
