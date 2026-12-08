@@ -210,6 +210,32 @@ real name before the device is used.
    `ls -l /dev/serial/by-path/`, put that name into its line of `ports.real.cmd`, and keep the
    device in that socket. The turbopump Opta: its IP address in place of the host name.
 
+### The vacuum Opta on Ethernet: its name and its address (T35)
+
+Only for the network build of the vacuum Opta's firmware (`AVR/devices/VacuumOpta/README.md`,
+section "Ethernet"). The bring-up is on USB and needs none of this.
+
+- **The address.** By your scheme (answers 80 to 82) OPTA-X has 10.77.0.2X. The vacuum Opta
+  is OPTA-0: **10.77.0.20**.
+- **The sketch's address file,** on the laptop you flash from, in your clone: copy
+  `AVR/devices/VacuumOpta/network_local.h.example` to `network_local.h` in the same folder and
+  set these two lines in the copy (the mask is ASSUMED, A60; no gateway line):
+
+      #define VACUUM_OPTA_ADDRESS 10, 77, 0, 20
+      #define VACUUM_OPTA_MASK 255, 255, 255, 0
+
+  git ignores the file, so it never reaches the repository. Without the file the sketch
+  builds as the USB-only firmware.
+- **The name on the rack server.** The IOC's port file will name the host `opta-0`. One line
+  in the rack server's hosts file gives it the address (yours to run, once):
+
+  ```bash
+  echo "10.77.0.20 opta-0" | sudo tee -a /etc/hosts
+  ```
+
+- **Flashing the network build restarts the Opta and releases every relay.** Then the bench
+  test of the README, 13 steps, with nothing wired to the relays.
+
 ## 4. Start and look
 
 Rack computer:

@@ -1041,6 +1041,46 @@ and 77 to 79):
   Windows" (from your clone, answer 78) and "First check on the bench", twelve steps **with
   nothing wired to the relays**. Flashing and every step are yours to take.
 
+**Ethernet for the vacuum Opta: a TCP server beside USB** (subagent, task T35, two rounds,
+merged 2026-12-08; answers 80 to 82):
+
+- **Two builds from one sketch.** With a file `network_local.h` beside the sketch (made from
+  `network_local.h.example`, ignored by git) the firmware has a TCP server on the Opta's
+  Ethernet port beside USB. Without the file no network code is compiled in, and the build
+  is T33's: I compiled it and got the same 177104 bytes of flash and 65720 bytes of RAM.
+  With the file: 241464 and 68832 bytes. The identity's FW field ends in " tcp" in the
+  network build; the identity's format and the channel list are unchanged.
+- **What the TCP side does** (`net_lines.hpp`, no Arduino types, tested on a PC): USB and two
+  TCP clients at the same time, each with its own line buffer; a line is answered where it
+  came from, the reply and its line feed in one write; a new connection while both places
+  are taken replaces the client that has been silent longest; a reply that cannot be written
+  whole is dropped and that client is closed; a place marked for closing is neither read nor
+  written. **No relay changes because of the network**: a pulled cable, a closed client, a
+  failed write only close places. Fixed address, no DHCP, port 5025, no password: whoever
+  reaches the port on the network can switch the relays.
+- **Nothing in the loop waits for the network, as far as the source shows** (the core 4.6.0,
+  read by the engineer and the main lines again by me): `Ethernet.begin()` is called with a
+  timeout of 0 and does not wait for the link; the listening socket is opened only once the
+  link is up, so a cable plugged in later works without a restart; every accepted client
+  gets a socket timeout of 0, so a write does not wait; reads come from a buffer; a pass
+  does at most one close, one accept and two writes.
+- **Verified by me** on the merged files: the tests on a PC, exit code 0: 308796 checks of the
+  device and 6270019 of the lines in each of three compiler settings, the recorded
+  conversation with 40 replies of 40 directly, over USB and over TCP, the probe's tests. Both
+  compiles in the container, exit code 0; the only warnings of the network build are in the
+  core's own `SocketWrapper`. No address file and no address of the lab in the tree. Five
+  faults of my own in `net_lines.hpp`: four were caught at once; the fifth (lines still read
+  from a place marked for closing) was not, so the task went back for one test, and with it
+  my fault fails (`wire.hpp:146`).
+- **Not verified:** anything on an Opta. NOT KNOWN from the source, because that part of the
+  network stack comes precompiled: how long its calls take, whether a client counts as gone
+  when the cable is pulled, whether the listening socket survives a pulled cable, whether
+  sockets are freed over many connections (P84).
+- **The first use:** `AVR/devices/VacuumOpta/README.md`, section "Ethernet": the address file,
+  then a bench test of 13 steps with nothing wired to the relays and USB still plugged in.
+  The address and the rack server's hosts line: `LAB-SETUP.md`, end of section 3. Flashing
+  this build restarts the Opta and releases every relay; it is your step.
+
 ## Running
 
 State of 2026-11-24, evening. Nothing is running. T23 to T27 are merged (see "Done"). The
@@ -2930,6 +2970,7 @@ exit code: 1
 - 2026-11-25: T31 one round with one restart: the first run stalled after about 40 minutes without a commit and was resumed; about 105 minutes in all. Model reported: `claude-opus-5-5`.
 - 2026-11-25: T32 two rounds: the first 136 minutes; the second 70 minutes after my review (the hold after an acknowledged command, a wording in the lab steps, a label in the GUI). Model reported both times: `claude-opus-5-5`.
 - 2026-12-08: T33 (the vacuum Opta's firmware) and T34 (its IOC side) started side by side, each in its own worktree. T33 one round, 24 minutes.
+- 2026-12-08: T35 (the TCP server beside USB) by the engineer of T33, two rounds: 24 minutes, then 6 minutes after my review (one test for a fault of mine that had passed).
 - 2026-11-24: the engineer of T23 stopped once without a report (the harness: "no progress for
   600 s") near its end; resumed with a message, it finished in four minutes. Its work was
   committed up to that point.
@@ -3054,6 +3095,8 @@ exit code: 1
 | `e1` is 1 only for exactly one digital expansion with electromechanical relays; analog expansions are ignored (T33) | The channel map is the contract with the databases: with two digital expansions or a solid-state one, "relay 1" would not be the terminal the wiring table names. The two AFX00007 can be added later without a change |
 | The vacuum Opta's read-only probe stays beside the sketch, not in `EPICS/ioc/host` (by me) | It is used at the bench from your clone, beside the README that names it; the other probes are for the IOC's computers |
 | Ethernet for the vacuum Opta in production, USB to bring it up (answer 80): a TCP server is added to the same firmware beside USB, as task T35 | Your decision. Beside USB, not in place of it, so that the bench check, the probe and the flashing stay as they are. Its own task, so that the firmware you flash first is the one already reviewed |
+| The network build exists only with an address file that git ignores; without it no network code is compiled in (T35) | An address is a setting of the site and differs per Opta, and the firmware flashed for the bring-up stays exactly the reviewed USB one |
+| Two TCP clients, and a new connection replaces the one silent longest (T35) | The IOC and one probe. The core's client never notices that its peer has closed (read in its source), so a dead IOC connection would hold its place for good without the rule; the IOC polls twice a second and is never the silent one while it lives. Not three places: the network stack has four sockets |
 
 ## Assumptions that need your confirmation
 
@@ -3087,6 +3130,8 @@ A19 (the output gate is wanted, and it latches).
 | A56 | The Opta Lite carries the relay expansion like the other variants | The Opta's data sheet (read 2026-12-08) describes the expansion port for the family and lists as differences of the Lite only RS-485, Wi-Fi and Bluetooth; no sentence names the Lite and the expansion together | The first power-on with the firmware: its channel `e1` reads 1 when the expansion was found |
 | A57 | The expansion's terminals follow the library's numbering: its relay number k (0 to 7) is the terminal "relay k+1", its input k (0 to 15) the terminal "I(k+1)" | The library's source numbers them and names no terminal | The bench check, steps 5 and 6 of the README |
 | A58 | The D1608E in hand runs a firmware that behaves as the source in the library (version 0.1.5): the timeout counts milliseconds since the last message, every message sets the count back, at the timeout the relays go to the default state, and a reset by message does not switch them | Read in the source; which firmware is on the module is not known, and the timer's class was not read, so the unit is from the timer's frequency and a variable's name | The bench check, steps 8 and 9 (the relays click off about 2 s after the plug is pulled) |
+| A59 | The precompiled part of the Opta's network stack does what its headers say: with the socket set not to wait, `send`, `accept` and `close` return at once, and a closed socket's place is free again (T35) | The headers of the core 4.6.0; the code behind them is not in the package as source | The bench test of the README's section "Ethernet" |
+| A60 | The lab's network has the mask 255.255.255.0 (for the vacuum Opta's address file) | `CLAUDE.md` writes the network as 10.77.0.x; no mask is recorded | The lab session: `ip -br addr show` on the lab computer |
 | A15 | nAIM answers `!C752` as in the Edwards manual | INFICON's description of the protocol | The gauge |
 | A16 | One Opta drives both NT 20, wired as "ON/OFF switch" (Fig. 6). Read by me on 2026-12-08 in GA 05.208/11 (10/2002), with the same terminal table in GA 05.208/8: terminals 1/2 REMOTE -/+, 3/4 STOP -/+, 5/6 START -/+, 7/8 HEATING -/+, 9 GND, 10 +15 V, 11/12 NORMAL, 13/14/15 FAILURE NO/C/NC, 16/17 ACCEL; in Fig. 6 the switch sits between 10 and 4, with 10, 6 and 2 linked and 9, 5, 3 and 1 linked. Since 2026-12-08 it is the vacuum Opta (answer 77), and the cable is proposed in question 31 A | Manual | You: the cable as you solder it (question 31) |
 | A17 | NT 20 RS-232 record format is unknown. Simulator and parser use an invented format | Manual: "more details on request" | A capture from a unit |
@@ -3192,8 +3237,9 @@ loop, see "Done").
 | P79 | The relays' least load: 300 mW (12.5 mA at 24 V) on the Opta, 500 mW (21 mA at 24 V) on the D1608E (their data sheets, read 2026-12-08). The valves' coils take 125 mA; what the NT 20's remote input draws is not known, and neither is what its status relays can carry into an Opta input (4 mA at 24 V) **2026-12-08, from the NT 20's manual (section 1.3): a control input takes at most 10 mA at 13 to 33 V, so the run contact carries at most 150 mW at the unit's +15 V, under the Opta relay's 300 mW (20 mA at 15 V). The status contacts carry the Opta inputs' current, about 2.7 mA at 24 V (input impedance 8.9 kOhm, data sheet); the manual gives no least load for them.** | The NT 20's operating instructions (GA 05.208/8) for the remote input's current, before the run contact is wired; question 30 e |
 | P80 | The vacuum Opta's firmware (T33) has never run on an Opta or an expansion: whether the Lite finds the expansion at all (A56), the lamps, the times (about 5.7 s for the start-up, about 3.7 s for a new address assignment, both from the library's delays), a pass of the loop, the relays during an upload | The bench check of its README, twelve steps with nothing wired to the relays; each is the owner's step |
 | P81 | An expansion that pulls the DETECT line low and never takes an address (for example with its supply off and the plug in, if its pin then pulls the line low) makes the library's address assignment loop without end; the watchdog restarts the Opta and the next start-up loops again. The box then does not answer, with every relay off | Step 11 of the bench check tries it. If it happens: a time limit around the assignment, in the sketch |
-| P82 | A stall of the Opta's loop of more than 1 s makes it give up `s1..s8` (decision above). The core's TCP client waits up to 1.5 s in a write by default (`MbedClient.cpp`, read by the engineer), and `Ethernet.begin()` waits up to 60 s for a link | For T35: a shorter socket time, the network's start before the watchdog or with a short time, and a bench test with the cable pulled |
-| P83 | The NT 20's two plug-in terminal strips (ten poles each) are missing (answer 83). The manual lists "two terminal strips" as supplied and gives no maker, type or part number for them | You: the pin spacing of the block (the distance from the first to the tenth pin, which is nine spacings), any maker's mark on it, and a photo; then the matching plugs can be named. Until they are there, nothing can be wired to the Opta from this controller |
+| P82 | A stall of the Opta's loop of more than 1 s makes it give up `s1..s8` (decision above). The core's TCP client waits up to 1.5 s in a write by default (`MbedClient.cpp`, read by the engineer), and `Ethernet.begin()` waits up to 60 s for a link | Built so in T35 (socket timeout 0, `Ethernet.begin()` with timeout 0 before the watchdog). Open until the bench test's step with the cable pulled for 10 s shows the relays and `e1` unchanged |
+| P83 | The NT 20's two plug-in terminal strips (ten poles each) are missing (answer 83). The manual lists "two terminal strips" as supplied and gives no maker, type or part number for them **2026-12-08, you: the pin spacing is "5 mm", and one four-pole plug that fits turned up, marked PA66 (the plastic), "COF" and a mirrored mark that is probably the UL component mark; none of the three names a maker or a type. Plugs with ten poles and 5.0 mm spacing exist from several makers (for example Phoenix Contact MSTB 2,5/10-ST); which family's shape the block takes is NOT KNOWN until the found plug is compared with one. For now you wire with single slip-on sockets and the one plug (your decision).** | You: the pin spacing of the block (the distance from the first to the tenth pin, which is nine spacings), any maker's mark on it, and a photo; then the matching plugs can be named. Until they are there, nothing can be wired to the Opta from this controller |
+| P84 | The TCP side of the vacuum Opta's firmware (T35) has never run on a board. NOT KNOWN from the source: how long the precompiled network calls take, whether a client counts as gone when the cable is pulled, whether the listening socket survives it, whether sockets are freed over many connections, how much loop time the core's reader threads take (each client has one, and it does not sleep while it waits). Seen in the source: the core never notices a peer that closes, so a closed client keeps its place until it is replaced or a write to it fails | The bench test of the README's section "Ethernet", 13 steps, nothing wired to the relays; each is the owner's step |
 
 ## Found in RAS V8.1.0
 
