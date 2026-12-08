@@ -1,8 +1,12 @@
-# turbo_pump.db - one TURBOTRONIK NT 20 as seen through the turbo Opta (turbo.db), loaded per pump
+# turbo_pump.db - one TURBOTRONIK NT 20 as seen through an Opta's relay and inputs, loaded per pump
+#
+# Since T34 the Opta is the vacuum Opta (vacuum_opta.db: DEVICE=VACOPTA, PORT=VACOPTA, relay r1 at
+# 8, contacts on inputs I1 to I3 at 12 to 14; pump 2 on r2 at 9 and I4 to I6 at 15 to 17). The
+# turbopump Opta of turbo.db was never built.
 #
 # Macros:
 #   P         PV prefix of the pump (TURBO1, TURBO2)
-#   DEVICE    prefix of the Opta (TURBO), whose array $(DEVICE):data this file reads
+#   DEVICE    prefix of the Opta (VACOPTA), whose array $(DEVICE):data this file reads
 #   PORT      asyn port of the Opta
 #   RELAY     libcom1 channel of the run relay (r1, r2)
 #   RUN, NORMAL, ACCEL, FAILURE   positions of the relay and the three contacts in $(DEVICE):data

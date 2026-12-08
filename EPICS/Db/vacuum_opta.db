@@ -1,0 +1,103 @@
+# vacuum_opta.db - the vacuum Opta: an Arduino Opta Lite with one relay expansion Opta Ext D1608E
+# (AVR/devices/VacuumOpta, libcom1 protocol 2, identity "VacuumOpta", USB serial)
+#
+# One board in place of the lab's valve box (Arduino Mega, solenoidbox.db) and of the turbopump
+# Opta that was never built (turbo.db). Owner, 2026-12-08: "I would like to switch out the
+# existing Arduino-based 8-relay board for the OPTA with the relay extension (AFX00005). That OPTA
+# could also read the valve state." and "I think Turbo control can go on the valve OPTA".
+#
+# The firmware knows nothing of valves or pumps: every relay and every input is a plain channel.
+# Which relay is a valve and which input a switch is said by the loads of the databases that read
+# this array (st.cmd): solenoidbox.db (the valves, VALVE:*), valve_position.db (a valve's two
+# position switches), turbo_pump.db (a turbopump's run relay and three contacts).
+#
+# Query-all ("A") returns 37 values, in this order (the contract with the firmware, task T33):
+#
+#   index     channel     access    terminal                    reads
+#   0 .. 7    s1 .. s8    read,set  D1608E relays 1 to 8         1 relay on (contact closed), 0 off
+#   8 .. 11   r1 .. r4    read,set  Opta relays 1 to 4           1 on, 0 off
+#   12 .. 19  i1 .. i8    read      Opta inputs I1 to I8         1 high, 0 low
+#   20 .. 27  x1 .. x8    read      D1608E inputs I1 to I8       1 high, 0 low
+#   28 .. 35  y1 .. y8    read      D1608E inputs I9 to I16      1 high, 0 low
+#   36        e1          read      none                         1 while the expansion is found and answers
+#
+# A set of a relay: exactly 1 on, any other number off, acknowledged "ok". A set of s1..s8 while e1
+# is 0, and a set of a read-only channel, is answered with an error. While e1 is 0, s, x and y read
+# 0. A restart of the Opta releases every relay. No communication timeout: an IOC that stops leaves
+# the relays as they are.
+#
+# Macros:
+#   DEVICE   PV prefix of the board (VACOPTA)
+#   PORT     asyn port (VACOPTA)
+#   SCAN     poll period of the array, default ".5 second"
+#   FLNK1 .. FLNK6   records processed after every poll, in this order, after the expansion's
+#            records below: the valves' array (VALVE:data of solenoidbox.db) and the first record of
+#            each valve_position.db. Empty: nothing.
+#
+# The board's identity, firmware and channel list are the records of libcom1_device.db, loaded
+# with DEVICE=VALVE (the names the valve box had, kept: VALVE:id now reads "VacuumOpta").
+#
+# While the expansion is lost (e1 0) its values are not readings: $(DEVICE):_exp:lost is 1 and
+# INVALID then. The valves' array takes it as its simulation switch (SIML, with SIMS INVALID) and
+# valve_position.db reads it through MS, so the valves' read-backs and the position switches are
+# INVALID, never a valid "closed", while the expansion is missing. The turbopump's relay and
+# contacts are on the Opta itself and stay valid.
+
+record(aai, "$(DEVICE):data") {
+    field(DESC, "All 37 channels of the vacuum Opta")
+    field(DTYP, "stream")
+    field(INP, "@libcom1.proto read_all_array $(PORT)")
+    field(SCAN, "$(SCAN=.5 second)")
+    field(NELM, "37")
+    field(FTVL, "DOUBLE")
+    field(FLNK, "$(DEVICE):_fanout")
+}
+
+# The expansion's records first, then the readers (valves, position switches) in a fixed order,
+# so that each reader sees this poll's gate.
+record(fanout, "$(DEVICE):_fanout") {
+    field(DESC, "After each poll (internal)")
+    field(SELM, "All")
+    field(LNK0, "$(DEVICE):expansion:get")
+    field(LNK1, "$(DEVICE):_exp:lost")
+    field(LNK2, "$(FLNK1=)")
+    field(LNK3, "$(FLNK2=)")
+    field(LNK4, "$(FLNK3=)")
+    field(LNK5, "$(FLNK4=)")
+    field(LNK6, "$(FLNK5=)")
+    field(LNK7, "$(FLNK6=)")
+}
+
+# e1: the relay expansion found and answering. MAJOR while it is not: the eight valve relays
+# cannot be switched and the position switches cannot be read.
+record(bi, "$(DEVICE):expansion:get") {
+    field(DESC, "Relay expansion D1608E found")
+    field(INP, "$(DEVICE):data.VAL[36] NPP MS")
+    field(ZNAM, "not found")
+    field(ONAM, "found")
+    field(ZSV, "MAJOR")
+}
+
+# 1 while the expansion's values are not readings (e1 is not 1), and INVALID then (HSV): read
+# through MS it makes a record INVALID; as SIML it switches the valves' array to INVALID.
+# INVALID as well when the board does not answer (MS).
+record(calc, "$(DEVICE):_exp:lost") {
+    field(DESC, "Expansion lost: gate (internal)")
+    field(INPA, "$(DEVICE):data.VAL[36] NPP MS")
+    field(CALC, "A#1")
+    field(HIGH, "0.5")
+    field(HSV, "INVALID")
+}
+
+# The channel list against the 37 names of the map above, in their order: "as expected", or
+# INVALID (a mismatch, or no answer). A channel appended after e1 by a later firmware shifts
+# nothing and is not a mismatch. Read every 10 s, as the identity (libcom1_device.db).
+record(bi, "$(DEVICE):channels:check") {
+    field(DESC, "Channel list as the database expects")
+    field(DTYP, "stream")
+    field(INP, "@vacuum_opta.proto channels_check $(PORT)")
+    field(SCAN, "10 second")
+    field(PINI, "YES")
+    field(ZNAM, "as expected")
+    field(ONAM, "as expected")
+}

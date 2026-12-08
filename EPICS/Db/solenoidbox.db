@@ -16,6 +16,14 @@
 # The element records read the array through CA links with MS: when the box stops answering,
 # :data goes INVALID and so does every read-back.
 #
+# On a board that holds more than these eight relays (the vacuum Opta, vacuum_opta.db, since T34)
+# :data does not poll on its own: it takes the first eight values of the board's array, in the
+# same order s1..s8, through the optional macros (defaults: the valve box as above)
+#   DTYP=Soft Channel, INP=<board>:data NPP MS, SCAN=Passive (the board processes it after each poll)
+#   SIML=<a record that is 1 while the relays cannot be read>, SIOL=<board>:data NPP
+# While SIML reads 1, :data is INVALID (SIMS) and so is every read-back: the vacuum Opta's
+# expansion, which holds these relays, is lost.
+#
 # First contact: after an IOC start each set record takes over the state of its relay, without
 # sending anything. first_contact.db, loaded once per channel in the st.cmd with
 # REQ=$(DEVICE):s<n>:set and RB=$(DEVICE):s<n>:get, copies the read-back into the set record
@@ -26,11 +34,14 @@
 
 record(aai, "$(DEVICE):data") {
     field(DESC, "All solenoid statuses")
-    field(DTYP, "stream")
-    field(INP, "@libcom1.proto read_all_array $(PORT)")
-    field(SCAN, ".5 second")
+    field(DTYP, "$(DTYP=stream)")
+    field(INP, "$(INP=@libcom1.proto read_all_array $(PORT))")
+    field(SCAN, "$(SCAN=.5 second)")
     field(NELM, "8")
     field(FTVL, "DOUBLE")
+    field(SIML, "$(SIML=)")
+    field(SIOL, "$(SIOL=)")
+    field(SIMS, "INVALID")
     field(FLNK, "$(DEVICE):int:fanout.PROC PP")
 }
 

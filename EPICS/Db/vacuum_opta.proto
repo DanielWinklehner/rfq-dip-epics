@@ -1,0 +1,16 @@
+# vacuum_opta.proto - what the vacuum Opta's channel list must be (vacuum_opta.db)
+#
+# The query-all array is positional: a firmware with another channel order would shift every PV
+# silently. channels_check reads the identity's channel list and matches it against the 37 names of
+# the channel map (AVR/devices/VacuumOpta, task T33), in their order. The enum conversion with
+# one choice gives 0 on a match; anything else is an input mismatch and the record turns INVALID.
+# Whatever follows "e1" (a channel appended by a later firmware, the CR of Serial.println) is
+# ignored: it shifts nothing.
+
+Terminator = LF;
+
+channels_check {
+    extrainput = ignore;
+    out "I";
+    in "oID=%*[^;];FW=%*[^;];PROTO=%*d;CH=%{s1,s2,s3,s4,s5,s6,s7,s8,r1,r2,r3,r4,i1,i2,i3,i4,i5,i6,i7,i8,x1,x2,x3,x4,x5,x6,x7,x8,y1,y2,y3,y4,y5,y6,y7,y8,e1}";
+}

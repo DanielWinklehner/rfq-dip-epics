@@ -32,6 +32,13 @@
 #   Arduino Mega 2560 (COM11) USB\VID_2341&PID_0042\954323138373519002A2
 SUBSYSTEM=="tty", ATTRS{idVendor}=="2341", ATTRS{idProduct}=="0042", ATTRS{serial}=="954323138373519002A2", SYMLINK+="mist2/interlock", ENV{ID_MM_DEVICE_IGNORE}="1"
 
+# The vacuum Opta (Arduino Opta Lite AFX00003 with the relay expansion D1608E, tasks T33, T34)
+# replaces the valve box below (owner, 2026-12-08); ports.real.cmd opens it as /dev/mist2/vacuum-opta.
+# Its serial number is NOT KNOWN yet, so it has no line here. Until it has one, ports.real.cmd gets
+# the board's name from `ls -l /dev/serial/by-id/` (docs/emulation/LAB-SETUP.md, "The vacuum Opta").
+# Its line, once the number is read on the computer it hangs on (`udevadm info`), has the form of
+# the lines here, with the board's own USB ID and serial number and SYMLINK+="mist2/vacuum-opta".
+# The valve box's line stays until the box is out of the rack: the IOC no longer opens it.
 # Solenoid valve box (Arduino Mega), COM12 in the lab's st.cmd (line 60). rack-serial-devices.txt line 6:
 #   Arduino Mega 2560 (COM12) USB\VID_2341&PID_0042\95433343733351502071
 SUBSYSTEM=="tty", ATTRS{idVendor}=="2341", ATTRS{idProduct}=="0042", ATTRS{serial}=="95433343733351502071", SYMLINK+="mist2/valves", ENV{ID_MM_DEVICE_IGNORE}="1"

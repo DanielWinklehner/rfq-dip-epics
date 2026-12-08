@@ -1,5 +1,10 @@
 # turbo.db - the Arduino Opta that serves both TURBOTRONIK NT 20 controllers (libcom1 over TCP)
 #
+# NOT LOADED since T34: this Opta was never built. The run relays and contacts of both pumps are
+# on the vacuum Opta (vacuum_opta.db: r1, r2 and i1 to i6), and turbo_pump.db reads that board's
+# array (owner, 2026-12-08: "I think Turbo control can go on the valve OPTA"). The file stays for
+# the device case emulation/devtest/turbo, which tests turbo_pump.db against it.
+#
 # The firmware does not exist yet: this channel map is its specification (query-all order).
 # Identity "TurboOpta".
 #
