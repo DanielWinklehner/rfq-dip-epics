@@ -1764,7 +1764,8 @@ no second gauge has checked.
   the reading 0.07 and 0.08 s after the request found the valve between its ends, and the
   next reading at its end; in two others the end was reported 0.10 and 0.12 s after the
   request. So the valve travels in about a tenth of a second, as far as the stamps of
-  request and reading can tell. A61's 5 s is ample by a factor of about ten at the least.
+  request and reading can tell. A61's 5 s is ample: the slowest report of an end came 0.58 s
+  after its request.
 - **The closed-end switch since his adjustment:** it came in 11 of 11 closings (22:08:31 and
   these ten). Before it: 0 of 1 (21:56) with the air on.
 - **Not tested:** more than ten cycles, a longer rest at one end, the valve under vacuum, a
