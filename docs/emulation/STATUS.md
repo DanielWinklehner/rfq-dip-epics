@@ -1411,6 +1411,20 @@ receptacles in the NIM bin. Anyway, we can move those around."
   tests that run on a PC; it has never run on a board (P61).
 - **Not seen:** the Opta and the expansion themselves, their lamps, whether the Lite found the
   expansion. The firmware for this Opta does not exist.
+- **The development session answered, read here at 17:09:** my five messages of today reached
+  it together, it had been idle since 2026-11-25, and it takes the firmware for the Lite with
+  the D1608E (compile in the container with the expansion's library, tests on a PC, simulator,
+  the databases for the position switches, the GUI), the plan (D7, `turbo`, `valves`,
+  `valves_opta`) and the answers table, starting from my terminal table. So the firmware is
+  written there, as `CLAUDE.md` has it, and not by me; my question to the owner who should
+  write it (asked at 17:04, not answered) falls away unless he says otherwise. Flashing stays
+  his word. **A wrong number of mine:** I told the owner at 17:04 that the development session
+  had acknowledged none of "seven" messages of today; there were five.
+- **Asked of the lab by the development session, reading only:** the new Opta's `lsusb` line
+  and `udevadm info` once it is on a USB socket, and which computer it will hang on. **Asked
+  of the owner:** whether the roughing valve is the foreline valve (`VALVE:s1`), and whether
+  the vacuum box is within a USB cable's reach of the rack server. At 17:09 still no Arduino
+  device on the lab computer's USB.
 
 ### 2026-12-08: the owner's decision: the big turbopump's control goes on the valve Opta
 
