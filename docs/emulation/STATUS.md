@@ -1740,6 +1740,36 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-08: the foreline valve cycled ten times: both ends reported in 20 of 20 moves, no alarm (P89)
+
+- **The owner, to my question what he changed between the closing of 21:56 and that of
+  22:08:** "I adjusted the switch positioning relative to the piston." Then: "Do a stress
+  test. 10 open/close cycles, 3 s delay after each move".
+- **Seen on hardware, switched by me from the lab computer on his word, 22:10:24 to
+  22:11:26,** with a `camonitor -n` on the request, the read-back, both switches, the
+  position and the agreement (log outside the repository). Before: request 0, read-back 0,
+  closed switch 1, open switch 0, position closed, agrees. 20 requests, 3.10 s apart.
+
+  | | Opening (10) | Closing (10) |
+  |---|---|---|
+  | End switch came | 10 of 10 | 10 of 10 |
+  | Request to end switch high, the IOC's stamps | 0.12 to 0.58 s | 0.10 to 0.57 s |
+  | Relay's read-back after the request | 0.58 to 0.99 s | 0.51 to 0.98 s |
+  | Alarm on any of the logged PVs | none | none |
+
+  After: request 0, read-back 0, closed switch 1, open switch 0, position closed, agrees,
+  expansion found. The agreement never left agrees and travelling.
+- **The times are the IOC's grain, not the valve's:** the IOC reads the board every 0.5 s and
+  the requests came every 3.10 s, so the delays step through that half second. In two moves
+  the reading 0.07 and 0.08 s after the request found the valve between its ends, and the
+  next reading at its end; in two others the end was reported 0.10 and 0.12 s after the
+  request. So the valve travels in about a tenth of a second, as far as the stamps of
+  request and reading can tell. A61's 5 s is ample by a factor of about ten at the least.
+- **The closed-end switch since his adjustment:** it came in 11 of 11 closings (22:08:31 and
+  these ten). Before it: 0 of 1 (21:56) with the air on.
+- **Not tested:** more than ten cycles, a longer rest at one end, the valve under vacuum, a
+  drop of the compressed air.
+
 ### 2026-12-08: the foreline valve opened and closed with compressed air: open is read in under half a second; after closing the closed-end switch does not come back
 
 - **The owner:** "Compressed air is connected, test the valve. Open/close, just enough delay
