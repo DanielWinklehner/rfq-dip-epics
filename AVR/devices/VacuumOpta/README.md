@@ -517,7 +517,7 @@ serial lines stay in the port file as comments, with a sentence on how to change
 board's host name `opta-0` (you numbered this board OPTA-0 on 2026-12-08) stands in place of
 its address; the address is written in `docs/emulation/LAB-SETUP.md`, not here. **The rack IOC reads
 the board through these lines since 2026-12-08** (identity, firmware, channel order, expansion,
-read-backs; it has set nothing yet). Task T36 measures, against the simulator, what the paragraph
+read-backs; one free relay, `s5`, switched on and off through it). Task T36 measures, against the simulator, what the paragraph
 below says from asyn's source:
 
     drvAsynIPPortConfigure("VACOPTA","opta-0:5025")
