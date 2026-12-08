@@ -396,6 +396,8 @@ back to USB only: delete (or rename) `network_local.h` and flash again.
   taken replaces the client that has been silent longest. The IOC asks twice a second, so when
   the IOC restarts and connects again, its old dead connection is the one replaced. A third
   client while two are asking pushes one of them out (the one that asked least recently).
+  Two and not more because the network stack has four sockets: the listening one, two clients,
+  and a new connection while it replaces one.
 - **A reply that cannot be written** (the client stopped reading and the Opta's send buffer is
   full) is dropped, and that client is closed.
 - **No relay changes because of the network.** A lost link, a pulled cable, a closed or vanished
@@ -480,15 +482,12 @@ restart.
 
 ### For the IOC (task T34's side, not changed here)
 
-The port line, with a host name in place of the address (the name goes into the rack server's
-`/etc/hosts` or the lab's DNS; it is not in the repository). The port name of the valve box
-stays, so no record changes:
+The port line, with the board's host name `opta-0` (you numbered this board OPTA-0 on
+2026-12-08) in place of its address; the address is written in `docs/emulation/LAB-SETUP.md`,
+not here. `<port>` is the board's asyn port (its name is the IOC side's, task T34):
 
-    drvAsynIPPortConfigure("AVR12","opta-vacuum:5025")
-    asynSetOption("AVR12",0,"disconnectOnReadTimeout","Y")
-
-`opta-vacuum` stands for whatever name the lab gives the Opta (as `opta-turbo` for the
-turbopump's Opta in `EPICS/ioc/iocBoot/iocRack/ports.real.cmd`).
+    drvAsynIPPortConfigure("<port>","opta-0:5025")
+    asynSetOption("<port>",0,"disconnectOnReadTimeout","Y")
 
 What asyn does when the Opta restarts (asyn 4-46 as in the IOC image, `drvAsynIPPort.c`,
 `asynManager.c`): the IOC's next read gets the connection reset or closed, asyn closes the

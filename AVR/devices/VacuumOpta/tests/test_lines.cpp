@@ -285,6 +285,47 @@ static void test_link_lost_relays_stay()
   CHECK(ask(c, "A") == "o1:1:0:0:0:0:0:0:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:1");
 }
 
+// A place marked for closing is not read: its client is known to be gone (or its write failed),
+// so a complete command still buffered from it is not carried out, in that pass or later.
+// Only one place is closed per pass, so with two marked the second stays open for one read().
+static void test_marked_place_not_read()
+{
+  // Both clients gone in one pass, each with a complete set still unread
+  net::start();
+  const int a = net::connect_now();
+  const int b = net::connect_now();
+  g_wire.conns[a].arrived += "Ss11\n";
+  g_wire.conns[b].arrived += "Ss21\n";
+  g_wire.conns[a].alive = false;
+  g_wire.conns[b].alive = false;
+  net::g_now += 2;
+  net::pass();
+  CHECK(g_wire.conns[a].closed && !g_wire.conns[b].closed);   // one close per pass
+  CHECK(g_wire.conns[b].pos == 0);                             // b was not read
+  net::run_ms(100);
+  CHECK(g_wire.conns[a].closed && g_wire.conns[b].closed);
+  CHECK_MSG(box::g_board.module.relays == 0, "relays %02x", box::g_board.module.relays);
+
+  // A place marked by a failed write, with a set still buffered, while another place is closed
+  // first in the next pass
+  net::start();
+  const int c = net::connect_now();      // place 0
+  const int d = net::connect_now();      // place 1
+  CHECK(g_wire.conns[c].place == 0 && g_wire.conns[d].place == 1);
+  g_wire.conns[d].room = 5;              // the reply to "A" does not fit
+  g_wire.conns[d].arrived += "A\nSs31\n";
+  net::g_now += 2;
+  net::pass();                           // "A" read, its reply fails: place 1 marked
+  CHECK(g_lines.closing(1) && !g_wire.conns[d].closed);
+  g_wire.conns[c].alive = false;         // place 0 gone: closed first in the next pass
+  net::g_now += 2;
+  net::pass();
+  CHECK(g_wire.conns[c].closed && !g_wire.conns[d].closed);
+  net::run_ms(100);
+  CHECK(g_wire.conns[d].closed);
+  CHECK_MSG(box::g_board.module.relays == 0, "relays %02x", box::g_board.module.relays);
+}
+
 // ---- E3: bounds a fake can show -------------------------------------------------------------------
 
 // A source that floods without a line end: every pass reads at most READ_LIMIT of it
@@ -455,6 +496,14 @@ static void test_random_all_at_once()
     } else if (e < 14 && !live.empty()) {
       const int id = live[rnd((uint32_t)live.size())];
       g_wire.conns[id].room = rnd(200);          // stops reading after a while
+    } else if (e < 18 && live.size() >= 2) {
+      // two clients gone in the same pass (the cable), each with a set still unread: one
+      // close per pass, so one place stays marked through a read()
+      for (int k = 0; k < 2; ++k) {
+        const int id = live[live.size() - 1 - k];
+        g_wire.conns[id].arrived += "Ss81\n";
+        g_wire.conns[id].alive = false;
+      }
     }
     // bytes: a word, maybe with CR, maybe split, on a random source
     if (rnd(3) == 0) {
@@ -528,6 +577,7 @@ int main()
   test_failed_write_closes_client();
   test_client_never_reads();
   test_link_lost_relays_stay();
+  test_marked_place_not_read();
   test_flood_is_bounded();
   test_stream_goes_to_its_source();
   test_no_reply_looks_like_a_frame();

@@ -44,6 +44,8 @@ struct Counts {
       usb_write = 0;
 };
 
+static Lines<IN_BUFFER, OUT_BUFFER> g_lines;   // the lines under test (FakeWire checks them)
+
 class FakeWire : public Wire {
 public:
   std::vector<Conn> conns;
@@ -140,6 +142,8 @@ public:
   int net_read(uint8_t place) override
   {
     ++n.read;
+    // A place marked for closing is never read (its client is gone or its write failed)
+    CHECK_MSG(!g_lines.closing(place), "read of place %u, marked for closing", place);
     Conn* c = at(place);
     CHECK_MSG(c != nullptr, "read of the empty place %u", place);
     if (c == nullptr || c->pos >= c->arrived.size())
@@ -181,7 +185,6 @@ public:
 // ---- The device over Lines ------------------------------------------------------------------
 
 static FakeWire g_wire;
-static Lines<IN_BUFFER, OUT_BUFFER> g_lines;
 
 // The model of the routing, kept by the harness from what it saw, not from Lines
 static int g_line_sink = NONE;       // the sink of this pass's line, until its reply
@@ -241,6 +244,9 @@ static void lines_write(char* text)
   const bool frame = is_frame(t);
   if (frame) {
     expect = g_stream_owner;
+    // A client known to be gone, or whose write failed, gets nothing more
+    if (expect >= 0 && (!g_wire.conns[expect].alive || g_wire.conns[expect].write_failed))
+      expect = NONE;
   } else if (g_line_sink != NONE) {
     expect = g_line_sink;
     g_line_sink = NONE;
