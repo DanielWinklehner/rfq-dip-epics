@@ -1721,6 +1721,41 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-08: the vacuum Opta answers over Ethernet: ping and the read-only probe from the lab computer (P84)
+
+The first time the firmware's TCP side is seen on a board. The owner did not tell me that the
+cable is in; the development session wrote that he flashed the network build, and the board's
+answer to a ping showed the rest.
+
+- **Seen on hardware, from the lab computer, 20:20:** `ping -c 2 10.77.0.20`: no answer, the
+  neighbour table's entry incomplete. So nothing that answers a ping held the address before
+  the board came on the network.
+- **Seen on hardware, from the lab computer, 20:47:** `ping -c 5 10.77.0.20`: 5 of 5, 0.8 to
+  6.2 ms.
+- **Seen on hardware, 20:47:59 to 20:48:00:**
+  `python3 AVR/devices/VacuumOpta/vacuum_opta_probe.py 10.77.0.20:5025` (it sends `I`, `A` and
+  `ge1` and sets nothing): exit code 0, "build: USB and TCP", "result: as expected".
+
+  | Sent | Came back | Time |
+  |---|---|---|
+  | `I` | `oID=VacuumOpta;FW=Dec  8 2026 tcp;PROTO=2;CH=` and the 37 channels in the order `s1`..`s8`, `r1`..`r4`, `i1`..`i8`, `x1`..`x8`, `y1`..`y8`, `e1` | 0.111 s |
+  | `A` | `o` and 37 values: 36 times 0, the last one (`e1`) 1 | 0.002 s |
+  | `ge1` | `o1` | 0.002 s |
+
+  So over TCP the board gives its identity, the whole array and a single value; it finds its
+  expansion; every relay reads off and every input low.
+- **Not seen:** a set over TCP; a second client beside the first; a pulled cable or a restart
+  of the board with a client connected; the way from the rack server (it needs the hosts
+  line, the owner's command).
+- **Pulled at 20:47:** `2ee61ba` (T34 merged, the rack IOC's port file on `opta-0:5025`).
+  Between `e17e7cc` and it, under `EPICS/`, only databases, a protocol file, the port files,
+  `st.cmd` and the udev rules changed, and `st.cmd` loads the databases from `EPICS/Db`
+  itself (`MIST2_DB`). So the rack server needs no build after its pull: my reading of
+  `st.cmd` and `run-ioc.sh`, not tried.
+- **Next, the owner's steps on the rack server:** the hosts line, `getent hosts opta-0`,
+  `ping -c 3 opta-0`, the pull, the probe with `opta-0:5025`; then the IOC's start on his
+  word and `LAB-SETUP.md` section 4, "The vacuum Opta", step 2 (reading).
+
 ### 2026-12-08: the NT 20's data output on the rack server: a first recording of 60 s is empty; the DIP switches at its rear
 
 - **The owner, this evening:** "The NT-20 is connected to the rack computer" and "NT-20 is the
