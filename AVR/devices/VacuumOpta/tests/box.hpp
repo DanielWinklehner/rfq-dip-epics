@@ -228,7 +228,9 @@ static void renew_device()
 // Restart of the Opta at time now_ms: what the sketch's setup() does after the library's
 // begin() (which is the address assignment, with the library's last outputs at 0 after the
 // restart). The module keeps whatever its relays were unless the assignment reaches it.
-static void restart(uint32_t now_ms, uint32_t ioc_timeout_ms = IOC_TIMEOUT_MS)
+// `read` and `write`: the transport (T35: the lines of net_lines.hpp instead of the line here).
+static void restart(uint32_t now_ms, uint32_t ioc_timeout_ms = IOC_TIMEOUT_MS,
+                    ReadFunc read = &transport_read, WriteFunc write = &transport_write)
 {
   g_rx.reset();
   g_pending = nullptr;
@@ -239,17 +241,17 @@ static void restart(uint32_t now_ms, uint32_t ioc_timeout_ms = IOC_TIMEOUT_MS)
   g_board.tick(now_ms);
   g_board.expansion_discover();        // OptaController.begin()
   renew_device();
-  vacuum_opta::begin(g_board, &transport_read, &transport_write, FIRMWARE, ioc_timeout_ms,
-                     now_ms);
+  vacuum_opta::begin(g_board, read, write, FIRMWARE, ioc_timeout_ms, now_ms);
 }
 
 // A board as new: one D1608E, plugged and powered, all off, no faults.
-static void power_on(uint32_t now_ms, uint32_t ioc_timeout_ms = IOC_TIMEOUT_MS)
+static void power_on(uint32_t now_ms, uint32_t ioc_timeout_ms = IOC_TIMEOUT_MS,
+                     ReadFunc read = &transport_read, WriteFunc write = &transport_write)
 {
   g_board = FakeBoard();
   g_board.module.wants_address = true;
   g_board.module.last_message = now_ms;
-  restart(now_ms, ioc_timeout_ms);
+  restart(now_ms, ioc_timeout_ms, read, write);
 }
 
 // One pass of loop() at time now_ms with, optionally, a received line (nullptr: nothing).

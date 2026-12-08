@@ -1,7 +1,13 @@
 // R2 of task T33, part b: replays conversation.txt through the PC build of VacuumOpta and
 // compares every reply with the one the file expects.
 //
-//   replay_device conversation.txt
+//   replay_device conversation.txt [direct|usb|tcp]
+//
+// The transport (T35): direct = T33's transport alone (the default); usb = through the lines of
+// net_lines.hpp on USB, with a silent TCP client connected; tcp = through net_lines.hpp on a TCP
+// client, with a second, silent one in the other place and USB idle. The same file, the same
+// replies; a reply on any other transport is an error. After "opta-restart" the clients
+// connect again.
 //
 // Prints the transcript ("> <ms> <line>", "< <reply>", "! <event>"); exit code 1 at the first
 // reply that differs (or a missing or extra reply), 2 for a file it cannot read.
@@ -23,7 +29,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "box.hpp"
+#include "wire.hpp"
 
 static const uint32_t IDLE_MS = 10;
 static uint32_t g_last_ms = 0;
@@ -32,7 +38,7 @@ static uint32_t g_last_ms = 0;
 static void idle_until(uint32_t ms)
 {
   for (uint32_t t = g_last_ms + IDLE_MS; static_cast<int32_t>(ms - t) > 0; t += IDLE_MS)
-    box::step(t, nullptr);
+    net::via_step(t, nullptr);
 }
 
 static int g_line_number = 0;
@@ -47,8 +53,19 @@ static int fail(const char* what, const char* expected, const char* got)
 
 int main(int argc, char** argv)
 {
-  if (argc != 2) {
-    fprintf(stderr, "usage: %s conversation.txt\n", argv[0]);
+  if (argc != 2 && argc != 3) {
+    fprintf(stderr, "usage: %s conversation.txt [direct|usb|tcp]\n", argv[0]);
+    return 2;
+  }
+  const char* via = argc == 3 ? argv[2] : "direct";
+  if (strcmp(via, "direct") == 0) {
+    net::g_via = net::Via::DIRECT;
+  } else if (strcmp(via, "usb") == 0) {
+    net::g_via = net::Via::USB;
+  } else if (strcmp(via, "tcp") == 0) {
+    net::g_via = net::Via::TCP;
+  } else {
+    fprintf(stderr, "unknown transport \"%s\"\n", via);
     return 2;
   }
   g_file = argv[1];
@@ -57,7 +74,7 @@ int main(int argc, char** argv)
     perror(argv[1]);
     return 2;
   }
-  box::power_on(0);
+  net::via_power_on();
   char text[300];
   int passes = 0, replies_checked = 0;
   int replies = 0;          // replies of the last pass
@@ -111,7 +128,7 @@ int main(int argc, char** argv)
         board.fail_reads = (int)a;
       } else if (sscanf(text + 1, " opta-restart %lu", &a) == 1) {
         idle_until((uint32_t)a);
-        box::restart((uint32_t)a);
+        net::via_restart((uint32_t)a);
         g_last_ms = (uint32_t)a;
       } else {
         fprintf(stderr, "%s:%d: unknown event \"%s\"\n", g_file, g_line_number, text);
@@ -129,7 +146,7 @@ int main(int argc, char** argv)
     const char* line = text + consumed;
     const bool none = strcmp(line, "-") == 0;
     idle_until((uint32_t)ms);
-    replies = box::step((uint32_t)ms, none ? nullptr : line);
+    replies = net::via_step((uint32_t)ms, none ? nullptr : line);
     g_last_ms = (uint32_t)ms;
     pass_line = g_line_number;
     ++passes;
@@ -142,6 +159,10 @@ int main(int argc, char** argv)
     g_line_number = pass_line;
     return fail("extra reply", "(none)", box::g_replies[expected_next]);
   }
-  printf("%d passes, %d replies, every one as expected\n", passes, replies_checked);
+  if (g_failures != 0) {
+    printf("%d checks of the transport FAILED\n", g_failures);
+    return 1;
+  }
+  printf("%d passes, %d replies, every one as expected (%s)\n", passes, replies_checked, via);
   return 0;
 }
