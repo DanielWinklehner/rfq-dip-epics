@@ -1438,6 +1438,11 @@ We already had 3x AFX00001, and 1x AFX00007 in the lab, none currently in use."
 | 1 x AFX00005 | Opta Ext D1608E, 8 relays and 16 inputs | The valve box's successor (his decision of today) |
 | 2 x AFX00007 | Opta Ext A0602, analog | Waiting for the dipole and quadrupole supplies (his word of 2026-11-24) |
 
+- **Which AFX00001 is which, his words, about 16:59:** "The FC readout is OPTA3 (according to
+  its label)". So the board labelled OPTA3 holds the Faraday cup's firmware, whose sketch was
+  not found: **it is not to be flashed**. The repository has no such label anywhere (searched
+  today). Not known: which label the flow meters' board has, and whether the third board
+  has had anything flashed.
 - **Four controllers, five jobs:** interlock, flow meters, Faraday cup, valves, and the big
   turbopump (decision D7 gives the turbopumps an Opta of their own). None is spare.
 - **My recommendation to him, not his decision, and a change of what I told him at 16:48:** the
