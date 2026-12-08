@@ -1387,6 +1387,30 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-08: the owner's answer to question 28: the lab details in the repository may stay
+
+On the evening of 2026-11-25 I told the owner what the two days had put into the public
+repository about the lab's computers: the host names and user names of the lab computer and the
+rack server, the private addresses `10.77.0.x`, the serial numbers of the INFICON's USB adapter
+and of the TIC, details of the lab computer in my handover (no SSH key, group memberships, one
+folder path, the USB sockets), and his name and e-mail address on the commits, which he had told
+me to use. No credential and no address of the site's network is among them (my search and the
+development session's). I asked: "may the lab details that are already in the public repository
+stay (host names, user names, the private `10.77.0.x` addresses, the two serial numbers), or
+shall some come out?", and said that taking them out of the history would mean rewriting the
+pushed branch.
+
+**His answer, 2026-12-08, about 11:09 (the lab computer's clock, read right after it came):
+"They can stay".** It is the first of the two answers I had offered him; the other was "Take
+some out".
+
+- **What it settles:** what is in the repository stays, in the files and in the history.
+  Nothing is taken out and nothing is rewritten.
+- **What it does not settle** (my reading, he said nothing about it): new details. The rule in
+  `CLAUDE.md` stands as he gave it on 2026-11-25: ask him before adding new details of the
+  lab's computers or network, and no raw logs, lab data or credentials in the repository. The
+  platform computer's address, when it is known, is such a new detail.
+
 ### 2026-11-25: the shut-down after the first pump-down, as far as the rack IOC showed it
 
 The owner ran it by hand; I switched nothing and could not have. His words: "I calibrated the
