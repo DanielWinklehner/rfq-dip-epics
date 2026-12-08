@@ -1750,8 +1750,27 @@ went to the development session (answer 89). What follows I read myself from the
   this on the foreline valve until the switches are wired.
 - **Turbopump 1 with nothing wired:** `TURBO1:atspeed:get` no, `TURBO1:accel:get` no,
   `TURBO1:failure:get` ok, `TURBO1:state:get` stopped, without alarm.
-- **Not seen by me:** the IOC's log on the rack server (its lines about VACOPTA at the start);
-  a restart of the board with the IOC connected, which waits for the owner's word.
+- **Not seen by me:** the IOC's log on the rack server (its lines about VACOPTA at the start).
+- **The board restarted with the IOC connected, by the owner** (my question whether he
+  presses the Opta's reset button; his answer: "Pressing reset now", before 21:02:28). A
+  `camonitor` from the lab computer ran from 21:01:38 (log outside the repository). All
+  requests and read-backs were 0 before. The IOC's time stamps:
+
+  | Time | Seen |
+  |---|---|
+  | 21:02:26.09 | `VACOPTA:expansion:get` and `TURBO1:start:get` INVALID (LINK), keeping their last values |
+  | 21:02:26.59 | `VALVE:s1:get` and `VALVE:s5:get` INVALID (LINK) |
+  | 21:02:32.59 | `VALVE:id` and `VACOPTA:channels:check` INVALID (COMM); these two are read every 10 s |
+  | 21:02:47.09 | `VACOPTA:expansion:get` found and `TURBO1:start:get` stop, without alarm |
+  | 21:02:47.59 | `VALVE:s1:get` 0 and `VALVE:s5:get` 0, without alarm |
+  | 21:02:52.59 | `VALVE:id` VacuumOpta and `VACOPTA:channels:check` as expected, without alarm |
+
+  **So `VACOPTA:expansion:get` was INVALID for 21.0 s** (21:02:26.09 to 21:02:47.09), and the
+  IOC found the board again by itself, with the expansion. The development session's estimate
+  from asyn's source was up to about 26 s. **Not known:** the moment of the press itself, so
+  the time from the press to the first INVALID; what the board's lamps did. Not tested: a
+  restart with a relay on (every request was 0), a pulled network cable, the board's power
+  taken away.
 - **The first relay through the IOC, on the owner's word** (my question: switch the free
   relay 5 of the expansion on and off through the IOC; his answer: "Yes, switch s5").
   Nothing is wired to it. Before, at 20:58:22: `VALVE:s5:set` 0, `VALVE:s5:get` 0, expansion
