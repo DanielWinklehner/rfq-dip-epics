@@ -242,12 +242,11 @@ private:
     memcpy(m_out, text, n);
     m_out[n] = '\n';
     if (m_wire->net_write(to - 1, m_out, n + 1) != n + 1) {
-      // E4: dropped, and the client is closed (in the next service(): one close per pass)
+      // E4: dropped, and the client is closed (in the next service(): one close per pass).
+      // Until then nothing more is written to it (usable() above); close() ends its stream.
       ++dropped;
       ++failed_writes;
       m_closing[to - 1] = true;
-      if (m_stream_to == to)
-        m_stream_to = NO_SOURCE;
     }
   }
 };
