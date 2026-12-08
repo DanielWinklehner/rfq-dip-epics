@@ -1418,9 +1418,9 @@ We already had 3x AFX00001, and 1x AFX00007 in the lab, none currently in use."
   (300 mW, the plan's note on the interlock Opta). Which of the three AFX00001 is which is not
   known to me; the repository has no read-only probe for the lab's Opta sketches.
 
-- **Supplies and enclosures, his words, about 16:57:** "I also have another DIN-rail PS with
+- **Supplies and enclosures, his words, about 16:56:** "I also have another DIN-rail PS with
   24 V/1.5 A and I have 3 Breaker enclosures with a single DIN rail each that can be mounted
-  in a 19\" rack, so we can have separate \"boxes\" for different things." With the 24 V,
+  in a 19" rack, so we can have separate "boxes" for different things." With the 24 V,
   2.5 A supply named before: two supplies, three enclosures, four controllers.
 - **My proposal for the boxes, not his decision:** (1) the vacuum box: the 2.5 A supply, the
   Lite with the D1608E, the valves and their switches; (2) the interlock and cooling box: the
