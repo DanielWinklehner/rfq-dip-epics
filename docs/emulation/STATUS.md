@@ -1421,7 +1421,7 @@ Nothing seen on hardware in this entry.
   Arduino IDE on his laptop from a clone of the repository. It also closes a gap in the
   record: how the valve box's sketch reached the laptop in November (a clone, the sketch
   opened from it).
-- **Owner, between 17:34 and 17:36:** "Yes, roughing valve = foreline valve on channel 1".
+- **Owner, at 17:34:** "Yes, roughing valve = foreline valve on channel 1".
   This answers the development session's question 30 a and confirms A55: the valve with the
   two position switches is `VALVE:s1`.
 - **Still open with him** (question 30 b to e): which contact of each switch he wires (my
