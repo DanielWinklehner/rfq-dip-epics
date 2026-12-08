@@ -1736,6 +1736,29 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-08: the foreline valve's position switches are wired: with the valve closed the IOC reads closed and agrees
+
+- **The owner:** "I'll connect the valve status lines next. But I need to power off the OPTA
+  again for a bit", and later "Switches are wired, Opta is back on".
+- **Seen on hardware, the `camonitor` from the lab computer, the IOC's time stamps:** the
+  board's readings INVALID from 21:30:15.59, valid again at 21:54:11.09: 23 min 56 s away,
+  and the IOC found it again without a restart a second time (`IOC-RACK:heartbeat` 3601 at
+  21:54:23).
+- **Seen on hardware, 21:54:24, all without alarm,** request 0 and read-back 0 (the relay
+  off): `VALVE:s1:closed:get` closed, `VALVE:s1:open:get` no, `VALVE:s1:position:get` closed,
+  `VALVE:s1:agree:get` agrees; expansion found, channel check as expected. The first valid
+  values after the power-on, at 21:54:11.09, were already these. Before the wiring the same
+  four read no, no, moving, disagrees (MAJOR).
+- **The probe over TCP at the same time** (reads only): `x1` = 1, `x2` = 0, every other input
+  and every relay 0, `e1` = 1. So the closed-end switch reaches the expansion's input I1 and
+  reads high with the valve closed, as the database's default expects (A55, question 30 b:
+  the contact that gives high at this end is the one wired on I1; which contact of the switch
+  that is he has not said).
+- **Not seen yet:** the open-end switch on I2 at high (it reads low, which is right for a
+  closed valve and would also be right for a wire that is not there); the valve travelling
+  from one end to the other and its travel time (A61). Both need the valve switched, on the
+  owner's word.
+
 ### 2026-12-08: the vacuum Opta moved into the rack; the IOC found it again after its power was off; the foreline valve's relay switched on
 
 - **The owner:** "But first, I'm moving the optas into the rack", and later "The Optas are in
