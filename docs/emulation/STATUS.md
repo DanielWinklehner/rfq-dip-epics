@@ -1756,8 +1756,11 @@ no second gauge has checked.
   the inputs. At 21:27:36: request 1, read-back 1.
 - **The owner, right after:** "Works". He did not say what he saw; I take it that the relay
   or the valve switched. What is wired to relay 1 he has not told me.
-- **The relay is left on** (his word was to switch it on); I asked him whether to switch it
-  off again.
+- **The relay was left on** (his word was to switch it on); I asked him whether to switch it
+  off again. **His answer: "Yes, switch off".** `caput VALVE:s1:set 0`, the request's stamp
+  21:28:45.42; `VALVE:s1:get` 0 at 21:28:46.09, 0.68 s later; travelling, then disagrees with
+  STATE MAJOR at 21:28:50.42, again 5.0 s. So the relay was on for 77.5 s (21:27:27.88 to
+  21:28:45.42). At 21:28:53: request 0, read-back 0, both switch inputs low, expansion found.
 - **For the development session, as seen:** `VALVE:s1:set` is a `bo` without state names, so
   `caput` printed an empty old and new value and `caget -a` prints it empty; `caget -n`
   gives 1. The `camonitor` (values as strings) logged no line for `VALVE:s1:set` at the
