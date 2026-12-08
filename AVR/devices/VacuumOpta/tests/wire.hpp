@@ -206,6 +206,8 @@ static char* lines_read()
   char* line = g_lines.read();
   const int completed = g_wire.completed_count - before;
   if (line[0] != '\0') {
+    // E6: no CR reaches libcom1
+    CHECK_MSG(strchr(line, '\r') == nullptr, "read() gave a line with a CR");
     // Exactly one source completed exactly this line during this read(), and it is the one
     CHECK_MSG(completed == 1 && g_wire.completed_line == line,
               "read() gave \"%s\", the model completed %d line(s), last \"%s\"", line,

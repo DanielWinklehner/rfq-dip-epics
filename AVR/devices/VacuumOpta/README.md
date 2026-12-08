@@ -11,7 +11,8 @@ with eight relays), reads the valves' position switches, and starts, stops and r
 turbopump's controller (NT 20). The IOC talks to it with libcom1 protocol 2 over the Opta's USB
 port, as to the other Optas, or over Ethernet (TCP) with the same lines: section "Ethernet".
 
-**Status: compiled for the Opta, tested on a PC. It has never run on an Opta or an expansion.**
+**Status: compiled for the Opta (with and without Ethernet), tested on a PC. It has never run on
+an Opta or an expansion.**
 No board and no Windows computer were available. The first run is on your bench (section
 "First check on the bench"); what it must show is written there step by step.
 
@@ -284,8 +285,8 @@ core's `boards.txt`.
    have not seen.
 
    Opening from the clone works as it is: everything the sketch needs from its own folder is
-   in `AVR\devices\VacuumOpta` (`VacuumOpta.ino`, `vacuum_device.hpp`), with no relative path
-   out of it; the rest are the three libraries of steps 2 and 3, included by name. The folder
+   in `AVR\devices\VacuumOpta` (`VacuumOpta.ino`, `vacuum_device.hpp`, `net_lines.hpp`, and
+   `network_local.h` if you made one for Ethernet), with no relative path out of it; the rest are the three libraries of steps 2 and 3, included by name. The folder
    `tests` and the files `README.md` and `vacuum_opta_probe.py` beside the sketch are not
    compiled by the IDE (it compiles the sketch folder's own sources and a `src` folder only;
    the compile here ran on this very folder with them in it).
@@ -567,6 +568,9 @@ Tests (Docker): from the repository's root,
 | A conversation as the IOC holds it, with the faults in between (`make`, part b) | the terminal numbering of the expansion (ASSUMED) |
 | Each property of the tests fails when the line that makes it is changed (24 changes, task T33's report) | how long a pass of the loop takes; that the address assignment ends with a module whose supply is off |
 | | the probe against the board (it was run against a fake device only) |
+| T35, Ethernet: compiles without `network_local.h` (177104 / 65720 bytes, the same as T33's) and with it (241464 / 68832 bytes), no warning of the sketch's own files (the remaining warnings are in the core's `SocketWrapper` library) | anything of the TCP side on an Opta: the bench test of section "Ethernet" |
+| T35: `net_lines.hpp` against a fake network: replies to their source, one write with LF, CR ignored, lines split and interleaved byte by byte over USB and two clients, turns, places and replacement, failed writes, clients gone, link lost (relays and `e1` unchanged for 10 s), the bound of every pass, streams; 60 000 passes of random input on USB and up to five connections, compared pass by pass with T33's transport; the conversation over T33's transport, over USB and over TCP (`make`) | how long the precompiled network calls take (`close()`, `send()`, `accept()`), and whether a closed socket's slot is freed |
+| T35: each property of these tests fails when the line that makes it is changed (task T35's report) | the reader threads' cost in loop time (they poll instead of sleeping) |
 
 ## Open questions
 

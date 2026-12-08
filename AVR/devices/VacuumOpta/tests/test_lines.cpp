@@ -71,6 +71,7 @@ static void test_cr_and_split_lines()
       CHECK_MSG(net::received(a).size() == 1, "reply before the line ended (byte %d)", (int)k);
   }
   CHECK(net::received(a).size() == 2 && net::last_received(a) == "ok");
+  CHECK(net::g_delivered == "Sr21");      // the line libcom1 got: without the CR
   CHECK(box::g_board.relay[1]);
 }
 
@@ -374,6 +375,47 @@ static void test_no_reply_looks_like_a_frame()
   printf("  %d replies, none looks like a stream frame\n", replies);
 }
 
+// ---- Lines alone: its rules for writes, without the device -------------------------------------
+
+static void test_lines_write_rules()
+{
+  net::start();
+  const int a = net::connect_now();
+  const int b = net::connect_now();
+  char ok[] = "ok", frame[] = "t1:2:0", err[] = "ERR7";
+  // No line: a write goes nowhere
+  const uint32_t dropped = g_lines.dropped;
+  g_lines.write(ok);
+  CHECK(g_lines.dropped == dropped + 1 && g_wire.usb_out.empty() &&
+        g_wire.conns[a].written.empty() && g_wire.conns[b].written.empty());
+  // One line, two replies: only the first goes out
+  g_wire.conns[a].arrived += "I\n";
+  CHECK(strcmp(g_lines.read(), "I") == 0);
+  g_lines.write(ok);
+  g_lines.write(err);
+  CHECK(g_wire.conns[a].written == "ok\n" && g_lines.dropped == dropped + 2);
+  // A frame without a stream: nowhere
+  g_lines.write(frame);
+  CHECK(g_wire.conns[a].written == "ok\n" && g_lines.dropped == dropped + 3);
+  // b asks for the stream ("P" answered "ok"); then both connections are reported gone: one
+  // close per pass, so b waits a pass, marked; a frame must not be written to it meanwhile
+  g_wire.conns[b].arrived += "P10\n";
+  CHECK(strcmp(g_lines.read(), "P10") == 0);
+  g_lines.write(ok);
+  CHECK(g_lines.stream_to() == 1 + g_wire.conns[b].place);
+  g_lines.write(frame);
+  CHECK(g_wire.conns[b].written == "ok\nt1:2:0\n");
+  g_wire.conns[a].alive = false;
+  g_wire.conns[b].alive = false;
+  g_lines.service(net::g_now += 2);
+  CHECK(g_wire.conns[a].closed && !g_wire.conns[b].closed);
+  CHECK(g_lines.closing(1));
+  g_lines.write(frame);
+  CHECK(g_wire.conns[b].written == "ok\nt1:2:0\n");
+  g_lines.service(net::g_now += 2);
+  CHECK(g_wire.conns[b].closed && g_lines.stream_to() == NO_SOURCE);
+}
+
 // ---- Everything at once, at random ---------------------------------------------------------------
 
 struct Pass {
@@ -489,6 +531,7 @@ int main()
   test_flood_is_bounded();
   test_stream_goes_to_its_source();
   test_no_reply_looks_like_a_frame();
+  test_lines_write_rules();
   test_random_all_at_once();
   return finish("lines");
 }
