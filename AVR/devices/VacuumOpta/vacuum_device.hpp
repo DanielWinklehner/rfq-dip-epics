@@ -28,7 +28,10 @@
 //
 // What a relay channel reads: the state the firmware last commanded and (for s1..s8) the
 // expansion acknowledged. The expansion's protocol has no message that reads its outputs back
-// (OptaDigitalProtocol.h of the library 0.2.9), so nothing else can be read.
+// (OptaDigitalProtocol.h of the library 0.2.9), so nothing else can be read. After a write the
+// expansion did not acknowledge, a relay that the write would have changed reads 0 until a
+// write is acknowledged again (the module may or may not have carried it out): s<k> reads 1
+// only when the relay is on at the module whichever way it went.
 
 #include <stdint.h>
 #include <string.h>
@@ -132,6 +135,7 @@ struct State {
   uint8_t index;           // the expansion's index in the library's list
   uint8_t exp_relays;      // relays of the expansion as commanded and acknowledged
   bool exp_dirty;          // exp_relays still to be sent (a set or a switch-off not acknowledged)
+  uint8_t exp_unsure;      // relays a write without acknowledgement may have changed
   uint16_t exp_in;         // inputs I1..I16 of the expansion, bit k = I(k+1)
   uint32_t last_answer;    // last time the expansion answered
   uint32_t last_try;       // last time the Opta looked for the expansion
@@ -172,6 +176,7 @@ inline void lose_expansion()
 {
   g.in_use = false;
   g.exp_relays = 0;
+  g.exp_unsure = 0;
   g.exp_in = 0;
   g.exp_dirty = true;
   g.last_try = g.now;
@@ -194,6 +199,7 @@ inline void try_expansion()
   if (!g.board->expansion_read(index, inputs))
     return;
   g.exp_dirty = false;
+  g.exp_unsure = 0;
   g.exp_in = inputs;
   g.last_answer = g.now;
   g.in_use = true;
@@ -224,6 +230,7 @@ inline void service_expansion()
   }
   if (g.exp_dirty && g.board->expansion_write(g.index, g.exp_relays)) {
     g.exp_dirty = false;
+    g.exp_unsure = 0;
     g.last_answer = g.now;
   }
   uint16_t inputs = 0;
@@ -239,7 +246,8 @@ inline float bit_value(bool b) { return b ? 1.0f : 0.0f; }
 
 inline float get_exp_relay(uint8_t k)
 {
-  return bit_value(g.in_use && k < EXP_RELAYS && (g.exp_relays & (1u << k)) != 0);
+  const uint8_t sure_on = static_cast<uint8_t>(g.exp_relays & ~g.exp_unsure);
+  return bit_value(g.in_use && k < EXP_RELAYS && (sure_on & (1u << k)) != 0);
 }
 
 inline void set_exp_relay(uint8_t k, float value)
@@ -254,10 +262,12 @@ inline void set_exp_relay(uint8_t k, float value)
   if (g.board->expansion_write(g.index, relays)) {
     g.exp_relays = relays;
     g.exp_dirty = false;
+    g.exp_unsure = 0;
     g.last_answer = g.now;
   } else {
     // Not acknowledged: not known what the module did. The commanded state stays as it was and
-    // is sent again in the next passes.
+    // is sent again in the next passes; until then the relay this set was about reads 0.
+    g.exp_unsure = static_cast<uint8_t>(g.exp_unsure | (relays ^ g.exp_relays));
     g.exp_dirty = true;
     g.set_refused = true;
   }
@@ -382,6 +392,7 @@ inline void all_off()
   g.exp_dirty = true;
   if (g.in_use && g.board->expansion_write(g.index, 0)) {
     g.exp_dirty = false;
+    g.exp_unsure = 0;
     g.last_answer = g.now;
   }
 }
