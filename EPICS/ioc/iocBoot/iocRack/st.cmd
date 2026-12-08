@@ -76,7 +76,9 @@ dbLoadRecords("$(MIST2_DB)/interlockbox.db",   "PORT=AVR11,DEVICE=INTLK")
 dbLoadRecords("$(MIST2_DB)/libcom1_device.db", "PORT=AVR11,DEVICE=INTLK")
 
 # The vacuum Opta (T34): an Arduino Opta Lite with the relay expansion D1608E, libcom1 protocol 2
-# (AVR/devices/VacuumOpta; Ethernet or USB serial, as ports.real.cmd says). One board, one asyn port VACOPTA, one query per poll, in
+# (AVR/devices/VacuumOpta; Ethernet in production, USB serial to bring it up, as ports.real.cmd
+# says; the emulation reaches it over TCP as production does). One board, one asyn port VACOPTA,
+# one query per poll, in
 # place of the valve box (Arduino Mega, AVR12) and of the turbopump Opta that was never built
 # (TURBO). It switches the valves, reads the foreline valve's position switches and starts, stops
 # and reads turbopump 1 (owner, 2026-12-08). Its 37 channels: vacuum_opta.db. Which relay or input

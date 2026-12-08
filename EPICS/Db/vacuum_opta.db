@@ -1,5 +1,7 @@
 # vacuum_opta.db - the vacuum Opta: an Arduino Opta Lite with one relay expansion Opta Ext D1608E
-# (AVR/devices/VacuumOpta, libcom1 protocol 2, identity "VacuumOpta", USB serial)
+# (AVR/devices/VacuumOpta, libcom1 protocol 2, identity "VacuumOpta"). Its line: Ethernet in
+# production (the firmware's TCP server, port 5025), USB serial to bring it up (owner, 2026-12-08);
+# the database is the same on both, the asyn port says which (iocBoot/iocRack/ports.real.cmd).
 #
 # One board in place of the lab's valve box (Arduino Mega, solenoidbox.db) and of the turbopump
 # Opta that was never built (turbo.db). Owner, 2026-12-08: "I would like to switch out the
