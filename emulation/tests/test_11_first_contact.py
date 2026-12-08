@@ -289,6 +289,11 @@ def test_after_the_take_over_writes_and_alarms_are_as_before(restart):
         S.put(WRITTEN_AO, 1 - before)
         assert S.sevr(WRITTEN_AO) == S.INVALID, S.describe([WRITTEN_AO])
     assert device_state(WRITTEN_AO) == before, "the silent box executed the set"
+    # The board's port closes its connection at a read timeout (disconnectOnReadTimeout, T36) and
+    # opens a new one 0.01 s later; a write in between is refused (COMM), as it would be on the
+    # real line. So the next write waits until the board is read again (its read-back valid).
+    S.wait_for(lambda: S.sevr(TAKEN[WRITTEN_AO]) != S.INVALID, LATE_LIMIT,
+               lambda: "the board read again after the fault: %s" % S.describe([TAKEN[WRITTEN_AO]]))
     S.put(WRITTEN_AO, before)
     assert S.sevr(WRITTEN_AO) == S.NO_ALARM, S.describe([WRITTEN_AO])
     gauge = GAUGES[0]
