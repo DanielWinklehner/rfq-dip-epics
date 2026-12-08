@@ -10,6 +10,11 @@
 #   cores           arduino:avr (Arduino Mega 2560) and arduino:mbed_opta (Arduino Opta) at named
 #                   versions. arduino-cli fetches them from Arduino's package index and checks each
 #                   archive against the size and checksum the index lists for it.
+#   library         Arduino_Opta_Blueprint (the Opta's expansions, for AVR/devices/VacuumOpta) at
+#                   a named version from Arduino's library index, which arduino-cli checks against
+#                   the index's checksum; the archive is then checked once more against the SHA-256
+#                   written here (the index's own value for 0.2.9, read on 2026-12-08). Version
+#                   0.2.9 depends on no other library (its index entry lists none).
 #
 # The cores live in /opt/arduino (read-only for the user the container runs as). The sketch
 # and the libraries are mounted from the checkout at compile time, nothing of the repository
@@ -50,6 +55,20 @@ RUN set -eu; \
     arduino-cli core list; \
     rm -rf /opt/arduino/staging; \
     mkdir -p /opt/arduino/user; \
+    chmod -R a+rX /opt/arduino
+
+# The expansions' library, into the user directory (/opt/arduino/user/libraries), where
+# arduino-cli compile finds it without a --library option.
+ARG OPTA_BLUEPRINT_VERSION=0.2.9
+ARG OPTA_BLUEPRINT_SHA256=194b237b040284c113ed92e8b9b286a4cacb3e5fd8ea8937b862485efae04089
+
+RUN set -eu; \
+    arduino-cli lib update-index; \
+    arduino-cli lib install "Arduino_Opta_Blueprint@${OPTA_BLUEPRINT_VERSION}"; \
+    echo "${OPTA_BLUEPRINT_SHA256}  /opt/arduino/staging/libraries/Arduino_Opta_Blueprint-${OPTA_BLUEPRINT_VERSION}.zip" \
+      | sha256sum -c -; \
+    arduino-cli lib list; \
+    rm -rf /opt/arduino/staging; \
     chmod -R a+rX /opt/arduino
 
 # compile.sh runs the container as the calling user, who has no home directory in the image
