@@ -1641,9 +1641,21 @@ no second gauge has checked.
   **My answer to him:** no, leave them as they are; the label misleads. By his words of
   2026-11-25 the big turbopump ran with them. Their position, read off the panel, would
   name the pump model (A25: "probably a TURBOVAC 1000 C"); asked.
-- **Next, the owner's steps:** the same recording on the other Prolific adapter; if that is
-  empty too, a meter between pin 7 and pins 2 and 3 of the 25-pin socket (the sending pin
-  rests at a steady negative voltage), as question 31 B proposes.
+- **The owner, before 19:31:** "same result, so probably the cable". So the same recording on
+  the other Prolific adapter (`/dev/ttyUSB2`) is empty too. His words; I saw no paste of it.
+  Two empty recordings do not prove the cable: a unit that does not send with the pump
+  stopped, or that waits for a handshake line, gives the same.
+- **From the development session, after my report, its general knowledge of RS-232 and the
+  owner's words to it, not to me:** he found "a 9-pin to 25-pin cable". A cable of that shape is
+  usually wired straight, as between a PC and a modem (9-pin 2 to 25-pin 3, 9-pin 3 to
+  25-pin 2, 5 to 7); the adapter then hears only a unit that sends on pin 3 of its 25-pin
+  socket. How his cable is wired is not known.
+- **Next, the owner's step (he, right after: "I'll measure it in a sec"):** a meter at the
+  cable's 9-pin end, cable in the NT 20, unplugged from the USB adapter, NT 20 on: black on
+  pin 5, red on pin 2, then on pin 3. A sending pin rests at a steady negative voltage.
+  On pin 2: the cable is right for the adapter and the cause is elsewhere. On pin 3: crossed,
+  a null modem adapter between cable and USB adapter. On neither: the same in the socket
+  itself, pin 7 against pins 2 and 3 (question 31 B).
 
 ### 2026-12-08: the experiment network's mask on the lab computer; the firmware with the TCP side (T35) pulled
 
