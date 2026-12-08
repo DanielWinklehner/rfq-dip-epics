@@ -1416,7 +1416,17 @@ NIM modules."
   that supply is then part of the interlock as the crate is now (no 24 V: the doors read as
   open). Sum of the rated values so far: 0.96 A for five Optas and four valves, the expansions
   not counted. Still not known: whether the valve coils have a diode across them (answer 57).
-  **What is in the gutted NIM modules the repository does not say:** asked him.
+  What is in the gutted NIM modules the repository did not say; I asked him.
+- **His answer, about 16:49:** "The only think in the NIM crate right now that I would have to
+  seriously rebuild is the nAIM adapter box (splicing power into the RS-232 comm line). The
+  ion gauge controller was fully replaced by the cart and the solenoid valve controller (the
+  8-relay board) can easily be replaced by the OPTA." So three things sit in the crate: the
+  nAIM's adapter box (the plan's "homemade RS-232 to USB adapter with power feed"), the
+  homemade gauge controller (out of the system since 2026-11-25, out of the IOC since T31)
+  and the valve box. The nAIM is deferred (his word of 2026-11-25) and nothing in the control
+  system waits for it, so the adapter box does not hold the crate. **Not known:** which rail
+  of the crate feeds that box, and whether anything else takes power from the crate besides
+  the Optas, the door switches and the valves.
 - **For the development session, not started:** firmware for the Opta with the D1608E as valve
   box (the old box's channels under the same PV names, the further relays, inputs for the
   position switches and their records and GUI), the transport (the lab's Optas are on USB
