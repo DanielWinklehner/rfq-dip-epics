@@ -281,8 +281,12 @@ core's `boards.txt`.
    the IDE names "Opta". Upload. The compile says "Sketch uses 177104 bytes ... of program
    storage space" (the size here; another build date changes it by a few bytes at most); the
    core uploads with `dfu-util` (its `platform.txt`), whose output ends with the download at
-   100 %, and the IDE then says "Done uploading". The exact wording of `dfu-util` on Windows I
-   have not seen.
+   100 %, and the IDE then says "Done uploading". Seen on the first flash (owner, 2026-12-08),
+   the last lines on Windows: "File downloaded successfully", "Warning: Invalid DFU suffix
+   signature", "A valid DFU suffix will be required in a future dfu-util release",
+   "Transitioning to dfuMANIFEST state". The warning is the upload tool's, about the file's
+   format; the upload was good (the board then answered `I` and `A` as steps 2 and 3 below
+   say).
 
    Opening from the clone works as it is: everything the sketch needs from its own folder is
    in `AVR\devices\VacuumOpta` (`VacuumOpta.ino`, `vacuum_device.hpp`, `net_lines.hpp`, and
