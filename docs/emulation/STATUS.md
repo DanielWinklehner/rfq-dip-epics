@@ -1435,6 +1435,24 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-08: the owner's decision: Ethernet to the Optas in production, USB to bring them up
+
+Nothing seen on hardware in this entry.
+
+- **His question, about 17:35:** "Last question to settle: Should we communicate with the OPTA
+  through Ethernet in production?" My recommendation, and the development session's (question
+  30 f): Ethernet in production, USB for the first bring-up and for flashing.
+- **His decision, shortly before 17:41:** "Ethernet in prod with USB to bring up." This answers
+  question 30 f.
+- **He gave an address scheme for the Optas in the same message. It is not written here:** it
+  is a new detail of the lab's network, and `CLAUDE.md` has me ask him before such a detail
+  goes into this public repository. I have asked. The development session has the scheme from
+  me by message, with the same reserve.
+- **Not said by him:** which number the new Opta (the Lite with the D1608E) gets beside
+  OPTA-1, OPTA-2 and OPTA3; when the change to Ethernet is to happen. The development session's
+  point (30 f): every later change of firmware restarts the Opta and releases its relays, so
+  the change belongs before the pumps run for weeks, or at a planned stop.
+
 ### 2026-12-08: the owner's word on who writes and who flashes; the roughing valve is the foreline valve
 
 Nothing seen on hardware in this entry.
