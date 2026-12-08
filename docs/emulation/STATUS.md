@@ -1418,6 +1418,18 @@ We already had 3x AFX00001, and 1x AFX00007 in the lab, none currently in use."
   (300 mW, the plan's note on the interlock Opta). Which of the three AFX00001 is which is not
   known to me; the repository has no read-only probe for the lab's Opta sketches.
 
+- **Supplies and enclosures, his words, about 16:57:** "I also have another DIN-rail PS with
+  24 V/1.5 A and I have 3 Breaker enclosures with a single DIN rail each that can be mounted
+  in a 19\" rack, so we can have separate \"boxes\" for different things." With the 24 V,
+  2.5 A supply named before: two supplies, three enclosures, four controllers.
+- **My proposal for the boxes, not his decision:** (1) the vacuum box: the 2.5 A supply, the
+  Lite with the D1608E, the valves and their switches; (2) the interlock and cooling box: the
+  1.5 A supply, the interlock Opta and the flow meters' Opta; (3) the third enclosure for the
+  Faraday cup's Opta and, later, the analog expansions for the magnet supplies, fed from
+  box 2's supply until it has its own. The valves' coils are then on another supply than the
+  interlock Opta, which answers the worry of answer 57 about a shared rail. A switch is fed
+  from the box that reads it (A49: an input reads against its own supply's minus terminal).
+
 ### 2026-12-08: the owner's decision: an Opta with the relay expansion replaces the valve box; the NIM crate is to go
 
 Nothing seen on hardware in this entry.
