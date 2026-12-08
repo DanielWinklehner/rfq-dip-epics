@@ -1387,6 +1387,43 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-08: the owner's decision: the big turbopump's control goes on the valve Opta
+
+Nothing seen on hardware in this entry.
+
+**Owner, about 16:57, to my question whether the big turbopump's control goes on the valve Opta
+or on a fifth Opta:** "I think Turbo control can go on the valve OPTA, they are even
+thematically close-ish".
+
+- **Decided by him:** one Opta, the Lite (AFX00003) with the D1608E (AFX00005), switches the
+  valves, reads their position switches, and starts, stops and reads the big turbopump's
+  controller (NT 20). This changes decision D7 of `DESIGN.md` and the devices `turbo` and
+  `valves_opta` of the plan, which are the development session's to bring in line; I changed
+  neither.
+- **My proposal for the terminals, not decided by anyone:** it lays the two channel maps that
+  exist onto the two modules as they are, so that `turbo.db` and `solenoidbox.db` keep their
+  order.
+
+  | Module | Terminal | Signal | Channel today |
+  |---|---|---|---|
+  | Opta | relay 1 | run turbopump 1 (closed = run) | `turbo.db` r1 |
+  | Opta | relay 2 | run turbopump 2, later | r2 |
+  | Opta | relays 3, 4 | free | r3, r4 |
+  | Opta | inputs I1, I2, I3 | turbopump 1 NORMAL, ACCEL, FAILURE | n1, a1, f1 |
+  | Opta | inputs I4, I5, I6 | turbopump 2, later | n2, a2, f2 |
+  | Opta | inputs I7, I8 | free (a compressed-air pressure switch, if there is one) | none |
+  | D1608E | relays 1 to 4 | foreline valve, MFC shutoff valve, vent valve, Faraday cup | `solenoidbox.db` s1 to s4 |
+  | D1608E | relays 5 to 8 | free, for the valves to come | s5 to s8 |
+  | D1608E | inputs I1, I2 | foreline valve closed, foreline valve open (the contact that closes when pressed) | none |
+  | D1608E | inputs I3 to I16 | free, for further position switches | none |
+
+- **Not known:** what the expansion's relays do when the Opta restarts or stops talking to it;
+  that the Lite carries the expansion at all; the NT 20's terminals for the run contact and
+  the three status relays (operating instructions GA 05.208/8, Fig. 6 by the plan's note; I
+  have not read them) and the current its remote input draws.
+- **Not started:** the firmware. It is the development session's by `CLAUDE.md`; that session
+  has acknowledged none of today's messages.
+
 ### 2026-12-08: the Optas and expansions in hand: four controllers for five jobs
 
 Nothing seen on hardware in this entry.
