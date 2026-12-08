@@ -6019,8 +6019,8 @@
      "roles": {
       "state": "VALVE:s1:get",
       "cmd": "VALVE:s1:set",
-      "closed": "VALVE:s1:closed:get",
-      "open": "VALVE:s1:open:get",
+      "closed_end": "VALVE:s1:closed:get",
+      "open_end": "VALVE:s1:open:get",
       "position": "VALVE:s1:position:get",
       "agree": "VALVE:s1:agree:get"
      }
@@ -6832,7 +6832,7 @@
       "no",
       "closed"
      ],
-     "role": "closed",
+     "role": "closed_end",
      "channel": "s1",
      "note": "the closed-end switch: 1 = the valve is at its closed end (sense: macro CLOSED_ACTIVE)",
      "log": "events",
@@ -6864,7 +6864,7 @@
       "no",
       "open"
      ],
-     "role": "open",
+     "role": "open_end",
      "channel": "s1",
      "note": "the open-end switch: 1 = the valve is at its open end (sense: macro OPEN_ACTIVE)",
      "log": "events",

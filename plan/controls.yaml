@@ -1445,8 +1445,8 @@ databases:
   valve_position.db:           # a valve's two position switches (T34), beside solenoidbox.db: channel s<n> of the valves
     channels:
       "s<n>":
-        closed: {record: "s<n>:closed:get", note: "the closed-end switch: 1 = the valve is at its closed end (sense: macro CLOSED_ACTIVE)"}
-        open: {record: "s<n>:open:get", note: "the open-end switch: 1 = the valve is at its open end (sense: macro OPEN_ACTIVE)"}
+        closed_end: {record: "s<n>:closed:get", note: "the closed-end switch: 1 = the valve is at its closed end (sense: macro CLOSED_ACTIVE)"}
+        open_end: {record: "s<n>:open:get", note: "the open-end switch: 1 = the valve is at its open end (sense: macro OPEN_ACTIVE)"}
         position: {record: "s<n>:position:get", note: "closed, open, moving (neither switch), fault (both: MAJOR)"}
         agree: {record: "s<n>:agree:get", note: "agrees; travelling (within TRAVEL s, 5 s assumed, of a change of the request); disagrees (MAJOR): not at the requested end after that time. Display and alarm only"}
     internal: ["s1:_closed", "s1:_open", "s1:_position", "s1:_req", "s1:_travel", "s1:_agree"]
