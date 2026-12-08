@@ -1409,6 +1409,27 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-08: the owner's word on who writes and who flashes; the roughing valve is the foreline valve
+
+Nothing seen on hardware in this entry.
+
+- **Owner, shortly before 17:34**, after my answer from answers 46 to 49 on how the valve box
+  was flashed in November: "I remember now. I cloned the repo and opened the sketch from there
+  in the IDE. Let's do that. Dev session gets updated, writes the sketch. I flash from my
+  laptop." So for the valve and turbopump Opta: the development session writes the sketch
+  (its tasks T33 and T34, pushed as `a5f765b` at about the same time), he flashes it with the
+  Arduino IDE on his laptop from a clone of the repository. It also closes a gap in the
+  record: how the valve box's sketch reached the laptop in November (a clone, the sketch
+  opened from it).
+- **Owner, between 17:34 and 17:36:** "Yes, roughing valve = foreline valve on channel 1".
+  This answers the development session's question 30 a and confirms A55: the valve with the
+  two position switches is `VALVE:s1`.
+- **Still open with him** (question 30 b to e): which contact of each switch he wires (my
+  recommendation is the one that closes when pressed), what the Opta does when the IOC is
+  silent, whether the vacuum box is within a USB cable of the rack server, and the current of
+  the NT 20's remote input. I have asked him for the computer and the distance once and do not
+  ask again unasked.
+
 ### 2026-12-08: the valve and turbopump Opta is mounted; what the lab computer has to bring it up
 
 **Owner, shortly before 17:03:** "OK, let's get started on the setup for the Valves and Turbo
