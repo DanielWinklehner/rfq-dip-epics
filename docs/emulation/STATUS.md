@@ -1387,6 +1387,31 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-08: the valve and turbopump Opta is mounted; what the lab computer has to bring it up
+
+**Owner, shortly before 17:03:** "OK, let's get started on the setup for the Valves and Turbo
+OPTA+Expansion. I have it set up in a DIN enclosure with the 2.5 A power supply. I think OPTA-1
+and OPTA-2 may both have been used for the flow meters. Both are wired to 9-pin sub-D
+receptacles in the NIM bin. Anyway, we can move those around."
+
+- **By his words:** the Lite with the D1608E sits in a DIN enclosure with the 24 V, 2.5 A
+  supply. OPTA-1 and OPTA-2 are both wired to 9-pin D-sub sockets in the NIM crate and may both
+  have read flow meters ("I think"); OPTA3 is the Faraday cup's (entry below). The lab's
+  `st.cmd` of 2026 names one flow meter Opta (COM23) and the Faraday cup's (COM16). So which
+  board holds which firmware is open, and with it which board becomes the interlock's.
+- **Seen on the lab computer, 17:03:** no Arduino device on its USB (`lsusb`: keyboard, mouse,
+  the network adapter, hubs), no serial device at all; so the new Opta is not connected to it.
+  No Arduino tool is installed (no `arduino-cli`, no IDE folders). `mist` is in `dialout` and
+  `docker` in this login. The rack server does not answer a ping.
+- **What the repository has to build from:** `AVR/tools/compile.sh` compiles an Opta sketch in
+  a container (image `mist2-arduino:dev`, not built on this computer yet: about 170 MB of
+  downloads by its README, arduino-cli 1.5.1 and the core `arduino:mbed_opta` 4.6.0, each
+  checked against its checksum). It uploads nothing. The image has no library for the Opta's
+  expansions. `AVR/devices/InterlockOpta` is an Opta sketch with libcom1 on USB serial and
+  tests that run on a PC; it has never run on a board (P61).
+- **Not seen:** the Opta and the expansion themselves, their lamps, whether the Lite found the
+  expansion. The firmware for this Opta does not exist.
+
 ### 2026-12-08: the owner's decision: the big turbopump's control goes on the valve Opta
 
 Nothing seen on hardware in this entry.
