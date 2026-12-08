@@ -1176,8 +1176,14 @@ of task T36):
   deselected) and the GUI check (exit code 0, 351 checks passed). After those two runs only
   texts changed (a comment in the port file and the plan's flag, for answer 88): the plan
   check and the start with the real port file were run again, not the two long runs.
-- **Not verified:** anything of this on hardware. The network build is on the board (its
-  identity seen over USB, answer 88), but nothing has been seen over the network (P84);
+- **What the pull needs on the rack server:** the hosts line, and no build. Checked in the
+  repository, not tried there: nothing the build compiles has changed since 2026-11-21,
+  the databases and protocol files are read from `EPICS/Db` at the start, and T34's new
+  databases use only record types the rack IOC loaded before (the lab session read it the
+  same way).
+- **Not verified:** the IOC's port on hardware. The network build is on the board (its
+  identity seen over USB, answer 88) and answers a ping and the probe's reading from the lab
+  computer (the lab session's section of 2026-12-08), nothing more over the network (P84);
   the IOC has never met the board (P86), and the times of a reconnect are from asyn's source,
   not measured (T36).
 
@@ -1188,9 +1194,9 @@ Ethernet: the option in the emulation, the measured times of a reconnect, the te
 engineer of T34 resumed, branch `emu/t36-vacuum-opta-ioc-ethernet`, brief
 `briefs/T36-vacuum-opta-ioc-ethernet.md`. Pushed that evening: T34 merged and the rack IOC's
 port file on Ethernet (`origin/emulated-iocs` at `2ee61ba`). At the bench: the network build
-is on the board; the ping and the probe over the network are the next step, then the hosts
-line on the rack server and the rack IOC's first start against the board (the lab session,
-on your word).
+is on the board and answers a ping and the probe from the lab computer (lab session, 20:47);
+next the hosts line on the rack server and the rack IOC's first start against the board (the
+lab session, on your word).
 
 State of 2026-11-24, evening. Nothing is running. T23 to T27 are merged (see "Done"). The
 table of the tasks ordered today:
@@ -3187,7 +3193,8 @@ exit code: 1
   firmware on the board: by your word the bench check passed for seven of 24 input
   terminals, all relays, a restart and a power cycle (answer 86); I saw two reply lines
   (answer 85), nothing else. The build with Ethernet is on the board since the same day: its
-  identity line seen over USB (answer 88), nothing over the network yet (P84).
+  identity line seen over USB (answer 88), and over the network a ping and the probe's reading
+  from the lab computer, no more (P84).
 - Grafana by a person in a browser: I looked at screenshots of one dashboard.
 - The GUI over hours. The checks keep a window open for a minute at most. Each trend line
   keeps its last 3000 values, which is 5 minutes of a value that changes ten times a second.
@@ -3483,7 +3490,7 @@ loop, see "Done").
 | P81 | An expansion that pulls the DETECT line low and never takes an address (for example with its supply off and the plug in, if its pin then pulls the line low) makes the library's address assignment loop without end; the watchdog restarts the Opta and the next start-up loops again. The box then does not answer, with every relay off | Step 11 of the bench check tries it. If it happens: a time limit around the assignment, in the sketch |
 | P82 | A stall of the Opta's loop of more than 1 s makes it give up `s1..s8` (decision above). The core's TCP client waits up to 1.5 s in a write by default (`MbedClient.cpp`, read by the engineer), and `Ethernet.begin()` waits up to 60 s for a link | Built so in T35 (socket timeout 0, `Ethernet.begin()` with timeout 0 before the watchdog). Open until the bench test's step with the cable pulled for 10 s shows the relays and `e1` unchanged |
 | P83 | The NT 20's two plug-in terminal strips (ten poles each) are missing (answer 83). The manual lists "two terminal strips" as supplied and gives no maker, type or part number for them **2026-12-08, you: the pin spacing is "5 mm", and one four-pole plug that fits turned up, marked PA66 (the plastic), "COF" and a mirrored mark that is probably the UL component mark; none of the three names a maker or a type. Plugs with ten poles and 5.0 mm spacing exist from several makers (for example Phoenix Contact MSTB 2,5/10-ST); which family's shape the block takes is NOT KNOWN until the found plug is compared with one. For now you wire with single slip-on sockets and the one plug (your decision).** **Corrected the same day by your measurement: 45.7 mm over the row of ten pins, so the spacing is 5.08 mm, not 5.00 (nine spacings of 5.08 are 45.72 mm); the four-pole plug measures about 15 mm, which fits either spacing over so few poles. The plugs to get are ten-pole with 5.08 mm (for example Phoenix Contact MSTB 2,5/10-ST-5,08); the shape, "flat on the top and slightly curved on the bottom" in your words, is not matched to a family yet.** | You: the pin spacing of the block (the distance from the first to the tenth pin, which is nine spacings), any maker's mark on it, and a photo; then the matching plugs can be named. Until they are there, nothing can be wired to the Opta from this controller |
-| P84 | The TCP side of the vacuum Opta's firmware (T35): the network build is on the board since 2026-12-08 and gives its identity over USB (`FW=Dec  8 2026 tcp`, answer 88); **nothing has been seen over the network yet**. NOT KNOWN from the source: how long the precompiled network calls take, whether a client counts as gone when the cable is pulled, whether the listening socket survives it, whether sockets are freed over many connections, how much loop time the core's reader threads take (each client has one, and it does not sleep while it waits). Seen in the source: the core never notices a peer that closes, so a closed client keeps its place until it is replaced or a write to it fails | The bench test of the README's section "Ethernet", 13 steps, nothing wired to the relays; each is the owner's step. The first of them on 2026-12-08 (answer 87): `I` ending in ` tcp`, a ping, the probe from the lab computer (reading; the lab session may run the last two) |
+| P84 | The TCP side of the vacuum Opta's firmware (T35): the network build is on the board since 2026-12-08 and gives its identity over USB (`FW=Dec  8 2026 tcp`, answer 88). **Seen over the network, from the lab computer (lab session, 2026-12-08, its section of that day): a ping, and the probe's reading (`I`, `A`, `ge1`) as expected, `e1` = 1. Not seen: a set over TCP, a second client, a pulled cable, a restart with a client connected, the way from the rack server.** NOT KNOWN from the source: how long the precompiled network calls take, whether a client counts as gone when the cable is pulled, whether the listening socket survives it, whether sockets are freed over many connections, how much loop time the core's reader threads take (each client has one, and it does not sleep while it waits). Seen in the source: the core never notices a peer that closes, so a closed client keeps its place until it is replaced or a write to it fails | The bench test of the README's section "Ethernet", 13 steps, nothing wired to the relays; each is the owner's step. The first of them on 2026-12-08 (answer 87): `I` ending in ` tcp`, a ping, the probe from the lab computer (reading; the lab session may run the last two) |
 | P85 | Line endings: the repository has no `.gitattributes`. 44 tracked files are stored with Windows line endings or mixed ones (the old Arduino sketches under `AVR/` and `EPICS/Db/IOC.temperature.db`; `git ls-files --eol`, counted 2026-12-08), the other text files with Unix ones. Git for Windows writes the Unix ones out with Windows endings by default, so a clone checked out there shows nearly every file as changed to a git on Linux looking at the same folder. Happened on your laptop on 2026-12-08 ("It was the line endings. I had used Git for windows to check it out and just tried it in Ubuntu which didn't work. It's up to date now."). Nothing was lost and nothing in the repository changed | A rule for each clone: use the git it was checked out with. Or one line in a new `.gitattributes` (`* -text`) so that every git writes the files as stored; every Windows clone then needs one fresh checkout. Not done: your word first, and not on a day you flash from that clone |
 | P86 | The rack IOC has never met the vacuum Opta: T34 ran against the simulator only. After a pull of T34 the rack IOC no longer opens the valve box; until the Opta hangs on the rack server every `VALVE:*` and `TURBO1:*` PV is INVALID there (the last commit with the valve box in the IOC: `e17e7cc`). The board's USB serial number is not known, so it has no udev line yet. Since 2026-12-08 the port file opens the board over Ethernet (answer 87): the board needs the network build and the rack server a hosts line for `opta-0` | The first start: `LAB-SETUP.md` section 4, "The vacuum Opta": the way to the board (the hosts line is the owner's command; name, ping and probe are reading), then reading only. The lab session; every relay on the owner's word |
 | P87 | The bench check's steps 9 to 11 (the plug between the Opta and the expansion pulled under power; the expansion's supply taken off) are held back: I found no statement by the maker that the plug may be pulled under power. Not shown without them: that the Opta notices a lost expansion (`e1` = 0) on the real boards | Your decision, or a statement of the maker |

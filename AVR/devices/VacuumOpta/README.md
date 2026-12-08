@@ -17,9 +17,12 @@ green, the identity and the first `A` as steps 2 and 3 of the bench check say, `
 Opta Lite finds the expansion. The same day, by your word, the bench check below came as
 expected for seven input terminals (the Opta's I1 and I8, the expansion's I1, I2, I8, I9,
 I16), all twelve relays, a restart by the RESET button and a power cycle. Later that day you
-flashed the build with Ethernet: its identity over USB ends in ` tcp`. Not yet checked on the
-board: the other input terminals, the plug pulled under power (steps 9 to 11, held back: no
-statement of the maker that it may be pulled under power), and anything over the network.**
+flashed the build with Ethernet: its identity over USB ends in ` tcp`, and from the lab computer
+it answered a ping and the probe's reading over TCP as expected (steps 1 to 3 of the bench test
+of Ethernet). Not yet checked on the board: the other input terminals, the plug pulled under
+power (steps 9 to 11, held back: no statement of the maker that it may be pulled under power),
+and steps 4 to 13 of the bench test of Ethernet (a set over TCP, two clients, a pulled cable,
+a restart with a client connected).**
 What follows was written before that first run:
 No board and no Windows computer were available. The first run is on your bench (section
 "First check on the bench"); what it must show is written there step by step.
@@ -361,8 +364,10 @@ Wrong answers to look out for: `ERR7` to `Ss11` means the expansion is not in us
 
 Your word (2026-12-08): "Ethernet in prod with USB to bring up." The same sketch has a TCP
 server beside USB. **It is on the board since 2026-12-08** (step 1 of the bench test below: the
-identity over USB ends in ` tcp`). **Nothing has been seen over the network yet**; what it must
-show is the rest of the bench test.
+identity over USB ends in ` tcp`), and steps 2 and 3 were seen the same evening from the lab
+computer: 5 of 5 pings, and the probe over TCP with exit code 0, `build: USB and TCP`, 37
+values, `e1` = 1, answers in 0.111 s (`I`) and 0.002 s (`A`, `ge1`). What it still must show
+is the rest of the bench test, steps 4 to 13.
 
 ### Two builds from one sketch
 
