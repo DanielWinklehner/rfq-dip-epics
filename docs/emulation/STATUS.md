@@ -1319,6 +1319,29 @@ nothing of the simulator but a new module with its tests and a line of its READM
     e. What current does the NT 20's remote input draw through the run relay? The Opta's own
        relays need 12.5 mA at 24 V at least, the expansion's 21 mA (their data sheets); below
        that a contact may not switch reliably (P79).
+    f. **Ethernet in production?** Your question to the lab session (2026-12-08, about 17:35,
+       as it reports your words): "Should we communicate with the OPTA through Ethernet in
+       production?" Not decided. My recommendation, the same as the lab session's: yes for
+       this board, in this order. First the bring-up on USB with the firmware of T33 as it is
+       being written (USB only, the transport kept in two functions). Then, on your yes, a
+       task of its own that adds a TCP server to the same firmware beside USB, with a bench
+       test before the board holds a valve or a pump.
+       Reasons: the Ethernet port is coupled by a transformer while USB shares the computer's
+       ground (general experience near high voltage, not seen in this lab); on USB a port
+       opened at 1200 baud sends an Opta into its bootloader (`LAB-SETUP.md`), and a restart
+       of this board releases every relay; no device name, no udev rule, no cable length
+       (that would also answer d).
+       Costs: network code then runs on the board that holds the foreline valve and the
+       turbopump, and whether one of its calls can block longer than the watchdog allows is
+       NOT KNOWN until the core's source is read and the board is tried with the cable
+       pulled; the Ethernet example of `libcom1` was compiled and never run; the protocol has
+       no password, so whoever reaches that port on the network can switch the relays.
+       Two things that speak for deciding early: a later change of the firmware restarts the
+       Opta and so releases all relays, so the change belongs before the pumps run for weeks,
+       or at a planned stop. And no address has to go into the public repository: the IOC's
+       port file names a host (as it does for `opta-turbo` today), and the sketch would take
+       its address from a file that git ignores. On the IOC's side it is one line of the
+       port file.
 
 ## Seen on hardware, lab session
 
