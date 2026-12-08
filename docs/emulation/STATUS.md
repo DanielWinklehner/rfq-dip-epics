@@ -1427,7 +1427,7 @@ NIM modules."
   system waits for it, so the adapter box does not hold the crate. **Not known:** which rail
   of the crate feeds that box, and whether anything else takes power from the crate besides
   the Optas, the door switches and the valves.
-- **The supply in the crate's place, his words, about 16:51:** "Yes, I have a DIN supply 24V,
+- **The supply in the crate's place, his words, between 16:49 and 16:50:** "Yes, I have a DIN supply 24V,
   2.5 A". Against the rated sum above (0.96 A for five Optas and four valves) that leaves about
   1.5 A for the expansions, further valves at 0.125 A each and the nAIM's box if it takes 24 V.
   A sum of rated values; nothing measured, and what the expansions take I have not read.
