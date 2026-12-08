@@ -1799,8 +1799,11 @@ What I had read from the lab computer at 22:23, while everything was still on:
    FAILURE on its inputs I1 to I3. It waits for the NT 20's terminal plugs (P83) and for the
    development session's questions 30 c, 30 k and 31.
 5. **The IOC's start log:** its lines about VACOPTA, which the development session asked for.
-6. **T36** of the development session: it writes when it is merged and whether the rack
-   server should pull it.
+6. **T36** of the development session is merged (`7a39ea8`, its message of the night of
+   2026-12-08): by its check a pull on the rack server brings documents and comment lines
+   only, no build and no restart by itself. Pull there before the IOC's start, for the
+   documents. Its questions 30 k, 30 l and 30 m are with the owner; if he answers here, his
+   words go into this section.
 7. **The GUI on the lab computer:** this checkout is at T34 since 20:47; whether the GUI's
    containers show the vacuum Opta's new displays I have not looked.
 
