@@ -380,6 +380,8 @@ static void test_expansion_restarts()
   say(nullptr);
   CHECK(g_board.discovers == discovers + 1);
   CHECK(get_in_use(0) == 0.0f);
+  // the library's start-up after the assignment sent "all off": no relay on even for a moment
+  CHECK(g_board.module.relays == 0);
   check_read_back_true("module restarted");
   say(nullptr);
   CHECK(get_in_use(0) == 1.0f);

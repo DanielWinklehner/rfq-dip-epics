@@ -145,8 +145,10 @@ public:
   bool expansion_write(uint8_t index, uint8_t relays) override
   {
     ++writes;
+    // The library writes to any digital expansion (DigitalExpansion); which kind may be used
+    // is the firmware's choice, not the fake's.
     if (index >= listed || !module_listed() || index != module_index() ||
-        module.kind != Kind::RELAYS)
+        module.kind == Kind::OTHER)
       return false;
     last_sent = relays;                 // stored before the transfer, as msg_set_di()
     if (!reachable())
@@ -167,7 +169,8 @@ public:
   bool expansion_read(uint8_t index, uint16_t& in) override
   {
     ++reads;
-    if (index >= listed || !module_listed() || index != module_index() || !reachable())
+    if (index >= listed || !module_listed() || index != module_index() || !reachable() ||
+        module.kind == Kind::OTHER)
       return false;
     if (fail_reads > 0) {
       --fail_reads;

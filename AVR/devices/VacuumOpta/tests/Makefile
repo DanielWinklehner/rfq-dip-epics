@@ -4,6 +4,8 @@
 #                    (test_device.cpp)
 #                 b) conversation.txt replayed: each received line and the replies the file
 #                    expects, compared line by line (replay_device.cpp)
+#                 c) the read-only probe ../vacuum_opta_probe.py against a fake device on a
+#                    pseudo terminal (test_probe.py; Linux, python3)
 #   make clean
 #
 # In a container, from the repository's root:
@@ -38,8 +40,12 @@ TESTS   := test_device
 BINS    := $(foreach c,$(CONFIGS),$(foreach t,$(TESTS),$(BUILD)/$(t)_$(c)))
 REPLAYS := $(foreach c,$(CONFIGS),$(BUILD)/replay_device_$(c))
 
-.PHONY: all test replay clean
-all: test replay
+.PHONY: all test replay probe clean
+all: test replay probe
+
+PYTHON ?= python3
+probe: test_probe.py ../vacuum_opta_probe.py
+	$(PYTHON) -I test_probe.py
 
 test: $(BINS)
 	@for t in $(BINS); do echo "== $$t"; ./$$t || exit 1; done
