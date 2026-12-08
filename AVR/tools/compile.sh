@@ -8,7 +8,8 @@
 #
 # Builds the image mist2-arduino:dev (AVR/tools/arduino.Dockerfile) when it is missing, then runs
 # arduino-cli compile in a throw-away container as the calling user. The checkout is mounted
-# read-only; the libraries are AVR/libcom1 and AVR/libutil of this checkout, not copies.
+# read-only; the libraries are AVR/libcom1 and AVR/libutil of this checkout, not copies, and
+# Arduino_Opta_Blueprint (pinned in the image, found there without an option).
 # Prints arduino-cli's output (all warnings, the sizes) and exits with its exit code.
 # Nothing is uploaded: there is no board here.
 set -u
