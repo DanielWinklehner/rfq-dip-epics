@@ -2083,6 +2083,39 @@ roughing, the cart TP, the valve, the gauges, that should all be one sequence in
   states and reasons, the three gauges, the foreline valve and the vacuum Opta), in
   `lab-logs-2026-12-09`, outside the repository.
 
+**The sequence as I wrote it out to him, and his word.** 1 backing pump on at his go; 2
+foreline valve open with the roughing line below 0.1 torr; 3 the cart's turbopump on with the
+roughing line and the cross both below 5 torr; 4 I tell him to start the big turbopump by
+hand with the cross at 6e-3 torr on the APG; 5 the AIM on with the APG at 1e-2 torr or lower
+(the numbers are those of his run of 2026-11-25). Said with it: if a step is not acknowledged
+or raises an alarm I stop there and tell him, and I stop no pump on my own; the AIM's command
+has never gone to the TIC; the big turbopump's cooling water is his to check. **Owner,
+before 13:47:21: "Go".** He changed nothing in it. The moments were decided by those
+thresholds, read by me from the IOC every 5 s.
+
+**Seen on hardware, the IOC's time stamps (local time), every request through the rack IOC:**
+
+| Time | Request or event | INFICON (torr) | APG (torr) | Seen |
+|---|---|---|---|---|
+| 13:47:21.904 | `TIC:backing:start:set` run | 770 | 750.062 | reason "Acknowledged"; `TIC:backing:state:get` On and `TIC:backing:start:get` run at 13:47:23.043, 1.14 s later |
+| 13:51:22 | the roughing line below 0.1 torr, 4 min after the request | 0.0977 | 750.062 | |
+| 13:51:31.250 | `VALVE:s1:set` 1 | 0.094 | 750.062 | agreement "travelling"; open-end switch high, position open, "agrees" at 13:51:31.622, 0.37 s later; read-back 1 at 13:51:32.122. INFICON 191 at 13:51:33 |
+| 13:54:02 | both below 5 torr, 2 min 31 s after the valve | 4.08 | 4.76 | |
+| 13:54:08.410 | `TIC:turbo:start:set` run | 3.75 | 4.41 | reason "Acknowledged"; Accelerating at 13:54:10.944, Running at 13:55:06.931, `TIC:turbo:atspeed:get` "at speed" at 13:56:18.960 with 95.7 % (2 min 10.6 s after the request), 100 % at 13:56:26.969 |
+| 13:57:57 | the APG below 1e-2 torr | 0.0012 | 0.00998 | |
+| 13:58:05.512 | `TIC:gauge2:on:set` on, **the first `!C914 1` the TIC got** | 0.0011 | 0.0098 | reason "Acknowledged"; `TIC:gauge2:state:get` On and `TIC:gauge2:on:get` on at 13:58:05.707; pressure 0.011776 torr |
+| 14:02:15.704 | **the AIM drops out by itself** | 0.0005 | 0.0066 | `TIC:gauge2:state:get` "New Gauge Id", `TIC:gauge2:on:get` off, the pressure nan and INVALID. Its value had stood at 0.011776 torr for all of the 250 s, never a moving one |
+| 14:04:03 | the APG below 6e-3 torr | 0.0004 | 0.00597 | the owner called for the big turbopump |
+
+- No alarm on any watched PV but the AIM's pressure. The foreline valve open and agreeing,
+  the backing pump On, the cart's turbopump Running at 100 % throughout from 13:56:27.
+- **The AIM:** the command is the TIC's (acknowledged, the gauge reported On at once). Why the
+  TIC then calls it a new gauge after 250 s is not known to me; on 2026-11-25, switched on at
+  the panel, its value stood still for 146 s and then moved. I sent nothing more to it. "New
+  Gauge Id" is accepted at the TIC's panel (the handover of 2026-11-25); asked of the owner.
+- Not done: T32's two refusal tests (steps 3 and 6), with the development session's
+  agreement.
+
 ### 2026-12-09: the Faraday cup's valve on the expansion's relay 4: switched through the IOC, the cup moved (owner); as plumbed the cup is IN with the relay off and OUT with it on
 
 - **Owner, before 13:15:** "wiring up the FC valve right now, what relay is that on the
