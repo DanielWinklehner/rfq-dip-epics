@@ -2920,6 +2920,22 @@ port-agnostic and I was hoping we could do that again."**
   10 % at speed with one LED lit, and 4 % with the drive off (`Izwk` 7; whether that 7 is an
   offset is not known). It is our scale and not the unit's: a linear one beside the front's
   logarithmic chain, from one run.
+- **Owner, before 17:48:36: "was the value 7 when we read it out manually in the very
+  beginning?"** Yes (counted by me in the paste of the morning and in his recording): `Izwk`
+  is 7 in each of the seven records of the morning's hand reading (about 12:13, pump off, the
+  entry of that reading below), in each of the 166 records of the recording before the first
+  start (13:46:41 to 14:10:45) and in each of the 123 after STOP (14:40:10 to 14:57:58). 296
+  records with the drive off, and no other value in them. `UOFFSET` went from 0 to 17 with
+  the first start and stayed there; `Izwk` at rest did not move with it. `PSTEU` is 127 in the
+  morning's seven and 128 in all 487 of the recording, so it changed between about 12:13 and
+  13:46:41, before the first start, and not with the run.
+- **What follows for a percentage, and what does not:** 7 is the unit's number with the drive
+  off, the same before a run and after one. Whether it is a zero offset of the measurement or
+  a current that flows is not known (an offset is my guess: `Uzwk` is 4 then). If the load
+  shall read 0 with the drive off, the scale is (`Izwk` - 7) / (193 - 7), both numbers
+  configuration values. Today's run then reads: 91 to 100 % in the first part of the run-up,
+  69 to 74 % in the second, 72 % on reaching speed, 7 % at speed with one LED lit (20 gives
+  7.0, 19 gives 6.5), 0 % with the drive off. Put to him, not decided.
 - **Beside it, from the same page of the manual:** the TURBOVAC 600 and 1000 are rated at
   36 000 min-1, which is 600 Hz; `f_STATOR` ends at 597. It supports A65 (Hz) and does not
   prove it.
