@@ -51,6 +51,16 @@
 //                        window, in the drawing of the device's page where it is
 //                        drawn (always for the roles a tag reads: position, agree)
 //                        and, for a role of the device, on the Infrastructure page
+//   scale <gauge id> <gauge pv> <zero id> <zero pv>
+//                        the value axis of the graphs (T40): the gauge's pressure graph
+//                        on its page starts log; writes <work>/scale-ready and waits
+//                        for <work>/scale-go while the shell drives the gauge through
+//                        the decades; a labelled tick at every decade; "lin" makes it
+//                        linear, a reload keeps it, its device window has it linear
+//                        too, "log" there (by the keyboard) brings both back; the
+//                        graph of a value that is 0 at rest, on "log", says that values
+//                        of zero or below are not drawn, and no more on "lin"; the
+//                        browser's storage left as it was found
 // Prints PASS/FAIL lines; exit code 1 on any FAIL.
 import fs from "node:fs";
 import { chromium } from "playwright";
@@ -868,6 +878,123 @@ const phases = {
       await shot(infra, `position-${name}-infrastructure`);
       await infra.close();
     }
+  },
+
+  async scale() {
+    const [gaugeId, gaugePv, zeroId, zeroPv] = args;
+    const notDrawn = "values of zero or below are not drawn";
+    const stored = (page) =>
+      page.evaluate(() => {
+        try {
+          return Object.fromEntries(Object.keys(localStorage).map((key) => [key, localStorage.getItem(key)]));
+        } catch {
+          return null;
+        }
+      });
+    // The graph that draws a PV, as plotly has drawn it: the type of its value axis, its range
+    // (in decades on a log axis), its tick labels and its annotations.
+    const graphOf = (page, pv) => page.locator(`[data-trend~="${pv}"]`).filter({ visible: true }).first();
+    const drawn = (graph) =>
+      graph.evaluate((el) => {
+        const gd = el.querySelector(".js-plotly-plot");
+        const y = gd?._fullLayout?.yaxis;
+        return {
+          type: y?.type,
+          range: y?.range,
+          labels: [...el.querySelectorAll(".ytick text")].map((t) => t.textContent),
+          notes: [...el.querySelectorAll(".annotation-text")].map((t) => t.textContent).join(" | "),
+          pressed: el.querySelector('[data-scale-switch] [aria-pressed="true"]')?.textContent,
+        };
+      });
+    const waitType = (graph, type, seconds = 10) => until(() => drawn(graph), (d) => d.type === type, seconds);
+    const press = (graph, scale) =>
+      graph.getByRole("button", { name: scale === "log" ? "logarithmic value axis" : "linear value axis" }).click();
+
+    const tab = slug(devices[gaugeId].page);
+    const main = await openMain(tab);
+    await settle(main);
+    const found = await stored(main);
+    const graph = graphOf(main, gaugePv);
+    const [start] = await waitType(graph, "log");
+    check(start.type === "log" && start.pressed === "log", `${tab}: the graph of ${gaugePv} starts log (plotly: ${start.type}, the switch: ${start.pressed})`);
+
+    // The shell drives the gauge through the decades meanwhile.
+    fs.writeFileSync(`${work}/scale-ready`, "");
+    const [go] = await until(async () => fs.existsSync(`${work}/scale-go`), (ok) => ok, 180);
+    check(go, "the gauge was driven through the decades");
+    await main.waitForTimeout(2500);
+    const wide = await drawn(graph);
+    const exponents = wide.labels.map((label) => Number(label.replace("\u2212", "-").split("e")[1]));
+    const steps = new Set(exponents.slice(1).map((e, i) => e - exponents[i]));
+    const decades = wide.range[1] - wide.range[0];
+    const height = await graph.locator(".js-plotly-plot").evaluate((el) => el.getBoundingClientRect().height);
+    console.log(`note: ${tab}: ${decades.toFixed(1)} decades in ${height} px, tick labels ${wide.labels.join(" ")}`);
+    check(decades >= 6, `${tab}: the pressure graph spans ${decades.toFixed(1)} decades (at least 6)`);
+    // Every decade while the labels fit (20 px each in the plot area, as Trend.jsx counts),
+    // else every n-th: a constant step.
+    const room = Math.floor((height - 60) / 20);
+    const inRange = Math.floor(wide.range[1]) - Math.ceil(wide.range[0]) + 1;
+    const [step] = steps;
+    check(
+      wide.labels.every((label) => /^1\.0e[\u2212+-]\d+$/.test(label)) &&
+        steps.size === 1 &&
+        (inRange <= room ? step === 1 : step > 1 && wide.labels.length <= room),
+      `${tab}: a labelled tick at every ${inRange <= room ? "" : "n-th "}decade (${inRange} in the range, room for ${room}), in exponent form (${wide.labels.join(" ")})`
+    );
+    await graph.screenshot({ path: `${shots}/scale-log-decades.png` });
+
+    await press(graph, "linear");
+    const [lin] = await waitType(graph, "linear");
+    check(lin.type === "linear" && lin.pressed === "lin", `${tab}: "lin" makes it linear (plotly: ${lin.type})`);
+    await graph.screenshot({ path: `${shots}/scale-linear.png` });
+    await main.reload();
+    await main.waitForSelector("[data-banner]");
+    const [reloaded] = await waitType(graphOf(main, gaugePv), "linear", 20);
+    check(reloaded.type === "linear", `${tab}: after a reload still linear (plotly: ${reloaded.type})`);
+
+    const device = await openDevice(gaugeId);
+    await settle(device);
+    await device.getByRole("tab", { name: "Trend" }).click();
+    const inWindow = graphOf(device, gaugePv);
+    const [win] = await waitType(inWindow, "linear");
+    check(win.type === "linear", `device window ${gaugeId}: the same graph is linear too (plotly: ${win.type})`);
+    const logButton = inWindow.getByRole("button", { name: "logarithmic value axis" });
+    await logButton.focus();
+    await device.keyboard.press("Space");
+    const [back] = await waitType(inWindow, "log");
+    check(back.type === "log", `device window ${gaugeId}: "log" by the keyboard brings it back (plotly: ${back.type})`);
+    await shot(device, "scale-device-log", false);
+    const [mainBack] = await waitType(graphOf(main, gaugePv), "log");
+    check(mainBack.type === "log", `${tab}: the main window follows the device window to log (plotly: ${mainBack.type})`);
+    await device.close();
+    await main.close();
+
+    const zeroTab = slug(devices[zeroId].page);
+    const page = await openMain(zeroTab);
+    await settle(page);
+    const zero = graphOf(page, zeroPv);
+    const [plain] = await waitType(zero, "linear");
+    check(plain.type === "linear" && !plain.notes.includes(notDrawn), `${zeroTab}: the graph of ${zeroPv} starts linear, without the note`);
+    await press(zero, "log");
+    const [noted] = await until(() => drawn(zero), (d) => d.type === "log" && d.notes.includes(notDrawn), 15);
+    check(noted.type === "log" && noted.notes.includes(notDrawn), `${zeroTab}: on "log" it says "${noted.notes}"`);
+    await zero.screenshot({ path: `${shots}/scale-log-zero-note.png` });
+    await press(zero, "linear");
+    const [gone] = await until(() => drawn(zero), (d) => d.type === "linear" && !d.notes.includes(notDrawn), 10);
+    check(gone.type === "linear" && !gone.notes.includes(notDrawn), `${zeroTab}: on "lin" again the note is gone (notes: "${gone.notes}")`);
+
+    // The storage as it was found, so that a second run starts the same.
+    await page.evaluate((before) => {
+      try {
+        for (const key of Object.keys(localStorage)) if (!(key in before)) localStorage.removeItem(key);
+        for (const [key, value] of Object.entries(before)) localStorage.setItem(key, value);
+      } catch {
+        // no storage: nothing was stored
+      }
+    }, found ?? {});
+    const after = await stored(page);
+    check(JSON.stringify(after) === JSON.stringify(found), `the browser's storage as found (${JSON.stringify(found)})`);
+    await page.close();
   },
 
   async alloff() {

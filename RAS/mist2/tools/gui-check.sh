@@ -31,6 +31,11 @@
 #      and the comparison with the request show it in the device window and the
 #      tag; the relay expansion lost shows in the device window and on the
 #      Infrastructure page; everything back after the release
+#  12  the value axis of the graphs (T40): a gauge's pressure graph starts log;
+#      with the gauge's pressure forced through the decades on its simulator, a
+#      labelled tick at every decade; "lin" makes it linear, a reload keeps it,
+#      its device window has it linear too, "log" there brings it back; the graph
+#      of a value that is 0 at rest says on "log" that such values are not drawn
 #  10  the data logger (and any service with a role `alive`): its chip in the
 #      strip, its widget on the Infrastructure page, on no drawing; in the state
 #      Channel Access reads, and when no logger runs also alive, with a stand-in
@@ -58,6 +63,15 @@ stopped_ioc=ioc_hv
 loop=dis_loop
 loop_supplies="fil_heat fil_dis_old"
 loop_actuator=fil_heat
+# The value axis check (12): a gauge whose pressure is forced through the decades on its
+# simulator (the signal, the values in torr, 3 s each, then given back), and a read-back that
+# is 0 at rest and does not depend on the turbopump (the source's supply, off at rest).
+scale_device=tic
+scale_channel=gauge1
+scale_signal=g1.pressure
+scale_values="1e-3 1e-1 10 700"
+zero_device=au_src
+zero_role=vread
 # Records of the stopped IOC still expected unprocessed (INVALID, UDF) right
 # after its start: they may show INVALID then. Every record that is INVALID/UDF
 # at that moment is named in a note.
@@ -324,6 +338,26 @@ for pair in "${restore[@]}"; do ca put $pair; result $?; done
 restore=()
 ca wait "$position" closed 10; result $?
 browser position "$pv_id" - found expansion=found:ok; result $?
+
+# ---- 12: the value axis of the graphs ------------------------------------------------
+step "12: lin and log on the graphs"
+gauge_pv=$(reg "d['$scale_device']['channels']['$scale_channel']['roles']['p']")
+gauge_sim=$(reg "d['$scale_device']['simulators'][0]")
+zero_pv=$(role $zero_device $zero_role)
+echo "  $gauge_pv driven on $gauge_sim $scale_signal: $scale_values; at rest 0: $zero_pv"
+rm -f "$work/scale-ready" "$work/scale-go"
+browser scale "$scale_device" "$gauge_pv" "$zero_device" "$zero_pv" & scale_run=$!
+for _ in $(seq 1 120); do [ -e "$work/scale-ready" ] && break; sleep 1; done
+released=("$gauge_sim $scale_signal")
+for value in $scale_values; do
+    ca set "$gauge_sim" "$scale_signal" "$value" >/dev/null; result $?
+    sleep 3
+done
+ca release "$gauge_sim" "$scale_signal" >/dev/null; result $?
+released=()
+sleep 4
+touch "$work/scale-go"
+wait $scale_run; result $?
 
 # ---- 6: no PV names in the sources ---------------------------------------------
 step "6: no PV name or prefix in the application sources"
