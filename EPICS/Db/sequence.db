@@ -1,0 +1,553 @@
+# sequence.db - the records of one sequence of the sequence service sequences/mist2seq (task T39),
+# in the rack IOC. Plain records, no device support. Design and operation: docs/emulation/SEQUENCE.md.
+#
+# Loaded once per sequence with its prefix P (SEQ-VACSTART for the start of the vacuum system).
+# The service is a Channel Access client: it takes the operator's requests from here, sends the
+# requests of its steps to the devices' records (the same records the GUI's buttons write, so every
+# refusal of the IOC stays in force), and writes what it does into the records below. A sequence
+# is a convenience that presses the operator's buttons in order. It is not protection.
+#
+# Without the service the records do not lie: while service:get is not alive the state never reads
+# "running" or "waiting for the operator" (it reads "no service", MAJOR, when the service was
+# running a sequence), no step slot reads "running", and every request is cleared at once.
+#
+# Macros:
+#   P         PV prefix of the sequence
+#   WATCHDOG  seconds without a count of the service before service:get alarms, default 3 (the
+#             service counts every cycle, 0.2 s: fifteen missed counts, our choice)
+# (No macro references in these comments: dbLoadRecords expands them there too.)
+#
+# Every record the service writes is processed once at the start (PINI): valid from the IOC's
+# start on, not undefined (UDF, INVALID) until the service has connected.
+
+# --- the operator's requests: cleared by the service when it takes or refuses them -------------------
+
+# Start the sequence from its first step. Taken only from idle, done, stopped or aborted, and only
+# when every PV of the sequence is connected and valid and every precondition holds; else cleared
+# and reason:get says why.
+record(bo, "$(P):start:set") {
+    field(DESC, "Start the sequence")
+    field(UDF,  "0")
+    field(PINI, "YES")
+    field(ZNAM, "no")
+    field(ONAM, "start")
+}
+
+# Abort a running sequence: it stops where it is and switches nothing.
+record(bo, "$(P):abort:set") {
+    field(DESC, "Abort the sequence")
+    field(UDF,  "0")
+    field(PINI, "YES")
+    field(ZNAM, "no")
+    field(ONAM, "abort")
+}
+
+# The operator's "done" for a step that waits for it; taken only while the state is "waiting for
+# the operator".
+record(bo, "$(P):confirm:set") {
+    field(DESC, "Operator: done")
+    field(UDF,  "0")
+    field(PINI, "YES")
+    field(ZNAM, "no")
+    field(ONAM, "done")
+}
+
+# --- the state --------------------------------------------------------------------------------------
+
+# The state as the service sets it: 0 idle, 1 running, 2 waiting for the operator, 3 done,
+# 4 stopped, 5 aborted (STATES in sequences/mist2seq/engine.py).
+record(longout, "$(P):_state") {
+    field(DESC, "State, set by the service (internal)")
+    field(PINI, "YES")
+}
+
+# The state shown: running or waiting become 6 "no service" while the service is not alive.
+record(calc, "$(P):_show") {
+    field(DESC, "State shown (internal)")
+    field(INPA, "$(P):_state CP")
+    field(INPB, "$(P):service:get CP")
+    field(CALC, "!B&&(A=1||A=2)?6:A")
+    field(FLNK, "$(P):state:get")
+}
+
+record(mbbi, "$(P):state:get") {
+    field(DESC, "Sequence state")
+    field(INP,  "$(P):_show NPP")
+    field(ZRST, "idle")
+    field(ONST, "running")
+    field(TWST, "waiting for the operator")
+    field(THST, "done")
+    field(FRST, "stopped")
+    field(FRSV, "MAJOR")
+    field(FVST, "aborted")
+    field(SXST, "no service")
+    field(SXSV, "MAJOR")
+    field(UNSV, "INVALID")
+}
+
+# Why the sequence refused a start, stopped or was aborted, in words, with the step, the PV and
+# the words of the request's own reason record where the step names one. Until the next start.
+record(lsi, "$(P):reason:get") {
+    field(DESC, "Why it refused, stopped or aborted")
+    field(SIZV, "256")
+    field(PINI, "YES")
+}
+
+# The step that runs (or ran last), from 1; 0 before the first start.
+record(longin, "$(P):step:get") {
+    field(DESC, "Step")
+    field(PINI, "YES")
+    field(UDF,  "0")
+}
+
+# How many steps the sequence has (written by the service when it connects).
+record(longin, "$(P):steps:get") {
+    field(DESC, "Number of steps")
+    field(PINI, "YES")
+    field(UDF,  "0")
+}
+
+record(stringin, "$(P):step:name") {
+    field(DESC, "Name of the step")
+    field(PINI, "YES")
+}
+
+# What the step waits for, in words, with the values seen.
+record(lsi, "$(P):wait:get") {
+    field(DESC, "What the step waits for")
+    field(SIZV, "256")
+    field(PINI, "YES")
+}
+
+record(ai, "$(P):elapsed:get") {
+    field(DESC, "Seconds since the step began")
+    field(INP,  "0")
+    field(PINI, "YES")
+    field(EGU,  "s")
+    field(PREC, "0")
+}
+
+# The step's time limit, 0: none.
+record(ai, "$(P):limit:get") {
+    field(DESC, "Time limit of the step")
+    field(INP,  "0")
+    field(PINI, "YES")
+    field(EGU,  "s")
+    field(PREC, "0")
+}
+
+# What a start will switch: one line per step that writes a request (written by the service when
+# it connects), for the confirmation before a start.
+record(lsi, "$(P):switches:get") {
+    field(DESC, "What a start switches")
+    field(SIZV, "1024")
+    field(PINI, "YES")
+}
+
+# --- the service's watchdog --------------------------------------------------------------------------
+
+# Counted up by the service once per cycle.
+record(longout, "$(P):_count") {
+    field(DESC, "Service counter (internal)")
+}
+
+# 1 while _count changed within WATCHDOG seconds, else 0 (MAJOR). B: seconds since the last change
+# (starts as "never"), C: the value seen last.
+record(calc, "$(P):service:get") {
+    field(DESC, "Sequence service alive")
+    field(SCAN, ".1 second")
+    field(INPA, "$(P):_count NPP")
+    field(INPD, "$(WATCHDOG=3)")
+    field(B,    "1e9")
+    field(CALC, "B:=(A#C)?0:B+0.1;C:=A;B<D")
+    field(LOW,  "0.5")
+    field(LSV,  "MAJOR")
+}
+
+# The service not alive while a request is set: every request cleared.
+record(calcout, "$(P):_dead") {
+    field(DESC, "Service not alive: clear (internal)")
+    field(INPA, "$(P):service:get CP")
+    field(INPB, "$(P):start:set CP")
+    field(INPC, "$(P):abort:set CP")
+    field(INPD, "$(P):confirm:set CP")
+    field(CALC, "!A&&(B||C||D)")
+    field(OOPT, "When Non-zero")
+    field(OUT,  "$(P):_drop.PROC PP")
+}
+
+record(seq, "$(P):_drop") {
+    field(DESC, "Requests cleared (internal)")
+    field(SELM, "All")
+    field(DO1,  "0")
+    field(LNK1, "$(P):start:set PP")
+    field(DO2,  "0")
+    field(LNK2, "$(P):abort:set PP")
+    field(DO3,  "0")
+    field(LNK3, "$(P):confirm:set PP")
+}
+
+# --- the steps: twelve slots, s1 to s12 ---------------------------------------------------------------
+# s<N>:name   the step's name ("" where the sequence has fewer steps)
+# s<N>:_state as the service sets it: 0 not used, 1 pending, 2 running, 3 done, 4 failed
+# s<N>:state:get  the same, but "running" reads "failed" while the service is not alive
+
+record(stringin, "$(P):s1:name") {
+    field(DESC, "Step 1: name")
+    field(PINI, "YES")
+}
+
+record(longout, "$(P):s1:_state") {
+    field(DESC, "Step 1: state, by the service (internal)")
+    field(PINI, "YES")
+}
+
+record(calc, "$(P):s1:_show") {
+    field(DESC, "Step 1: state shown (internal)")
+    field(INPA, "$(P):s1:_state CP")
+    field(INPB, "$(P):service:get CP")
+    field(CALC, "!B&&A=2?4:A")
+    field(FLNK, "$(P):s1:state:get")
+}
+
+record(mbbi, "$(P):s1:state:get") {
+    field(DESC, "Step 1: state")
+    field(INP,  "$(P):s1:_show NPP")
+    field(ZRST, "not used")
+    field(ONST, "pending")
+    field(TWST, "running")
+    field(THST, "done")
+    field(FRST, "failed")
+    field(FRSV, "MAJOR")
+    field(UNSV, "INVALID")
+}
+
+record(stringin, "$(P):s2:name") {
+    field(DESC, "Step 2: name")
+    field(PINI, "YES")
+}
+
+record(longout, "$(P):s2:_state") {
+    field(DESC, "Step 2: state, by the service (internal)")
+    field(PINI, "YES")
+}
+
+record(calc, "$(P):s2:_show") {
+    field(DESC, "Step 2: state shown (internal)")
+    field(INPA, "$(P):s2:_state CP")
+    field(INPB, "$(P):service:get CP")
+    field(CALC, "!B&&A=2?4:A")
+    field(FLNK, "$(P):s2:state:get")
+}
+
+record(mbbi, "$(P):s2:state:get") {
+    field(DESC, "Step 2: state")
+    field(INP,  "$(P):s2:_show NPP")
+    field(ZRST, "not used")
+    field(ONST, "pending")
+    field(TWST, "running")
+    field(THST, "done")
+    field(FRST, "failed")
+    field(FRSV, "MAJOR")
+    field(UNSV, "INVALID")
+}
+
+record(stringin, "$(P):s3:name") {
+    field(DESC, "Step 3: name")
+    field(PINI, "YES")
+}
+
+record(longout, "$(P):s3:_state") {
+    field(DESC, "Step 3: state, by the service (internal)")
+    field(PINI, "YES")
+}
+
+record(calc, "$(P):s3:_show") {
+    field(DESC, "Step 3: state shown (internal)")
+    field(INPA, "$(P):s3:_state CP")
+    field(INPB, "$(P):service:get CP")
+    field(CALC, "!B&&A=2?4:A")
+    field(FLNK, "$(P):s3:state:get")
+}
+
+record(mbbi, "$(P):s3:state:get") {
+    field(DESC, "Step 3: state")
+    field(INP,  "$(P):s3:_show NPP")
+    field(ZRST, "not used")
+    field(ONST, "pending")
+    field(TWST, "running")
+    field(THST, "done")
+    field(FRST, "failed")
+    field(FRSV, "MAJOR")
+    field(UNSV, "INVALID")
+}
+
+record(stringin, "$(P):s4:name") {
+    field(DESC, "Step 4: name")
+    field(PINI, "YES")
+}
+
+record(longout, "$(P):s4:_state") {
+    field(DESC, "Step 4: state, by the service (internal)")
+    field(PINI, "YES")
+}
+
+record(calc, "$(P):s4:_show") {
+    field(DESC, "Step 4: state shown (internal)")
+    field(INPA, "$(P):s4:_state CP")
+    field(INPB, "$(P):service:get CP")
+    field(CALC, "!B&&A=2?4:A")
+    field(FLNK, "$(P):s4:state:get")
+}
+
+record(mbbi, "$(P):s4:state:get") {
+    field(DESC, "Step 4: state")
+    field(INP,  "$(P):s4:_show NPP")
+    field(ZRST, "not used")
+    field(ONST, "pending")
+    field(TWST, "running")
+    field(THST, "done")
+    field(FRST, "failed")
+    field(FRSV, "MAJOR")
+    field(UNSV, "INVALID")
+}
+
+record(stringin, "$(P):s5:name") {
+    field(DESC, "Step 5: name")
+    field(PINI, "YES")
+}
+
+record(longout, "$(P):s5:_state") {
+    field(DESC, "Step 5: state, by the service (internal)")
+    field(PINI, "YES")
+}
+
+record(calc, "$(P):s5:_show") {
+    field(DESC, "Step 5: state shown (internal)")
+    field(INPA, "$(P):s5:_state CP")
+    field(INPB, "$(P):service:get CP")
+    field(CALC, "!B&&A=2?4:A")
+    field(FLNK, "$(P):s5:state:get")
+}
+
+record(mbbi, "$(P):s5:state:get") {
+    field(DESC, "Step 5: state")
+    field(INP,  "$(P):s5:_show NPP")
+    field(ZRST, "not used")
+    field(ONST, "pending")
+    field(TWST, "running")
+    field(THST, "done")
+    field(FRST, "failed")
+    field(FRSV, "MAJOR")
+    field(UNSV, "INVALID")
+}
+
+record(stringin, "$(P):s6:name") {
+    field(DESC, "Step 6: name")
+    field(PINI, "YES")
+}
+
+record(longout, "$(P):s6:_state") {
+    field(DESC, "Step 6: state, by the service (internal)")
+    field(PINI, "YES")
+}
+
+record(calc, "$(P):s6:_show") {
+    field(DESC, "Step 6: state shown (internal)")
+    field(INPA, "$(P):s6:_state CP")
+    field(INPB, "$(P):service:get CP")
+    field(CALC, "!B&&A=2?4:A")
+    field(FLNK, "$(P):s6:state:get")
+}
+
+record(mbbi, "$(P):s6:state:get") {
+    field(DESC, "Step 6: state")
+    field(INP,  "$(P):s6:_show NPP")
+    field(ZRST, "not used")
+    field(ONST, "pending")
+    field(TWST, "running")
+    field(THST, "done")
+    field(FRST, "failed")
+    field(FRSV, "MAJOR")
+    field(UNSV, "INVALID")
+}
+
+record(stringin, "$(P):s7:name") {
+    field(DESC, "Step 7: name")
+    field(PINI, "YES")
+}
+
+record(longout, "$(P):s7:_state") {
+    field(DESC, "Step 7: state, by the service (internal)")
+    field(PINI, "YES")
+}
+
+record(calc, "$(P):s7:_show") {
+    field(DESC, "Step 7: state shown (internal)")
+    field(INPA, "$(P):s7:_state CP")
+    field(INPB, "$(P):service:get CP")
+    field(CALC, "!B&&A=2?4:A")
+    field(FLNK, "$(P):s7:state:get")
+}
+
+record(mbbi, "$(P):s7:state:get") {
+    field(DESC, "Step 7: state")
+    field(INP,  "$(P):s7:_show NPP")
+    field(ZRST, "not used")
+    field(ONST, "pending")
+    field(TWST, "running")
+    field(THST, "done")
+    field(FRST, "failed")
+    field(FRSV, "MAJOR")
+    field(UNSV, "INVALID")
+}
+
+record(stringin, "$(P):s8:name") {
+    field(DESC, "Step 8: name")
+    field(PINI, "YES")
+}
+
+record(longout, "$(P):s8:_state") {
+    field(DESC, "Step 8: state, by the service (internal)")
+    field(PINI, "YES")
+}
+
+record(calc, "$(P):s8:_show") {
+    field(DESC, "Step 8: state shown (internal)")
+    field(INPA, "$(P):s8:_state CP")
+    field(INPB, "$(P):service:get CP")
+    field(CALC, "!B&&A=2?4:A")
+    field(FLNK, "$(P):s8:state:get")
+}
+
+record(mbbi, "$(P):s8:state:get") {
+    field(DESC, "Step 8: state")
+    field(INP,  "$(P):s8:_show NPP")
+    field(ZRST, "not used")
+    field(ONST, "pending")
+    field(TWST, "running")
+    field(THST, "done")
+    field(FRST, "failed")
+    field(FRSV, "MAJOR")
+    field(UNSV, "INVALID")
+}
+
+record(stringin, "$(P):s9:name") {
+    field(DESC, "Step 9: name")
+    field(PINI, "YES")
+}
+
+record(longout, "$(P):s9:_state") {
+    field(DESC, "Step 9: state, by the service (internal)")
+    field(PINI, "YES")
+}
+
+record(calc, "$(P):s9:_show") {
+    field(DESC, "Step 9: state shown (internal)")
+    field(INPA, "$(P):s9:_state CP")
+    field(INPB, "$(P):service:get CP")
+    field(CALC, "!B&&A=2?4:A")
+    field(FLNK, "$(P):s9:state:get")
+}
+
+record(mbbi, "$(P):s9:state:get") {
+    field(DESC, "Step 9: state")
+    field(INP,  "$(P):s9:_show NPP")
+    field(ZRST, "not used")
+    field(ONST, "pending")
+    field(TWST, "running")
+    field(THST, "done")
+    field(FRST, "failed")
+    field(FRSV, "MAJOR")
+    field(UNSV, "INVALID")
+}
+
+record(stringin, "$(P):s10:name") {
+    field(DESC, "Step 10: name")
+    field(PINI, "YES")
+}
+
+record(longout, "$(P):s10:_state") {
+    field(DESC, "Step 10: state, by the service (internal)")
+    field(PINI, "YES")
+}
+
+record(calc, "$(P):s10:_show") {
+    field(DESC, "Step 10: state shown (internal)")
+    field(INPA, "$(P):s10:_state CP")
+    field(INPB, "$(P):service:get CP")
+    field(CALC, "!B&&A=2?4:A")
+    field(FLNK, "$(P):s10:state:get")
+}
+
+record(mbbi, "$(P):s10:state:get") {
+    field(DESC, "Step 10: state")
+    field(INP,  "$(P):s10:_show NPP")
+    field(ZRST, "not used")
+    field(ONST, "pending")
+    field(TWST, "running")
+    field(THST, "done")
+    field(FRST, "failed")
+    field(FRSV, "MAJOR")
+    field(UNSV, "INVALID")
+}
+
+record(stringin, "$(P):s11:name") {
+    field(DESC, "Step 11: name")
+    field(PINI, "YES")
+}
+
+record(longout, "$(P):s11:_state") {
+    field(DESC, "Step 11: state, by the service (internal)")
+    field(PINI, "YES")
+}
+
+record(calc, "$(P):s11:_show") {
+    field(DESC, "Step 11: state shown (internal)")
+    field(INPA, "$(P):s11:_state CP")
+    field(INPB, "$(P):service:get CP")
+    field(CALC, "!B&&A=2?4:A")
+    field(FLNK, "$(P):s11:state:get")
+}
+
+record(mbbi, "$(P):s11:state:get") {
+    field(DESC, "Step 11: state")
+    field(INP,  "$(P):s11:_show NPP")
+    field(ZRST, "not used")
+    field(ONST, "pending")
+    field(TWST, "running")
+    field(THST, "done")
+    field(FRST, "failed")
+    field(FRSV, "MAJOR")
+    field(UNSV, "INVALID")
+}
+
+record(stringin, "$(P):s12:name") {
+    field(DESC, "Step 12: name")
+    field(PINI, "YES")
+}
+
+record(longout, "$(P):s12:_state") {
+    field(DESC, "Step 12: state, by the service (internal)")
+    field(PINI, "YES")
+}
+
+record(calc, "$(P):s12:_show") {
+    field(DESC, "Step 12: state shown (internal)")
+    field(INPA, "$(P):s12:_state CP")
+    field(INPB, "$(P):service:get CP")
+    field(CALC, "!B&&A=2?4:A")
+    field(FLNK, "$(P):s12:state:get")
+}
+
+record(mbbi, "$(P):s12:state:get") {
+    field(DESC, "Step 12: state")
+    field(INP,  "$(P):s12:_show NPP")
+    field(ZRST, "not used")
+    field(ONST, "pending")
+    field(TWST, "running")
+    field(THST, "done")
+    field(FRST, "failed")
+    field(FRSV, "MAJOR")
+    field(UNSV, "INVALID")
+}
