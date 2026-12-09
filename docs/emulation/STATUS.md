@@ -1506,6 +1506,10 @@ return after my review; reviewed, checked and merged by me; plan 0.46)
   after a STOP during the run-up, and what the unit sends on an overload or a failure, were
   never seen. I did not see the GUI check fail with the alarm filter taken out myself (the
   engineer reports 3 failures of the assertion at rest).
+- **Seen on the lab computer** (the lab session, after its pull of 22:04, reading only, no
+  click): the page "Vacuum and gas" has the card "Turbopump 1" with state, speed, Load
+  and run request, each "no connection" (the rack IOC is off); the GUI serves plan
+  revision 0.46.
 - **Left for a small follow-up, seen by me on the screenshots:** the page "Vacuum and gas"
   has a graph "current (A)" that can never show a value, and none for the load; and the TIC
   cart's note still says that its requests "have not met the real TIC", which they did on
@@ -2426,8 +2430,11 @@ nothing of the simulator but a new module with its tests and a line of its READM
       adapters, corrected 2026-12-09 21:30 (the lab session's count from the repository's
       files; I had named two):** the TIC's and the NT 20's on the rack server, and by the
       rule file's header also the nAIM's (rack) and the REK's (platform computer), both
-      Prolific; the port file has a second NT 20 that is not installed. Whether the nAIM's
-      line is still in use I do not know (the AIM hangs on the TIC's socket 2 since T32). **Corrected 2026-12-09 (the lab session's note):** the
+      Prolific; the port file has a second NT 20 that is not installed. **The nAIM's line
+      is not in use** (the lab session, 22:05: you deferred the nAIM on 2026-11-25, "We
+      defer the nAIM to later"; `AIM:*` has no device and today's AIM hangs on the TIC).
+      So three lines in use hang on adapters without a serial number: the TIC's, the NT
+      20's and the REK's. **Corrected 2026-12-09 (the lab session's note):** the
       Matsusada lines hang on Matsusada's own interface units (CO-U32, USB-OPT, your
       answer 37), not on adapters that could be exchanged; they are named by socket today.
       Neither reports a serial number over USB (A29, seen on the rack server on
@@ -2445,9 +2452,9 @@ nothing of the simulator but a new module with its tests and a line of its READM
     So which do you want:
     - a. **Leave it:** names by serial number where there is one, by socket for the rest,
       the sockets labelled. Nothing to build.
-    - b. **Adapters that report a serial number, for the lines that have none: the TIC
-      and the NT 20, and the nAIM and the REK if they stay** (four, a fifth for a second
-      NT 20). Then these names follow their adapters to any socket with the scheme that
+    - b. **Adapters that report a serial number, for the lines in use that have none: the
+      TIC, the NT 20 and the REK** (three; one more each for the nAIM and a second NT 20
+      when they come). Then these names follow their adapters to any socket with the scheme that
       exists; a rule line each, nothing else to build. It does not help the Matsusada
       lines (above). My recommendation: it is the only way that sends nothing to a
       device to find out what it is.
@@ -2460,7 +2467,9 @@ nothing of the simulator but a new module with its tests and a line of its READM
       one with optical isolation for a line that sparks have hit. To check on arrival,
       reading only: each shows a serial number in `udevadm info`, and no two the same.
       Not known: whether isolation would have kept a device on the bus in the sparks
-      you have seen.
+      you have seen. You then asked about one cable (StarTech 1P6FFC-USB-SERIAL): by
+      its data sheet the same chip, so it fits; its serial number is checked on arrival.
+      Nothing is bought and b is not decided.
     - c. **A step before the IOC's start that tells the unnamed ports apart by what the
       devices say** (the NT 20 sends its record unasked, the TIC answers its identity,
       a Matsusada supply its own). No new hardware, but it sends a query to whatever hangs
