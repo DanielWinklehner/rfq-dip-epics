@@ -2259,8 +2259,13 @@ nothing of the simulator but a new module with its tests and a line of its READM
       tied to the adapter's serial number (the INFICON's, the MFC's, the Arduino boards)
       or to the adapter's socket (the TIC, the Matsusada lines, and the NT 20 next).
     - **A name by the socket breaks when a plug is moved by hand.** That is the case for
-      the adapters that report no serial number: the two Prolific ones (TIC, NT 20) and
-      the Matsusada lines' adapters.
+      the two Prolific adapters (TIC, NT 20), which report no serial number, and for the
+      two Matsusada lines. **Corrected 2026-12-09 (the lab session's note):** the
+      Matsusada lines hang on Matsusada's own interface units (CO-U32, USB-OPT, your
+      answer 37), not on adapters that could be exchanged; they are named by socket today.
+      Whether their USB side reports the serial number on their stickers is not known to
+      me: it can be read on the rack server at its next start (reading only), and then
+      their names could follow them without new hardware.
     - **Not seen on hardware:** that the running IOC finds a USB serial device again by
       itself after it dropped off the bus and came back. The lab session proposed a test
       that switches nothing (one adapter of a device that is only read, pulled and put
@@ -2268,19 +2273,24 @@ nothing of the simulator but a new module with its tests and a line of its READM
       tested: a device the IOC asks (INFICON, TIC, MFC, the supplies) should come back
       by itself within about 20 s; the NT 20, which the IOC only listens to, probably
       not without a restart.** That is the case a spark would hit, and I plan to test
-      and close it here before the lab's test (task T41).
+      and close it here before the lab's test (task T41: only this).
     So which do you want:
     - a. **Leave it:** names by serial number where there is one, by socket for the rest,
       the sockets labelled. Nothing to build.
-    - b. **Adapters that report a serial number** for the TIC, the NT 20 and the Matsusada
-      lines. Then every name follows its adapter to any socket with the scheme that
-      exists; a rule line per adapter, nothing else to build. My recommendation: it is
-      the only way that sends nothing to a device to find out what it is.
+    - b. **Two adapters that report a serial number, for the TIC and the NT 20.** Then
+      these two names follow their adapters to any socket with the scheme that exists; a
+      rule line each, nothing else to build. It does not help the Matsusada lines (above).
+      My recommendation: it is the only way that sends nothing to a device to find out
+      what it is.
     - c. **A step before the IOC's start that tells the unnamed ports apart by what the
       devices say** (the NT 20 sends its record unasked, the TIC answers its identity,
       a Matsusada supply its own). No new hardware, but it sends a query to whatever hangs
       on an unnamed port at every start, and it has to be built and tested for every
-      device that can be there. I would plan it as task T41 on your word.
+      device that can be there. A task of its own, planned only on your word; it has no
+      number yet.
+    **Apart from a, b and c, and not waiting for your answer:** task T41 makes the IOC
+    find a device again after a dropout (P94). It names nothing anew and sends nothing
+    new to a device.
 
 ## Seen on hardware, lab session
 
