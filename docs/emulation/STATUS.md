@@ -2748,6 +2748,12 @@ gas load. I think it is directly related to the current the drive pulls from mai
   73, 53, 40, 32, 27, 25, 23, 22, 21 and 20 at 14:18:32, one record every 8 to 9 s, and 19 to
   20 from there to the stop. In the run-up it stood at 176 to 193, then 136 to 144. Whether
   `Izwk` is the number behind the chain, and its unit, is not known.
+- **Owner, before 16:26, to that comparison: "In both our test runs, it went to the single
+  LED after a short time".** The two runs are those of 2026-11-25 and of today. Today's
+  record has `Izwk` at 20 from 14:18:32, 106 s after the first record at speed, and at 19 to
+  20 from there to STOP: so one LED lit goes with `Izwk` 19 to 20 in this run, by his words
+  and the record's times together (he gave no time; I did not see the front). Of 2026-11-25
+  there is no record of the NT 20.
 - **`TMP_ZU` beside the manual's lights, my comparison and not a finding:** the state went
   from 3 to 4 in the record with `f_STATOR` 482, which is 80.7 % of 597, and the manual puts
   NORMAL at 80 % of the target speed; 5 came with 595. No overload and no failure was seen,
