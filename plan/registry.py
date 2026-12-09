@@ -127,6 +127,8 @@ def build(model):
                 item["states"] = db_states(pv)
             if pv.get("internal"):
                 item["internal"] = True
+            if pv.get("invalid_at_rest"):
+                item["invalid_at_rest"] = pv["invalid_at_rest"]
             if pv.get("role"):
                 item["role"] = pv["role"]
                 scope = out_roles

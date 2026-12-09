@@ -65,6 +65,9 @@ the only place where the GUI and the tests learn device and PV names.
   shown in the question unless that PV is connected, valid and reads `unless`. Today the vent
   valve `VALVE:s3:set` (open), and the TIC cart's pumps (T32): start and stop of each, the
   turbopump's stop with a warning while the foreline valve `VALVE:s1:get` does not read closed.
+- `invalid_at_rest`: why the PV is INVALID in the running state with nothing at fault (T38: the
+  NT 20's `speed:get` while the pump stands, its `current:get`, which has no source). The tests
+  accept it INVALID then; it is left out of the fault lists' checks.
 - `sim`: the simulator behind a StreamDevice record, as `name` or `name:unit`.
 - `fails_with`: the simulators whose **silence** turns the PV INVALID (line up, no answer; also
   garbled replies, except for the NT 20 `raw` record).

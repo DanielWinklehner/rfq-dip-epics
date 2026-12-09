@@ -545,6 +545,9 @@ class Model:
             for key in rule.get("internal") or []:
                 if key in by_key:
                     by_key[key]["internal"] = True
+            for key, reason in (rule.get("invalid_at_rest") or {}).items():
+                if key in by_key:
+                    by_key[key]["invalid_at_rest"] = reason
             for pv in records:
                 pv.update(db=load["db"], load=load, cls=rule.get("class"))
             pvs += records
@@ -623,6 +626,11 @@ class Model:
             for key in named:
                 if key not in keys:
                     self.warnings.append("%s: controls.yaml names record %s, which the database does not have" % (who, key))
+            for key, reason in (rule.get("invalid_at_rest") or {}).items():
+                if key not in keys:
+                    self.warnings.append("%s: invalid_at_rest names record %s, which the database does not have" % (who, key))
+                elif not isinstance(reason, str) or not reason:
+                    self.warnings.append("%s: invalid_at_rest of record %s needs its reason as text" % (who, key))
             for rec in records:
                 kind, role, spec = named.get(rec["key"], (None, None, None))
                 if kind is None:
