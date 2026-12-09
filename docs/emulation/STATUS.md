@@ -1736,8 +1736,10 @@ tomorrow." A lab session that starts fresh reads this first; the entries below i
 details, newest first. The handover of 2026-11-25 further down is still the place for T32's
 first start (the TIC's pumps and the AIM from the GUI), which has not begun.
 
-**2026-12-09, 10:54:** the rack server is on again and the rack IOC runs (the owner's start);
-the vacuum Opta and the interlock Opta do not answer it. See the entry of 2026-12-09 below.
+**2026-12-09, 11:06:** the rack server is on again and the rack IOC runs (the owner's start,
+at about 10:53:42). The vacuum Opta was absent at that start, answers since 11:04:37 and is
+read by the IOC since 11:04:56, without a restart. The interlock Opta does not answer the IOC.
+See the entry of 2026-12-09 below.
 
 **As he left it.** He did not say what is on. **Seen after this handover was first written:**
 my `camonitor` lost every channel of the rack IOC at 22:25:45 ("Virtual circuit disconnect"),
@@ -1900,7 +1902,7 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
-### 2026-12-09: the rack server is on and the rack IOC runs; the vacuum Opta answers neither the IOC nor a ping
+### 2026-12-09: the rack server is on and the rack IOC runs; the vacuum Opta, absent at the IOC's start, is read by itself 18.6 s after it answers a ping again
 
 Owner, before 10:54: "Rack computer is on, IOC is running". He started both; I have no access
 to the rack server. Whether he pulled there before the start he did not say.
@@ -1927,10 +1929,38 @@ one hour behind):
   `INTLK:id` COMM INVALID, `interlock_open` 1 with LINK INVALID. The two reads on the rack
   server (handover, open item 2) are asked of the owner.
 
-This is the first start of the IOC with T34 while the board does not answer. A watch runs on the
-lab computer (a ping every second and a `camonitor` of the PVs above, whose first line is
-stamped 10:54:52; its log is in `lab-logs-2026-12-09`, outside the repository) for the time between the board's
-first ping reply and the IOC's first valid reading. Nothing was switched.
+This is the first start of the IOC with T34 while the board does not answer. From 10:54:52
+(the stamp of its first line) a watch ran on the lab computer, a ping every second and a
+`camonitor` of the PVs above, for the time between the board's first ping reply and the IOC's
+first valid reading. Its log is in `lab-logs-2026-12-09`, outside the repository.
+
+**11:04:37: the vacuum Opta answers again, and the IOC reads it 18.6 s later, by itself.**
+What was done at the board (power or cable) I did not see and the owner has not said. Seen:
+
+- The first ping reply from 10.77.0.20: 11:04:37.91 on the lab computer's clock. One try per
+  second, so the board can have been on the network up to about 1 s earlier.
+- The IOC's first valid readings are stamped 11:04:56.127 (the rack server's clock):
+  `VACOPTA:expansion:get` found, `VALVE:s1:closed:get` 1, `VALVE:s1:open:get` 0,
+  `VALVE:s1:position:get` closed. `VALVE:s1:get` 0 follows at 11:04:56.622.
+  `VACOPTA:channels:check` as expected, `VALVE:id` VacuumOpta and `VALVE:firmware`
+  `Dec  8 2026 tcp` follow at 11:05:02.62 to .63.
+- `VALVE:s1:agree:get` reads "agrees" at 11:04:56.127 still with LINK INVALID and loses the
+  alarm at 11:04:57.122, 0.99 s after the position was valid.
+- The two clocks: a `camonitor` that prints the server's and the client's stamp, four
+  heartbeats at 11:06:11 to 11:06:14, shows the lab computer's clock 0.37 s ahead of the rack
+  server's (the delivery time included). With that the time from the first ping reply to the
+  first valid reading is 18.6 s. One run. It lies inside the 20 s the development session
+  gives for a return after a longer absence (T36).
+- The IOC had been running for 11 minutes without the board and needed no restart.
+- At 11:06:10 to 11:06:15: the board answers a ping, the read-only probe from the lab
+  computer ends "as expected" with `e1` 1, and the IOC reads every relay off (`VALVE:s1:get`
+  to `s8`), the requests 0, the foreline valve closed and agreeing (closed-end switch 1,
+  open-end switch 0), `TURBO1` start, at speed, accelerating and failure 0, all without
+  alarm.
+- **The interlock Opta: unchanged,** `INTLK:id` COMM INVALID, `interlock_open` 1 with LINK
+  INVALID.
+
+Nothing was switched.
 
 ### 2026-12-08: the same ten cycles with the compressed air off: the valve moves four more times, then stays closed; no alarm in 3 s
 
