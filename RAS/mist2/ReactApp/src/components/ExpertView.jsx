@@ -112,6 +112,13 @@ const ExpertView = ({ id }) => {
             {pvInfo(name).note}
           </Fact>
         ))}
+        {pvsOf(id)
+          .filter((name) => pvInfo(name).invalid_at_rest && !pvInfo(name).internal)
+          .map((name) => (
+            <Fact key={`quiet-${name}`} label={`no value while INVALID, no alarm: ${name}`}>
+              {pvInfo(name).invalid_at_rest}
+            </Fact>
+          ))}
       </Stack>
       <Table size="small" stickyHeader>
         <TableHead>

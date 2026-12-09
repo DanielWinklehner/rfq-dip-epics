@@ -5,21 +5,27 @@ import { alpha } from "@mui/material/styles";
 // and word from here. The state comes from the record's severity alone.
 
 const severityStates = ["ok", "minor", "major", "invalid"];
-const rank = { ok: 0, minor: 1, major: 2, invalid: 3, disconnected: 4 };
+const rank = { ok: 0, quiet: 0, minor: 1, major: 2, invalid: 3, disconnected: 4 };
 
 // "disconnected" while Channel Access has no connection, else the severity.
 export const alarmState = (initialized, severity) =>
   initialized ? (severityStates[Number(severity)] ?? "invalid") : "disconnected";
+
+// "quiet": a record the registry marks invalid_at_rest while it is INVALID: no
+// alarm, a neutral "no value" in place of the value (T38). Any other state of
+// it (valid, MINOR, MAJOR, no connection) is shown as for every record.
+export const quietState = (state, invalidAtRest) => (invalidAtRest && state === "invalid" ? "quiet" : state);
 
 export const worst = (states) =>
   states.reduce((a, b) => (rank[b] > rank[a] ? b : a), "ok");
 
 // Marker after the value and the word that replaces it. The marker carries the
 // state for grayscale printouts and colour-blind readers.
-const markers = { ok: "", minor: "▲", major: "■", invalid: "?", disconnected: "×" };
-const words = { invalid: "INVALID", disconnected: "no connection" };
+const markers = { ok: "", quiet: "", minor: "▲", major: "■", invalid: "?", disconnected: "×" };
+const words = { invalid: "INVALID", disconnected: "no connection", quiet: "no value" };
 export const stateNames = {
   ok: "NO_ALARM",
+  quiet: "no value",
   minor: "MINOR",
   major: "MAJOR",
   invalid: "INVALID",
@@ -44,11 +50,11 @@ export const displayText = (state, text) => words[state] ?? [text, markers[state
 
 // Colours of a state: fill, stroke (border or outline), text, dashed outline.
 export const alarmColors = (theme, state) => {
-  if (state === "ok") {
+  if (state === "ok" || state === "quiet") {
     return {
       fill: "transparent",
       stroke: theme.palette.divider,
-      text: theme.palette.text.primary,
+      text: state === "quiet" ? theme.palette.text.secondary : theme.palette.text.primary,
       dashed: false,
     };
   }
@@ -64,17 +70,19 @@ export const alarmColors = (theme, state) => {
 // sx for a MUI outlined TextField in a state.
 export const fieldSx = (theme, state) => {
   const colors = alarmColors(theme, state);
+  const plain = state === "ok" || state === "quiet";
   return {
     width: "100%",
     "& .MuiOutlinedInput-root": { background: colors.fill },
     "& .MuiOutlinedInput-notchedOutline": {
-      borderColor: state === "ok" ? undefined : colors.stroke,
+      borderColor: plain ? undefined : colors.stroke,
       borderStyle: colors.dashed ? "dashed" : "solid",
-      borderWidth: state === "ok" ? undefined : 2,
+      borderWidth: plain ? undefined : 2,
     },
     "& .MuiInputBase-input": {
-      fontWeight: state === "ok" ? undefined : 600,
-      fontStyle: state === "disconnected" ? "italic" : undefined,
+      fontWeight: plain ? undefined : 600,
+      fontStyle: state === "disconnected" || state === "quiet" ? "italic" : undefined,
+      color: state === "quiet" ? colors.text : undefined,
     },
   };
 };

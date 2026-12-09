@@ -67,7 +67,12 @@ the only place where the GUI and the tests learn device and PV names.
   turbopump's stop with a warning while the foreline valve `VALVE:s1:get` does not read closed.
 - `invalid_at_rest`: why the PV is INVALID in the running state with nothing at fault (T38: the
   NT 20's `speed:get` while the pump stands, its `current:get`, which has no source). The tests
-  accept it INVALID then; it is left out of the fault lists' checks.
+  accept it INVALID then; it is left out of the fault lists' checks. The GUI counts it for no
+  alarm (`alarmPvs`: tag, device window, tabs, Infrastructure) and shows it, while INVALID, as
+  "no value" without the alarm's look, with this reason as the field's title and in the expert
+  view; valid, or in another alarm, it is shown as any field (the lead's decision, T38).
+- `invalid_on_seen`: why a record does not turn INVALID under a fault in a way a test can count on
+  (seen; T38: the NT 20's `int:raw` with a closed port). The fault tests leave it out.
 - `sim`: the simulator behind a StreamDevice record, as `name` or `name:unit`.
 - `fails_with`: the simulators whose **silence** turns the PV INVALID (line up, no answer; also
   garbled replies, except for the NT 20 `raw` record).
