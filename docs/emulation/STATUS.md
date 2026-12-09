@@ -2263,9 +2263,10 @@ nothing of the simulator but a new module with its tests and a line of its READM
       two Matsusada lines. **Corrected 2026-12-09 (the lab session's note):** the
       Matsusada lines hang on Matsusada's own interface units (CO-U32, USB-OPT, your
       answer 37), not on adapters that could be exchanged; they are named by socket today.
-      Whether their USB side reports the serial number on their stickers is not known to
-      me: it can be read on the rack server at its next start (reading only), and then
-      their names could follow them without new hardware.
+      Neither reports a serial number over USB (A29, seen on the rack server on
+      2026-11-24: one shared name under `/dev/serial/by-id/`; the numbers on their
+      stickers are not on the USB side), so their names stay tied to their sockets
+      whatever is chosen below, unless by c.
     - **Not seen on hardware:** that the running IOC finds a USB serial device again by
       itself after it dropped off the bus and came back. The lab session proposed a test
       that switches nothing (one adapter of a device that is only read, pulled and put
