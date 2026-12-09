@@ -58,7 +58,8 @@ the simulator reads the run relay (`run_signal`) and writes the three contacts (
 Without it, `run` is a signal like any other (set it on the control port).
 
 Other signals: run (0/1, input), speed (Hz), current (A, the model's motor current: not in the
-record), normal, accel, failure (0/1 contacts).
+record), normal, accel, failure (0/1 contacts). Option names (for tests): another name printed in
+a field's place.
 Fault "trip": FAILURE closes and the pump brakes; it stays failed until run goes to 0 (STOP),
 which also ends the fault. ASSUMED: the reset acts on the level, not on an edge, so a trip while
 the pump is stopped is reset at once. "clear" on the control port does not reset a failure.
@@ -103,17 +104,22 @@ def field(name, value):
     return "%-9s=%5d" % (name, round(value))
 
 
-def format_record(values, version=VERSION):
+def format_record(values, version=VERSION, names=None):
     """The whole record as the unit sends it, line ends included: 436 bytes for numbers of at
-    most 5 characters. values: {field name: number} for every name of FIELDS."""
+    most 5 characters. values: {field name: number} for every name of FIELDS. names: {field name:
+    the name to print in its place} (a test's record with another name; empty: as seen)."""
+    names = names or {}
+
+    def f(name):
+        return field(names.get(name, name), values[name])
     lines = []
     for first, second in LAYOUT:
         if first == LAYOUT[0][0]:
-            lines.append(field(first, values[first]) + SEP + version)
+            lines.append(f(first) + SEP + version)
         elif second is None:
-            lines.append(field(first, values[first]) + SEP)
+            lines.append(f(first) + SEP)
         else:
-            lines.append(field(first, values[first]) + SEP + field(second, values[second]))
+            lines.append(f(first) + SEP + f(second))
     return "".join(line + EOL for line in lines)
 
 
@@ -133,6 +139,7 @@ class Nt20Monitor(Simulator):
         "normal_current_a": 0.6,    # ASSUMED motor current at speed
         "current_noise_a": 0.02,
         "version": VERSION,         # seen: the text of line 1
+        "names": {},                # for tests: {field: another name printed in its place}
         "state_start": 3,           # seen: TMP_ZU from the pump's start
         "state_mid": 4,             # seen: TMP_ZU from f_STATOR mid_hz
         "mid_hz": 482.0,            # seen: the first record with 4 had f_STATOR 482
@@ -156,6 +163,9 @@ class Nt20Monitor(Simulator):
         for key in ("period_s", "rated_speed_hz", "ramp_up_s", "run_down_s", "brake_s", "couple_s"):
             if o[key] <= 0:
                 raise ConfigError("%s: %s must be positive" % (self.name, key))
+        unknown = sorted(set(o["names"]) - set(FIELDS))
+        if unknown:
+            raise ConfigError("%s: names: no such field %s" % (self.name, ", ".join(unknown)))
         if self.out_term:
             raise ConfigError("%s: out_terminator must be empty: the record carries its own line ends"
                               % self.name)
@@ -234,7 +244,7 @@ class Nt20Monitor(Simulator):
     def record(self):
         """The next record as bytes, cut once if the signal cut says so."""
         text = format_record({name: sig.value for name, sig in self.fields.items()},
-                             self.options["version"]).encode("ascii")
+                             self.options["version"], self.options["names"]).encode("ascii")
         n = int(round(self.cut.value))
         if n:
             self.cut.release()

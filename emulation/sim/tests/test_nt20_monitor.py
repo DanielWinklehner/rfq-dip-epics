@@ -87,6 +87,13 @@ class RecordTest(unittest.TestCase):
         sim.tick(8.0)
         self.assertEqual(len(sim.outbox), 2)
 
+    def test_another_name_in_a_fields_place(self):
+        sim = nt20(names={"Izwk": "Izwx"})
+        sim.tick(0.0)
+        self.assertEqual(sim.outbox, [SEEN.replace(b"Izwk", b"Izwx")])
+        with self.assertRaises(ConfigError):
+            nt20(names={"nothing": "x"})
+
     def test_a_line_end_of_the_core_is_refused(self):
         with self.assertRaises(ConfigError):
             build({"name": "nt20", "type": "nt20_monitor", "port": 0, "out_terminator": "\r\n"})
