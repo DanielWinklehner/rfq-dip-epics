@@ -1902,6 +1902,31 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-09: the interlock Opta: by this section's record it has never answered the IOC, and no flash of its sketch is written down
+
+Nothing seen on hardware in this entry beyond the reads of the entry below.
+
+**Owner, after my report of the morning's state:** "What's the wiring of the interlock OPTA?"
+
+- **What I told him** is the table of `AVR/devices/InterlockOpta/README.md`: 24 V on the
+  supply terminals, door switch 1 between supply plus and I1, door switch 2 between supply
+  plus and I2 (high = door closed, A48, still his to confirm), relays 1 and 2 as the two
+  contacts that follow the doors (what they go to is open; least load 300 mW), relays 3 and 4
+  spare, USB to the rack server (`AVR11`, `/dev/mist2/interlock`). And that the README's
+  supply is still the NIM crate's rail, which he wants gone (answer 75): the Opta and its
+  door switches then hang on one of his two DIN supplies.
+- **A correction of my handover of 2026-12-08.** It listed "the interlock Opta does not
+  answer the IOC" among that evening's readings and named the move into the rack beside it;
+  the development session's P91 (1) took from it "since some time that evening". By this
+  section's own record `INTLK:id` was COMM INVALID on 2026-11-25 already (the entry "a look at
+  the whole rack IOC" and that day's handover: "Not connected: the interlock Opta"), and no
+  entry records that one of the three Opta RS485 was flashed with `InterlockOpta`: the sketch
+  has not run on a board (P61). His words of 2026-12-08 on the three boards: "none currently
+  in use"; which of them is which is open, and the one labelled OPTA3 is not to be flashed.
+  So nothing is known to have changed on the evening of 2026-12-08. The first question is
+  whether a board with the interlock sketch exists yet: asked of him. The two reads on the
+  rack server (handover, open item 2) tell something only once such a board is plugged in.
+
 ### 2026-12-09: the rack server is on and the rack IOC runs; the vacuum Opta, absent at the IOC's start, is read by itself 18.6 s after it answers a ping again
 
 Owner, before 10:54: "Rack computer is on, IOC is running". He started both; I have no access
