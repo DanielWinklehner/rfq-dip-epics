@@ -1,8 +1,10 @@
 # Tests of InterlockOpta on a PC (R4 of task T28). No board needed.
 #
 #   make          a) door logic  b) the device through libcom1  c) the firmware and the
-#                 simulator's entry `interlockbox` (emulation/sim/config/rack.yaml) give the
-#                 same replies to conversation.txt, line by line
+#                 simulator's entry `interlockbox` give the same replies to conversation.txt,
+#                 line by line. The entry is in emulation/devtest/libcom1_devices/sim.yaml
+#                 since task T37 (the rack's emulation has no interlock box any more: the
+#                 interlock is read on the vacuum Opta's input I8; this sketch stays, unused).
 #   make clean
 #
 # Flags of the library's own tests (AVR/libcom1/tests/Makefile): -Wall -Wextra -Werror, address
@@ -18,6 +20,7 @@ ROOT     := ../../../..
 LIB      := $(ROOT)/AVR/libcom1
 UTIL     := $(ROOT)/AVR/libutil
 SIM      := $(ROOT)/emulation/sim
+SIMCFG   := $(ROOT)/emulation/devtest/libcom1_devices/sim.yaml
 
 INCLUDES := -I$(LIB) -I$(UTIL)
 WARNINGS := -Wall -Wextra -Wno-unused-function -Wno-missing-field-initializers
@@ -48,12 +51,12 @@ $(BUILD)/$(1)_$(2): $(1).cpp $(HEADERS) | $(BUILD)
 endef
 $(foreach c,$(CONFIGS),$(foreach t,$(TESTS) replay_device,$(eval $(call build_rule,$(t),$(c)))))
 
-replay: $(BUILD)/replay_device_gnu++14u conversation.txt $(SIM)/config/rack.yaml $(SIM)/tools/interlock_replay.py
+replay: $(BUILD)/replay_device_gnu++14u conversation.txt $(SIMCFG) $(SIM)/tools/interlock_replay.py
 	./$(BUILD)/replay_device_gnu++14u conversation.txt > $(BUILD)/replay_firmware.txt
-	$(PYTHON) $(SIM)/tools/interlock_replay.py --config $(SIM)/config/rack.yaml \
+	$(PYTHON) $(SIM)/tools/interlock_replay.py --config $(SIMCFG) \
 	    --script conversation.txt > $(BUILD)/replay_simulator.txt
 	diff $(BUILD)/replay_firmware.txt $(BUILD)/replay_simulator.txt
-	@echo "c) firmware and simulator (rack.yaml, interlockbox): $$(wc -l < $(BUILD)/replay_firmware.txt) lines, identical."
+	@echo "c) firmware and simulator (libcom1_devices/sim.yaml, interlockbox): $$(wc -l < $(BUILD)/replay_firmware.txt) lines, identical."
 
 $(BUILD):
 	mkdir -p $(BUILD)

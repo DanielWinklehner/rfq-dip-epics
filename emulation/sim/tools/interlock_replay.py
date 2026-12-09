@@ -13,9 +13,8 @@ signals i1 and i2 (the "doors" column of the file: what the firmware reports at 
 
 Since T37 the rack's emulation (config/rack.yaml) has no entry `interlockbox` any more: the
 interlock is read on the vacuum Opta's input I8. The entry lives on, unchanged, in the device case
-emulation/devtest/libcom1_devices/sim.yaml, which still tests interlockbox.db against it. A
-configuration without the entry is answered with that file (a note on stderr says so), so that
-the firmware's Makefile, which names rack.yaml, still compares the firmware with the simulator.
+emulation/devtest/libcom1_devices/sim.yaml, which still tests interlockbox.db against it; that
+file is the default here and the one the firmware's Makefile names.
 """
 
 import argparse
@@ -56,11 +55,6 @@ def main():
     args = parser.parse_args()
 
     entries = [e for e in load_config(args.config) if e["name"] == args.entry]
-    if not entries and args.config != DEFAULT_CONFIG:
-        sys.stderr.write("interlock_replay: %s has no entry %r (T37), using %s\n" % (
-            os.path.relpath(args.config), args.entry, os.path.relpath(DEFAULT_CONFIG)))
-        args.config = DEFAULT_CONFIG
-        entries = [e for e in load_config(args.config) if e["name"] == args.entry]
     if len(entries) != 1:
         raise SystemExit("%s: no single entry %r" % (args.config, args.entry))
     entry = dict(entries[0], port=0, control_port=0)

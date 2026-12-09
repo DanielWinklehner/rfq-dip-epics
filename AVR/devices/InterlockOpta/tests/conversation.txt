@@ -1,5 +1,5 @@
 # R4 c: one conversation, sent to the PC build of InterlockOpta (replay_device.cpp) and to the
-# simulator's entry `interlockbox` of emulation/sim/config/rack.yaml
+# simulator's entry `interlockbox` of emulation/devtest/libcom1_devices/sim.yaml (rack.yaml until T37)
 # (emulation/sim/tools/interlock_replay.py). Both print the same transcript; `make` diffs them.
 #
 # One step per line, fields separated by one space:
