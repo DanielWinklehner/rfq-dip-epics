@@ -290,7 +290,7 @@ def status_strip(s, sim=True, ilk="closed"):
     else:
         s.rect(0, y, W, 28, fill="#e8e8e8", stroke="none")
     x = W - 10
-    items = [("Interlock: doors closed, permit yes", "on"), ("HV IOC  sim  ♥ 1 s", "on"),
+    items = [("Interlock (IBA): good, permit yes", "on"), ("HV IOC  sim  ♥ 1 s", "on"),
              ("Rack IOC  sim  ♥ 1 s", "on")]
     for t, st in items:
         w = tw(t, 11.5) + 30
@@ -882,7 +882,7 @@ def c_overview():
                                         ("Lens 2", "", "invalid")]),
              ("Vacuum & gas", "ok", [("Source p", "2.4e-6 Torr", "ok"), ("Turbos", "2 \u00D7 NORMAL", "ok"),
                                      ("Gas", "1.19 sccm", "ok")]),
-             ("Cooling & interlocks", "ok", [("Doors", "closed, permit", "ok"), ("Front plate", "1.21 l/min", "ok"),
+             ("Cooling & interlocks", "ok", [("Interlock (IBA)", "good, permit", "ok"), ("Front plate", "1.21 l/min", "ok"),
                                              ("Water max", "31.2 \u00B0C", "ok")]),
              ("Diagnostics", "ok", [("Faraday cup", "0.85 mA", "ok"), ("Cup", "IN", "ok"),
                                     ("Diag. box p", "8.1e-7 Torr", "ok")])]
@@ -1132,11 +1132,11 @@ def shared():
     s.field(1452, y + 104, 118, "Faraday cup", "0.85", "mA")
     s.text(1322, y + 170, "one class, unit and format from the PV", 10.5, fill=MUTED)
     y2 = y + 214
-    s.card(16, y2, 380, 120, "Interlock (old box)")
-    for j, (lab, st) in enumerate([("HV door lower", "on"), ("HV door upper", "on"), ("permit HV and discharge", "on")]):
+    s.card(16, y2, 380, 120, "Interlock (IBA's contact on the vacuum Opta, T37)")
+    for j, (lab, st) in enumerate([("Interlock (IBA)", "on"), ("permit HV and discharge", "on")]):
         s.lamp(36, y2 + 32 + j * 28, st)
         s.text(50, y2 + 36 + j * 28, lab, 12)
-        s.text(380, y2 + 36 + j * 28, "closed" if j < 2 else "yes", 12, weight="bold", anchor="end")
+        s.text(380, y2 + 36 + j * 28, "good" if j < 1 else "yes", 12, weight="bold", anchor="end")
     s.card(412, y2, 396, 120, "IOC status chip (app bar)")
     s.rect(428, y2 + 30, 190, 22, fill=PANEL, stroke=DARK, rx=11)
     s.lamp(441, y2 + 41, "on", r=4.5)

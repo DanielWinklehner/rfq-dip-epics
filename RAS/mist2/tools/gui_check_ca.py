@@ -6,10 +6,12 @@ with the repository at /repo. Every name comes from the registry.
     read OUT.json               value, severity and connection of every PV
     fault SIM[:UNIT] ...        make simulators (or one unit) silent
     clear SIM[:UNIT] ...        clear their faults
-    set SIM SIGNAL VALUE        hold a simulator signal (an interlock door)
+    set SIM SIGNAL VALUE        hold a simulator signal (the interlock's input)
     release SIM SIGNAL          give it back to the simulator
     switches SIM CHANNEL        print the simulator's signals of the closed-end and
                                 open-end switch that follow CHANNEL, and their gate
+    interlock                   print the simulator and the signal of the interlock's
+                                input, and the permit PV (T37: the vacuum Opta, i8)
     get PV                      print the PV's value (as a string)
     put PV VALUE                write VALUE and wait for the write to complete
     beat PV SECONDS             add 1 to PV once a second for that long, as the
@@ -119,6 +121,29 @@ def switches(sim, channel):
                 return 0
     print(f"FAIL no switches follow {sim} {channel}", file=sys.stderr)
     return 1
+
+
+def interlock():
+    """The interlock's input: the one simulator whose silence fails the permit (the role open of
+    the device of class interlock), and the channel at the place INPUT of its array (the load's
+    macro) in the simulator's configuration, whose channels are in query-all order. The same
+    rule as emulation/tests/system.py (interlock_input)."""
+    import yaml
+    found = [d for d in registry["devices"].values() if d["class"] == "interlock"]
+    if len(found) != 1:
+        print("FAIL %d devices of class interlock" % len(found), file=sys.stderr)
+        return 1
+    device = found[0]
+    permit = device["roles"]["open"]
+    sims = sorted({ref.partition(":")[0] for ref in device["pvs"][permit].get("fails_with", [])})
+    place = [int(l["macros"]["INPUT"]) for l in device["loads"] if "INPUT" in l["macros"]]
+    if len(sims) != 1 or len(place) != 1:
+        print("FAIL the interlock's input: simulators %s, places %s" % (sims, place), file=sys.stderr)
+        return 1
+    with open("/repo/" + registry["simulators"][sims[0]]["config"]) as f:
+        entry = next(e for e in yaml.safe_load(f) if e["name"] == sims[0])
+    print(sims[0], entry["options"]["channels"][place[0]]["id"], permit)
+    return 0
 
 
 def same(seen, value):
@@ -263,6 +288,8 @@ def main():
         signal(*args)
     elif command == "switches":
         return switches(*args)
+    elif command == "interlock":
+        return interlock()
     elif command == "get":
         return get(*args)
     elif command == "put":

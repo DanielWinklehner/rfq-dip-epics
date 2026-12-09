@@ -8,6 +8,7 @@ import { devices } from "../registry";
 export const flagTitles = {
   assumed: "Runs on assumptions",
   not_installed: "Not installed",
+  bridged: "Bridged by a wire",
 };
 
 const Flags = ({ id }) => (

@@ -73,7 +73,8 @@
 
 # AVR/devices/InterlockOpta/InterlockOpta.ino (an Arduino Opta in place of the lost Mega box
 # AVR/devices/InterlockBox, same channels), asyn port AVR11, DEVICE=INTLK. Copy of the entry
-# in emulation/sim/config/rack.yaml, which is compared line by line with the firmware.
+# that emulation/sim/config/rack.yaml had until T37; compared line by line with the firmware
+# (make -C AVR/devices/InterlockOpta/tests, emulation/sim/tools/interlock_replay.py).
 # i1, i2: the doors as the Opta reports them, 1 = closed (after a hold time of 1 s, which is
 # not modelled: the value set here is the reported one). A set is accepted and ignored.
 # s1, s2: relays 3 and 4 of the Opta, on for exactly 1, read back 1 when on: behaviour relay.

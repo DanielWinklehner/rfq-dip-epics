@@ -23,7 +23,7 @@
 meta:
   title: "MIST-2 Control System Rebuild at IBA"
   subtitle: "Device inventory, connections, process variables and work plan"
-  revision: "0.44"
+  revision: "0.45"
   date: "2026-12-09"
   author: "D. Winklehner"
   basis:
@@ -54,6 +54,7 @@ meta:
     - "Revision 0.33: the rack IOC reads the TIC station on the rack server (lab session, 2026-11-25, 15:06): identity, variant, the APG on socket 1 and both pumps' states valid. Its serial line is named tic_station (owner). No record changed."
     - "Revision 0.35 (T31): the homemade gauge box is out of the system (owner, 2026-11-25: 'Yes, drop it'): the rack IOC no longer loads pressure.db and libcom1_device.db on AVR6, and its PVs (PRESSURE:apg:*, PRESSURE:diag_box:*, PRESSURE:id and the box's others) end. The six-way cross's pressures are TIC:gauge1 (APG) and TIC:gauge2 (AIM, socket 2, owner); TIC socket 3 is empty and marked so (channel_flags, not installed). The GUI draws the TIC's gauges and the foreline gauge."
     - "Revision 0.37 (T32): the TIC cart's pumps are started and stopped from the IOC and the GUI, and the AIM on the TIC's socket 2 is switched on and off (owner, 2026-11-25: 'yes, I want to start and stop the pumps from the GUI', and the AIM 'definitely through the GUI too'). New database tic_control.db beside tic.db (which stays read only): three acknowledged requests (TIC:turbo:start:set, TIC:backing:start:set, TIC:gauge2:on:set), their read-backs from the TIC's own states, the turbopump's at-speed, three refusals in the IOC (turbopump start without the backing pump on, backing pump stop under a running turbopump, AIM on unless the APG reads 1e-2 torr or lower), the take-over at the first contact, and the AIM's slave setup read only. The device tic shows its pumps as channels with the widget class turbo; their start and stop ask for confirmation, the turbopump's stop warns while the foreline valve is not known closed."
+    - "Revision 0.45 (T37): the interlock is one relay contact of IBA's interlock system, closed while good, on the vacuum Opta's own input I8 (the owner, 2026-12-09: 'IBA has taken over the interlock system', 'let's wire that through OPTA-0, we don't need a separate readout for this', 'Yes, I8'; decided, not wired; since 11:34 that day I8 is bridged to the supply plus by a wire, flag bridged of device ilk_old). New database interlock_input.db: INTLK:good:get (good, not good) and interlock_open (unchanged in name, type and meaning), processed after each poll of the vacuum Opta. The rack IOC no longer loads interlockbox.db and libcom1_device.db on AVR11: INTLK:data, INTLK:int:fanout, INTLK:i1:get_interlock, INTLK:i2:get_interlock, INTLK:id, INTLK:firmware and INTLK:channels end; AVR11 leaves both port files and the emulation loses the simulator interlockbox. While the vacuum Opta is not read the permit is INVALID and the supplies go off, latched. No hold time: an opening shorter than a poll (0.5 s) can go unseen. The device ilk_new and the chapter interlock carry the decision in a first line; the chapter's questions it answers are marked answered."
     - "Revision 0.44: the Faraday cup is in with its relay off and out with it on (VALVE:s4: 0 = in, 1 = out), as the owner plumbed it on 2026-12-09 ('the cup is in with loss of power and out when the relay is engaged'); the words were the other way round before, an assumption. No record changed: the words are the plan's, for the GUI and the logger. The emulation's plant model reads the cup the same way now (the cup current with the relay off), and the emulation's extraction scan asks for VALVE:s4:get = 0. The line of revision 0.43 below is history."
     - "Revision 0.43: VACOPTA:channels:check reads 'not checked' (0) until the board's channel list has matched once since the IOC's start, and 'as expected' (1) after a match; before, both values had the word 'as expected', so an IOC started without the board read 'as expected' under INVALID (seen on hardware 2026-12-09 by the lab session; the GUI and the logger show the alarm, a caget without -a did not). The alarm is as before: INVALID on a mismatch or without an answer, and the value under INVALID is the last result. New in the device case: the IOC started while the board refuses a connect, and the board coming later (the requests take over, nothing is sent). The line of revision 0.42 below is history."
     - "Revision 0.42 (T36): the emulation reaches the vacuum Opta as production does, over TCP with asyn's disconnectOnReadTimeout (ports.sim.cmd, the device case). Measured against the simulator, the same with and without the option: the board silent 3 s, valid readings 0.4 s after its first answer; the connection closed by the board, 0.4 s; the board gone (a connect refused) 5 s and 30 s, 21 s and 41 s without readings (asyn tries every 20 s after a failed connect); nothing sent after a reconnect. Seen on hardware by 2026-12-08: the USB build's bench check, the network build's identity over USB, a ping and the probe's reading over the network from the lab computer; the rack IOC reads the board over Ethernet and switches relays through it; the foreline valve's relay (the expansion's relay 1) and its two position switches (the expansion's I1 closed end, I2 open end) are wired and seen working, the board is in the rack and was found again by the IOC after each of two power-offs; the other valves and the turbopump are not wired yet; the foreline valve's travel is about 0.1 s and the position logic is seen on the real valve in all four cases (A61, A62, P89, P90); seen on the board: 21.0 s without readings after a reset, as against the simulator for a board gone 5 s (STATUS.md, P84, P86, answer 89). Question 30 d (a USB cable's length) is answered by Ethernet. The line of revision 0.41 below is history. No record changed."
@@ -673,7 +674,7 @@ devices:
     link: "Ethernet (TCP port 5025, no password: the lab's private network only); USB serial to bring up"
     protocol: "libcom1 protocol 2, acknowledged sets, one query-all of 37 channels per poll"
     epics:
-      - {db: vacuum_opta.db, macros: {PORT: VACOPTA, DEVICE: VACOPTA, FLNK1: "VALVE:data", FLNK2: "VALVE:s1:_closed"}}
+      - {db: vacuum_opta.db, macros: {PORT: VACOPTA, DEVICE: VACOPTA, FLNK1: "VALVE:data", FLNK2: "VALVE:s1:_closed", FLNK3: "INTLK:_good"}}
       - {db: solenoidbox.db, macros: {PORT: VACOPTA, DEVICE: VALVE, DTYP: "Soft Channel", INP: "VACOPTA:data NPP MS", SCAN: Passive, SIML: "VACOPTA:_exp:lost", SIOL: "VACOPTA:data NPP"}}
       - {db: libcom1_device.db, macros: {PORT: VACOPTA, DEVICE: VALVE}}
       - {db: first_contact.db, macros: {P: VALVE, N: s1, REQ: "VALVE:s1:set", RB: "VALVE:s1:get"}}
@@ -698,6 +699,7 @@ devices:
       - "The link over TCP (T36, measured against the simulator): asyn connects again at once after a lost connection and every 20 s after a failed connect; the board gone 5 s or 30 s leaves 21 s or 41 s without readings, a silent board or a closed connection under 1 s after it answers again. disconnectOnReadTimeout (ports.real.cmd, ports.sim.cmd) closes a connection whose read runs into its timeout, for a board that vanishes without closing it (off, a cable pulled long): that case cannot be made in a container network and is NOT MEASURED. Seen on the board on 2026-12-08, one run: 21.0 s without readings after a reset (STATUS.md, P86). After a reconnect the IOC sends nothing by itself."
       - "The firmware knows only plain channels, 37 in this order (the contract of T33 and T34, vacuum_opta.db): s1..s8 the expansion's relays, r1..r4 the Opta's relays, i1..i8 the Opta's inputs, x1..x8 and y1..y8 the expansion's inputs I1 to I16, e1 the expansion found. Which relay is which valve and which input which switch or contact is said by the loads in the rack IOC's st.cmd, so that an added valve is wiring and a database line, no new firmware."
       - "Terminals (the lab session's proposal of 2026-12-08; wired and seen working since that evening: s1 and the switches on x1 and x2; the rest not wired yet): s1 foreline valve, s2 MFC shutoff valve, s3 vent valve, s4 Faraday cup, s5 to s8 free (as on the valve box); r1 run turbopump 1, r2 turbopump 2 (later); i1 to i3 turbopump 1 NORMAL, ACCEL, FAILURE, i4 to i6 turbopump 2; x1 and x2 the foreline valve's closed-end and open-end switches."
+      - "The interlock (task T37, device ilk_old; the owner, 2026-12-09, 'Yes, I8'): the Opta's own input I8 (channel i8, place 19 of the array) reads the relay contact of IBA's interlock system, closed while good, fed from the Opta's supply plus; high = good. interlock_input.db, processed after each poll (FLNK3), makes INTLK:good:get and interlock_open of it. Decided, IBA's contact not wired; since 2026-12-09, 11:34 I8 is bridged to the supply plus by a wire (flag of ilk_old). While this board is not read, interlock_open is INVALID and the AU supplies and the REK go off, latched. The input stays valid while the expansion is lost. I7 is free."
       - "The PV names of the valve box stay with their meaning (VALVE:s<n>:set, VALVE:s<n>:get, VALVE:data with its eight values). VALVE:data no longer polls: it takes the first eight values of the board's array (VACOPTA:data), one query per poll for the whole board. VALVE:id, VALVE:firmware and VALVE:channels now read the board (identity VacuumOpta). VACOPTA:channels:check compares the channel list with the 37 names in their order ('as expected' after a match, INVALID on a mismatch or without an answer, 'not checked' under it until the first match after the IOC's start)."
       - "The expansion (e1, VACOPTA:expansion:get, MAJOR while not found): while it is lost the eight valve relays cannot be switched (a set is answered with an error and alarms) and read 0; VALVE:data, every VALVE:s<n>:get and the foreline valve's switches are then INVALID (VACOPTA:_exp:lost), never a valid 'closed'. The turbopumps' relays and contacts are on the Opta itself and stay valid."
       - "Position switches of the foreline valve (owner, 2026-12-08: 'Two microswitches for both positions of the valve. Both switches have an open and closed signal that switches when they are pressed.'; 'Yes, roughing valve = foreline valve on channel 1', his answer of the same day, answer 79): VALVE:s1:closed:get, VALVE:s1:open:get (1 = the valve is at that end), VALVE:s1:position:get (closed, open, moving for neither, fault for both, MAJOR) and VALVE:s1:agree:get (agrees, travelling within TRAVEL seconds of a change of the request, disagrees, MAJOR). Each switch's sense is a macro (CLOSED_ACTIVE, OPEN_ACTIVE; default 1, high = at that end, ASSUMED: the contact that closes when pressed); TRAVEL 5 s is ASSUMED (the valve's travel time is not known). Display and alarm only: no request is refused and nothing is switched by a position (owner, 2026-11-25)."
@@ -761,29 +763,33 @@ devices:
       - "Its database (EPICS/Db/sensorbox.db, prefix SENSOR in the lab: seven temperatures t1 to t7 in degC, five flows f1 to f5 without unit) and its device case (emulation/devtest/libcom1_devices) stay in the repository, in case the box comes back."
 
   - id: ilk_old
-    name: "Interlock controller (Opta)"
-    model: "Arduino Opta RS485 (AFX00001), in place of the lost Arduino Mega box"
+    name: "Interlock (IBA)"   # one contact on the vacuum Opta (I8); a short name: the card shows the flags beside it
+    model: "A relay contact of IBA's interlock system on the vacuum Opta's own input I8 (device valves); no board of its own"
     subsystem: cooling
     location: rack
     host: ioc_rack
-    link: "USB"
-    protocol: "libcom1"
+    link: "The vacuum Opta's (device valves): its input I8, read with its array over Ethernet (asyn port VACOPTA)"
+    protocol: "libcom1 protocol 2: the vacuum Opta's query-all, place 19 of its 37 values (channel i8)"
     epics:
-      - {db: interlockbox.db, macros: {PORT: AVR11, DEVICE: INTLK}}
-      - {db: libcom1_device.db, macros: {PORT: AVR11, DEVICE: INTLK}}
-    status: replace
-    labels: {i1: "HV Door Lower", i2: "HV Door Upper"}
+      - {db: interlock_input.db, macros: {BOARD: VACOPTA, INPUT: "19", GOOD: "1", DEVICE: INTLK}}
+    status: modify
+    flags:
+      bridged: "Since 2026-12-09, 11:34 the vacuum Opta's input I8 is bridged to its supply plus by a wire (the owner, to mimic a closed interlock; the outputs of the HV supplies are not cabled). While that wire is there, interlock_open reads 0 and says nothing about IBA's interlock system. The wire has to give way to IBA's contact before an output of a supply is cabled. IBA's contact is decided, not wired."
+      assumed: "The record INTLK:good:get and its words 'good' and 'not good' are the lead's proposal (STATUS A64, question 32 c). No hold time: an opening shorter than one poll of the vacuum Opta (0.5 s) can go unseen (question 32 b)."
+    labels: {good: "Interlock (IBA)"}
     states: {open: [closed, open]}
     notes:
-      - "The old box (an Arduino Mega) was not found after the move (owner, 2026-11-24). The third Opta takes its place (owner, same day): firmware AVR/devices/InterlockOpta, the old box's four channels in the same order on USB serial, so the database and the PVs are unchanged; the identity reads InterlockOpta. Compiled and tested on a PC, not yet run on the board (STATUS.md, P61, P62)."
-      - "Terminals: door switches on inputs I1 and I2, each fed from the Opta's supply (high = door closed, assumed, A48). Relays 1 and 2 are on only while both doors are reported closed, decided in the Opta without the IOC; a door that opens is reported open for at least 1 s; no latch. Nothing is wired to these contacts yet. Relays 3 and 4 are the old box's two relays by command and switch nothing (owner, 2026-11-21, for the old box)."
-      - "The Opta's relays need at least 300 mW to switch reliably (data sheet: 12.5 mA at 24 V, 60 mA at 5 V). An interlock input of a supply that carries less needs a signal relay in between."
-      - "Supply: the +24 V rail of an old NIM crate, as the lab's other Optas, and USB to the rack computer (owner, 2026-11-25); the door switches are fed from the same rail. USB alone does not power the relays. With the crate off the doors read as open (or the box does not answer), so no AU or REK output can be switched on: the crate is part of the interlock (expected, not seen)."
-      - "The crate's +24 V rail gives 1.5 A at most (2 A for both 24 V rails together, nothing on the -24 V rail; owner, 2026-11-25). An Opta takes up to 2.2 W at 24 V (data sheet), so the three in hand take 0.3 A at most and each further one up to 0.09 A. What the analog expansion takes is not known here."
-      - "Not personnel protection: a microcontroller with a program, as the old box was."
-      - "Two interlock inputs, the HV cage doors (1 = door closed; labels from the lab GUI of 2023). The summary PV interlock_open (formerly interlock_status) has no device prefix: 0 = both doors closed, non-zero = open. It is the output permit of the AU supplies and the REK, which latch: an opened door switches them off, and they stay off until the operator switches them on again."
+      - "The owner, 2026-12-09: 'IBA has taken over the interlock system, so I'm currently only interested in what input(s) the OPTA expects from the hardware interlock system'; 'So we're requesting a relay from the interlock system, that is closed when good and we send the OPTA + to the relay and the return goes into I1. Same for I2'; 'Do we need two? I feel like there is only one readout interlock broken/good'; 'So change the sketch to a single input. Better yet, let's wire that through OPTA-0, we don't need a separate readout for this, right? We may go more complex on the software interface in the future, but for now, the CS just needs to know that the interlock system thinks the source is good to run.'; on the terminal: 'Yes, I8' (STATUS answers 90 to 92, A63)."
+      - "Wiring (decided, not wired): one relay contact of IBA's interlock system, closed while good, between the vacuum Opta's supply plus and its own input I8. High = good; a broken wire, an open contact or a missing supply read low = not good. IBA's system is the protection; the control system only reads its state. Since 2026-12-09, 11:34 I8 is bridged to the supply plus by a wire (flag bridged): seen by the lab session, reading only, i8 at 1 in the probe and in VACOPTA:data."
+      - "PVs (task T37, database interlock_input.db, loaded once by the rack IOC with the macros BOARD, INPUT, GOOD, DEVICE): INTLK:good:get, the input ('not good' 0, MAJOR; 'good' 1), and interlock_open, worked out from it: 0 = the interlock is good, 1 = open (MAJOR), as before in name, record type and meaning. Both are processed by the vacuum Opta after each poll (vacuum_opta.db, FLNK3) and read its array through MS, with no Channel Access link between them. INVALID while the board is not read (silent, the connection closed, gone from the network, restarting) and before the first reading after an IOC start; the AU supplies and the REK take an INVALID permit as open and go off, latched, the safe direction. The input is on the Opta itself: a lost relay expansion leaves it valid."
+      - "The PVs that are gone with T37 (the rack IOC no longer loads interlockbox.db and libcom1_device.db on AVR11; none renamed, no alias): INTLK:data, INTLK:int:fanout, INTLK:i1:get_interlock, INTLK:i2:get_interlock, INTLK:id, INTLK:firmware, INTLK:channels. The asyn port AVR11 left both port files; the udev line of the lost box (/dev/mist2/interlock) stays in 99-mist2-serial.rules, marked as not used."
+      - "No hold time. The interlock sketch reported a low for at least 1 s; the vacuum Opta reports the level of the moment and the IOC reads it every 0.5 s, so an opening of the contact shorter than that can go unseen by the IOC; an opening longer than a poll is always seen (the device case vacuum_opta). Whether IBA's contact stays open until a reset is asked of the owner (STATUS question 32 b); nothing is built for it."
+      - "The interlock box before (history): an Arduino Mega with two door switches (HV door lower and upper, the lab GUI of 2023), not found after the move (owner, 2026-11-24); an Arduino Opta with the sketch AVR/devices/InterlockOpta was to stand in for it (never run on a board, P61). Its database interlockbox.db stays in EPICS/Db unchanged and is still tested against its simulator type in the device case libcom1_devices; the sketch stays, unused."
+      - "Not personnel protection: the control system's switching off is software."
     questions:
-      - "The door PVs INTLK:i1:get_interlock and i2 are now binary records (Open, Closed); the lab's were analog records with the same numbers. Does a script read their type (P5)?"
+      - "Answered 2026-12-09 (T37): the door PVs INTLK:i1:get_interlock and i2 are gone with the interlock box, so their record type no longer matters (P5)."
+      - "Does IBA's contact stay open until someone resets it (STATUS question 32 b)?"
+      - "Does IBA's system switch the supplies off by itself, their mains or their interlock inputs (STATUS question 32 e)?"
 
   - id: ilk_new
     name: "Interlock system (new)"
@@ -794,6 +800,8 @@ devices:
     link: "Ethernet (read-only status to EPICS)"
     protocol: "tbd (Modbus TCP or libcom1 over TCP)"
     status: new
+    notes:
+      - "The owner's decision of 2026-12-09: IBA has taken over the interlock system; the control system reads one signal of it, a contact on the vacuum Opta's input I8 (device ilk_old, task T37). What follows here was the concept before that decision, kept until the owner says what becomes of it (STATUS question 32 f)."
     proposed:
       - {name: "ilk:in:<signal>:get", type: bi, desc: "One PV per interlock input"}
       - {name: "ilk:permit:hv:get", type: bi, desc: "High-voltage permit"}
@@ -928,6 +936,7 @@ devices:
 # ---------------------------------------------------------------------- interlock concept
 interlock:
   intro:
+    - "The owner's decision of 2026-12-09: IBA has taken over the interlock system. The control system reads one signal of it, a relay contact closed while good, on the vacuum Opta's input I8 (device ilk_old, task T37), and only needs to know whether the interlock system thinks the source is good to run. What follows was the concept before that decision, kept until the owner says what becomes of it (STATUS question 32 f)."
     - "This is a concept for discussion. The required safety level (ISO 13849 performance level or IEC 62061 SIL) comes from the risk assessment that IBA's safety group owns. That assessment decides which functions must sit in certified hardware."
     - "Proposal: two layers that do not depend on each other, and EPICS only watches."
   layers:
@@ -967,11 +976,11 @@ interlock:
     - "Supplies on the HV platform get their permit through an isolated path (fiber or the mains contactor), not through a copper signal."
     - "Communication timeout in the device firmware (libcom1 set_comm_timeout) is an extra, not an interlock."
   questions:
-    - "What are the two inputs of the existing interlock box, and what do they switch? (The lab GUI of 2023 calls them HV door lower and upper; in software they form interlock_open, the output permit of the AU supplies and the REK.)"
+    - "Answered 2026-12-09 (the owner): the interlock box and its two door inputs are history; IBA's interlock system gives one contact, closed while good, read on the vacuum Opta's input I8 and forming interlock_open. The question was: What are the two inputs of the existing interlock box, and what do they switch? (The lab GUI of 2023 calls them HV door lower and upper; in software they form interlock_open, the output permit of the AU supplies and the REK.)"
     - "Full list of interlock signals for MIST-2 at IBA, and what each one must switch off."
     - "Does IBA require a certified safety controller or safety relays for the personnel functions, and who signs it off?"
-    - "PLC for layer B: Arduino Opta (in hand, no SIL rating), or an industrial PLC that IBA already supports?"
-    - "The Opta that stands in for the old interlock box has two contacts that follow the doors. Must such a contact latch until someone resets it? What do the supplies' interlock inputs carry (the Opta's relays need 300 mW at least)?"
+    - "Answered 2026-12-09 (the owner): IBA has taken over the interlock system, so neither is ours to choose. The question was: PLC for layer B: Arduino Opta (in hand, no SIL rating), or an industrial PLC that IBA already supports?"
+    - "Answered 2026-12-09 (the owner) for the Opta: no Opta stands in for the old box any more, the contact is IBA's. Whether IBA's contact stays open until a reset is still open (STATUS question 32 b). The question was: The Opta that stands in for the old interlock box has two contacts that follow the doors. Must such a contact latch until someone resets it? What do the supplies' interlock inputs carry (the Opta's relays need 300 mW at least)?"
 
 # ---------------------------------------------------------------------- work packages
 work_packages:
@@ -1421,12 +1430,19 @@ databases:
         state: "s<n>:get"
     internal: [data, "int:fanout"]
 
-  interlockbox.db:
+  interlockbox.db:             # loaded by no IOC since T37 (the lost box; its device case libcom1_devices still runs it)
     class: interlock
     roles: {open: interlock_open}
     channels:
       "i<n>": {state: "i<n>:get_interlock"}
     internal: [data, "int:fanout"]
+
+  interlock_input.db:          # the interlock contact of IBA's system on one input of the vacuum Opta, and interlock_open (T37)
+    class: interlock
+    roles: {open: interlock_open}
+    channels:
+      good: {state: {record: "good:get", note: "the input: 'good' (1, the contact closed) or 'not good' (0, MAJOR); INVALID while the board is not read"}}
+    internal: [_good]
 
   mfc.db:
     class: mfc

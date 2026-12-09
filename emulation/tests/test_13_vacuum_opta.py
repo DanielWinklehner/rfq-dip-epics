@@ -1,6 +1,7 @@
 """The vacuum Opta (T34) in the full emulation: the relay expansion lost and back (e1), and the
 foreline valve's position switches (valve_position.db) with the valve's request: at its end, in
 travel, both pressed (fault), stuck (a disagreement after the travel time, not before). The
+interlock's input on the Opta itself (T37) stays valid while the expansion is lost. The
 valves' and turbopumps' writes and read-backs are tested with every other request in test_03 and
 test_04, the board's restart in test_05 (trip), the first contact in test_11.
 
@@ -25,6 +26,8 @@ READBACKS = [ch["roles"]["state"] for ch in reg.devices[DEVICE]["channels"].valu
 PUMP_RB = next(reg.role(d, "run_state") for d in reg.devices_behind(SIM) if reg.has_role(d, "run_state"))
 CLOSED, OPEN, MOVING, FAULT = range(4)
 AGREES, TRAVELLING, DISAGREES = range(3)
+ILK = reg.interlock()
+PERMIT = [reg.role(ILK, "open")] + [ch["roles"]["state"] for ch in reg.devices[ILK]["channels"].values()]
 LIMIT = 4.0            # s: the array every 0.5 s, the simulator's travel 1 s (rack.yaml, ASSUMED)
 
 
@@ -93,6 +96,8 @@ def test_the_expansion_lost_and_back(valve):
     S.wait_for(lambda: S.all_invalid(READBACKS + SWITCHES), LIMIT,
                lambda: "INVALID while the expansion is lost: %s" % S.bad(READBACKS + SWITCHES, lambda s: s == S.INVALID))
     assert S.sevr(PUMP_RB) == S.NO_ALARM, S.describe([PUMP_RB])        # on the Opta itself
+    # the interlock's input is on the Opta itself as well (T37): the permit stays valid and good
+    assert [(S.get(n), S.sevr(n)) for n in PERMIT] == [(0, S.NO_ALARM), (1, S.NO_ALARM)], S.describe(PERMIT)
     S.put(ROLES["cmd"], 0)
     assert S.sevr(ROLES["cmd"]) != S.NO_ALARM, "a set while the expansion is lost: %s" % S.describe([ROLES["cmd"]])
     S.sim_release(SIM, "e1")

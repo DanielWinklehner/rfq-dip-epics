@@ -155,8 +155,9 @@ def test_the_loads_are_those_of_the_rack_ioc():
     rack = loads("/repo/EPICS/ioc/iocBoot/iocRack/st.cmd")
     case = loads("/case/ioc.cmd")
     assert case and all(l in rack for l in case), [l for l in case if l not in rack]
-    board = [l for l in rack if re.search(r"VACOPTA|P=VALVE|DEVICE=VALVE|P=TURBO", l)]
-    assert sorted(board) == sorted(case)
+    on_board = re.compile(r"VACOPTA|P=VALVE|DEVICE=VALVE|P=TURBO")
+    board = [l for l in rack if on_board.search(l)]
+    assert sorted(board) == sorted(l for l in case if on_board.search(l))
 
 
 def test_the_37_channels(ctl):
@@ -175,8 +176,8 @@ def test_the_37_channels(ctl):
         ctl.force(ch, v)
     put("VALVE:s6:set", 1)
     assert epics.caput("VACOPTA:data.PROC", 1, wait=True)
-    want = {ch: 0.0 for ch in MAP if ch[0] in "sxy" or ch in ("i7", "i8", "r3", "r4")}
-    want.update(pattern, s6=1, e1=1, x1=1)
+    want = {ch: 0.0 for ch in MAP if ch[0] in "sxy" or ch in ("i7", "r3", "r4")}
+    want.update(pattern, s6=1, e1=1, x1=1, i8=1)            # i8: the interlock contact closed (T37)
     data = list(wait_for("VACOPTA:data", lambda v, s: all(v[MAP.index(c)] == w for c, w in want.items()))[0])
     assert data[:8] == list(value("VALVE:data")[:8]) == [0, 0, 0, 0, 0, 1, 0, 0]
 

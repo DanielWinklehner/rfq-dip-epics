@@ -25,9 +25,13 @@
 
 # Gauge controller (Teensy, COM6): out of the system (owner, 2026-11-25: "Yes, drop it"); its line is removed.
 
-# Interlock box. The Arduino Mega of this line was not found after the move (owner, 2026-11-24);
-# an Arduino Opta takes its place and gets its own line here when its serial number is known
-# (docs/emulation/LAB-SETUP.md, "The interlock box is an Opta"). The lost box's line stays until then.
+# Interlock box: NOT USED since task T37. The Arduino Mega of this line was not found after the
+# move (owner, 2026-11-24), and the Opta that was to stand in for it is not needed: the interlock
+# is IBA's contact on the vacuum Opta's input I8 (owner, 2026-12-09), and the rack IOC opens no
+# port for an interlock box any more (ports.real.cmd has no AVR11). The line stays as it is, so
+# that this file and a copy already installed under /etc/udev/rules.d/ do not differ and nothing
+# has to be installed again: it names only the lost Mega by its serial number and so matches no
+# device that is there.
 # Interlock box (Arduino Mega), COM11 in the lab's st.cmd (line 30). rack-serial-devices.txt line 5:
 #   Arduino Mega 2560 (COM11) USB\VID_2341&PID_0042\954323138373519002A2
 SUBSYSTEM=="tty", ATTRS{idVendor}=="2341", ATTRS{idProduct}=="0042", ATTRS{serial}=="954323138373519002A2", SYMLINK+="mist2/interlock", ENV{ID_MM_DEVICE_IGNORE}="1"

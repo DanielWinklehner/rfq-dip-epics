@@ -32,8 +32,8 @@ dbLoadRecords("$(MIST2_DB)/logger_status.db", "P=LOGGER")
 # High-voltage supplies Matsusada AU, four on two optical chains (owner, 2026-11-21). The PV
 # name is built from DEV (default AU-20P7) and the unit number. The source supply is an AU20P15
 # and the lab names it AU-20P15-1 (its matsusada_au20p15.db, reference/lab-2026): DEV=AU-20P15.
-# PERMIT (default interlock_open) forces an output off while it is non-zero or INVALID, and
-# clears its request (latch). With each supply its first contact
+# PERMIT (default interlock_open, interlock_input.db below) forces an output off while it is
+# non-zero or INVALID, and clears its request (latch). With each supply its first contact
 # (supply_first_contact.db): output state and voltage setting taken over, nothing sent.
 dbLoadRecords("$(MIST2_DB)/matsusada_au20p7.db", "PORT=mat_opt,UNITNUM=1,DEV=AU-20P15,IFS=15")  # ion source, AU20P15
 dbLoadRecords("$(MIST2_DB)/supply_first_contact.db", "S=AU-20P15-1")
@@ -70,11 +70,6 @@ dbLoadRecords("$(MIST2_DB)/first_contact.db", "P=TIC,N=gauge2,REQ=TIC:gauge2:on:
 # It replaces the sensor box (sensorbox.db), which the lab's st.cmd of 2026 no longer loads.
 dbLoadRecords("$(MIST2_DB)/flowmeters.db",     "PORT=AVR23,DEVICE=FLOW")
 
-# Interlock box: two door switches and interlock_open (libcom1). An Opta in place of the lost
-# Arduino box since 2026-11-25, with the same channels (AVR/devices/InterlockOpta).
-dbLoadRecords("$(MIST2_DB)/interlockbox.db",   "PORT=AVR11,DEVICE=INTLK")
-dbLoadRecords("$(MIST2_DB)/libcom1_device.db", "PORT=AVR11,DEVICE=INTLK")
-
 # The vacuum Opta (T34): an Arduino Opta Lite with the relay expansion D1608E, libcom1 protocol 2
 # (AVR/devices/VacuumOpta; Ethernet in production, USB serial to bring it up, as ports.real.cmd
 # says; the emulation reaches it over TCP as production does). One board, one asyn port VACOPTA,
@@ -85,8 +80,8 @@ dbLoadRecords("$(MIST2_DB)/libcom1_device.db", "PORT=AVR11,DEVICE=INTLK")
 # is which valve, switch or contact is said by the macros below (the lab session's proposal of
 # 2026-12-08, not yet wired); the firmware knows only plain channels.
 # After each poll the board processes, in this order: its expansion's records, the valves' array,
-# the foreline valve's position switches.
-dbLoadRecords("$(MIST2_DB)/vacuum_opta.db",    "PORT=VACOPTA,DEVICE=VACOPTA,FLNK1=VALVE:data,FLNK2=VALVE:s1:_closed")
+# the foreline valve's position switches, the interlock's input and interlock_open (below).
+dbLoadRecords("$(MIST2_DB)/vacuum_opta.db",    "PORT=VACOPTA,DEVICE=VACOPTA,FLNK1=VALVE:data,FLNK2=VALVE:s1:_closed,FLNK3=INTLK:_good")
 # The valves, VALVE:* as on the old box: s1 foreline valve, s2 MFC shutoff valve, s3 vent valve,
 # s4 Faraday cup, s5 to s8 free, on the expansion's relays 1 to 8 (the board's values 0 to 7).
 # VALVE:data takes them from the board's array (no poll of its own) and is INVALID while the
@@ -107,6 +102,16 @@ dbLoadRecords("$(MIST2_DB)/first_contact.db", "P=VALVE,N=s8,REQ=VALVE:s8:set,RB=
 # pressed; CLOSED_ACTIVE=0 or OPEN_ACTIVE=0 turns one round). TRAVEL: seconds the position may
 # differ from a changed request (ASSUMED, default 5). Display and alarm only.
 dbLoadRecords("$(MIST2_DB)/valve_position.db", "DEVICE=VALVE,N=1,BOARD=VACOPTA,CLOSED=20,OPEN=21,CLOSED_ACTIVE=1,OPEN_ACTIVE=1,TRAVEL=5")
+# The interlock (T37): one relay contact of IBA's interlock system, closed while good, between the
+# vacuum Opta's supply plus and its own input I8 (the board's value 19), high = good (owner,
+# 2026-12-09: decided, IBA's contact not wired; since 11:34 that day I8 is bridged to the supply
+# plus by a wire, so interlock_open reads 0 whatever IBA's system says). INTLK:good:get is the
+# input, interlock_open the permit of the AU supplies and the REK worked out from it, both after
+# each poll of the board (FLNK3 above). No hold time: an opening shorter than a poll (0.5 s) can go
+# unseen (interlock_input.db). In place of the lost interlock box (interlockbox.db on its own port, with
+# the Opta of AVR/devices/InterlockOpta that stood in for it), which this IOC no longer loads.
+# Not personnel protection.
+dbLoadRecords("$(MIST2_DB)/interlock_input.db", "BOARD=VACOPTA,INPUT=19,GOOD=1,DEVICE=INTLK")
 
 # Mass flow controller MKS GV50A (RS-485, address 254)
 dbLoadRecords("$(MIST2_DB)/mfc.db",            "PORT=MFC,DEVICE=MFC,ADDR=254")

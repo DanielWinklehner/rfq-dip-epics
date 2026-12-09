@@ -265,9 +265,9 @@ LOOP = next(d for d, dev in reg.devices.items() if dev.get("drives"))
 
 
 def door():
-    """The interlock simulator and the signal of its first door switch (as test_06, test_09)."""
-    ilk = next(d for d, dev in reg.devices.items() if dev["class"] == "interlock")
-    return reg.devices[ilk]["simulators"][0], sorted(reg.devices[ilk]["channels"])[0]
+    """The board and the signal of the interlock's input (as test_06, test_09; since T37 the
+    vacuum Opta's i8, the contact of IBA's interlock system)."""
+    return reg.interlock_input()
 
 
 def test_a_loop_in_pid_writes_a_signal_not_set_commands_and_its_mode_event_has_its_reason():
@@ -294,9 +294,9 @@ def test_a_loop_in_pid_writes_a_signal_not_set_commands_and_its_mode_event_has_i
         t_pid = time.time()
         time.sleep(4)
         t_back0 = time.time()
-        S.sim_set(sim, signal, 0)                       # a door open: hand-back "interlock open"
-        # Limit 1 s: interlock box polled every 0.1 s, then one cycle (LOOP.md, section 4)
-        S.wait_for(lambda: S.get(roles["mode"]) == 0, 1.0, "hand-back")
+        S.sim_set(sim, signal, 0)                       # the interlock open: hand-back "interlock open"
+        # Limit 1.5 s: the vacuum Opta polled every 0.5 s, then one cycle (LOOP.md, section 4)
+        S.wait_for(lambda: S.get(roles["mode"]) == 0, 1.5, "hand-back")
         t_back = time.time()
         words = S.get(roles["reason"], as_string=True)
     finally:

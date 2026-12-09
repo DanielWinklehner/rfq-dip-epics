@@ -10,7 +10,7 @@ import yaml
 
 RACK = "/repo/emulation/sim/config/rack.yaml"
 OUT = "/tmp/vacuum_opta_case.yaml"
-NAMES = ("vacuum_opta", "nt20_1", "nt20_2")
+NAMES = ("vacuum_opta", "nt20_1", "nt20_2", "mat_opt")   # mat_opt: test_interlock.py (T37)
 FAST = {"ramp_up_s": 4.0, "run_down_s": 4.0, "brake_s": 2.0}
 FIRMWARE = "Dec  8 2026 tcp"     # test_vacuum_opta.py checks VALVE:firmware against it
 

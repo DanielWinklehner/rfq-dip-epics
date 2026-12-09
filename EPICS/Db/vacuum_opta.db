@@ -11,7 +11,8 @@
 # The firmware knows nothing of valves or pumps: every relay and every input is a plain channel.
 # Which relay is a valve and which input a switch is said by the loads of the databases that read
 # this array (st.cmd): solenoidbox.db (the valves, VALVE:*), valve_position.db (a valve's two
-# position switches), turbo_pump.db (a turbopump's run relay and three contacts).
+# position switches), turbo_pump.db (a turbopump's run relay and three contacts),
+# interlock_input.db (the interlock contact of IBA's interlock system and interlock_open, T37).
 #
 # Query-all ("A") returns 37 values, in this order (the contract with the firmware, task T33):
 #
@@ -33,8 +34,8 @@
 #   PORT     asyn port (VACOPTA)
 #   SCAN     poll period of the array, default ".5 second"
 #   FLNK1 .. FLNK6   records processed after every poll, in this order, after the expansion's
-#            records below: the valves' array (VALVE:data of solenoidbox.db) and the first record of
-#            each valve_position.db. Empty: nothing.
+#            records below: the valves' array (VALVE:data of solenoidbox.db), the first record of
+#            each valve_position.db and of interlock_input.db. Empty: nothing.
 #
 # The board's identity, firmware and channel list are the records of libcom1_device.db, loaded
 # with DEVICE=VALVE (the names the valve box had, kept: VALVE:id now reads "VacuumOpta").
@@ -43,7 +44,7 @@
 # INVALID then. The valves' array takes it as its simulation switch (SIML, with SIMS INVALID) and
 # valve_position.db reads it through MS, so the valves' read-backs and the position switches are
 # INVALID, never a valid "closed", while the expansion is missing. The turbopump's relay and
-# contacts are on the Opta itself and stay valid.
+# contacts and the interlock's input are on the Opta itself and stay valid.
 
 record(aai, "$(DEVICE):data") {
     field(DESC, "All 37 channels of the vacuum Opta")

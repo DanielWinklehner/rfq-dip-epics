@@ -2,13 +2,20 @@
 entry `interlockbox` of a simulator configuration, and prints the same transcript as
 AVR/devices/InterlockOpta/tests/replay_device.cpp prints for the firmware.
 
-    python3 tools/interlock_replay.py [--config config/rack.yaml] [--entry interlockbox]
+    python3 tools/interlock_replay.py [--config ../devtest/libcom1_devices/sim.yaml]
+                                      [--entry interlockbox]
                                       [--script .../conversation.txt]
 
 The simulator is built exactly as `python -m mist2sim` builds it (load_config, build), with a
 clock that only moves to the time of each step. The doors are given to it as the values of its
 signals i1 and i2 (the "doors" column of the file: what the firmware reports at that time).
 `make` in AVR/devices/InterlockOpta/tests diffs the two transcripts.
+
+Since T37 the rack's emulation (config/rack.yaml) has no entry `interlockbox` any more: the
+interlock is read on the vacuum Opta's input I8. The entry lives on, unchanged, in the device case
+emulation/devtest/libcom1_devices/sim.yaml, which still tests interlockbox.db against it. A
+configuration without the entry is answered with that file (a note on stderr says so), so that
+the firmware's Makefile, which names rack.yaml, still compares the firmware with the simulator.
 """
 
 import argparse
@@ -21,7 +28,7 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 from mist2sim.core import FakeClock, build, load_config  # noqa: E402
 
 ROOT = os.path.join(HERE, "..", "..", "..")
-DEFAULT_CONFIG = os.path.join(HERE, "..", "config", "rack.yaml")
+DEFAULT_CONFIG = os.path.join(ROOT, "emulation", "devtest", "libcom1_devices", "sim.yaml")
 DEFAULT_SCRIPT = os.path.join(ROOT, "AVR", "devices", "InterlockOpta", "tests", "conversation.txt")
 
 
@@ -49,6 +56,11 @@ def main():
     args = parser.parse_args()
 
     entries = [e for e in load_config(args.config) if e["name"] == args.entry]
+    if not entries and args.config != DEFAULT_CONFIG:
+        sys.stderr.write("interlock_replay: %s has no entry %r (T37), using %s\n" % (
+            os.path.relpath(args.config), args.entry, os.path.relpath(DEFAULT_CONFIG)))
+        args.config = DEFAULT_CONFIG
+        entries = [e for e in load_config(args.config) if e["name"] == args.entry]
     if len(entries) != 1:
         raise SystemExit("%s: no single entry %r" % (args.config, args.entry))
     entry = dict(entries[0], port=0, control_port=0)

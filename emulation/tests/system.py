@@ -110,12 +110,38 @@ class Registry:
         name, _, unit = ref.partition(":")
         return name, (int(unit) if unit else None)
 
+    def interlock(self):
+        """The interlock device (class interlock): one."""
+        found = [d for d, dev in self.devices.items() if dev["class"] == "interlock"]
+        assert len(found) == 1, found
+        return found[0]
+
+    def permit_sims(self):
+        """The simulators whose silence fails the permit (role open of the interlock device). Since
+        T37 the permit is read from the vacuum Opta's array and the interlock device has no port
+        of its own, so its list of simulators is empty: the permit's fault list says it."""
+        permit = self.role(self.interlock(), "open")
+        return sorted({ref.partition(":")[0] for ref in self.pvs[permit].get("fails_with", [])})
+
+    def interlock_input(self):
+        """(simulator, signal) of the interlock's input (T37): the board whose array holds it (the
+        one simulator of permit_sims) and its channel at the place INPUT in that array (the load's
+        macro), named by the simulator's configuration, whose channels are in query-all order."""
+        import yaml
+        sims = self.permit_sims()
+        assert len(sims) == 1, sims
+        ilk = self.devices[self.interlock()]
+        place = [int(l["macros"]["INPUT"]) for l in ilk["loads"] if "INPUT" in l["macros"]]
+        assert len(place) == 1, ilk["loads"]
+        with open(REPO / self.simulators[sims[0]]["config"]) as f:
+            entry = next(e for e in yaml.safe_load(f) if e["name"] == sims[0])
+        return sims[0], entry["options"]["channels"][place[0]]["id"]
+
     def gate_record(self, device):
-        """The internal calcout of a supply that the interlock box's silence fails: the permit
-        gate (OutputIntlk; its mirror of the permit, an ai, fails as well). None for a device
-        without one."""
-        ilk = [n for n, d in self.devices.items() if d["class"] == "interlock"]
-        sims = {s for d in ilk for s in self.devices[d]["simulators"]}
+        """The internal calcout of a supply that the permit's loss fails: the permit gate
+        (OutputIntlk; its mirror of the permit, an ai, fails as well). None for a device without
+        one."""
+        sims = set(self.permit_sims())
         found = [n for n, s in self.devices[device]["pvs"].items()
                  if s.get("internal") and s["type"] == "calcout" and sims & set(s.get("fails_with", []))]
         return found[0] if len(found) == 1 else None

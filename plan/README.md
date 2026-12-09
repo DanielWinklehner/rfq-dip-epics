@@ -58,7 +58,9 @@ databases). `python plan/registry.py` needs only PyYAML.
 3. Run `make -C emulation plan registry` and commit the YAML change with the generated files. The git history is then the decision log.
 
 Status values: `keep`, `modify`, `replace`, `new`, `later` (phase 2), `tbd`.
-Device flags (shown by the GUI): `not_polled`, `assumed`, each with a reason.
+Device flags (shown by the GUI): `not_polled`, `assumed`, `not_installed`, `bridged` (a
+temporary wire stands in for a signal, so the device's reading says nothing about what it is
+meant to read: the interlock's input since 2026-12-09, T37), each with a reason.
 
 Do not edit the Word document or the registry by hand. The next build overwrites them.
 
