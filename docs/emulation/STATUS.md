@@ -1508,6 +1508,13 @@ readout into the control system.** That is T38; its engineer has the stop's fact
 39 is what the real unit needs from you. T37's check on hardware (`interlock_open`,
 `INTLK:good:get`, `VACOPTA:channels:check`) waits for the rack server's next start with a pull.
 
+**16:26: two answers of yours** (98, 99). **The load "as a permanent field in the turbo box. No
+unit for now":** T38 gets a record `TURBO1:load:get` fed from `Izwk` and a field "Load" on the
+turbopump's card (A66; question 33 a for the two things I decided with it). **The NT 20
+adapter's socket: "assume fixed for now":** its name goes into the port file at the rack
+server's next start, read there first. **Your wish for names that do not depend on the
+socket** is question 40, with three ways and my recommendation; nothing is built for it.
+
 State of 2026-12-08, late evening. **Nothing is running.** T36 is merged (the Done block of
 that name). In the lab the rack server and the vacuum Opta are off, or off the network, since
 about 22:25:45 (the lab session: its monitor lost every channel of the rack IOC then, and at
@@ -1631,6 +1638,8 @@ nothing of the simulator but a new module with its tests and a line of its READM
 | 95 | The graphs' axes (2026-12-09, about 14:40, your words to the lab session for me, relayed by it and written in its section) | "Note to dev session: axes need a log option", and right after it: "log-scale" | Being built as T40: a switch on every graph. The pressures' graphs have a log axis already; which graph you meant is question 38 |
 | 96 | The NT 20's readout into the control system (2026-12-09, before 16:05, your words to the lab session, relayed by it and written in its section) | "I switched everything off except the lab computer. I downloaded the final log file for the NT-20 before I did that. Can you 1. Tell me how the ramp-down went and 2. Send info to the dev session so we can move the RS-232 readouts of the NT20 properly into the CS?" | Being built as T38 (the records' layout, the speed while the drive runs, all 20 numbers in the GUI). What the real unit needs from you: question 39 |
 | 97 | What the NT 20's front shows (2026-12-09, before 16:19, your words to the lab session, relayed by it and written in its section) | "The front panel shows the load as a stack of LEDs that it also uses to indicate ramp-up state. Once it has reached full speed (all LEDs are on), they slowly go out until only one remains (ideally) indicating there is not a high gas load. I think it is directly related to the current the drive pulls from mains." And, after the lab session showed you `Izwk`'s fall beside it: "In both our test runs, it went to the single LED after a short time" | The front shows no number, so it cannot settle the unit of `f_STATOR` (A65 stays assumed; question 33 b, c). The manual (GA 05.208/11, read by the lab session): the chain is the speed in the run-up and the motor current at speed; STOP switches the drive off and the pump runs down, as the records show |
+| 98 | The load on the turbopump's card (2026-12-09, before 16:25, your words to the lab session, relayed by it and written in its section; asked: shall `Izwk` be shown as "load", without a unit, beside the speed) | "I would like to have the load as a permanent field in the turbo box. No unit for now." | Being built with T38: `TURBO<n>:load:get` from `Izwk` (A66), a field "Load" on the card and in the window |
+| 99 | The NT 20 adapter's socket, and port-independent names (2026-12-09, the same message, and one added before 16:27) | "Regarding the USB, assume fixed for now, but it's a sore point, because we spent significant time in the past trying to make everything port-agnostic and I was hoping we could do that again." And: "(in the past, sparks have caused USB port assignments to shuffle)" | The adapter is named by its socket, as the TIC's; the name is read at the rack server's next start and goes into the port file then (question 39 a closed). Port-independent names: question 40, nothing built |
 | 93 | The Faraday cup: in with its relay off, out with it on, and why (2026-12-09, your words to the lab session, relayed by it and written in its section; **seen on hardware**: the rack IOC switched relay 4 on and off on your word and by your word the cup moved) | "The cup moved. Note: I did the hoses such that the cup is in with loss of power and out when the relay is engaged". Then, to the lab session's remark that every reset or power loss of OPTA-0 drives the cup in: "That's good, because the cup in is a safety feature. Beam is interrupted early where it has low energy and the cup can take the nominal 10 mA at 15 keV." | The plan had the words the other way round (0 = out, 1 = in), an assumption from the lab GUI's label. Turned round the same day, plan 0.44: `VALVE:s4` 0 = in, 1 = out; the emulation's plant model and its extraction scan follow. No record changed. Until the lab computer's GUI has pulled, its "in" is the cup out (the lab session told you). Question 34 |
 | 92 | One interlock signal, read by OPTA-0; no separate interlock Opta (2026-12-09, your words to the lab session, relayed by it and written in its section; decided, not built) | First: "Do we need two? I feel like there is only one readout interlock broken/good" and "the two signals are historical, right? From when we were reading out the two door switches" (the lab session: yes, by the repository). Then: "So change the sketch to a single input. Better yet, let's wire that through OPTA-0, we don't need a separate readout for this, right? We may go more complex on the software interface in the future, but for now, the CS just needs to know that the interlock system thinks the source is good to run." | Task T37. No new firmware: OPTA-0 reports all its inputs already. The contact of answer 91 goes between OPTA-0's supply plus and one free input: the Opta's own I8 (the lab session's proposal, I agree: free, seen working at the bench on 2026-12-08, and not behind the expansion; your word a little later: "Yes, I8"; A63). `interlock_open` keeps its name and meaning and is worked out from that input; the lost box's records `INTLK:*` and its port leave the rack IOC; the GUI and the plan get one line in place of the two doors (A64). What I need from you is question 32 |
 | 91 | The interlock Opta's inputs from IBA's system (2026-12-09, your words to the lab session, relayed by it and written in its section; decided, not built) | "So we're requesting a relay from the interlock system, that is closed when good and we send the OPTA + to the relay and the return goes into I1. Same for I2" | That is how the sketch reads its inputs (high = good, a broken wire or a missing supply reads as not good), so nothing changes in the firmware or the databases. It takes the place of A48 (door switches). The lab session added for you: the contact must be free of IBA's voltages and carries about 2.7 mA at 24 V per input. Open (question 32): whether "same for I2" is a second contact or the one contact on both inputs, what each input stands for (the GUI still calls them the HV cage's lower and upper door), which Opta, which supply, and the Opta's own two contacts. Overtaken the same morning by answer 92: one contact, on OPTA-0 |
@@ -2069,7 +2078,13 @@ nothing of the simulator but a new module with its tests and a line of its READM
       words and the record's times together, one LED goes with `Izwk` 19 to 20 in this
       run. `Izwk` is shown in the turbopump's window
       under its own name with the other numbers. Do you want it there as "load", without
-      a unit, beside the speed?
+      a unit, beside the speed? **Answered (98): "I would like to have the load as a
+      permanent field in the turbo box. No unit for now."** T38 builds it: a new record
+      `TURBO1:load:get` fed from `Izwk`, a field "Load" on the turbopump's card and in its
+      window. Two things I decided and you may turn round: the load shows what the unit
+      sends in every state (7 with the pump standing), without the speed's gate; and the
+      current, which stays INVALID until a unit is known, leaves the card and stays in the
+      device window.
     - b. **Answered for the run-up, full speed and the stop.** **The front cannot settle
       the unit** (answer 97, and the manual as the lab session read it): it has a chain of
       LEDs and no number; the chain shows the speed in the run-up (one LED, linear) and the
@@ -2213,12 +2228,46 @@ nothing of the simulator but a new module with its tests and a line of its READM
     that on the real unit I need from you:
     - a. Is the adapter's socket on the rack server final? Then its device name goes into
       the rack IOC's port file, as the TIC's did. That is a detail of the lab's computer in
-      the public repository: your word first.
+      the public repository: your word first. **Answered (99): "assume fixed for now".**
+      The name is read at the rack server's next start (the lab session, reading only)
+      and goes into the port file then; nothing is written before. Your wish for names
+      that do not depend on the socket is question 40.
     - b. Only one program can read a serial port. When the IOC reads the NT 20, your
-      recording by hand stops; the data logger would take its place (question 37 a).
+      recording by hand stops; the data logger would take its place (question 37 a). The
+      lab session told you so; you said nothing against it.
     - c. It needs a pull and a restart of the rack IOC, the same restart as T37's. The rack
       server is off now and you are back on 2026-12-15: if T38 is merged by then, one pull
       and one start serve both.
+
+40. **Device names that do not depend on the USB socket (2026-12-09, answer 99).** Your
+    words: "it's a sore point, because we spent significant time in the past trying to
+    make everything port-agnostic and I was hoping we could do that again", and "(in the
+    past, sparks have caused USB port assignments to shuffle)". Where it stands:
+    - **A shuffle after a spark does not reach the IOCs' names** (from the files, not from
+      a test; the lab session told you the same). What shuffles when USB devices drop off
+      and come back is the number given in the order of their return (`ttyUSB<n>`, a COM
+      number on the old computer). No IOC opens a device by such a number: every name is
+      tied to the adapter's serial number (the INFICON's, the MFC's, the Arduino boards)
+      or to the adapter's socket (the TIC, the Matsusada lines, and the NT 20 next).
+    - **A name by the socket breaks when a plug is moved by hand.** That is the case for
+      the adapters that report no serial number: the two Prolific ones (TIC, NT 20) and
+      the Matsusada lines' adapters.
+    - **Not seen on hardware:** that the running IOC finds a USB serial device again by
+      itself after it dropped off the bus and came back. The lab session proposed a test
+      that switches nothing (one adapter of a device that is only read, pulled and put
+      back by you with the IOC running).
+    So which do you want:
+    - a. **Leave it:** names by serial number where there is one, by socket for the rest,
+      the sockets labelled. Nothing to build.
+    - b. **Adapters that report a serial number** for the TIC, the NT 20 and the Matsusada
+      lines. Then every name follows its adapter to any socket with the scheme that
+      exists; a rule line per adapter, nothing else to build. My recommendation: it is
+      the only way that sends nothing to a device to find out what it is.
+    - c. **A step before the IOC's start that tells the unnamed ports apart by what the
+      devices say** (the NT 20 sends its record unasked, the TIC answers its identity,
+      a Matsusada supply its own). No new hardware, but it sends a query to whatever hangs
+      on an unnamed port at every start, and it has to be built and tested for every
+      device that can be there. I would plan it as task T41 on your word.
 
 ## Seen on hardware, lab session
 
@@ -4997,6 +5046,8 @@ exit code: 1
 
 | Decision | Reason |
 |---|---|
+| The load (`TURBO<n>:load:get`) shows `Izwk` in every state of the unit, without the gate the speed has (T38) | `Izwk` moves with the drive off as well (7 at standstill), so it is the unit's number of the moment and misleads nobody; `f_STATOR` stands at 597 with the drive off, which is why the speed has the gate. The owner said nothing on it: question 33 a |
+| `TURBO<n>:current:get` leaves the turbopump's card and stays in its window (T38) | It has no source and is INVALID until a unit is known; a field that cannot be valid does not belong on the card. The record keeps its name |
 | `INTLK:good:get` and `interlock_open` are processed by OPTA-0's records after each poll, not scanned and not through a Channel Access link (T37) | The permit is then never a poll older than the board's reading; the valves' read-backs, which go through Channel Access, lag one poll |
 | The udev line of the lost interlock box stays, marked as not used (T37) | A copy already installed on the rack server stays equal to the repository, so no command with sudo is needed; the line names the lost box's serial number and matches nothing that is there |
 | A loop hands back within 1.5 s of an open interlock, where it was 1 s (T37) | The interlock is now read with OPTA-0's poll of 0.5 s, the box was polled at 10 Hz. I did not make OPTA-0's poll faster: its period is part of what T34 and T36 measured, and the protection is IBA's hardware, not this |
@@ -5150,6 +5201,7 @@ A19 (the output gate is wanted, and it latches).
 | A63 | **CONFIRMED by you, 2026-12-09 ("Yes, I8", to the lab session's question; not wired yet):** the interlock contact of IBA's system goes to OPTA-0's own input I8 (channel `i8`, the 20th value of the board's array), high = good (T37) | The lab session's proposal, with which I agreed: I7 and I8 are the Opta's free inputs, I8 was seen working at your bench check of 2026-12-08, and an input of the Opta itself is read even when the expansion is lost | **Seen on hardware 2026-12-09, 11:34 (lab session, reading only): `i8` reads 1 with the probe and in the rack IOC's `VACOPTA:data`. It is a wire from the supply plus to I8, not IBA's contact** (your words: "just directly connected to +V for now to mimic a closed interlock"). Not seen: the input low with the wire off, and IBA's contact. The input's place is one macro of the rack IOC's start file |
 | A64 | **Built so with T37 (2026-12-09): `INTLK:good:get`, "good" and "not good", the label "Interlock (IBA)". Still yours to confirm or change (question 32 c).** Was: With the interlock signal on OPTA-0, the lost box's records `INTLK:*` leave the rack IOC and one new record shows the input; the GUI and the plan call it "Interlock (IBA)" with the words good and not good (T37) | Your words of 2026-12-09: "we don't need a separate readout for this", "the CS just needs to know that the interlock system thinks the source is good to run", "interlock broken/good". The record's name and the words are mine | Question 32 c. `interlock_open` is not touched by this: same name, same meaning |
 | A65 | **The gate fits everything seen, 2026-12-09 (the stop, the lab session's reading): `TMP_ZU` over the day 0, 3, 4, 5, 0, and 5 to 0 within one record at STOP. `TMP_ZU` 0 means that the drive is off, not that the rotor stands. The unit (Hz) is still assumed.** **`f_STATOR` is the stator's frequency in Hz**, so `TURBO<n>:speed:get` (its unit is Hz already) takes it with the factor 1, and only while `TMP_ZU` is 3, 4 or 5; the three values mean "the pump runs". Built so by T38, as configuration values of the IOC's load line | The lab session's table of 2026-12-09: the number rose evenly through the run-up and stands at 597 at speed, and the simulator's configuration gives the pump 600 Hz (a TURBOVAC 1000 C at 36,000 rpm; the pump's type is your "I think"). No document I have gives the unit, and the states are read from one run | Leybold's description of the data output (question 33 c). Not the NT 20's front: it shows a chain of LEDs and no number (answer 97). The run-down's records are read and do not touch the unit |
+| A66 | **The load is the record's field `Izwk`**, shown as it comes, without a unit, in a new record `TURBO<n>:load:get` (the name is mine). Built so by T38, the field as a configuration value of the IOC's load line | Your words (answer 98) to the question whether `Izwk` shall be shown as "load"; the lab session's comparison of `Izwk` with your description of the front's chain of LEDs (141 falling to 20 within 106 s of reaching speed, one LED with 19 to 20), which you saw and did not contradict. That `Izwk` is the number behind the chain is not shown by any document | Leybold's description of the data output (question 33 c) |
 | A15 | nAIM answers `!C752` as in the Edwards manual | INFICON's description of the protocol | The gauge |
 | A16 | One Opta drives both NT 20, wired as "ON/OFF switch" (Fig. 6). Read by me on 2026-12-08 in GA 05.208/11 (10/2002), with the same terminal table in GA 05.208/8: terminals 1/2 REMOTE -/+, 3/4 STOP -/+, 5/6 START -/+, 7/8 HEATING -/+, 9 GND, 10 +15 V, 11/12 NORMAL, 13/14/15 FAILURE NO/C/NC, 16/17 ACCEL; in Fig. 6 the switch sits between 10 and 4, with 10, 6 and 2 linked and 9, 5, 3 and 1 linked. Since 2026-12-08 it is the vacuum Opta (answer 77), and the cable is proposed in question 31 A | Manual | You: the cable as you solder it (question 31) |
 | A17 | **At the stop (2026-12-09): `TMP_ZU` 0 at once, `f_STATOR` 597 through the whole run-down, so the record shows no run-down. Two records at rest seen: before the day's first start (`UOFFSET` 0, `PSTEU` 127) and after a run (17 and 128). A record every 8 to 10 s, mostly 9 (487 records).** **With the pump running (2026-12-09, afternoon; the owner's recording, the lab session's entry): `TMP_ZU` is a state (0 standing, 3, 4, 5 running) and `f_STATOR` follows the run-up (68 to 597) while `TMP_ZU` is not 0; at standstill it keeps its last value. Units, the other fields' meaning, the run-down and a failure: not known. See A65 and question 33.** **The layout is seen on hardware (2026-12-09, lab session, your paste of a recording on the rack server with the pump off): a record is 436 bytes of text in 11 lines, each ended by CR LF, 20 numbers under the unit's own names (I wrote 21 until the afternoon of 2026-12-09: a miscount, the names listed here are 20) (`CRC`, `PTCK1`, `PTCT`, `NKORR`, `EVZRG`, `PSTEU`, `PTCK2`, `Uzwk`, `Izwk`, `GATE_TIME`, `UOFFSET`, `PT_TEMP`, `U24V`, `U12V`, `USER`, `TMP_TYPE`, `f_STATOR`, `TMP_ZU`, `FAILURE`, `OVLD`) and the text `V2.6`; 9600 baud, 8 data bits, no parity, 1 stop bit, no handshake; seven records in 60 s. NOT KNOWN: what the names mean, their units, and which number is the speed and which the current: with the pump off `f_STATOR` reads 597, so it is not the speed of a turning pump as it stands. All seven records of the 60 s were the same, the `CRC` field too. A record with the pump running has not been seen.** Until T38 the simulator and the parser use an invented format of one line | Manual: "more details on request". The lab session's entry of 2026-12-09 has one record retyped | T38 builds the parser and the simulator for the layout as seen. Which number is the speed: a recording with the pump running, beside what the unit's front shows (question 33) |
