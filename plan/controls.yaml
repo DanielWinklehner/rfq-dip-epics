@@ -762,7 +762,7 @@ devices:
       - "Its database (EPICS/Db/sensorbox.db, prefix SENSOR in the lab: seven temperatures t1 to t7 in degC, five flows f1 to f5 without unit) and its device case (emulation/devtest/libcom1_devices) stay in the repository, in case the box comes back."
 
   - id: ilk_old
-    name: "Interlock (IBA): one contact on the vacuum Opta"
+    name: "Interlock (IBA)"   # one contact on the vacuum Opta (I8); a short name: the card shows the flags beside it
     model: "A relay contact of IBA's interlock system on the vacuum Opta's own input I8 (device valves); no board of its own"
     subsystem: cooling
     location: rack
