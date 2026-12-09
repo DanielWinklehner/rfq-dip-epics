@@ -2040,7 +2040,7 @@ no second gauge has checked.
 
 Nothing seen on hardware in this entry.
 
-- **His time today, about 12:20:** 2 hours 40 minutes more at the lab. On his list: the ion
+- **His time today, said between 12:17 and 12:47:** 2 hours 40 minutes more at the lab. On his list: the ion
   source body cleaned and attached, a BNC cable of the Faraday cup that came off, the
   remaining solenoid valves wired and connected to their actuators, the cage walls, the door
   switches, the isolating transformers tested with the inrush limiter. No nitrogen bottle
