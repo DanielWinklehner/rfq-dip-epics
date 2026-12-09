@@ -2087,6 +2087,14 @@ no second gauge has checked.
   `VALVE:s4:set` 1 at 13:19:17.239, `VALVE:s4:get` 1 at 13:19:18.122. **Relay 4 is left on,
   the cup out,** until he says otherwise. Told to him: the cup goes in by itself if OPTA-0
   restarts or loses its power while he works at it.
+- **Owner, while the cup was out:** "keep it out. maybe I can solder the lead back on".
+  **Then, before 13:32:12:** "Ok, that worked. Move it back in". So the Faraday cup's lead
+  that had come off is soldered on again, by his words; no reading of the cup's signal has
+  been taken since.
+- **13:32:13, on that word:** `VALVE:s4:set` 0 at 13:32:13.034, `VALVE:s4:get` 0 at
+  13:32:13.622. The relay was on for 12 min 56 s without a drop of its read-back in the two
+  reads I took (13:19:20 and 13:32:11). **Relay 4 is off, the cup in.** Every relay of the
+  board reads 0.
 
 ### 2026-12-09: the owner's plan for the turbopump and for the pump-down: next week
 
