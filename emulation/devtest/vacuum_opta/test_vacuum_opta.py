@@ -162,7 +162,8 @@ def test_the_loads_are_those_of_the_rack_ioc():
 def test_the_37_channels(ctl):
     assert value("VALVE:id") == "VacuumOpta"
     assert epics.caget("VALVE:channels.VAL$", as_string=True, timeout=2.0) == ",".join(MAP)
-    assert read("VACOPTA:channels:check") == (0, NO_ALARM)
+    assert read("VACOPTA:channels:check") == (1, NO_ALARM)
+    assert epics.caget("VACOPTA:channels:check", as_string=True, timeout=2.0) == "as expected"
     assert sevr("VALVE:firmware") == NO_ALARM
     # spaces inside FW= (the sketch's __DATE__): read whole, and the channel list after it parses
     assert value("VALVE:firmware") == "Dec  8 2026 tcp"

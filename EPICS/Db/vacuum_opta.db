@@ -91,15 +91,19 @@ record(calc, "$(DEVICE):_exp:lost") {
     field(HSV, "INVALID")
 }
 
-# The channel list against the 37 names of the map above, in their order: "as expected", or
-# INVALID (a mismatch, or no answer). A channel appended after e1 by a later firmware shifts
-# nothing and is not a mismatch. Read every 10 s, as the identity (libcom1_device.db).
+# The channel list against the 37 names of the map above, in their order: "as expected" (1) with
+# no alarm after a match; INVALID on a mismatch or without an answer. The value under INVALID is
+# the last result and says nothing: "not checked" (0) until the board has answered once since the
+# IOC's start (seen on hardware 2026-12-09, when both words were "as expected": an IOC started
+# without the board read "as expected" under INVALID). A channel appended after e1 by a later
+# firmware shifts nothing and is not a mismatch. Read every 10 s, as the identity
+# (libcom1_device.db).
 record(bi, "$(DEVICE):channels:check") {
     field(DESC, "Channel list as the database expects")
     field(DTYP, "stream")
     field(INP, "@vacuum_opta.proto channels_check $(PORT)")
     field(SCAN, "10 second")
     field(PINI, "YES")
-    field(ZNAM, "as expected")
+    field(ZNAM, "not checked")
     field(ONAM, "as expected")
 }

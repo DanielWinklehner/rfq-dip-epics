@@ -53,7 +53,7 @@ def valve():
 
 def test_the_board_at_rest(valve):
     assert (S.get(EXPANSION), S.sevr(EXPANSION)) == (1, S.NO_ALARM), S.describe([EXPANSION])
-    assert (S.get(CHECK), S.sevr(CHECK)) == (0, S.NO_ALARM), S.describe([CHECK])
+    assert (S.get(CHECK), S.sevr(CHECK)) == (1, S.NO_ALARM), S.describe([CHECK])     # 1: as expected
     assert [S.get(n) for n in SWITCHES] == [1, 0, CLOSED, AGREES], S.describe(SWITCHES)
     assert all(S.sevr(n) == S.NO_ALARM for n in SWITCHES), S.describe(SWITCHES)
 
