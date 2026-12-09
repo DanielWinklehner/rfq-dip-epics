@@ -31,15 +31,17 @@
 #      and the comparison with the request show it in the device window and the
 #      tag; the relay expansion lost shows in the device window and on the
 #      Infrastructure page; everything back after the release
-#  12  the value axis of the graphs (T40): a gauge's pressure graph starts log;
-#      with the gauge's pressure forced through the decades on its simulator, a
-#      labelled tick at every decade; "lin" makes it linear, a reload keeps it,
-#      its device window has it linear too, "log" there brings it back; the graph
-#      of a value that is 0 at rest says on "log" that such values are not drawn
 #  10  the data logger (and any service with a role `alive`): its chip in the
 #      strip, its widget on the Infrastructure page, on no drawing; in the state
 #      Channel Access reads, and when no logger runs also alive, with a stand-in
 #      counting in its place for 90 s
+#  12  the value axis of the graphs (T40): a gauge's pressure graph starts log;
+#      with the gauge's pressure forced through the decades on its simulator, a
+#      labelled tick at every decade; zoomed into less than a decade, labelled
+#      ticks inside it; a double click, every decade again; "lin" drops a zoom of
+#      the value axis and keeps one of the time axis; a reload keeps lin, its
+#      device window has it linear too, "log" there brings it back; the graph
+#      of a value that is 0 at rest says on "log" that such values are not drawn
 # Screenshots go to tools/screenshots/. Exit code 1 on any failure.
 set -uo pipefail
 cd "$(dirname "$0")/.."

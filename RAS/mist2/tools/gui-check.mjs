@@ -55,8 +55,11 @@
 //                        the value axis of the graphs (T40): the gauge's pressure graph
 //                        on its page starts log; writes <work>/scale-ready and waits
 //                        for <work>/scale-go while the shell drives the gauge through
-//                        the decades; a labelled tick at every decade; "lin" makes it
-//                        linear, a reload keeps it, its device window has it linear
+//                        the decades; a labelled tick at every decade; a vertical drag
+//                        into less than a decade: labelled ticks inside it; a double
+//                        click: every decade again; a drag of the time axis and of the
+//                        value axis, then "lin": the value axis's zoom dropped, the time
+//                        axis's kept; a reload keeps lin, its device window has it linear
 //                        too, "log" there (by the keyboard) brings both back; the
 //                        graph of a value that is 0 at rest, on "log", says that values
 //                        of zero or below are not drawn, and no more on "lin"; the
@@ -923,29 +926,93 @@ const phases = {
     const [go] = await until(async () => fs.existsSync(`${work}/scale-go`), (ok) => ok, 180);
     check(go, "the gauge was driven through the decades");
     await main.waitForTimeout(2500);
-    const wide = await drawn(graph);
-    const exponents = wide.labels.map((label) => Number(label.replace("\u2212", "-").split("e")[1]));
-    const steps = new Set(exponents.slice(1).map((e, i) => e - exponents[i]));
-    const decades = wide.range[1] - wide.range[0];
     const height = await graph.locator(".js-plotly-plot").evaluate((el) => el.getBoundingClientRect().height);
+    // Every decade in view while the labels fit (20 px each in the plot area, as trendScale.js
+    // counts), else every n-th: a constant step, in exponent form.
+    const room = Math.floor((height - 60) / 20);
+    const everyDecade = (d, what) => {
+      const exponents = d.labels.map((label) => Number(label.replace("\u2212", "-").split("e")[1]));
+      const steps = new Set(exponents.slice(1).map((e, i) => e - exponents[i]));
+      const inRange = Math.floor(d.range[1]) - Math.ceil(d.range[0]) + 1;
+      const [step] = steps;
+      check(
+        d.labels.every((label) => /^1\.0e[\u2212+-]\d+$/.test(label)) &&
+          steps.size === 1 &&
+          (inRange <= room ? step === 1 : step > 1 && d.labels.length <= room),
+        `${tab}, ${what}: a labelled tick at every ${inRange <= room ? "" : "n-th "}decade (${inRange} in the range, room for ${room}), in exponent form (${d.labels.join(" ")})`
+      );
+    };
+    const wide = await drawn(graph);
+    const decades = wide.range[1] - wide.range[0];
     console.log(`note: ${tab}: ${decades.toFixed(1)} decades in ${height} px, tick labels ${wide.labels.join(" ")}`);
     check(decades >= 6, `${tab}: the pressure graph spans ${decades.toFixed(1)} decades (at least 6)`);
-    // Every decade while the labels fit (20 px each in the plot area, as Trend.jsx counts),
-    // else every n-th: a constant step.
-    const room = Math.floor((height - 60) / 20);
-    const inRange = Math.floor(wide.range[1]) - Math.ceil(wide.range[0]) + 1;
-    const [step] = steps;
-    check(
-      wide.labels.every((label) => /^1\.0e[\u2212+-]\d+$/.test(label)) &&
-        steps.size === 1 &&
-        (inRange <= room ? step === 1 : step > 1 && wide.labels.length <= room),
-      `${tab}: a labelled tick at every ${inRange <= room ? "" : "n-th "}decade (${inRange} in the range, room for ${room}), in exponent form (${wide.labels.join(" ")})`
-    );
+    everyDecade(wide, "the whole range");
     await graph.screenshot({ path: `${shots}/scale-log-decades.png` });
 
+    // Zooms with the mouse, as the operator does: a vertical drag zooms the value axis only, a
+    // horizontal one the time axis only; a double click shows the whole range again.
+    const frame = () =>
+      graph.evaluate((el) => {
+        const gd = el.querySelector(".js-plotly-plot");
+        const r = gd.getBoundingClientRect();
+        const { xaxis: xa, yaxis: ya } = gd._fullLayout;
+        return { left: r.left + xa._offset, width: xa._length, top: r.top + ya._offset, height: ya._length, x: [...xa.range], y: [...ya.range], autorange: ya.autorange };
+      });
+    const drag = async ([x0, y0], [x1, y1]) => {
+      await main.mouse.move(x0, y0);
+      await main.mouse.down();
+      await main.mouse.move(x1, y1, { steps: 10 });
+      await main.mouse.up();
+      await main.waitForTimeout(1500); // plotly draws, the graph redraws with the ticks of the new range
+    };
+    const zoomValue = async (low, high) => {
+      const f = await frame();
+      const py = (v) => f.top + f.height * (1 - (v - f.y[0]) / (f.y[1] - f.y[0]));
+      const x = f.left + f.width / 2;
+      await drag([x, py(high)], [x, py(low)]);
+    };
+    const zoomTime = async () => {
+      const f = await frame();
+      const y = f.top + f.height / 2;
+      await drag([f.left + f.width * 0.3, y], [f.left + f.width * 0.7, y]);
+    };
+    const value = (label) => Number(label.replace("\u2212", "-"));
+    await graph.scrollIntoViewIfNeeded();
+    const middle = (wide.range[0] + wide.range[1]) / 2;
+    await zoomValue(middle - 0.4, middle + 0.4);
+    const zoomed = await drawn(graph);
+    const inside = zoomed.labels.map(value).filter((v) => Math.log10(v) >= zoomed.range[0] && Math.log10(v) <= zoomed.range[1]);
+    check(
+      zoomed.range[1] - zoomed.range[0] < 1 && inside.length >= 2,
+      `${tab}: the value axis zoomed into ${(zoomed.range[1] - zoomed.range[0]).toFixed(2)} decades (${zoomed.range.map((r) => (10 ** r).toExponential(2)).join(" to ")}): ${inside.length} labelled ticks inside (${zoomed.labels.join(" ")})`
+    );
+    await graph.screenshot({ path: `${shots}/scale-log-zoom.png` });
+    const f0 = await frame();
+    await main.mouse.dblclick(f0.left + f0.width / 2, f0.top + f0.height / 2);
+    await main.waitForTimeout(1500);
+    const whole = await drawn(graph);
+    check(whole.range[1] - whole.range[0] >= 6, `${tab}: a double click shows the whole range again (${(whole.range[1] - whole.range[0]).toFixed(1)} decades)`);
+    everyDecade(whole, "after the double click");
+
+    // A zoom of the time axis, then of the value axis; "lin" drops the value axis's zoom only.
+    await zoomTime();
+    const timeZoom = (await frame()).x;
+    await zoomValue(middle - 0.4, middle + 0.4);
+    const both = await frame();
+    check(
+      both.y[1] - both.y[0] < 1 && both.x.join() === timeZoom.join(),
+      `${tab}: the time axis zoomed (${timeZoom.join(" to ")}), then the value axis (${(both.y[1] - both.y[0]).toFixed(2)} decades)`
+    );
     await press(graph, "linear");
     const [lin] = await waitType(graph, "linear");
     check(lin.type === "linear" && lin.pressed === "lin", `${tab}: "lin" makes it linear (plotly: ${lin.type})`);
+    await main.waitForTimeout(1500);
+    const unzoomed = await frame();
+    check(
+      unzoomed.autorange === true && unzoomed.y[1] > 10 ** both.y[1],
+      `${tab}: "lin" drops the zoom of the value axis: autorange ${unzoomed.autorange}, it shows ${unzoomed.y.map((v) => v.toPrecision(3)).join(" to ")}`
+    );
+    check(unzoomed.x.join() === timeZoom.join(), `${tab}: the time axis keeps its zoom (${unzoomed.x.join(" to ")})`);
     await graph.screenshot({ path: `${shots}/scale-linear.png` });
     await main.reload();
     await main.waitForSelector("[data-banner]");
