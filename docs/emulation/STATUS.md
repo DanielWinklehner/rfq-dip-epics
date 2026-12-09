@@ -2586,6 +2586,11 @@ turbopump; the valve's half-second pulses and the backing pump on his call): "Go
   long since Braking).
 - **Owner, between 14:51:59 and 14:52:50: "Do you know what the big TP frequency is currently?"** Not from
   here: the NT 20's numbers go only into his recording on the rack server.
+- **Owner, before 14:58:08, reading the newest record on the rack server: "597 and 0, so
+  completely off?"** So `f_STATOR` 597 and `TMP_ZU` 0 about a quarter of an hour after STOP,
+  the same two values as with the pump standing this morning. My answer to him: the drive is
+  off; whether the rotor still turns these two numbers do not say, since 597 is not a
+  measurement in that state. How they went after STOP is in the recording, not read yet.
 
 - **Owner, about 14:40, for the development session: "Note to dev session: axes need a log
   option", and right after it: "log-scale".** Passed on in his words. He said no more; that he
