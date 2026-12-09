@@ -41,6 +41,8 @@ database edit plus one regeneration.
         │  one simulator process per bus/device  (same)               (step 2)       │
         │                                        loop  .40  (Channel Access client   │
         │                                        of ioc-hv: the PID, since rev 0.11) │
+        │                                        seq   .41  (Channel Access client   │
+        │                                        of ioc-rack: sequences, rev 0.47)   │
         └────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -56,6 +58,10 @@ database edit plus one regeneration.
 - **The loop service** (`loops/mist2loop`, added 2026-11-22) is one more container, `loop`. On
   the real platform computer it runs beside the IOC. Its records are in `ioc-hv`
   (`docs/emulation/LOOP.md`).
+- **The sequence service** (`sequences/mist2seq`, T39, plan revision 0.47) is one more
+  container, `seq`. On the rack server it runs beside the rack IOC under systemd. Its records
+  are in `ioc-rack` (`sequence.db`); today it runs one sequence, the start of the vacuum system
+  (`docs/emulation/SEQUENCE.md`). It has never run on hardware, and it is not protection.
 - **The data logger** (`logger/`, added 2026-11-22) is not part of the emulation's Compose
   project: database, logger and Grafana are a project of their own on the host network, and the
   logger is a Channel Access client like the GUI. Its state records are in `ioc-rack`

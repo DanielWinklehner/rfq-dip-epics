@@ -25,7 +25,7 @@ set -u
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)        # emulation/
 BUILD=$HERE/build
 SERVICES=(ioc-rack ioc-hv loop seq sim-rack sim-hv)
-CONTROLLED=" ioc-rack ioc-hv loop seq "
+CONTROLLED=" ioc-rack ioc-hv loop "
 REQUESTS=$HERE/build/docker-requests
 export MIST2_UID=${MIST2_UID:-$(id -u)} MIST2_GID=${MIST2_GID:-$(id -g)}
 COMPOSE=(docker compose -f "$HERE/compose.yaml")
