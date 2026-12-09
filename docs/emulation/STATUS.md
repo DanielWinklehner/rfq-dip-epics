@@ -5389,6 +5389,8 @@ exit code: 1
   round of about three and three quarter hours, a second of 26 minutes after my review (one test,
   the merge of T40, the first run's wording), a third under way (a request to clear a stopped
   sequence). Model reported both times: `claude-opus-5-5`.
+- 2026-12-09, 22:04: T41 (after a USB dropout the IOC finds every serial device again) started by a
+  new engineer with its brief, in a worktree of its own on T38's merged tree; Opus 5.5 selected.
 - 2026-12-09: T37 (the interlock signal through the vacuum Opta) by a new engineer with the brief (the
   engineer of T34 and T36 could not be resumed), one round, about 109 minutes, most of it waiting for
   full runs. Model reported: `claude-opus-5-5`. It could not edit under `AVR/` and said so; I made
