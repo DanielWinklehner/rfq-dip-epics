@@ -2525,7 +2525,7 @@ turbopump; the valve's half-second pulses and the backing pump on his call): "Go
 | 14:43:52.024 and 14:43:52.558 | **one pulse of the foreline valve on the owner's word ("Pulse now")**: `VALVE:s1:set` 1, then 0 after 0.53 s | open-end switch at 14:43:52.122, closed-end switch and "agrees" at 14:43:52.626. **The APG from its floor (7.50062e-05 torr, there until the pulse) to 0.79 torr**, read at 14:43:55, 0.80 at 14:44:00, 0.81 at 14:44:11; the APG's first value after it 0.71 torr at 14:43:52.760; the INFICON from 22.4 torr to 7.76 at 14:43:53.0 and back at 22.4 by 14:43:59.8. The cart's turbopump at 5.2 % before it, still Braking; the backing pump On. The big turbopump had been off for about three and a half minutes |
 
 - **Told to the owner with these numbers: one pulse let in far more than "a little extra
-  air", and the roughing line was full again within seven seconds. Owner, about 14:46, to
+  air", and the roughing line was full again within seven seconds. Owner, before 14:48:37, to
   "Shall I pulse the foreline valve once more?": "No more pulses".** So one pulse today,
   against two single ones and four in a row on 2026-11-25, when the first came seven minutes
   after the cart's turbopump's stop.
