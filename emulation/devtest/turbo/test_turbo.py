@@ -2,10 +2,11 @@
 
 The monitor port (T38): the record as seen on hardware, 11 lines and 20 numbers under the unit's
 names, taken whole or not at all (E2); speed:get follows f_STATOR only while TMP_ZU is 3, 4 or 5
-and is INVALID otherwise, current:get has no source (E4). Test-only loads of nt20_monitor.db
+and is INVALID otherwise, current:get has no source (E4); load:get shows Izwk in every state
+(the owner's decision, 2026-12-09). Test-only loads of nt20_monitor.db
 (ioc.cmd): TURBO3 without a source, TURBO4 with SPEED_REST=0 and a current source, both on pump
 1's port (TURBO3 with SPEED_REST=0 too, so that its INVALID while running comes from
-the missing field); TURBO5 on a simulator that prints another name in a field's place."""
+the missing field; TURBO3 has no load field either); TURBO5 on a simulator that prints another name in a field's place."""
 import os
 import re
 import subprocess
@@ -25,7 +26,7 @@ OPTA, NT20 = 6000, {1: 6001, 2: 6002, 5: 6003}       # control ports
 STOPPED, ACCELERATING, NORMAL, FAILURE, INCONSISTENT = range(5)
 RELAY_PVS = ["start:get", "atspeed:get", "accel:get", "failure:get", "state:get"]
 NUMBERS = ["nt20:%s:get" % n for n in FIELDS] + ["nt20:version:get"]
-VALID_AT_REST = ["raw:get", "age:get"] + NUMBERS       # speed:get and current:get are INVALID
+VALID_AT_REST = ["raw:get", "age:get", "load:get"] + NUMBERS   # speed:get, current:get INVALID
 MONITOR_PVS = VALID_AT_REST + ["speed:get", "current:get"]
 RATED = 600.0
 RECORD = 12.0       # s: one record every 8 s, ended by 1 s of silence, and some margin
@@ -162,6 +163,12 @@ def test_the_monitor_loads_are_those_of_the_rack_ioc():
     assert len(rack) == 2 and case == rack
 
 
+def load_follows_izwk(p, timeout=RECORD):
+    """TURBO<p>:load:get equals the record's Izwk, valid (read until both come from one record)."""
+    return wait_for("TURBO%d:load:get" % p,
+                    lambda v, s: s == 0 and v == read("TURBO%d:nt20:Izwk:get" % p)[0], timeout=timeout)[0]
+
+
 def test_every_pv_is_valid():
     """At rest every PV is valid but speed:get and current:get: TMP_ZU 0, f_STATOR 597 (as seen
     with the pump standing), the speed INVALID, not 597 and not 0; the current has no source."""
@@ -175,6 +182,9 @@ def test_every_pv_is_valid():
         assert read("TURBO%d:nt20:f_STATOR:get" % p) == (597, 0)
         for rec in ("speed:get", "current:get"):
             assert read("TURBO%d:%s" % (p, rec))[1] == INVALID
+        assert read("TURBO%d:load:get" % p) == (7, 0)   # the load at rest, as seen
+        assert epics.caget("TURBO%d:load:get.EGU" % p) == ""
+    assert read("TURBO3:load:get")[1] == INVALID        # no LOAD_FIELD
     for rec in ("data", "id", "firmware", "channels"):
         assert read("TURBO:" + rec)[1] == 0
     assert read("TURBO:id")[0] == "TurboOpta"
@@ -278,6 +288,9 @@ def test_speed_at_rest_and_its_configuration(pumps):
     assert read("TURBO3:speed:get") == (0, 0)           # its SPEED_REST=0 at rest
     assert read("TURBO1:current:get")[1] == INVALID
     assert read("TURBO4:current:get") == (3.5, 0)
+    assert read("TURBO4:load:get") == (3.5, 0)          # Izwk 7 * 100/200, unit and precision
+    assert epics.caget("TURBO4:load:get.EGU") == "%" and epics.caget("TURBO4:load:get.PREC") == 1
+    assert read("TURBO1:load:get") == (7, 0) and epics.caget("TURBO1:load:get.PREC") == 0
 
 
 def test_start_accelerate_normal_stop(pumps):
@@ -293,11 +306,13 @@ def test_start_accelerate_normal_stop(pumps):
     wait_for("TURBO1:speed:get", lambda v, s: 0 < v < RATED and s == 0, timeout=RECORD)
     assert read("TURBO1:nt20:TMP_ZU:get")[0] in (3, 4)
     assert read("TURBO1:speed:get")[0] == read("TURBO1:nt20:f_STATOR:get")[0]
+    assert load_follows_izwk(1) > 100                    # high in the run-up
     assert read("TURBO3:speed:get")[1] == INVALID        # gate open, but no speed field
     wait_for("TURBO1:state:get", lambda v, s: v == NORMAL and s == 0, timeout=20.0)
     assert read("TURBO1:atspeed:get")[0] == 1 and read("TURBO1:accel:get")[0] == 0
     wait_for("TURBO1:speed:get", lambda v, s: v == pytest.approx(RATED, abs=1) and s == 0, timeout=RECORD)
     assert read("TURBO1:nt20:TMP_ZU:get") == (5, 0)
+    load_follows_izwk(1)
     assert read("TURBO1:current:get")[1] == INVALID
     assert read("TURBO1:age:get")[0] <= 10
     assert read("TURBO2:state:get")[0] == STOPPED     # pump 2 did not move
@@ -305,6 +320,7 @@ def test_start_accelerate_normal_stop(pumps):
     stopped(1)
     wait_for("TURBO1:nt20:TMP_ZU:get", lambda v, s: v == 0 and s == 0, timeout=RECORD)
     assert read("TURBO1:nt20:f_STATOR:get") == (600, 0)
+    assert load_follows_izwk(1) == 7                     # with the next record after STOP (seen)
     time.sleep(1.0)
     assert read("TURBO1:speed:get")[1] == INVALID
     posted = speed.stop()
@@ -322,6 +338,10 @@ def test_the_gate_closed_while_running_turns_the_speed_invalid(pumps):
     wait_for("TURBO1:nt20:TMP_ZU:get", lambda v, s: v == 0, timeout=RECORD)
     assert read("TURBO1:speed:get")[1] == INVALID
     assert read("TURBO4:speed:get") == (0, 0)           # SPEED_REST=0
+    pumps[1].set("Izwk", 55)                            # the load has no gate: any state
+    wait_for("TURBO1:load:get", lambda v, s: v == 55 and s == 0, timeout=RECORD)
+    assert read("TURBO1:nt20:TMP_ZU:get")[0] == 0
+    pumps[1].release("Izwk")
     pumps[1].release("TMP_ZU")
     pumps[1].release("f_STATOR")
     wait_for("TURBO1:speed:get", lambda v, s: v > 0 and s == 0, timeout=RECORD)
@@ -428,7 +448,7 @@ def test_record_that_does_not_parse(pumps):
     text = wait_raw(1, lambda v: v and not v.startswith(b"CRC"))
     t0 = time.time()
     assert read("TURBO1:nt20:CRC:get") == (18591, 0)
-    for rec in NUMBERS:
+    for rec in NUMBERS + ["load:get"]:
         wait_for("TURBO1:" + rec, lambda v, s: s == INVALID, timeout=25.0)
     took = time.time() - t0
     print("numbers INVALID %.1f s after the first garbled record %r" % (took, text[:20]))
