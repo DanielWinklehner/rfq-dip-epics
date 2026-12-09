@@ -2077,6 +2077,12 @@ no second gauge has checked.
   reports it, and the cup's actuator moves. So compressed air is on the actuator. The cup
   has no position switch in the control system; that it moved is his observation.
 - The channel ends at 0, relay off, which is cup in as plumbed, as before the test.
+- **His reason, to my remark that every reset or power loss of OPTA-0 drives the cup in:**
+  "That's good, because the cup in is a safety feature. Beam is interrupted early where it
+  has low energy and the cup can take the nominal 10 mA at 15 keV." So the cup is also the
+  beam stop, and "in" is its safe state by design: no power, no relay or a restarted board
+  all put it in. (10 mA at 15 keV is 150 W, my multiplication.) Whether the cup also goes
+  in without compressed air he did not say.
 
 ### 2026-12-09: the owner's plan for the turbopump and for the pump-down: next week
 
