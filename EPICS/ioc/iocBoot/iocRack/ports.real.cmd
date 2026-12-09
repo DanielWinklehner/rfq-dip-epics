@@ -131,7 +131,13 @@ asynSetOption("AVR23",-1,"stop","1")
 asynSetOption("AVR23",-1,"clocal","Y")
 asynSetOption("AVR23",-1,"crtscts","N")
 
-# Leybold NT 20 no. 1, RS-232 data output, listen only
+# Leybold NT 20 no. 1, RS-232 data output, listen only. Seen on hardware (2026-12-09, lab
+# session, a recording with stty on the rack server): 9600 baud, 8 data bits, no parity, 1 stop
+# bit, no handshake (neither RTS/CTS nor XON/XOFF); the unit only sends, on pin 2 of its 25-pin
+# socket (the lead: socket pin 2 to the adapter's pin 2, pin 7 to pin 5, the adapter's pin 3 not
+# connected). The lines below set exactly that. The port holds no device yet: /dev/mist2/nt20-1
+# has no udev rule, and the adapter's socket is not final (the owner is asked first); until then
+# the IOC starts without it and the NT 20's PVs are INVALID.
 drvAsynSerialPortConfigure("NT20_1","/dev/mist2/nt20-1")
 asynSetOption("NT20_1",-1,"baud","9600")
 asynSetOption("NT20_1",-1,"bits","8")
@@ -139,8 +145,10 @@ asynSetOption("NT20_1",-1,"parity","none")
 asynSetOption("NT20_1",-1,"stop","1")
 asynSetOption("NT20_1",-1,"clocal","Y")
 asynSetOption("NT20_1",-1,"crtscts","N")
+asynSetOption("NT20_1",-1,"ixon","N")
+asynSetOption("NT20_1",-1,"ixoff","N")
 
-# Leybold NT 20 no. 2, RS-232 data output, listen only
+# Leybold NT 20 no. 2, RS-232 data output, listen only. As no. 1 (not installed in phase 1).
 drvAsynSerialPortConfigure("NT20_2","/dev/mist2/nt20-2")
 asynSetOption("NT20_2",-1,"baud","9600")
 asynSetOption("NT20_2",-1,"bits","8")
@@ -148,6 +156,8 @@ asynSetOption("NT20_2",-1,"parity","none")
 asynSetOption("NT20_2",-1,"stop","1")
 asynSetOption("NT20_2",-1,"clocal","Y")
 asynSetOption("NT20_2",-1,"crtscts","N")
+asynSetOption("NT20_2",-1,"ixon","N")
+asynSetOption("NT20_2",-1,"ixoff","N")
 
 # INFICON VGC401, the foreline gauge's controller, RS-232, read only (T30). 9600 baud is the
 # controller's default (manual tinb01e1-f p. 82); the rate is a setting of the controller.

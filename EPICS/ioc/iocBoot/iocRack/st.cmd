@@ -130,8 +130,15 @@ dbLoadRecords("$(MIST2_DB)/turbo_pump.db",     "P=TURBO1,DEVICE=VACOPTA,PORT=VAC
 dbLoadRecords("$(MIST2_DB)/turbo_pump.db",     "P=TURBO2,DEVICE=VACOPTA,PORT=VACOPTA,RELAY=r2,RUN=9,NORMAL=15,ACCEL=16,FAILURE=17")
 dbLoadRecords("$(MIST2_DB)/first_contact.db", "P=TURBO1,N=start,REQ=TURBO1:start:set,RB=TURBO1:start:get")
 dbLoadRecords("$(MIST2_DB)/first_contact.db", "P=TURBO2,N=start,REQ=TURBO2:start:set,RB=TURBO2:start:get")
-dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO1,PORT=NT20_1")
-dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO2,PORT=NT20_2")
+# The NT 20's RS-232 record (layout seen on hardware, 2026-12-09): its 20 numbers as
+# TURBO<n>:nt20:<NAME>:get. TURBO<n>:speed:get shows SPEED_FIELD times SPEED_FACTOR while
+# SPEED_WHILE holds for the state field GATE_FIELD (A: its value; TMP_ZU 3, 4, 5 as seen while the
+# pump starts and runs), and SPEED_REST otherwise: empty = INVALID (whether TMP_ZU 0 means a
+# standing rotor or one that coasts is not seen yet; once it is, SPEED_REST=0 is the one change).
+# f_STATOR in Hz, factor 1, is ASSUMED (A65). TURBO<n>:current:get has no source (CURRENT_FIELD
+# empty: INVALID): Izwk has no known unit. See EPICS/Db/nt20_monitor.db.
+dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO1,PORT=NT20_1,SPEED_FIELD=f_STATOR,SPEED_FACTOR=1,GATE_FIELD=TMP_ZU,SPEED_WHILE=A=3||A=4||A=5,SPEED_REST=,CURRENT_FIELD=,CURRENT_FACTOR=1")
+dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO2,PORT=NT20_2,SPEED_FIELD=f_STATOR,SPEED_FACTOR=1,GATE_FIELD=TMP_ZU,SPEED_WHILE=A=3||A=4||A=5,SPEED_REST=,CURRENT_FIELD=,CURRENT_FACTOR=1")
 
 ## Limits (the current limits of the HV supplies): autosave. At the start the defaults file of
 ## this IOC is restored, then the file saved at run time in $(MIST2_SAVE)/$(IOC), which
