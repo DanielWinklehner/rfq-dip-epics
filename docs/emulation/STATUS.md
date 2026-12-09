@@ -2048,11 +2048,11 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
-### 2026-12-09: the Faraday cup's valve on the expansion's relay 4: switched on for 3.2 s and off through the IOC, read-backs follow
+### 2026-12-09: the Faraday cup's valve on the expansion's relay 4: switched through the IOC, the cup moved (owner); as plumbed the cup is IN with the relay off and OUT with it on
 
 - **Owner, before 13:15:** "wiring up the FC valve right now, what relay is that on the
-  OPTA/extension?" My answer: the expansion's relay 4 (`VALVE:s4`, 0 = cup out, 1 = cup in),
-  the old valve box's order, fed from the box's own supply through a fuse. Then: "FC valve
+  OPTA/extension?" My answer: the expansion's relay 4 (`VALVE:s4`, "0 = cup out, 1 = cup in"
+  by the plan, see below for the cup as plumbed), the old valve box's order, fed from the box's own supply through a fuse. Then: "FC valve
   is wired, test it". That was his word for this one test.
 - **Before, read from the lab computer at 13:14:58:** the board answers, id and channel check
   valid, the expansion found, every relay 0, `VALVE:s4:set` 0, the foreline valve closed.
@@ -2063,11 +2063,20 @@ no second gauge has checked.
   (0.83 s later); `VALVE:s4:set` 0 at 13:15:12.971, `VALVE:s4:get` 0 at 13:15:13.622
   (0.65 s later). The relay was asked on for 3.18 s. No other relay's read-back changed
   (`s1` to `s3`), the expansion stayed found, no alarm.
-- **What this shows and what not:** the IOC switches the expansion's relay 4 and the board
-  reports it. Whether the valve clicked and the cup's actuator moved is for the owner to
-  say (asked); the cup has no position switch in the control system. Whether compressed air
-  is on the actuator he did not say.
-- The channel ends at 0, cup out, as before the test.
+- **Owner, after the test, before 13:17:** "The cup moved. Note: I did the hoses such that
+  the cup is in with loss of power and out when the relay is engaged".
+- **So, as built:** relay 4 off (`VALVE:s4` 0) is **cup in**, relay 4 on (1) is **cup out**.
+  The cup goes in when the relay loses its power; by his words, his choice. **That is the
+  other way round from the control system's words:** the plan and the GUI have 0 = out and
+  1 = in for `s4`, and the scan configuration `scans/config/emulation-extraction.yaml` takes
+  `VALVE:s4:get == 1` as "Faraday cup in". Until the development session has turned the
+  words round (no PV is renamed), the GUI's "in" is the cup out. My answer to him before the
+  wiring ("0 = cup out, 1 = cup in") was the plan's convention and is wrong for the cup as
+  plumbed.
+- **What the test shows with his word:** the IOC switches the expansion's relay 4, the board
+  reports it, and the cup's actuator moves. So compressed air is on the actuator. The cup
+  has no position switch in the control system; that it moved is his observation.
+- The channel ends at 0, relay off, which is cup in as plumbed, as before the test.
 
 ### 2026-12-09: the owner's plan for the turbopump and for the pump-down: next week
 
