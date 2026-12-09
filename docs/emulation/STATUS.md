@@ -2048,6 +2048,41 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-09: a pump-down of about an hour for the NT 20's readout; the cart's pumps through the rack IOC for the first time (T32's first start)
+
+**Owner, before 13:43:** "Now that I don't need to take the FC out of the 6-way, the vacuum
+system is still closed. Let's fire up vacuum system and see if we can suss out the readout
+from the NT-20. While your're pumping, I can work on the cage and some additional wiring. We
+will switch off the system in ~1h the same way we did last time and let the turbo spin out
+with a little extra air. N2 would be better, but at this point, we haven't pumped out the
+moisture anyway." **And, before 13:45:** "I would like to have an automated start (except for
+the big TP, of course, there you can tell me to start it manually when it is time), but the
+roughing, the cart TP, the valve, the gauges, that should all be one sequence in the CS".
+
+- **Two things in his words, as I read them:** for today, I run the start through the rack
+  IOC as one sequence and call him for the big turbopump, which he starts by hand at its
+  controller; and for the control system, a start sequence is wanted as a feature (the
+  development session's; on 2026-11-25 he had said "Later we will implement spin-up and
+  shut-down procedures"). No sequence exists in the control system today: I send the single
+  requests in his order of 2026-11-25, each after its condition, on his go for the sequence
+  as I wrote it out to him.
+- **Before, read from the lab computer at 13:43:28 and 13:44:17:** the rack IOC runs
+  (heartbeat 10185). The TIC answers (`TIC:ident:get` TIC100). `TIC:backing:state:get` Off,
+  `TIC:turbo:state:get` Stopped, speed 0. The APG (`TIC:gauge1`) On, 750.062 torr, its top
+  value; the AIM (`TIC:gauge2`) Off, its pressure INVALID. The INFICON 769 torr,
+  "Measurement data okay". The foreline valve closed and agreeing. So the cross and the
+  roughing line are at atmosphere.
+- **T32's step 2, seen without my having watched it happen:** the three requests
+  (`TIC:backing:start:set`, `TIC:turbo:start:set`, `TIC:gauge2:on:set`) read stop, stop and
+  off without alarm, each reason "No request since start", all stamped 13:40:01 to 13:40:04,
+  which is when the IOC first had the TIC's state: the IOC had been running since 10:53:42,
+  so the cart's mains came on about then (not said by him). `TIC:gauge2:slave:get` "not
+  linked", `TIC:gauge2:slave:raw` `4;0;59;0.0000e+00;0.0000e+00;0`. Step 1 (the probe with
+  the IOC stopped) was not done; the raw reply above is what it would have shown.
+- **A log runs since 13:44:43 on the lab computer** (`camonitor` of the cart's requests,
+  states and reasons, the three gauges, the foreline valve and the vacuum Opta), in
+  `lab-logs-2026-12-09`, outside the repository.
+
 ### 2026-12-09: the Faraday cup's valve on the expansion's relay 4: switched through the IOC, the cup moved (owner); as plumbed the cup is IN with the relay off and OUT with it on
 
 - **Owner, before 13:15:** "wiring up the FC valve right now, what relay is that on the
