@@ -2338,6 +2338,41 @@ on the lab computer?"**
 - Since 14:29:15 a third log holds every request that switches a valve, a relay or a pump
   (`VALVE:s1:set` to `VALVE:s8:set`, `TURBO1:start:set`, `TURBO2:start:set`, the cart's
   three), on the development session's suggestion; outside the repository like the others.
+
+**The NT 20's records with the pump running (question 33 b). Owner, about 14:31: "Can I copy
+the turbo log for you? We will have to switch off the system soon", and about 14:33: "Look at
+the TOP log first, then we start the shutdown sequence".**
+
+- **The recording** is his, on the rack server, started before the pump-down; he copied it to
+  the lab computer at 14:32 (kept outside the repository). 314 records from 13:46:41 to
+  14:32:37 by the rack server's clock (0.37 s behind the lab computer's), each with the 11
+  lines and 20 named numbers of this morning, none damaged, `V2.6` in every one. A record
+  every 8 to 10 s (63 times 8 s, 248 times 9 s, twice 10 s).
+- **The start in it:** the last record at standstill 14:10:45, the first with the pump running
+  14:10:55; the APG's fall began between 14:10:49 and 14:10:53.
+
+| Field | Standstill | Run-up, 14:10:55 to 14:16:37 | At speed, from 14:16:46 |
+|---|---|---|---|
+| `TMP_ZU` | 0 | 3; 4 from 14:15:26 | 5 |
+| `f_STATOR` | 597 | 68, rising evenly by about 1.5 a second to 587 | 595, then 597 from 14:16:55 on |
+| `Uzwk` | 4 | 38 rising to 179 | 182 to 198, then 192 to 193 |
+| `Izwk` | 7 | 176 to 193 until 14:14:51 (`f_STATOR` 449), then 136 to 144 | falls from 141 to 20 within about 100 s, then 19 to 20 |
+| `GATE_TIME` | 10500 | 6688 falling to about 2970 | 2962, rising within about 100 s to 5610 to 5680 |
+| `UOFFSET` | 0 | 17 | 17 |
+| `U12V` | 146 | falls to 136 | 136 rising to 145 |
+| `PTCT` | 9 | 8 from 14:14:33 | 8 until 14:18:24, then 9 |
+| `U24V`, `USER` | 153 or 154; 147 or 148 | 152 to 155; 147 to 150 | the same |
+
+- **The same in every record:** `CRC` 18591, `PTCK1` 9, `NKORR` 129, `EVZRG` 0, `PSTEU` 128
+  (it was 127 in this morning's seven records), `PTCK2` 7, `PT_TEMP` 0, `TMP_TYPE` 9,
+  `FAILURE` 0, `OVLD` 0.
+- **What the numbers say by themselves:** `f_STATOR` follows the pump only while `TMP_ZU` is
+  not 0; at standstill it shows 597, the value it ends at. `TMP_ZU` is a state: 0 at
+  standstill, 3 and then 4 during the run-up, 5 at speed. The run-up from the first running
+  record to 595 took 5 min 51 s. `Uzwk` and `Izwk` rise and fall like the voltage and the
+  current of the converter's intermediate circuit (my reading of the names). **No unit is
+  known:** what the NT 20's front shows at speed is asked of the owner.
+- **Not in it yet:** the run-down. The recording runs on; a second copy after the stop.
 - The cup has no position switch: that it travelled out and in was not seen by me. The AIM
   read 5.50e-6 torr at 14:25:51.7 and 5.48e-6 at 14:25:53.7, falling evenly: nothing in the
   pressure.
