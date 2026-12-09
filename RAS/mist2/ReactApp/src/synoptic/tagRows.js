@@ -13,7 +13,12 @@ const tagRoles = {
   interlock: ["open", "state"],
   command: [],
   loop: ["mode", "pv", "reason"],
+  sequence: ["state", "step", "step_name"],
 };
+
+// Classes whose tag shows the device's roles only, not one row per channel
+// (the twelve step slots of a sequence are in its card and window).
+const noChannelsInTag = ["sequence"];
 
 // What the operator sets in a tag, in place (owner's wish of 2026-11-22): the
 // set points and requests of the widget's operation group. Saved settings
@@ -65,7 +70,9 @@ const tagRows = (id, channel) => {
   if (channel) return rowsOf(channel);
   return [
     ...rowsOf(undefined),
-    ...connectedChannels(id).flatMap((ch) => rowsOf(ch, channelLabel(id, ch) ?? ch)),
+    ...(noChannelsInTag.includes(devices[id].class) ? [] : connectedChannels(id)).flatMap((ch) =>
+      rowsOf(ch, channelLabel(id, ch) ?? ch)
+    ),
   ];
 };
 

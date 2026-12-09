@@ -127,7 +127,7 @@ def test_the_service_killed_in_a_run_and_started_again():
     put("TIC:backing:state:get", 4)                           # the TIC's state On, as the device
     wait_for(lambda: get(P + ":step:get") == 2, 3, "step 2")
     assert state() == "running" and get(P + ":s2:state:get", as_string=True) == "running"
-    wait_for(lambda: "PRESSURE:foreline:getpressure < 0.1 (now 769)" in text("wait:get"), 2, lambda: text("wait:get"))
+    wait_for(lambda: "PRESSURE:foreline:getpressure < 0.1" in text("wait:get"), 2, lambda: text("wait:get"))
     t0 = time.monotonic()
     service.end(signal.SIGKILL)
     t = wait_for(lambda: state() == "no service", WATCHDOG + 1.0, "state no service")

@@ -6,6 +6,7 @@ import Logger from "./Logger";
 import Loop from "./Loop";
 import Mfc from "./Mfc";
 import Reading from "./Reading";
+import Sequence from "./Sequence";
 import Supply from "./Supply";
 import Turbo from "./Turbo";
 import Valve from "./Valve";
@@ -22,6 +23,7 @@ const widgets = {
   command: Command,
   loop: Loop,
   logger: Logger,
+  sequence: Sequence,
 };
 
 export const widgetOf = (deviceClass) => widgets[deviceClass] ?? Controller;

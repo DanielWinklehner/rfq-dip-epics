@@ -268,7 +268,7 @@ class Engine:
                           % (owner, self.settings.keep_grace_s, cond.words(), seen), now)
                 return
         if step.limit is not None and now - self.step_t0 > step.limit:
-            self.stop("time limit %g s passed (%s)" % (step.limit, self.wait_words or "waiting"), now)
+            self.stop("time limit %g s passed (%s)" % (step.limit, self.seen_words(step)), now)
             return
         if self.phase == ACCEPT:
             p = step.put
@@ -293,7 +293,9 @@ class Engine:
         for cond in step.until:
             holds, seen = evaluate(cond, self.io.reading(cond.pv))
             if not holds:
-                missing.append("%s (now %s)" % (cond.words(), seen))
+                # no value in the words: wait:get changes only when what it waits for changes
+                # (the logger keeps every change as an event; the values are on the page)
+                missing.append(cond.words() + (" (%s)" % seen if seen in ("INVALID", "not connected") else ""))
         if step.until and not missing:
             self.log.info("step %d %s: %s", n, step.name, "; ".join(
                 "%s (%s)" % (c.words(), evaluate(c, self.io.reading(c.pv))[1]) for c in step.until))
@@ -303,6 +305,16 @@ class Engine:
         if step.confirm:
             words = "the operator's done" + (" or " + words if words else "")
         self.wait_words = words
+
+    def seen_words(self, step):
+        """What the step waited for, with the values seen now (for the reason of a stop)."""
+        if self.phase == ACCEPT:
+            return self.wait_words
+        words = ["%s (reads %s)" % (c.words(), evaluate(c, self.io.reading(c.pv))[1])
+                 for c in step.until if not evaluate(c, self.io.reading(c.pv))[0]]
+        if step.confirm:
+            words.insert(0, "the operator's done")
+        return "; ".join(words) or "waiting"
 
     def complete(self, now):
         step = self.step()
