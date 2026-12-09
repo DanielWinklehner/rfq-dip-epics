@@ -90,7 +90,7 @@ record(mbbi, "$(P):state:get") {
 record(lsi, "$(P):reason:get") {
     field(DESC, "Why refused, stopped, aborted")
     field(SIZV, "256")
-    field(INP,  {const:"none"})
+    field(INP,  "{const:\"none\"}")
     field(PINI, "YES")
 }
 
@@ -119,7 +119,7 @@ record(stringin, "$(P):step:name") {
 record(lsi, "$(P):wait:get") {
     field(DESC, "What the step waits for")
     field(SIZV, "256")
-    field(INP,  {const:"nothing"})
+    field(INP,  "{const:\"nothing\"}")
     field(PINI, "YES")
 }
 
@@ -145,7 +145,7 @@ record(ai, "$(P):limit:get") {
 record(lsi, "$(P):switches:get") {
     field(DESC, "What a start switches")
     field(SIZV, "1024")
-    field(INP,  {const:"not known: the service has not written it"})
+    field(INP,  "{const:\"not known: the service has not written it\"}")
     field(PINI, "YES")
 }
 
