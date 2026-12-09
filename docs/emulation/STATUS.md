@@ -3088,6 +3088,14 @@ port-agnostic and I was hoping we could do that again."**
   seen. By this repository's files the adapters without a serial number today are the TIC's,
   the NT 20's, the nAIM's and, on the platform computer, the REK's; the port file has a
   second NT 20.
+- **Owner, later that evening: "Does this one work: StarTech 2m USB Seriell Kabel, USB-A auf
+  DB9, FTDI (1P6FFC-USB-SERIAL)".** My answer: yes. Read by me in StarTech's data sheet for
+  this product ID: "Chipset ID: FTDI - FT232R", a DB/DE-9 male connector, straight through,
+  2 m, bus powered, Linux listed, ESD protection (15 kV air, 8 kV contact), copper shielding,
+  three LEDs (receive, transmit, USB), thumbscrews fitted and two nuts in the box. Not in the
+  data sheet: isolation (it has none) and a word on the serial number; the check on arrival
+  stands. The product ID with an N after FFC is the null-modem version and is not the one.
+  Not bought and not seen here.
 - **Owner, before 16:28:16, on the load: "Would it make sense to use percentage for the load
   (yes base on Izwk for now) instead of the raw numbers?"** So the field's source is `Izwk`
   for now, by his word. The percentage is his question, not yet his decision.
