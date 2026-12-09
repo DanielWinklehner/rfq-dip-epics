@@ -28,7 +28,7 @@ Read the lab session's entry in `docs/emulation/STATUS.md`, section "Seen on har
       TMP_ZU   =    0    ;     FAILURE  =    0
       OVLD     =    0    ;     
 
-- **Not known:** what the names mean, their units, whether a number can be negative or wider than 5 characters, which fields change, what the unit sends while it starts, runs or has failed, and what `CRC` is computed over. The second record was byte for byte the first. **With the pump off `f_STATOR` reads 597: no text of yours calls any field a speed, a current or a failure flag.**
+- **Not known:** what the names mean, their units, whether a number can be negative or wider than 5 characters, which fields change, what the unit sends while it starts, runs or has failed, and what `CRC` is computed over. All seven records of the 60 s were the same, byte for byte (the `CRC` field too). **With the pump off `f_STATOR` reads 597: no text of yours calls any field a speed, a current or a failure flag.**
 
 # Read first
 1. `EPICS/Db/nt20_monitor.db` and `nt20_monitor.proto` (T5: the invented format of one line, the age, the disabling of stale values), `EPICS/Db/turbo_pump.db` (the pump's start and its three contacts on the vacuum Opta: not part of this task), the rack IOC's `st.cmd` and both port files (ports `NT20_1`, `NT20_2`).
