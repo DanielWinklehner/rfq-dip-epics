@@ -126,9 +126,11 @@ DB_HEAD = """\
 #   GATE_FIELD      the state field (TMP_ZU); empty: speed INVALID
 #   SPEED_WHILE     the condition on the state field, as A in a CALC expression, under which the
 #                   speed field follows the pump (A=3||A=4||A=5, as seen); default 0 (never)
-#   SPEED_REST      the value speed:get shows when the condition is false; EMPTY: INVALID. Nobody
-#                   has seen yet whether TMP_ZU 0 means that the rotor stands or only that the
-#                   drive is off while it coasts, so it is empty today.
+#   SPEED_REST      the value speed:get shows when the condition is false; EMPTY: INVALID. Keep
+#                   it empty for the NT 20, and never 0: seen on hardware (2026-12-09, the
+#                   run-down after a STOP from full speed), TMP_ZU goes to 0 with the first
+#                   record after STOP and the unit then sends its standstill record (f_STATOR
+#                   597) while the rotor coasts for minutes. At TMP_ZU 0 the rotor may turn.
 #   CURRENT_FIELD   the field that $(P):current:get shows; empty (the default): INVALID
 #   CURRENT_FACTOR  its factor to A, default 1
 #
