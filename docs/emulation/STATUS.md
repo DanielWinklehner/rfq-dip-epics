@@ -2116,6 +2116,36 @@ thresholds, read by me from the IOC every 5 s.
 - Not done: T32's two refusal tests (steps 3 and 6), with the development session's
   agreement.
 
+**The big turbopump and the AIM's second dropout, seen on hardware (the IOC's stamps, local
+time). I sent nothing in this time; what moved the AIM came from the TIC's panel or the TIC.**
+
+| Time | Event | INFICON (torr) | APG (torr) |
+|---|---|---|---|
+| 14:09:48.751 | the AIM from "New Gauge Id" to Off | 0.0004 | 0.0046 |
+| 14:10:00.752 | the AIM "Striking", `TIC:gauge2:on:get` on; no request through the IOC (`TIC:gauge2:on:set` keeps its stamp of 13:58:05) | 0.0004 | 0.0046 |
+| 14:10:18.758 | the AIM Off after 18 s of Striking, never On, no value | 0.0004 | 0.0045 |
+| 14:10:25.722 | the AIM "New Gauge Id" again; Off at 14:10:33.711 and Off since | 0.0004 | 0.0045 |
+| 14:10:49 to 14:10:53 | the APG begins to fall fast: the big turbopump takes hold (**owner, after it: "Big turbo started"**; started by hand at its controller) | 0.0004 | 0.00449, 0.00430 |
+| 14:11:37.662 | the APG below 1e-3 torr | 0.0006 | 0.00100 |
+| 14:11:51.661 | the APG at its floor, 7.50062e-05 torr, 62 s after the first fall, and there since | 0.0007 | 7.50062e-05 |
+
+- **Owner, about 14:12: "The AIMs switched off on its own and doesn't come back".**
+- Read at 14:12:50: `TIC:gauge2:state:get` Off, `TIC:gauge2:alert:get` 0,
+  `TIC:gauge2:priority:get` OK, the pressure INVALID; `TIC:gauge2:on:set` on (13:58:05),
+  `TIC:gauge2:on:get` off. The alert number was not in my log before 14:13:30, so which
+  alert the TIC raised at the two dropouts was not seen. It is logged from 14:13:30 on.
+- **What the two days show side by side, the reason not known:** on 2026-11-25 the AIM was
+  switched on 72 s before the big turbopump took hold, stood at one value (5.81178e-4 torr)
+  for 146 s and then followed the pressure. Today it was switched on with only the cart's
+  turbopump pumping, at 9.8e-3 torr and at 4.5e-3 torr on the APG, and both times the TIC
+  ended in "New Gauge Id" without one moving value (the first time after 250 s at 0.011776
+  torr, the second after 18 s of Striking). My guess, not a finding: the AIM does not strike
+  at these pressures and the TIC drops it. A try with the cross at the APG's floor would
+  tell; asked of the owner. If it holds, the start order wants the AIM after the big
+  turbopump, not at 1e-2 torr on the APG (for the development session's T39).
+- The INFICON rose with the big turbopump's start, from 3.9e-4 torr (14:11:05) to 8.2e-4
+  torr (14:13:48): the big turbopump's gas now goes through the roughing line.
+
 ### 2026-12-09: the Faraday cup's valve on the expansion's relay 4: switched through the IOC, the cup moved (owner); as plumbed the cup is IN with the relay off and OUT with it on
 
 - **Owner, before 13:15:** "wiring up the FC valve right now, what relay is that on the
