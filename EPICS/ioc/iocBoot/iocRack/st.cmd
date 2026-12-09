@@ -108,7 +108,7 @@ dbLoadRecords("$(MIST2_DB)/valve_position.db", "DEVICE=VALVE,N=1,BOARD=VACOPTA,C
 # plus by a wire, so interlock_open reads 0 whatever IBA's system says). INTLK:good:get is the
 # input, interlock_open the permit of the AU supplies and the REK worked out from it, both after
 # each poll of the board (FLNK3 above). No hold time: an opening shorter than a poll (0.5 s) can go
-# unseen (interlock_input.db). In place of the lost interlock box (interlockbox.db on AVR11, with
+# unseen (interlock_input.db). In place of the lost interlock box (interlockbox.db on its own port, with
 # the Opta of AVR/devices/InterlockOpta that stood in for it), which this IOC no longer loads.
 # Not personnel protection.
 dbLoadRecords("$(MIST2_DB)/interlock_input.db", "BOARD=VACOPTA,INPUT=19,GOOD=1,DEVICE=INTLK")

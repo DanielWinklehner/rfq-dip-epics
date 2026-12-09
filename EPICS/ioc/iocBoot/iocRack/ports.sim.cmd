@@ -20,7 +20,7 @@ drvAsynIPPortConfigure("AIM","sim-rack:5003")
 # The vacuum Opta: valves, the foreline valve's position switches, the turbopumps' run relays and
 # contacts (Arduino Opta Lite with the relay expansion D1608E, libcom1). In place of the valve box
 # (AVR12) and the turbopump Opta (TURBO) since T34; since T37 also the interlock's input, its own
-# I8, in place of the interlock box (AVR11).
+# I8, in place of the lost interlock box.
 drvAsynIPPortConfigure("VACOPTA","sim-rack:5036")
 # As on the real line (ports.real.cmd, Ethernet): a read that runs into its timeout closes the
 # connection and asyn connects again (T36: the times are measured in the device case vacuum_opta).
