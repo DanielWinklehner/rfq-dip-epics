@@ -2864,6 +2864,28 @@ port-agnostic and I was hoping we could do that again."**
   is only read (the INFICON's or the NT 20's) pulled and put back with the IOC running, his
   hand, and I watch whether the readings return and under which `ttyUSB` number the adapter
   came back. Proposed to him, not decided.
+- **Owner, before 16:28:16, on the load: "Would it make sense to use percentage for the load
+  (yes base on Izwk for now) instead of the raw numbers?"** So the field's source is `Izwk`
+  for now, by his word. The percentage is his question, not yet his decision.
+- **What a percentage would rest on, from the recording and the manual** (my reading; the
+  name `Izwk` as the link circuit's current is a reading of the name): in the run-up `Izwk`
+  stood on a flat level, 176 to 193 in every record from 14:10:55 to 14:14:51, then on a
+  second one, 136 to 144, from 14:14:59 until the pump reached speed; nothing in the
+  recording is higher than 193. The manual's technical data (GA 05.208/11, 1.3) has a "Link
+  circuit current limitation": 5 A for acceleration ("max. 10 min."), 3.5 A for continuous
+  operation; and its terminals 19 and 20 are an optional output of the link circuit's
+  current. The two levels seen stand as 0.77 to 1, the manual's two limits as 0.70 to 1: not
+  the same, so no ampere scale follows from it.
+- **My answer to him:** yes, as percent of a reference that is a configuration value and is
+  named as what it is, proposed 193, the highest value of this run's acceleration; the raw
+  number stays among the 20. With it today's run reads: 91 to 100 % in the first part of the
+  run-up, 70 to 75 % in the second, 73 % on reaching speed, falling to 10 % within 106 s,
+  10 % at speed with one LED lit, and 4 % with the drive off (`Izwk` 7; whether that 7 is an
+  offset is not known). It is our scale and not the unit's: a linear one beside the front's
+  logarithmic chain, from one run.
+- **Beside it, from the same page of the manual:** the TURBOVAC 600 and 1000 are rated at
+  36 000 min-1, which is 600 Hz; `f_STATOR` ends at 597. It supports A65 (Hz) and does not
+  prove it.
 
 - **Owner, about 14:40, for the development session: "Note to dev session: axes need a log
   option", and right after it: "log-scale".** Passed on in his words. He said no more; that he
