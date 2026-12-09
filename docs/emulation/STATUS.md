@@ -2483,6 +2483,9 @@ turbopump; the valve's half-second pulses and the backing pump on his call): "Go
 | Time | Request or event | Seen |
 |---|---|---|
 | 14:39:05.086 | `TIC:gauge2:on:set` off | reason "Acknowledged"; `TIC:gauge2:on:get` off and state Off at 14:39:05.712, the pressure INVALID. The AIM's last value 3.70e-6 torr at 14:39:04.8, its lowest of the run, after 22 min 55 s on |
+| before 14:40:26 | the big turbopump stopped at its controller (**owner: "Big TP is off"**; not in the IOC) | the APG at its floor, the INFICON 3.76e-4 torr |
+| 14:40:26.366 | `VALVE:s1:set` 0 | "travelling"; the closed-end switch, position closed and "agrees" at 14:40:26.622 (0.26 s), read-back 0 at 14:40:27.122 |
+| 14:40:29.164 | `TIC:turbo:start:set` stop, sent only after the valve read closed and agreeing | reason "Acknowledged"; `TIC:turbo:state:get` Braking and `TIC:turbo:start:get` stop at 14:40:30.931 (1.77 s); `TIC:turbo:atspeed:get` no at 14:40:34.933. The INFICON off its standing value at once: 0.75 torr at 14:40:31.0, 2.98 at 14:40:33, 9.7 at 14:40:59, 18.2 at 14:41:42 (the pump vents itself against the running backing pump). The speed 97.8 % at 14:40:33, 53 % at 14:41:07, 28 % at 14:41:42 |
 
 - **Owner, about 14:40, for the development session: "Note to dev session: axes need a log
   option", and right after it: "log-scale".** Passed on in his words. He said no more; that he
