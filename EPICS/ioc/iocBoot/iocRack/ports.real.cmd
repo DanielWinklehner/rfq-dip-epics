@@ -5,10 +5,12 @@
 #
 # Device names under /dev/mist2/ come from the udev rules in EPICS/ioc/host: by serial number,
 # as Windows on the rack computer listed them on 2026-11-24
-# (reference/lab-2026/rack-serial-devices.txt), for the interlock box, the valve box and the MFC
+# (reference/lab-2026/rack-serial-devices.txt), for the valve box and the MFC
 # (99-mist2-serial.rules; seen to work on the rack server for the valve box, which the vacuum
-# Opta replaces since T34, the others NOT TESTED), and by USB socket for the two Matsusada adapters, which report no
-# serial number (99-mist2-matsusada.rules; co-u32 and usb-opt seen to work on the rack server).
+# Opta replaces since T34, the MFC NOT TESTED), and by USB socket for the two Matsusada adapters,
+# which report no serial number (99-mist2-matsusada.rules; co-u32 and usb-opt seen to work on the
+# rack server). The interlock box (AVR11) has no port here since T37: the interlock is read on the
+# vacuum Opta's input I8 (st.cmd, interlock_input.db); its rule line stays, marked as not used.
 # The other names (naim, faradaycup, flowmeters, nt20-1, nt20-2, tic_station, vacuum-opta) have no rule: replace each with
 # its /dev/serial/by-path/ name, found with one device plugged in at a time
 # (docs/emulation/LAB-SETUP.md, section 3).
@@ -50,22 +52,12 @@ asynSetOption("AIM",-1,"stop","1")
 asynSetOption("AIM",-1,"clocal","Y")
 asynSetOption("AIM",-1,"crtscts","N")
 
-# Interlock box, libcom1 on USB serial: an Arduino Opta (AVR/devices/InterlockOpta) in place of
-# the lost Arduino Mega box since 2026-11-25. The baud rate means nothing to the Opta's USB port.
-# Device name: EPICS/ioc/host/99-mist2-serial.rules (its line is the lost box's until the Opta's
-# serial number is known; until then the name under /dev/serial/by-path/ goes here).
-drvAsynSerialPortConfigure("AVR11","/dev/mist2/interlock")
-asynSetOption("AVR11",-1,"baud","115200")
-asynSetOption("AVR11",-1,"bits","8")
-asynSetOption("AVR11",-1,"parity","none")
-asynSetOption("AVR11",-1,"stop","1")
-asynSetOption("AVR11",-1,"clocal","Y")
-asynSetOption("AVR11",-1,"crtscts","N")
-
 # The vacuum Opta (T34): an Arduino Opta Lite with the relay expansion D1608E, libcom1 protocol 2
 # (AVR/devices/VacuumOpta). In place of the valve box (Arduino Mega, AVR12) and of the turbopump
-# Opta of the plan (TURBO, never built). A restart of the board releases all its relays (the
-# firmware). Seen on hardware by 2026-12-08: the USB build's bench check, the network build's
+# Opta of the plan (TURBO, never built); since T37 it also reads the interlock's input (its own I8),
+# in place of the interlock box (AVR11): while this port reads nothing, interlock_open is INVALID
+# and the AU supplies and the REK are switched off. A restart of the board releases all its
+# relays (the firmware). Seen on hardware by 2026-12-08: the USB build's bench check, the network build's
 # identity over USB, a ping and the probe's reading over the network from the lab computer; the
 # rack IOC reads the board over Ethernet since 2026-12-08 and switches relays through it; the
 # foreline valve's relay and its two position switches are wired and seen working; the board is

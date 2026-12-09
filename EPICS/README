@@ -38,9 +38,18 @@ is only listened to.
 
 Alarms
 ------
-The element records (e.g. $(DEVICE):i1:get_interlock) read the array record $(DEVICE):data
-through CA links with MS, so they turn INVALID when the device stops answering. Keep the MS
-when adding records, otherwise a dead device looks like a healthy one showing its last values.
+The element records (e.g. $(DEVICE):i1:get_interlock of interlockbox.db) read the array record
+$(DEVICE):data through CA links with MS, so they turn INVALID when the device stops answering.
+Keep the MS when adding records, otherwise a dead device looks like a healthy one showing its
+last values. valve_position.db and interlock_input.db read the vacuum Opta's array with NPP MS
+and are processed by the board after each poll (vacuum_opta.db, FLNK1 to FLNK6), so they lag no
+poll behind it; the valves' read-backs and turbo_pump.db read it through CA links, one poll
+later.
+
+The interlock (since task T37): interlock_open, the permit of the AU supplies and the REK, is
+worked out by interlock_input.db from one input of the vacuum Opta (its own I8, the contact of
+IBA's interlock system, closed while good). interlockbox.db, the lost interlock box's database,
+is loaded by no IOC any more; its device case (emulation/devtest/libcom1_devices) still runs.
 
 Db/libcom1_device.db adds identity records (device name, firmware, channel order) for any
 libcom1 device with protocol 2 firmware.
