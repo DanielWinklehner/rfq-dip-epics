@@ -2040,6 +2040,27 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-09: the Faraday cup's valve on the expansion's relay 4: switched on for 3.2 s and off through the IOC, read-backs follow
+
+- **Owner, before 13:15:** "wiring up the FC valve right now, what relay is that on the
+  OPTA/extension?" My answer: the expansion's relay 4 (`VALVE:s4`, 0 = cup out, 1 = cup in),
+  the old valve box's order, fed from the box's own supply through a fuse. Then: "FC valve
+  is wired, test it". That was his word for this one test.
+- **Before, read from the lab computer at 13:14:58:** the board answers, id and channel check
+  valid, the expansion found, every relay 0, `VALVE:s4:set` 0, the foreline valve closed.
+  The request records still carry the stamp of the reconnect of 11:04:56, so the board was
+  not off for this wiring.
+- **The test, the IOC's time stamps (a `camonitor -n` log in `lab-logs-2026-12-09`, outside
+  the repository):** `VALVE:s4:set` 1 at 13:15:09.794, `VALVE:s4:get` 1 at 13:15:10.622
+  (0.83 s later); `VALVE:s4:set` 0 at 13:15:12.971, `VALVE:s4:get` 0 at 13:15:13.622
+  (0.65 s later). The relay was asked on for 3.18 s. No other relay's read-back changed
+  (`s1` to `s3`), the expansion stayed found, no alarm.
+- **What this shows and what not:** the IOC switches the expansion's relay 4 and the board
+  reports it. Whether the valve clicked and the cup's actuator moved is for the owner to
+  say (asked); the cup has no position switch in the control system. Whether compressed air
+  is on the actuator he did not say.
+- The channel ends at 0, cup out, as before the test.
+
 ### 2026-12-09: the owner's plan for the turbopump and for the pump-down: next week
 
 Nothing seen on hardware in this entry.
