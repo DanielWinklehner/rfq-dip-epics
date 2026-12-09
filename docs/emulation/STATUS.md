@@ -2192,6 +2192,63 @@ nothing of the simulator but a new module with its tests and a line of its READM
 Written by the lab session on the lab computer `mist-at-iba` (`CLAUDE.md`, "Two sessions"). "I"
 in this section is the lab session. Newest first.
 
+### Handover: where the lab stands after the shut-down of 2026-12-09
+
+**Owner, before 16:05:41: "I switched everything off except the lab computer."** A lab session
+that starts fresh reads this first; the entries of 2026-12-09 below have the details. He is
+back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan, below).
+
+**As left, by my last readings and his words:**
+
+- **The rack server, the rack IOC and the vacuum Opta are off** (no ping at 16:07; the IOC's
+  channels disconnected at 14:58:46). With the Opta without power every relay is released:
+  the foreline valve closed, the Faraday cup in.
+- **The vacuum:** the cross closed off, 0.98 torr on the APG at 14:58:40 and creeping up
+  (air, from the one valve pulse at 14:43:52). The roughing line at atmosphere. Both pumps of
+  the cart off, the AIM off. The big turbopump stopped by his hand at 14:40; how long its
+  rotor turned is in no record.
+- **The lab computer is on:** the GUI's containers run and serve plan revision 0.45
+  (`http://localhost:3000/`), now without any connection. This checkout is at the branch's
+  head.
+- **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
+  of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
+
+**Done today,** each in its entry below: the NT 20's record read on the new lead, with the
+pump off, through the run-up, at speed and over the stop; the interlock's place on OPTA-0's
+input I8 (his wire stands in for IBA's contact); the Faraday cup's valve on the expansion's
+relay 4; the cart's pumps and the AIM through the rack IOC for the first time (every request
+of T32 acknowledged by the real TIC; the three refusals not seen); the GUI on the lab
+computer, following each pull.
+
+**Open, in the order I would take it:**
+
+1. **At the next start of the rack server: a pull there and the rack IOC's start, his steps
+   and his word.** That brings T37 (the interlock through the vacuum Opta) and, if merged by
+   then, T38. After it, reading only: `caget -a interlock_open INTLK:good:get` (expected 0
+   and good with his wire on I8) and `VACOPTA:channels:check` ("as expected").
+2. **The NT 20 in the control system (T38, question 39):** he wants it ("so we can move the
+   RS-232 readouts of the NT20 properly into the CS"). Still his to say: whether the
+   adapter's socket on the rack server is final and its device name may go into the public
+   repository (`ports.real.cmd`, `NT20_1`), and that his recording by hand ends when the IOC
+   reads the port.
+3. **The NT 20's units:** no reading of its front was given at speed, so `f_STATOR` 597 has
+   no confirmed unit. At the next run: the front's frequency beside a record of the same
+   minute.
+4. **The run-down:** not in the NT 20's records (above). When the rotor stands is known only
+   at the unit itself.
+5. **The AIM:** it started only once the big turbopump had taken hold (third try, 14:16:09);
+   twice before it dropped out with "New Gauge Id". Why the TIC shows that after a failed
+   start is not known.
+6. **The INFICON** read "No reply" from 14:57:58, 48 s before the IOC went: switched off with
+   the rest is my guess, not said by him.
+7. **The development session's questions to him:** 35 (the automated start's conditions,
+   T39), 37 (a record of who writes through the GUI), 38 (the switch between linear and
+   log, T40), 39.
+8. **The big turbopump's contacts on the Opta:** his "project for next week".
+
+Everything that switches needs his word each time; today's words were for each single step or
+for the sequence as written out.
+
 ### Handover: where the lab stands on the evening of 2026-12-08
 
 Owner, at the end of the day: "I put all the lids on an we're calling it a night. More
@@ -2551,7 +2608,8 @@ the TOP log first, then we start the shutdown sequence".**
   record to 595 took 5 min 51 s. `Uzwk` and `Izwk` rise and fall like the voltage and the
   current of the converter's intermediate circuit (my reading of the names). **No unit is
   known:** what the NT 20's front shows at speed is asked of the owner.
-- **Not in it yet:** the run-down. The recording runs on; a second copy after the stop.
+- **Not in this first copy:** the stop. The second copy has it: "The NT 20's records over the
+  stop", below the shut-down.
 
 **The shut-down, through the rack IOC where it can be, in the order of 2026-11-25. Owner,
 before 14:39:05, to the order as I wrote it out (I switch the AIM off; he stops the big
@@ -2590,7 +2648,54 @@ turbopump; the valve's half-second pulses and the backing pump on his call): "Go
   completely off?"** So `f_STATOR` 597 and `TMP_ZU` 0 about a quarter of an hour after STOP,
   the same two values as with the pump standing this morning. My answer to him: the drive is
   off; whether the rotor still turns these two numbers do not say, since 597 is not a
-  measurement in that state. How they went after STOP is in the recording, not read yet.
+  measurement in that state. How they went after STOP: the next paragraph.
+
+**The NT 20's records over the stop and after it. Owner, before 16:05:41: "I switched
+everything off except the lab computer. I downloaded the final log file for the NT-20 before I
+did that. Can you 1. Tell me how the ramp-down went and 2. Send info to the dev session so we
+can move the RS-232 readouts of the NT20 properly into the CS?"**
+
+- **The second copy** of his recording was written on the lab computer at 14:58:58 (kept
+  outside the repository): 487 records from 13:46:41 to 14:57:58, every one whole (11 lines,
+  20 numbers, `V2.6`). Between two records 8 s 99 times, 9 s 385 times, 10 s twice; on
+  average 8.75 s with the pump standing (before the start and after the stop) and 8.89 s at
+  full speed.
+- **The NT 20 does not report the run-down.** The last record with the pump running is the
+  one of 14:40:02: `TMP_ZU` 5, `f_STATOR` 597, `Uzwk` 193, `Izwk` 20, `GATE_TIME` 5653. The
+  next one, 14:40:10 (its `TMP_ZU` line stamped 14:40:11), is the record of standstill:
+  `TMP_ZU` 0, `Izwk` 7, `GATE_TIME` 10500, `Uzwk` 6 (5 at 14:40:19, 4 from 14:40:28 on). So
+  he pressed STOP between these two records, and there is no state between 5 and 0: nothing
+  for braking or coasting.
+- **`f_STATOR` does not follow the rotor down.** It reads 597 in the last running record, in
+  the first record after STOP and in every one of the 123 records after STOP, to the last at
+  14:57:58. The states seen today, in their order: 0, 3, 4, 5, 0. `FAILURE` 0 and `OVLD` 0 in
+  all 487.
+- **After STOP the record is the one of standstill except for `UOFFSET`:** it stays 17, the
+  value it took in the first running record (14:10:55); before today's start, and this
+  morning, it was 0. Whether it goes back to 0 when the unit is switched off and on is not
+  seen. The rest: `U12V` 146 (147 from 14:52:00 to 14:56:48), `U24V` 155 from 14:40:11 and
+  154 from 14:57:15, `USER` 147 to 149, `PTCT` 9, `PSTEU` 128, the constants as before.
+- **Nothing in the record** at the foreline valve's closing (14:40:26), at the pulse that
+  took the cross from the APG's floor to 0.79 torr (14:43:52), or later.
+- **So how long the rotor turned after STOP is in no record I have.** From 14:40:10 on the
+  NT 20 says only that its drive is off; a coasting rotor and a standing one give the same
+  record. The cross meanwhile, by the APG: at its floor until the pulse, then 0.87 torr at
+  14:45:10, 0.92 at 14:49:27, 0.95 at 14:53:13, 0.975 at 14:57:18, 0.98 at 14:58:40. The
+  owner gave no reading of the NT 20's front and did not say when the rotor stood.
+- **For the readout in the control system (T38), what today's recording carries:** `TMP_ZU`
+  3, 4, 5 with `f_STATOR` as the speed during the run-up and at speed, as built; with
+  `TMP_ZU` 0 no speed at all, from the first record after STOP, also while the rotor still
+  turns. The at-rest record after a run differs from the morning's in `UOFFSET` (17) and
+  `PSTEU` (128, against 127 in the morning's seven).
+- **The end of the day's readings.** The INFICON's controller stopped answering at
+  14:57:58.303 ("No reply", LINK INVALID; the TIC and the IOC went on answering). The
+  recording's last record is the one of 14:57:58 (its last line stamped 14:57:59), though the
+  copy was written a minute later: the recording ended or the NT 20 went off at about
+  14:58; which of the two I cannot tell. Every channel of the rack IOC disconnected at
+  14:58:46.03 by the lab computer's clock. At 16:07:07 the rack IOC does not answer and the
+  rack server (10.77.0.6) answers no ping; at 16:07:56 the vacuum Opta (10.77.0.20) answers
+  none either. My three logs ended with the disconnect; I stopped their programs between
+  16:07:07 and 16:07:56.
 
 - **Owner, about 14:40, for the development session: "Note to dev session: axes need a log
   option", and right after it: "log-scale".** Passed on in his words. He said no more; that he
