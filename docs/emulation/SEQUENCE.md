@@ -184,8 +184,15 @@ By the plan's rules (`LOGGER.md`): `state:get` (role `state`), `step:get` (longi
 `service:get` are events (on change, kept for ever); the three requests are set commands (a
 start, an abort, a done each a `set` event, and its clearing a second one); `elapsed:get` and
 `limit:get` are raw values (`elapsed` changes once a second while a step runs). Internal records
-are not logged. What one run gives: section 8 of the T39 report (the event list of a run in the
-emulation).
+are not logged. One whole run of the vacuum start (worked out from the records and the
+service's code, not counted in a logger's database): about 60 events (`state:get` 5:
+running, waiting, running, done, and the idle before; `step:get` and `step:name` 9 each;
+`wait:get` about 13, one per step and one per condition that comes true while others still
+fail; the slots 18, running and done for each; the start and the done 2 each, set and
+cleared; `reason:get` 1 at the start, cleared), and `elapsed:get` once a second while a step
+runs (about an hour on 2026-12-09: some 3600 raw values, whatever the logger's own rules keep
+of them). A stop or an abort adds the state, the reason and one slot. What the service decided
+and wrote is in its own log, not in the logger.
 
 ## 8. Tests
 
