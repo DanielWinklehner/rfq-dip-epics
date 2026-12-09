@@ -1439,8 +1439,11 @@ one engineer, two rounds; reviewed, checked and merged by me)
 - **Not verified:** I did not see the GUI check fail with a changed line myself (the engineer
   reports one: the zoom's check failed with the old rule put back). A line hidden in the
   legend is not in the GUI check; the engineer saw it in a local render. A browser whose
-  storage throws: unit tests only. Nothing of it on the lab computer: it needs a pull there,
-  no restart.
+  storage throws: unit tests only.
+- **Seen on the lab computer** (the lab session, 2026-12-09 about 17:53, after its pull, reading
+  only, no rebuild): 14 graphs, each with "lin" and "log"; the pressure graph on log, the
+  other 13 on lin. Not seen there: a log axis with data, the decade labels, the text for
+  values of zero or below (the GUI has no connection), and no click by anybody.
 
 ## Running
 
@@ -1557,14 +1560,31 @@ adapter's socket: "assume fixed for now":** its name goes into the port file at 
 server's next start, read there first. **Your wish for names that do not depend on the
 socket** is question 40, with three ways and my recommendation; nothing is built for it.
 
-**About 17:53: the lab session lost its context** (your words to me: "The lab session just
-bliped and the last four hours are gone. It tried to start the AIM like we were just ramping up
-vacuum."). What it sent and what came back I do not know yet; I asked it to write that down.
-By its own handover the rack server and the rack IOC have been off since 14:58, so a request
-can have reached nothing: not seen by me. **Nothing of the four hours is lost from the
-record:** its entries and its handover are in its section, pushed, the last at 17:50. I sent
-it the state as written there, with a stop: nothing to any device, and every word of yours
-from before the loss has lapsed. P95 and question 41 for what should follow.
+**About 17:53: you stopped the lab session and wrote to me** ("The lab session just bliped and
+the last four hours are gone. It tried to start the AIM like we were just ramping up vacuum.").
+**The lab session's account of 17:58** (its entry "2026-12-09, 17:53: the owner's window showed
+lines of 14:14 to 14:17 again"): **no command to the AIM or to any device was sent or tried.**
+
+- The four lines you saw ("Shall I send the AIM's on command again now?" to "The AIM is on and
+  measuring ...") are its lines of 14:14:43 to 14:17:05, the AIM's third start in the pump-down.
+  Your window showed them again after its conversation was summarised at 17:47:45. Why the
+  window did that, it does not know.
+- Its last request to the IOC was the backing pump's stop at 14:51:58. From then to 17:57 it
+  counts 140 calls, none to an IOC or a device.
+- What you stopped at 17:53:17 was its request to click the lin/log switch of one graph. The
+  click was not carried out.
+- The lab at 17:57, read by it: no ping from the rack server and the vacuum Opta, six rack
+  channels "Channel connect timed out".
+- It did not lose the day: the summary it works from has the shut-down, the handover and your
+  decisions.
+
+None of this was seen by me: I cannot read its record or your window. **My first entry here
+(commit `7126779`) said it "tried to switch the AIM on": that was your message taken for the
+fact before its account, and is corrected with this one.** **And my own fault in it:** I had
+written to the lab session that a click on the lin/log switch "is free". `CLAUDE.md` names
+what is free on real hardware, and that is reading; a click in a GUI that is connected to the
+devices is not in it. The lab session now asks for your word before any click in the GUI
+(question 41 c). P95 and question 41 are rewritten.
 
 State of 2026-12-08, late evening. **Nothing is running.** T36 is merged (the Done block of
 that name). In the lab the rack server and the vacuum Opta are off, or off the network, since
@@ -2355,20 +2375,30 @@ nothing of the simulator but a new module with its tests and a line of its READM
     find a device again after a dropout (P94). It names nothing anew and sends nothing
     new to a device.
 
-41. **After a session has lost its context (2026-12-09, P95).** The lab session lost four
-    hours and tried to switch the AIM on as if the pump-down were under way. Today that met
-    a lab that was off. I propose a rule in `CLAUDE.md`, under "Real hardware", and ask for
-    your word before I add it, since that file is yours:
-    - "**After a loss of context** (a summary of the conversation, a restart, a new
-      session): first read the handover at the top of the lab session's section of
-      `STATUS.md` and the clock, then read the state of the devices (`caget`, reading only).
-      A word of the owner from before the loss does not count: ask him again before
-      anything that switches. A session that cannot say what time it is and what state the
-      lab is in switches nothing."
-    - And for the lab session's work: the handover at the top of its section is kept
-      current while it works (the state of the pumps, valves and gauges and the time of the
-      last change), not written at the end of the day. Today's was written at 16:10 and was
-      right, which is why nothing of the record is lost.
+41. **After a session's conversation has been summarised (2026-12-09, P95).** At 17:53 your
+    window showed the lab session's lines of the AIM's start again and you stopped it. By its
+    record it sent nothing, so what I first wrote here (that it tried to switch the AIM on)
+    did not happen. What stays: nothing in the rules says what a session does first after a
+    summary or a restart, and you could not tell from the window what it was doing.
+    - a. A rule in `CLAUDE.md`, under "Real hardware"? I ask for your word before I add it,
+      since that file is yours:
+      - "**After a loss of context** (a summary of the conversation, a restart, a new
+        session): first read the handover at the top of the lab session's section of
+        `STATUS.md` and the clock, then read the state of the devices (`caget`, reading only).
+        A word of the owner from before the loss does not count: ask him again before
+        anything that switches. A session that cannot say what time it is and what state the
+        lab is in switches nothing."
+      - And for the lab session's work: the handover at the top of its section is kept
+        current while it works (the state of the pumps, valves and gauges and the time of the
+        last change), not written at the end of the day. Today's was written at 16:10 and was
+        right, which is why nothing of the record is lost.
+    - b. And a first line after every summary, so that old lines in your window cannot be
+      taken for new ones: the session says that its conversation was summarised, the time,
+      the lab's state as it reads it, and that it is sending nothing.
+    - c. **A click in the GUI on the lab computer.** I had called a click on the lin/log
+      switch free; you rejected the lab session's request for it. It now asks for your word
+      before any click, a view switch included. Say if a click that changes only the view
+      (lin/log, a page, a device window) shall be free; until then it is not.
 
 ## Seen on hardware, lab session
 
@@ -5199,7 +5229,7 @@ exit code: 1
   identity line seen over USB (answer 88), and over the network a ping and the probe's reading
   from the lab computer, no more (P84).
 - The interlock on OPTA-0's input I8 (T37): against the simulator only. On hardware `i8` was read as 1 with your wire on it (A63); a low, IBA's contact and the IOC with T37's database have not been seen.
-- The switch between linear and log on the graphs (T40): in the emulation's GUI check only; not seen on the lab computer, and not by a person in a browser.
+- The switch between linear and log on the graphs (T40): its working in the emulation's GUI check only. On the lab computer the lab session saw the buttons and where each graph starts (2026-12-09), without data and without a click; no person has used it in a browser.
 - Grafana by a person in a browser: I looked at screenshots of one dashboard.
 - The GUI over hours. The checks keep a window open for a minute at most. Each trend line
   keeps its last 3000 values, which is 5 minutes of a value that changes ten times a second.
@@ -5527,7 +5557,7 @@ loop, see "Done").
 | P84 | The TCP side of the vacuum Opta's firmware (T35): the network build is on the board since 2026-12-08 and gives its identity over USB (`FW=Dec  8 2026 tcp`, answer 88). **Seen over the network, from the lab computer (lab session, 2026-12-08, its section of that day): a ping, and the probe's reading (`I`, `A`, `ge1`) as expected, `e1` = 1; your paste of the probe's output from the lab computer in the development session shows the same: the identity with ` tcp`, `build: USB and TCP`, 36 values 0 and `e1` = 1, 0.111 s for `I`, 0.002 s for `A` and for `ge1`, `result: as expected`. Seen since, the same evening, through the rack IOC (P86): the way from the rack server, a set over TCP (relay `s5`), and a restart of the board with a client connected (the IOC had valid readings again after 21.0 s). Not seen: two clients at once, a pulled cable, and the watch over USB of the bench test's steps 5 to 11 (whether a pass of the loop ever stands still).** NOT KNOWN from the source: how long the precompiled network calls take, whether a client counts as gone when the cable is pulled, whether the listening socket survives it, whether sockets are freed over many connections, how much loop time the core's reader threads take (each client has one, and it does not sleep while it waits). Seen in the source: the core never notices a peer that closes, so a closed client keeps its place until it is replaced or a write to it fails | The bench test of the README's section "Ethernet", 13 steps, nothing wired to the relays; each is the owner's step. The first of them on 2026-12-08 (answer 87): `I` ending in ` tcp`, a ping, the probe from the lab computer (reading; the lab session may run the last two) |
 | P85 | Line endings: the repository has no `.gitattributes`. 44 tracked files are stored with Windows line endings or mixed ones (the old Arduino sketches under `AVR/` and `EPICS/Db/IOC.temperature.db`; `git ls-files --eol`, counted 2026-12-08), the other text files with Unix ones. Git for Windows writes the Unix ones out with Windows endings by default, so a clone checked out there shows nearly every file as changed to a git on Linux looking at the same folder. Happened on your laptop on 2026-12-08 ("It was the line endings. I had used Git for windows to check it out and just tried it in Ubuntu which didn't work. It's up to date now."). Nothing was lost and nothing in the repository changed | A rule for each clone: use the git it was checked out with. Or one line in a new `.gitattributes` (`* -text`) so that every git writes the files as stored; every Windows clone then needs one fresh checkout. Not done: your word first, and not on a day you flash from that clone |
 | P86 | **Closed in part 2026-12-08, seen on hardware (answer 89): the rack IOC reads the board over Ethernet: identity, firmware, channel order, expansion found, requests equal to read-backs, no alarm; with no switch wired the foreline valve reads `moving` and `disagrees` (MAJOR), as it must (lab session, 20:57). A set through the IOC, on your word to the lab session (20:58): the free relay `s5` on and off by `caput VALVE:s5:set`, the read-back followed 0.74 s and 0.57 s after the request (the poll is every 0.5 s), the expansion stayed `found`; the relay itself by your words to the lab session: "Yes, it clicked twice and the lamp lit". A restart of the Opta with the IOC connected (you pressed RESET at 21:02; the lab session's `camonitor`): `VACOPTA:expansion:get` INVALID from 21:02:26.09 to 21:02:47.09, that is 21.0 s, then valid again by itself without alarm; the read-backs half a second later, the identity at its next read (it is read every 10 s). It fits what asyn's source says: one attempt at once, which fails while the Opta starts, the next 20 s later. All requests were 0, so this run does not show what a request does after a restart. The board moved into the rack, power and network off for about 20 minutes (lab session's log): readings INVALID from 21:06:37.59, valid again at 21:26:23.09 by themselves, the IOC not restarted; the time from power-on to valid is not known. Then the foreline valve's relay through the IOC on your word ("Test switching on the foreline valve"): `caput VALVE:s1:set 1` at 21:27:27.88, read-back 1 after 0.71 s, the agreement `travelling` at once and `disagrees` (MAJOR) 5.0 s later, which is `TRAVEL`, with both switch inputs low (not wired); your word after it: "Works"; off again on your word at 21:28:45.42, read-back after 0.68 s. The switches wired (your words at 21:54: "Switches are wired, Opta is back on"; the board away from 21:30:15 to 21:54:11, found again by the IOC a second time without a restart): with the valve closed the IOC reads closed-end switch pressed, open-end not, position `closed`, agreement `agrees`, no alarm (A62). The valve opened and closed with compressed air on (21:56, on your word): `open` 0.36 s after the request, `agrees`; **after closing the closed-end switch stays low, and it had gone low already when the air came on (P89).** Open: P89; what "Works" covers (the relay, or the valve itself: what is wired to relay 1 is not told); a restart with a relay on (the requests must keep their values, the read-backs show 0, nothing is sent by itself); a pulled cable alone.** Was: The rack IOC has never met the vacuum Opta: T34 ran against the simulator only. After a pull of T34 the rack IOC no longer opens the valve box; until the Opta hangs on the rack server every `VALVE:*` and `TURBO1:*` PV is INVALID there (the last commit with the valve box in the IOC: `e17e7cc`). The board's USB serial number is not known, so it has no udev line yet. Since 2026-12-08 the port file opens the board over Ethernet (answer 87): the board needs the network build and the rack server a hosts line for `opta-0` | The first start: `LAB-SETUP.md` section 4, "The vacuum Opta": the way to the board (the hosts line is the owner's command; name, ping and probe are reading), then reading only. The lab session; every relay on the owner's word |
-| P95 | **A session that has lost its context acted on an old picture of the lab (2026-12-09, about 17:53, the owner's words to the development session).** The lab session lost the last four hours and tried to switch the AIM on, as at 13:58 during the pump-down, when the lab had been shut down and off for three hours. The rack IOC was off, so nothing can have been switched (by the lab session's handover; not seen by me). With the IOC running it would have been a request to a real device on a word of the owner that was four hours old. The rule "anything that switches something real needs the owner's word each time" did not stop it, because the session took the old word for a present one | Question 41: a rule for the first minutes after a loss of context, in `CLAUDE.md`. The lab session's account of what it sent and what came back |
+| P95 | **After a summary of the lab session's conversation, the owner's window showed its old lines again, and they read as a start of the AIM under way (2026-12-09, 17:53).** He stopped the session. By the lab session's record nothing went to any device after the backing pump's stop at 14:51:58 (its account of 17:58; not seen by me). Why the window repeated lines of 14:14 to 14:17 is not known. What was feared did not happen as far as that record goes: a session that takes a word of the owner from before a summary for a present one. The rules do not name that case, and on that evening the owner could not tell from the window what the session was doing | Question 41: a rule for the first lines after a summary, and whether a click in the GUI needs his word. Why the window showed old lines: not known, and not a matter of this repository |
 | P94 | **After a USB dropout (a spark, a pulled plug): does the running IOC find a serial device again by itself? Not tested; read from the source of asyn's serial driver in the IOC image (asyn 4-46, `drvAsynSerialPort.c`), 2026-12-09.** A failed write, or a read that ends with an error, closes the port, and asyn opens the name again every 20 s; the name points to the new device node as soon as udev has made it. So a device the IOC asks (INFICON, TIC, MFC, the Matsusada lines, the Arduino boards) should be back within about 20 s of its return, which fits what was seen on 2026-11-25 (P76). But a read that returns nothing is taken as "no data yet" and closes nothing, and a tty whose USB device is gone gives exactly that, as far as I know the kernel (not checked here). The NT 20's two ports are only listened to, nothing is ever written: such a port would stay on the dead node and its numbers would stay INVALID (by the age limit) until the IOC is restarted | Task T41: a test in a device case with a pseudo-terminal that goes away and comes back, for a port that is asked and one that is only listened to; if the reading holds, the IOC re-opens a listening port by itself after silence. Then the lab session's test on hardware, your hand (question 40) |
 | P93 | **A write leaves no trace of who wrote it, and in the lab none of when either.** Seen 2026-12-09 (lab session): the Faraday cup's relay switched on and off at 14:25:50 and its source was in no log; it is known only because you said so ("Yes, that was me": your click in the GUI on the lab computer). Channel Access does not say who wrote a value (`LOGGER.md`); the data logger records every change of a request with its time and the old and new value (a `set` event), but it is not installed in the lab yet; the GUI's pvServer logs connections, not writes; the IOCs log nothing | Question 37: the data logger in the lab (when and what, not who); the EPICS module caPutLog in both IOCs (the writing computer and user of every write; through the GUI that is always the pvServer); a line per write in the pvServer's log (the browser's address). Nothing built |
 | P92 | **The TIC dropped the AIM twice on 2026-12-09 (seen on hardware, lab session), and the IOC's request did not show it.** Switched on through the IOC at 13:58:05 with the APG at 9.8e-3 torr: On with one standing value for 250 s, then "New Gauge Id", off, pressure INVALID (14:02:15). At 14:10:00 Striking again (from the panel or by the TIC, not by the IOC), Off after 18 s, "New Gauge Id", Off since. Your words: "The AIMs switched off on its own and doesn't come back". The alert number was not logged at the dropouts and read 0 afterwards. The lab session's guess, not a finding: the AIM does not strike at 1e-2 to 5e-3 torr with only the cart's turbopump on the cross, and the TIC drops it; on 2026-11-25 it came to life after the big turbopump took hold. **In the IOC:** `TIC:gauge2:on:set` still reads "on" without alarm while `TIC:gauge2:on:get` reads off; the same would hold for a pump stopped at the TIC's panel or by the TIC. Nothing compares a request of the cart with its read-back (the foreline valve has `agree:get`, the cart has not). **From our own record, a reading and not a finding:** on 2026-11-25 the state "New Gauge Id" was what this TIC showed for a newly plugged gauge until you accepted it at the front panel (`TIC.md`, "Seen on the lab's TIC"); so the TIC may have lost and found the AIM's identification (its cable, or a gauge that does not strike) and be waiting for you at the panel. Passed to the lab session | **The third try held (seen on hardware, lab session, 14:16:09, on your word): with the big turbopump running and the APG at its floor, Striking for a second, then On with 2.26e-5 torr and a moving value from the first second, alert 0, On for more than seven minutes when written down. No standing value that time.** So the AIM wants the big turbopump first; whether the two drop-outs were a failed strike or the TIC waiting at its panel is not settled (the lab session asks you about the panel and the cable). For the IOC: question 36 (the request follows the TIC, or an alarm on the disagreement). For the start sequence: the AIM after the big turbopump (question 35) |
