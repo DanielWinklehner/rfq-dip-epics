@@ -7075,6 +7075,9 @@
      }
     }
    },
+   "labels": {
+    "service": "sequence service"
+   },
    "states": {
     "service": [
      "not alive",
