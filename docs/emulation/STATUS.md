@@ -2065,6 +2065,12 @@ repository.
   minute; `TMP_TYPE` 9 would be the rear switches read as a number, ON OFF OFF ON, which the
   manual's Table 4 gives for the TURBOVAC 1100 (A25 says "probably a TURBOVAC 1000 C"; the
   switches' position was asked on 2026-12-08 and not answered).
+- **Owner, to my question whether the big turbopump is running right now, after the
+  recording:** "Pump is off". So `f_STATOR` 597 is not the speed of a turning pump, and my
+  guess above does not hold as I put it: whether it is a set value, the frequency the
+  converter would drive, or something else is not known. With the pump off the record shows
+  `FAILURE` 0 and `OVLD` 0. What the record looks like with the pump running has not been
+  seen.
 - **For the development session:** this is the description its parser waits for
   (`nt20_monitor.db` on the port `NT20_1`). The adapter's socket is not final (it
   hangs on a hub) and its path is not in `ports.real.cmd`: asked of the owner first, when
