@@ -19,7 +19,7 @@
 # IBA's system is the protection; the control system only reads its state. Not personnel
 # protection: the supplies' switching off by interlock_open is software.
 #
-# NO HOLD TIME. The lost interlock box's sketch reported a low for at least 1 s. The vacuum Opta
+# NO HOLD TIME. The interlock sketch (InterlockOpta) reported a low for at least 1 s. The vacuum Opta
 # reports the level of the moment, and the IOC reads its array once per poll (VACOPTA:data, every
 # 0.5 s): an opening of the contact shorter than one poll can go unseen by the IOC; one longer than
 # a poll is always seen. Whether IBA's contact stays open until a reset is asked of the owner

@@ -100,7 +100,7 @@ No board and no Windows computer were available. The first run is on your bench 
   expansion, at most 1 s (`EXPANSION_LOST_MS`) old; after that `e1` and `x`, `y` go to 0.
   This holds for the interlock's input I8 as well (task T37): the firmware has no hold time, so
   an opening of IBA's contact shorter than one poll of the IOC (0.5 s) can go unseen by the IOC
-  (the lost interlock box's sketch reported a low for at least 1 s; this one does not).
+  (the interlock sketch InterlockOpta reported a low for at least 1 s; this one does not).
 - **Lamps (D7):** STATUS 1 to 4 light with relays `r1` to `r4`. The lamp of the RESET button is
   green while the expansion is in use (`e1` = 1) and red while it is not.
 - **Transport (D8):** USB serial. The two functions that read and write a line are the only part
