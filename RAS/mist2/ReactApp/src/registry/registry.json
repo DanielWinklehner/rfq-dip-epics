@@ -6978,6 +6978,7 @@
     "start_cmd": "SEQ-VACSTART:start:set",
     "abort_cmd": "SEQ-VACSTART:abort:set",
     "confirm_cmd": "SEQ-VACSTART:confirm:set",
+    "clear_cmd": "SEQ-VACSTART:clear:set",
     "state": "SEQ-VACSTART:state:get",
     "reason": "SEQ-VACSTART:reason:get",
     "step": "SEQ-VACSTART:step:get",
@@ -7149,6 +7150,24 @@
      ],
      "ack": true,
      "note": "the operator's done for a step that waits for it; taken only while the state reads 'waiting for the operator'; cleared as the start",
+     "readback": null,
+     "log": "events"
+    },
+    "SEQ-VACSTART:clear:set": {
+     "type": "bo",
+     "access": "w",
+     "desc": "Clear an ended sequence",
+     "states": [
+      "no",
+      "clear"
+     ],
+     "role": "clear_cmd",
+     "test": [
+      0,
+      0
+     ],
+     "ack": true,
+     "note": "the operator's clear: puts an ended sequence away (done, stopped, aborted: idle, no alarm, the steps pending, the reason 'none'); switches nothing; not taken while it runs or waits; cleared as the start",
      "readback": null,
      "log": "events"
     },
