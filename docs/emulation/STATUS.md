@@ -2303,6 +2303,38 @@ time). I sent nothing in this time; what moved the AIM came from the TIC's panel
 - The INFICON peaked at 9.75e-4 torr at 14:15:04 and was back at 3.95e-4 at 14:19:36; it
   reads 3.76e-4 since 14:20:13.
 
+**The GUI on the lab computer. Owner, about 14:22: "Can we update the GUI and have it running
+on the lab computer?"**
+
+- **It runs and needs no update step** (read here, 14:23): the three containers of
+  `RAS/mist2/compose.dev.yaml` run since the lab computer's boot on 2026-12-08, 10:53,
+  without a restart. The frontend is the development server with `ReactApp/src` mounted from
+  this working tree, so a pull shows in the page without a rebuild or a restart. Checked: the
+  registry the server gives out has the working tree's checksum and `plan_revision` 0.43;
+  the page at `http://localhost:3000/` shows the live values of the pump-down and T32's
+  controls. Told to the owner at about 14:25, with the note that the Faraday cup's label
+  was still the reverse of the plumbing.
+- **Plan 0.44 (the cup's words) pulled at 14:26:31** (`8cc73a0`): the server gives out
+  `plan_revision` 0.44 with the tree's checksum, and the page reads "Faraday Cup, state in"
+  with `VALVE:s4` 0, the command buttons IN and OUT. No container restarted; my logs ran on.
+
+**Seen on hardware, 14:25:50: the Faraday cup's relay was on for about 2 s. Not sent by me.**
+
+- `VALVE:s4:get` 1 at 14:25:51.122 and 0 at 14:25:53.122 (the read-back shows one poll
+  late); `VALVE:s4:set` carries the stamp 14:25:52.389 with the value 0, where it had the
+  stamp 13:32:13 before. So a request 1 came at about 14:25:50 and a request 0 at
+  14:25:52.389. Relay off and the request 0 since; every other request keeps its stamp
+  (`VALVE:s1:set` 13:51:31, the foreline valve open and agreeing throughout).
+- **Who sent it is not in any log.** I sent no `caput` to `VALVE:s4` after 13:32:13, and in
+  the GUI I only read the page (no click). The pvServer does not log writes. What its log and
+  the web server's show: my reading of the page connected at 14:24:08, and a browser on the
+  lab computer opened the page at 14:25:11 (connected 14:25:13), 39 s before the relay
+  switched, with the old label on it ("state out" with the cup in). **Asked of the owner
+  whether it was his click.** The label was the wrong way round at that moment.
+- The cup has no position switch: that it travelled out and in was not seen by me. The AIM
+  read 5.50e-6 torr at 14:25:51.7 and 5.48e-6 at 14:25:53.7, falling evenly: nothing in the
+  pressure.
+
 ### 2026-12-09: the Faraday cup's valve on the expansion's relay 4: switched through the IOC, the cup moved (owner); as plumbed the cup is IN with the relay off and OUT with it on
 
 - **Owner, before 13:15:** "wiring up the FC valve right now, what relay is that on the
