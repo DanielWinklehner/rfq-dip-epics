@@ -44,34 +44,6 @@
     units: torr               # ASSUMED: the unit configured in the gauge (the lab's database says torr)
     pressure: 2.0e-6
 
-# --- Interlock box: two door switches, Arduino Opta, libcom1 (asyn port AVR11) ------------------
-# AVR/devices/InterlockOpta, in place of the lost Arduino Mega box (owner, 2026-11-24, answer 54),
-# with the old box's channels: i1, i2: the doors as the Opta reports them, 1 = closed (a door
-# counts as closed only after its input has read closed for 1 s; that hold time is the
-# firmware's and is not modelled here: the value of i1, i2 is what the firmware reports). A set
-# is accepted and ignored. s1, s2: the Opta's relays 3 and 4, not used by any database.
-# The interlock contacts (relays 1 and 2) have no channel. Compared line by line with the
-# firmware: make -C AVR/devices/InterlockOpta/tests (tools/interlock_replay.py).
-- name: interlockbox
-  type: libcom1
-  port: 5011
-  baud: 115200
-  bits_per_char: 10           # USB serial of the Opta: changes nothing on the wire, sets the delay
-  turnaround_ms: 1            # ASSUMED
-  in_terminator: "\n"
-  out_terminator: "\r\n"      # Serial.println
-  options:
-    identity: InterlockOpta
-    firmware: "Nov 21 2026"   # the sketch reports __DATE__: placeholder
-    number_format: g          # Opta (ARM): snprintf %g, not the AVR format
-    out_buffer: 128
-    in_buffer: 128
-    channels:
-      - {id: i1, access: rw, behaviour: constant, value: 1}
-      - {id: i2, access: rw, behaviour: constant, value: 1}
-      - {id: s1, access: rw, behaviour: relay}
-      - {id: s2, access: rw, behaviour: relay}
-
 # --- The vacuum Opta: Opta Lite with the relay expansion D1608E, libcom1 on USB serial (asyn port
 # VACOPTA), task T34. In place of the valve box (Arduino Mega, AVR12) and the turbopump Opta
 # (TURBO, never built). Firmware AVR/devices/VacuumOpta (T33); its channel map, in query-all order:
@@ -79,7 +51,12 @@
 #           s4 Faraday cup actuator, s5 to s8 free (as on the valve box). 1 = relay on.
 #   r1..r4  the Opta's relays: r1 run turbopump 1, r2 run turbopump 2 (not installed), r3, r4 free
 #   i1..i8  the Opta's inputs: i1, i2, i3 turbopump 1 NORMAL, ACCEL, FAILURE; i4, i5, i6 turbopump 2
-#           (driven by nt20_1 and nt20_2 below); i7, i8 free
+#           (driven by nt20_1 and nt20_2 below); i7 free; i8 the interlock contact of IBA's
+#           interlock system (T37, owner 2026-12-09: closed while good, fed from the Opta's supply
+#           plus, high = good; decided, not wired): 1 at rest, the contact closed. The system tests
+#           open the interlock by forcing it to 0 on the control port. The interlock box's
+#           simulator (interlockbox, asyn port AVR11) left this file with T37; the device case
+#           libcom1_devices still runs it against interlockbox.db.
 #   x1..x8  the expansion's inputs I1 to I8: x1 the foreline valve's closed-end switch, x2 its
 #           open-end switch (the lab session's proposal of 2026-12-08, not wired yet); the rest free
 #   y1..y8  the expansion's inputs I9 to I16, free
@@ -128,7 +105,7 @@
       - {id: i5, access: r}
       - {id: i6, access: r}
       - {id: i7, access: r}
-      - {id: i8, access: r}
+      - {id: i8, access: r, behaviour: constant, value: 1}     # the interlock contact, closed = good
       - {id: x1, behaviour: switch, follows: s1, at: 0, travel: 1.0, active: 1, gate: e1}   # foreline valve closed
       - {id: x2, behaviour: switch, follows: s1, at: 1, travel: 1.0, active: 1, gate: e1}   # foreline valve open
       - {id: x3, access: r, gate: e1}
