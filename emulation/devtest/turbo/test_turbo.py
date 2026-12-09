@@ -389,6 +389,9 @@ def test_closed_opta_recovers(opta, pumps):
 def test_monitor_silent_and_closed(pumps):
     """Pump 1's monitor goes silent, pump 2's closes its port, at the same time: every monitor
     PV INVALID when the last record is older than 20 s (the numbers disabled: status DISABLE)."""
+    for p in (1, 2):
+        wait_for("TURBO%d:nt20:CRC:get" % p, lambda v, s: s == 0, timeout=RECORD + 3)
+        wait_raw(p, lambda v: v.startswith(b"CRC      ="))
     last = {p: read("TURBO%d:nt20:f_STATOR:get" % p)[0] for p in (1, 2)}
     pumps[1].fault("silent")
     pumps[2].fault("close")
@@ -400,6 +403,9 @@ def test_monitor_silent_and_closed(pumps):
                 wait_for("TURBO%d:%s" % (p, rec), lambda v, s: s == INVALID, timeout=3.0)
         assert status("TURBO%d:nt20:f_STATOR:get" % p) == DISABLE_ALARM
         assert read("TURBO%d:nt20:f_STATOR:get" % p)[0] == last[p]  # the last value, INVALID
+        # raw keeps the last input that brought bytes: a closed port's empty reads count not
+        # as input (they reset the age before, seen in this case, T38)
+        assert raw(p)[0].startswith(b"CRC      =") and raw(p)[0].endswith(b"\r\n")
         for rec in RELAY_PVS:                          # the Opta still works
             assert read("TURBO%d:%s" % (p, rec))[1] == 0
     print("monitor PVs INVALID after %.0f s" % (time.time() - t0))
