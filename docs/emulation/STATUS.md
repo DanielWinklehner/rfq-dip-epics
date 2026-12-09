@@ -2263,7 +2263,7 @@ computer, following each pull.
    repository (`ports.real.cmd`, `NT20_1`), and that his recording by hand ends when the IOC
    reads the port.
 3. **The NT 20's units:** `f_STATOR` 597 has no confirmed unit. The front shows no number,
-   only the LED chain (his words at 16:19 and the manual: the speed during the run-up, the
+   only the LED chain (his words before 16:19:15 and the manual: the speed during the run-up, the
    motor current at speed), so it cannot settle the unit. At the next run, if he wants it:
    which LED is lit during the run-up and how many at speed, beside the records of the same
    minute.
@@ -2277,7 +2277,7 @@ computer, following each pull.
 7. **The development session's questions to him:** 33 (the NT 20's unit; one STOP during
    the run-up, if he agrees), 35 (the automated start's conditions, T39), 37 (a record of
    who writes through the GUI), 38 (the switch between linear and log, T40), 39.
-   **Its message of 16:10:** T38 is not merged yet (it writes when it is pushed; its
+   **Its message, before 16:10:52:** T38 is not merged yet (it writes when it is pushed; its
    `LAB-SETUP.md` gets a section for connecting the real NT 20, each step that needs his
    word or `sudo` marked). T39, the start sequence, has never run on hardware: its first
    run is single steps on his word. T40 reaches the lab computer's GUI with a pull.
@@ -2758,7 +2758,7 @@ gas load. I think it is directly related to the current the drive pulls from mai
   73, 53, 40, 32, 27, 25, 23, 22, 21 and 20 at 14:18:32, one record every 8 to 9 s, and 19 to
   20 from there to the stop. In the run-up it stood at 176 to 193, then 136 to 144. Whether
   `Izwk` is the number behind the chain, and its unit, is not known.
-- **Owner, before 16:26, to that comparison: "In both our test runs, it went to the single
+- **Owner, before 16:20:41, to that comparison: "In both our test runs, it went to the single
   LED after a short time".** The two runs are those of 2026-11-25 and of today. Today's
   record has `Izwk` at 20 from 14:18:32, 106 s after the first record at speed, and at 19 to
   20 from there to STOP: so one LED lit goes with `Izwk` 19 to 20 in this run, by his words
