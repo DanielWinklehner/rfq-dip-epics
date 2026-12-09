@@ -1967,6 +1967,19 @@ when good and we send the OPTA + to the relay and the return goes into I1. Same 
   HV cage's lower and upper door), which Opta becomes the interlock's, and which supply
   feeds it.
 
+**Owner, next:** "Do we need two? I feel like there is only one readout interlock
+broken/good".
+
+- **My answer:** no. One contact is enough: its return goes to I1 and to I2 (a wire bridge
+  between the two terminals at the Opta), and the sketch, the database and the PVs stay as
+  they are (the development session's check above). The contact then carries both inputs,
+  about 5.4 mA at 24 V (two times 8.9 kOhm in parallel, my division). Two contacts would only
+  show two conditions apart, and he sees one. The IOC and the GUI keep showing two inputs
+  that always agree, under the old door labels; whether that is tidied to one is the
+  development session's, with him.
+- **His leaning, not yet a decision in so many words:** one signal, good or broken. Asked of
+  him to confirm before it is written to IBA.
+
 ### 2026-12-09: the rack server is on and the rack IOC runs; the vacuum Opta, absent at the IOC's start, is read by itself 18.6 s after it answers a ping again
 
 Owner, before 10:54: "Rack computer is on, IOC is running". He started both; I have no access
