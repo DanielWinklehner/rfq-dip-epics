@@ -5315,7 +5315,7 @@
    "ioc": "ioc_rack",
    "status": "new",
    "flags": {
-    "assumed": "The record's layout is seen on hardware; the fields' meaning and units are not known. speed:get takes f_STATOR in Hz while TMP_ZU is 3, 4 or 5 (A17, A65); the run-down is not seen yet"
+    "assumed": "The NT 20's data output gives the speed only while its drive runs (TMP_ZU 3, 4, 5). From STOP on it sends its standstill record while the rotor still coasts for minutes, so INVALID there means \"not told by the unit\", not a fault. The record's layout is seen on hardware; the fields' meaning and units are not known: the speed is f_STATOR read in Hz (A17, A65)."
    },
    "roles": {
     "run_cmd": "TURBO1:start:set",
@@ -5348,7 +5348,11 @@
     "age": "TURBO1:age:get",
     "raw": "TURBO1:raw:get",
     "speed": "TURBO1:speed:get",
+    "load": "TURBO1:load:get",
     "current": "TURBO1:current:get"
+   },
+   "labels": {
+    "load": "Load"
    },
    "simulators": [
     "nt20_1",
@@ -5388,7 +5392,11 @@
       "SPEED_WHILE": "A=3||A=4||A=5",
       "SPEED_REST": "",
       "CURRENT_FIELD": "",
-      "CURRENT_FACTOR": "1"
+      "CURRENT_FACTOR": "1",
+      "LOAD_FIELD": "Izwk",
+      "LOAD_FACTOR": "1",
+      "LOAD_EGU": "",
+      "LOAD_PREC": "0"
      }
     }
    ],
@@ -5881,7 +5889,7 @@
      "access": "r",
      "desc": "NT 20 f_STATOR, meaning not known",
      "role": "nt20_f_STATOR",
-     "note": "the unit's field f_STATOR, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: follows the pump only while TMP_ZU is not 0 (68 rising evenly by about 1.5 a second to 597 at speed) and keeps its last value at standstill (597 with the pump standing); the stator's frequency in Hz is the lead's assumption A65, the unit is not confirmed",
+     "note": "the unit's field f_STATOR, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: follows the pump only while TMP_ZU is not 0 (68 rising evenly by about 1.5 a second to 597 at speed) and reads 597 at TMP_ZU 0 (before the first start, and in all 123 records after a STOP from full speed, while the rotor coasted: keeping its last value and showing 597 cannot be told apart); the stator's frequency in Hz is the lead's assumption A65, the unit is not confirmed",
      "log": "events"
     },
     "TURBO1:nt20:TMP_ZU:get": {
@@ -5889,7 +5897,7 @@
      "access": "r",
      "desc": "NT 20 TMP_ZU, meaning not known",
      "role": "nt20_TMP_ZU",
-     "note": "the unit's field TMP_ZU, an integer without a unit; meaning NOT KNOWN; a state, seen 2026-12-09: 0 with the pump standing, 3 from its start, 4 from f_STATOR 482, 5 from f_STATOR 595 and at full speed; what the unit calls these states and what it shows while the pump runs down or has failed is not known",
+     "note": "the unit's field TMP_ZU, an integer without a unit; meaning NOT KNOWN; a state, seen 2026-12-09 (487 records over the day): 0, 3, 4, 5, 0 and no other value; 0 with the pump standing, 3 from its start, 4 from f_STATOR 482, 5 from f_STATOR 595 and at full speed, 0 again from the first record after STOP while the rotor still coasts (no state for braking or coasting); what the unit calls these states and what it shows after a failure is not known",
      "log": "events"
     },
     "TURBO1:nt20:FAILURE:get": {
@@ -5950,10 +5958,30 @@
      "internal": true,
      "log": "none"
     },
+    "TURBO1:int:load": {
+     "type": "calc",
+     "access": "r",
+     "desc": "Load field times its factor",
+     "internal": true,
+     "log": "none"
+    },
     "TURBO1:int:fresh": {
      "type": "calcout",
      "access": "r",
-     "desc": "Input arrived: age = 0",
+     "desc": "Input arrived: age = 0, keep it",
+     "internal": true,
+     "log": "none"
+    },
+    "TURBO1:int:got": {
+     "type": "seq",
+     "access": "r",
+     "internal": true,
+     "log": "none"
+    },
+    "TURBO1:int:keep": {
+     "type": "lsi",
+     "access": "r",
+     "desc": "Last input that brought bytes",
      "internal": true,
      "log": "none"
     },
@@ -6013,9 +6041,17 @@
      "access": "r",
      "egu": "Hz",
      "desc": "Speed of TURBO1 from its record",
-     "invalid_at_rest": "the record's state field TMP_ZU is 0 with the pump standing, and SPEED_REST is empty (st.cmd): INVALID, not 597 and not 0, until the run-down is seen",
+     "invalid_at_rest": "TMP_ZU is 0 with the pump standing and while it coasts after STOP (seen 2026-12-09), and SPEED_REST is empty (st.cmd): INVALID, not 597 and not 0: the unit does not tell the speed then",
      "role": "speed",
-     "note": "SPEED_FIELD (f_STATOR) times SPEED_FACTOR (1) while SPEED_WHILE holds for GATE_FIELD (TMP_ZU 3, 4 or 5), else SPEED_REST: empty today, so INVALID while the pump stands, never 597 and never 0 (macros of the load line in st.cmd); Hz ASSUMED (A65)",
+     "note": "SPEED_FIELD (f_STATOR) times SPEED_FACTOR (1) while SPEED_WHILE holds for GATE_FIELD (TMP_ZU 3, 4 or 5), else SPEED_REST: empty, so INVALID at TMP_ZU 0, never 597 and never 0 (macros of the load line in st.cmd). The NT 20's data output gives the speed only while its drive runs (TMP_ZU 3, 4, 5). From STOP on it sends its standstill record while the rotor still coasts for minutes, so INVALID there means \"not told by the unit\", not a fault. Hz ASSUMED (A65)",
+     "log": "raw"
+    },
+    "TURBO1:load:get": {
+     "type": "ai",
+     "access": "r",
+     "desc": "load as NT 20 sends it (Izwk), no unit",
+     "role": "load",
+     "note": "the load as the NT 20 sends it: LOAD_FIELD (Izwk) times LOAD_FACTOR (1), an integer WITHOUT a unit, in every state of the pump (no gate on TMP_ZU); INVALID only without a whole record for AGE_LIMIT or without LOAD_FIELD. The owner, 2026-12-09: 'I would like to have the load as a permanent field in the turbo box. No unit for now.' The front's green LOAD chain runs as Izwk does (the lab session's comparison, which the owner saw). Seen 2026-12-09: 7 standing; 176 to 193 and then 136 to 144 in the run-up; 141 falling to 20 within 106 s of reaching speed; 19 to 20 at speed (one LED lit, by his words). The PV's name is the lead's (ASSUMED). Its scale is open (the owner asks whether it should be a percentage): LOAD_FACTOR, LOAD_EGU and LOAD_PREC on the load line in st.cmd and in this plan's epics line of the device; percent would be LOAD_FACTOR 100/193 (193 the highest Izwk seen), LOAD_EGU %, no limit and no clipping. The raw Izwk stays as nt20:Izwk:get",
      "log": "raw"
     },
     "TURBO1:current:get": {
@@ -6025,7 +6061,7 @@
      "desc": "Motor current of TURBO1, no source",
      "invalid_at_rest": "no source: CURRENT_FIELD is empty in st.cmd (Izwk has no known unit)",
      "role": "current",
-     "note": "no source (CURRENT_FIELD empty): INVALID always. Izwk has no known unit",
+     "note": "no source (CURRENT_FIELD empty): INVALID always. Izwk has no known unit and is the load, not a current in A. Not on the pump's card since T38 (the lead's decision: a field that can never be valid does not belong there; for the owner); in the expert view",
      "log": "raw"
     }
    }
@@ -6039,7 +6075,7 @@
    "ioc": "ioc_rack",
    "status": "new",
    "flags": {
-    "assumed": "As turbopump 1: the record's layout is seen on hardware, the fields' meaning and units are not known (A17, A65)",
+    "assumed": "The NT 20's data output gives the speed only while its drive runs (TMP_ZU 3, 4, 5). From STOP on it sends its standstill record while the rotor still coasts for minutes, so INVALID there means \"not told by the unit\", not a fault. As turbopump 1: the record's layout is seen on hardware, the fields' meaning and units are not known (A17, A65).",
     "not_installed": "Phase 1 has one turbopump. Turbopump 2 comes later."
    },
    "roles": {
@@ -6073,7 +6109,11 @@
     "age": "TURBO2:age:get",
     "raw": "TURBO2:raw:get",
     "speed": "TURBO2:speed:get",
+    "load": "TURBO2:load:get",
     "current": "TURBO2:current:get"
+   },
+   "labels": {
+    "load": "Load"
    },
    "simulators": [
     "nt20_2",
@@ -6113,7 +6153,11 @@
       "SPEED_WHILE": "A=3||A=4||A=5",
       "SPEED_REST": "",
       "CURRENT_FIELD": "",
-      "CURRENT_FACTOR": "1"
+      "CURRENT_FACTOR": "1",
+      "LOAD_FIELD": "Izwk",
+      "LOAD_FACTOR": "1",
+      "LOAD_EGU": "",
+      "LOAD_PREC": "0"
      }
     }
    ],
@@ -6606,7 +6650,7 @@
      "access": "r",
      "desc": "NT 20 f_STATOR, meaning not known",
      "role": "nt20_f_STATOR",
-     "note": "the unit's field f_STATOR, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: follows the pump only while TMP_ZU is not 0 (68 rising evenly by about 1.5 a second to 597 at speed) and keeps its last value at standstill (597 with the pump standing); the stator's frequency in Hz is the lead's assumption A65, the unit is not confirmed",
+     "note": "the unit's field f_STATOR, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: follows the pump only while TMP_ZU is not 0 (68 rising evenly by about 1.5 a second to 597 at speed) and reads 597 at TMP_ZU 0 (before the first start, and in all 123 records after a STOP from full speed, while the rotor coasted: keeping its last value and showing 597 cannot be told apart); the stator's frequency in Hz is the lead's assumption A65, the unit is not confirmed",
      "log": "events"
     },
     "TURBO2:nt20:TMP_ZU:get": {
@@ -6614,7 +6658,7 @@
      "access": "r",
      "desc": "NT 20 TMP_ZU, meaning not known",
      "role": "nt20_TMP_ZU",
-     "note": "the unit's field TMP_ZU, an integer without a unit; meaning NOT KNOWN; a state, seen 2026-12-09: 0 with the pump standing, 3 from its start, 4 from f_STATOR 482, 5 from f_STATOR 595 and at full speed; what the unit calls these states and what it shows while the pump runs down or has failed is not known",
+     "note": "the unit's field TMP_ZU, an integer without a unit; meaning NOT KNOWN; a state, seen 2026-12-09 (487 records over the day): 0, 3, 4, 5, 0 and no other value; 0 with the pump standing, 3 from its start, 4 from f_STATOR 482, 5 from f_STATOR 595 and at full speed, 0 again from the first record after STOP while the rotor still coasts (no state for braking or coasting); what the unit calls these states and what it shows after a failure is not known",
      "log": "events"
     },
     "TURBO2:nt20:FAILURE:get": {
@@ -6675,10 +6719,30 @@
      "internal": true,
      "log": "none"
     },
+    "TURBO2:int:load": {
+     "type": "calc",
+     "access": "r",
+     "desc": "Load field times its factor",
+     "internal": true,
+     "log": "none"
+    },
     "TURBO2:int:fresh": {
      "type": "calcout",
      "access": "r",
-     "desc": "Input arrived: age = 0",
+     "desc": "Input arrived: age = 0, keep it",
+     "internal": true,
+     "log": "none"
+    },
+    "TURBO2:int:got": {
+     "type": "seq",
+     "access": "r",
+     "internal": true,
+     "log": "none"
+    },
+    "TURBO2:int:keep": {
+     "type": "lsi",
+     "access": "r",
+     "desc": "Last input that brought bytes",
      "internal": true,
      "log": "none"
     },
@@ -6738,9 +6802,17 @@
      "access": "r",
      "egu": "Hz",
      "desc": "Speed of TURBO2 from its record",
-     "invalid_at_rest": "the record's state field TMP_ZU is 0 with the pump standing, and SPEED_REST is empty (st.cmd): INVALID, not 597 and not 0, until the run-down is seen",
+     "invalid_at_rest": "TMP_ZU is 0 with the pump standing and while it coasts after STOP (seen 2026-12-09), and SPEED_REST is empty (st.cmd): INVALID, not 597 and not 0: the unit does not tell the speed then",
      "role": "speed",
-     "note": "SPEED_FIELD (f_STATOR) times SPEED_FACTOR (1) while SPEED_WHILE holds for GATE_FIELD (TMP_ZU 3, 4 or 5), else SPEED_REST: empty today, so INVALID while the pump stands, never 597 and never 0 (macros of the load line in st.cmd); Hz ASSUMED (A65)",
+     "note": "SPEED_FIELD (f_STATOR) times SPEED_FACTOR (1) while SPEED_WHILE holds for GATE_FIELD (TMP_ZU 3, 4 or 5), else SPEED_REST: empty, so INVALID at TMP_ZU 0, never 597 and never 0 (macros of the load line in st.cmd). The NT 20's data output gives the speed only while its drive runs (TMP_ZU 3, 4, 5). From STOP on it sends its standstill record while the rotor still coasts for minutes, so INVALID there means \"not told by the unit\", not a fault. Hz ASSUMED (A65)",
+     "log": "raw"
+    },
+    "TURBO2:load:get": {
+     "type": "ai",
+     "access": "r",
+     "desc": "load as NT 20 sends it (Izwk), no unit",
+     "role": "load",
+     "note": "the load as the NT 20 sends it: LOAD_FIELD (Izwk) times LOAD_FACTOR (1), an integer WITHOUT a unit, in every state of the pump (no gate on TMP_ZU); INVALID only without a whole record for AGE_LIMIT or without LOAD_FIELD. The owner, 2026-12-09: 'I would like to have the load as a permanent field in the turbo box. No unit for now.' The front's green LOAD chain runs as Izwk does (the lab session's comparison, which the owner saw). Seen 2026-12-09: 7 standing; 176 to 193 and then 136 to 144 in the run-up; 141 falling to 20 within 106 s of reaching speed; 19 to 20 at speed (one LED lit, by his words). The PV's name is the lead's (ASSUMED). Its scale is open (the owner asks whether it should be a percentage): LOAD_FACTOR, LOAD_EGU and LOAD_PREC on the load line in st.cmd and in this plan's epics line of the device; percent would be LOAD_FACTOR 100/193 (193 the highest Izwk seen), LOAD_EGU %, no limit and no clipping. The raw Izwk stays as nt20:Izwk:get",
      "log": "raw"
     },
     "TURBO2:current:get": {
@@ -6750,7 +6822,7 @@
      "desc": "Motor current of TURBO2, no source",
      "invalid_at_rest": "no source: CURRENT_FIELD is empty in st.cmd (Izwk has no known unit)",
      "role": "current",
-     "note": "no source (CURRENT_FIELD empty): INVALID always. Izwk has no known unit",
+     "note": "no source (CURRENT_FIELD empty): INVALID always. Izwk has no known unit and is the load, not a current in A. Not on the pump's card since T38 (the lead's decision: a field that can never be valid does not belong there; for the owner); in the expert view",
      "log": "raw"
     }
    }
