@@ -1902,7 +1902,7 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
-### 2026-12-09: the interlock system is IBA's now (owner); the interlock Opta: what it expects, and by this section's record it has never answered the IOC
+### 2026-12-09: the interlock system is IBA's now; the owner's decision: one "good to run" signal, read by OPTA-0, no separate interlock Opta for now
 
 Nothing seen on hardware in this entry beyond the reads of the entry below.
 
@@ -1979,6 +1979,41 @@ broken/good".
   development session's, with him.
 - **His leaning, not yet a decision in so many words:** one signal, good or broken. Asked of
   him to confirm before it is written to IBA.
+
+**Owner, next:** "the two signals are historical, right? From when we were reading out the
+two door switches". My answer: yes, by the repository: the lost box had two inputs, the lab's
+GUI of 2023 names them the lower and upper HV door, and the Opta sketch kept the old box's
+channels so that the database and the PVs did not change; how the switches were wired to the
+lost box is not written down.
+
+**Owner, then, his decision:** "So change the sketch to a single input. Better yet, let's wire
+that through OPTA-0, we don't need a separate readout for this, right? We may go more complex
+on the software interface in the future, but for now, the CS just needs to know that the
+interlock system thinks the source is good to run."
+
+- **Decided by him, not built:** one signal from IBA's interlock system, "good to run" or
+  not, read by OPTA-0 (the vacuum Opta), no separate interlock Opta for now. It is a task for
+  the development session; passed on with his words. I change no database and no sketch.
+- **What the repository says to it, read by me:** OPTA-0's firmware reports every input
+  already, and its README says that another wiring "is a change of the IOC's database only".
+  Free by the README's wiring proposal: the Opta's own I7 and I8 (`i7`, `i8`) and the
+  expansion's I3 to I16. So no new firmware by that reading; the rack IOC's `interlock_open`
+  would be worked out from one channel of `VACOPTA` instead of the two of `INTLK`. Which
+  input, and what becomes of the `INTLK:*` PVs, is the development session's, with him.
+- **My answer to his "right?", my view:** yes, with one thing to know. `interlock_open` then
+  hangs on OPTA-0's Ethernet link: whenever the IOC loses the board (the 21 s after a reset,
+  seen twice on 2026-12-08, once without a known cause, P91), the permit is INVALID, the IOC
+  switches the AU supplies and the REK off, and they stay off until the operator switches
+  them on again. A separate Opta would do the same on its own link, so it is no worse in
+  kind, but the high voltage then depends on the vacuum box's link and on each flash of it.
+  My reason of 2026-12-08 against the doors on that Opta (its relays would have acted on
+  them) is gone, since IBA's system does the acting.
+- **My proposal for the terminal, not decided:** the Opta's own I8, which stays readable if
+  the expansion is lost; IBA's contact between OPTA-0's supply plus and I8. Once wired, the
+  read-only probe from the lab computer shows the input's level before any database exists.
+- **What it leaves behind:** the `InterlockOpta` sketch is not needed for now and the third
+  Opta RS485 is free again; P61 and P62 lose their urgency, A48 and A49 move to OPTA-0's
+  input. Those tables are the development session's.
 
 ### 2026-12-09: the rack server is on and the rack IOC runs; the vacuum Opta, absent at the IOC's start, is read by itself 18.6 s after it answers a ping again
 
