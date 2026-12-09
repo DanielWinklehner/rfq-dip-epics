@@ -38,11 +38,14 @@ were 0 throughout. Two records at rest are seen: the morning's (the fixture: UOF
 127) and one after a run (UOFFSET 17, PSTEU 128, Uzwk falling 6, 5, 4). NOT KNOWN: what the
 names mean, every unit (f_STATOR in Hz is the lead's assumption A65), what f_STATOR shows after a
 STOP during the run-up, what the unit sends after a failure, what CRC is computed over. Uzwk,
-Izwk, GATE_TIME, UOFFSET, PSTEU, U12V and PTCT change between run and rest; this model does not
-drive them (their meaning is not known): they keep the morning's values unless a test sets them.
+GATE_TIME, UOFFSET, PSTEU, U12V and PTCT change between run and rest; this model does not drive
+them (their meaning is not known): they keep the morning's values unless a test sets them.
+Izwk is "the load" since the owner's decision of 2026-12-09 (no unit; the front's LED chain runs
+as it does): seen 7 standing, 176 to 193 and then 136 to 144 in the run-up, 141 falling to 20
+within 106 s of reaching speed, 19 to 20 at speed.
 
 Every field is a signal of the same name (CRC, PTCK1, ..., f_STATOR, TMP_ZU, ...), so that the
-control port can set it. The pump model drives two of them:
+control port can set it. The pump model drives three of them:
   TMP_ZU    0 while the pump stands, state_start (3) from its start, state_mid (4) from
             mid_hz (482), state_speed (5) from speed_hz (595). After a stop or a failure:
             rundown_state (0, as seen after a STOP from full speed) with the next record,
@@ -50,6 +53,10 @@ control port can set it. The pump model drives two of them:
   f_STATOR  the model's speed in Hz, rounded, while TMP_ZU is not 0; at TMP_ZU 0 it keeps the
             value it had (seen after a STOP from full speed; ASSUMED after a STOP during the
             run-up or a failure). f_stator_start (597) at the simulator's start, as seen.
+  Izwk      load_rest (7) while not driven, from the next record after a stop on (seen);
+            load_start (185) while TMP_ZU is 3, load_accel (140) while 4, and in 5 a straight
+            line down to load_speed (20) over load_settle_s (106 s). The values are seen, which
+            value goes with which state and the straight line are the emulation's choice.
 Signal "cut": a number of bytes, set on the control port, cuts the next record once: N > 0 sends
 only its first N bytes, N < 0 only its last -N bytes (what an IOC that starts in the middle of a
 record sees). Then it goes back to 0. The core's faults (silent, garbage, close, down) act on the
@@ -157,6 +164,14 @@ class Nt20Monitor(Simulator):
                                     # seen 0 after a STOP from full speed (2026-12-09), the
                                     # value of a failure ASSUMED; f_STATOR keeps its value
         "f_stator_start": 597,      # seen: f_STATOR with the pump standing, before any run
+        # Izwk, "the load" (the owner, 2026-12-09), shaped after the one run seen; the numbers
+        # are seen, the shape between them is the emulation's choice:
+        "load_rest": 7,             # seen: with the pump standing, and with the next record after STOP
+        "load_start": 185,          # seen 176 to 193 early in the run-up; here: while TMP_ZU is 3
+        "load_accel": 140,          # seen 136 to 144 later in the run-up; here: while TMP_ZU is 4
+        "load_speed": 20,           # seen 19 to 20 at speed
+        "load_settle_s": 106.0,     # seen: from 141 to 20 within 106 s of reaching speed;
+                                    # here a straight line from load_accel to load_speed
         "opta_host": "127.0.0.1",   # where the Opta simulator's control port is
         "opta_port": 0,             # its control port, 0 = no coupling
         "run_signal": "r1",         # Opta relay read: 1 = run
@@ -168,7 +183,8 @@ class Nt20Monitor(Simulator):
 
     def setup(self):
         o = self.options
-        for key in ("period_s", "rated_speed_hz", "ramp_up_s", "run_down_s", "brake_s", "couple_s"):
+        for key in ("period_s", "rated_speed_hz", "ramp_up_s", "run_down_s", "brake_s", "couple_s",
+                    "load_settle_s"):
             if o[key] <= 0:
                 raise ConfigError("%s: %s must be positive" % (self.name, key))
         unknown = sorted(set(o["names"]) - set(FIELDS))
@@ -188,6 +204,7 @@ class Nt20Monitor(Simulator):
         self.cut = self.add_signal("cut", 0.0)
         self.failed = False
         self.started = False        # the pump has been started and its rotor has not stopped
+        self.at_speed_s = 0.0       # seconds in state_speed since it was reached (for Izwk)
         self.next_record = 0.0
         self.coupled = False        # True after the first successful exchange with the Opta
         self.add_coupling(self._pump)
@@ -218,10 +235,11 @@ class Nt20Monitor(Simulator):
         self.failure.target = 1.0 if self.failed else 0.0
         self.current.target = (o["accel_current_a"] if accel else
                                o["normal_current_a"] if run and not self.failed and speed > 0 else 0.0)
-        self._record_fields(run and not self.failed, speed)
+        self._record_fields(run and not self.failed, speed, dt)
 
-    def _record_fields(self, driven, speed):
-        """TMP_ZU and f_STATOR as seen while the pump starts and runs; ASSUMED for the run-down."""
+    def _record_fields(self, driven, speed, dt=0.0):
+        """TMP_ZU and f_STATOR as seen while the pump starts and runs; ASSUMED for the run-down.
+        Izwk (the load) follows the state: the numbers seen, the shape the emulation's choice."""
         o = self.options
         if driven:
             self.started = True
@@ -235,6 +253,15 @@ class Nt20Monitor(Simulator):
         self.fields["TMP_ZU"].target = state
         if state != 0:
             self.fields["f_STATOR"].target = round(speed)
+        if driven and state == o["state_speed"]:
+            self.at_speed_s += dt
+            part = max(0.0, 1.0 - self.at_speed_s / o["load_settle_s"])
+            load = o["load_speed"] + (o["load_accel"] - o["load_speed"]) * part
+        else:
+            self.at_speed_s = 0.0
+            load = (o["load_accel"] if driven and state == o["state_mid"] else
+                    o["load_start"] if driven else o["load_rest"])
+        self.fields["Izwk"].target = round(load)
 
     def state(self):
         if self.failed:

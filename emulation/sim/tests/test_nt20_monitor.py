@@ -153,6 +153,29 @@ class ModelTest(unittest.TestCase):
         self.advance(25)
         self.assertEqual((sim.speed.value,) + zu_f(sim), (0.0, 0, 1000))
 
+    def test_izwk_the_load(self):
+        """7 standing; load_start in state 3, load_accel in 4, then a straight line down to
+        load_speed over load_settle_s at speed; 7 again at once after the stop."""
+        sim = nt20(self.clock, load_settle_s=10.0)
+        self.sim = sim
+        izwk = lambda: sim.signals["Izwk"].value
+        self.assertEqual(izwk(), 7)
+        sim.run.target = 1
+        self.advance(0.5)
+        self.assertEqual((zu_f(sim)[0], izwk()), (3, 185))
+        self.advance(4.4)                                 # 490 Hz
+        self.assertEqual((zu_f(sim)[0], izwk()), (4, 140))
+        self.advance(1.1)                                 # 600 Hz, at speed
+        self.assertEqual(zu_f(sim)[0], 5)
+        self.assertGreater(izwk(), 100)
+        self.advance(5)
+        self.assertTrue(70 < izwk() < 90, izwk())         # half way: 80
+        self.advance(6)
+        self.assertEqual(izwk(), 20)
+        sim.run.target = 0
+        self.advance(0.5)
+        self.assertEqual((zu_f(sim)[0], izwk()), (0, 7))  # the rotor still turns
+
     def test_rundown_state_is_a_configuration_value(self):
         sim = nt20(self.clock, rundown_state=7)
         self.sim = sim
@@ -170,7 +193,7 @@ class ModelTest(unittest.TestCase):
         sim.run.target = 1
         self.advance(15)
         for name in FIELDS:
-            if name not in ("TMP_ZU", "f_STATOR"):
+            if name not in ("TMP_ZU", "f_STATOR", "Izwk"):
                 self.assertEqual(sim.signals[name].value, AT_REST[name], name)
 
     def test_trip_latches_until_stop(self):

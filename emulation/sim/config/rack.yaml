@@ -206,6 +206,13 @@
     run_down_s: 120.0         # ASSUMED
     brake_s: 30.0             # ASSUMED
     rundown_state: 0          # seen 2026-12-09: TMP_ZU 0 from the first record after STOP while the rotor coasts
+    # Izwk, the load (owner, 2026-12-09): the numbers seen in the one run; which goes with which
+    # state, the straight fall at speed and its time here are the EMULATION'S CHOICE
+    load_rest: 7              # seen standing and from the next record after STOP
+    load_start: 185           # seen 176 to 193 early in the run-up (here: TMP_ZU 3)
+    load_accel: 140           # seen 136 to 144 later in the run-up (here: TMP_ZU 4)
+    load_speed: 20            # seen 19 to 20 at speed
+    load_settle_s: 30.0       # seen 106 s from 141 to 20; shorter here, as the ramp is
     opta_host: 127.0.0.1      # vacuum_opta runs in the same process
     opta_port: 6036           # its control port
     run_signal: r1            # the Opta's relay 1
