@@ -134,15 +134,17 @@ DB_HEAD = """\
 #   CURRENT_FIELD   the field that $(P):current:get shows; empty (the default): INVALID
 #   CURRENT_FACTOR  its factor to A, default 1
 #   LOAD_FIELD      the field that $(P):load:get shows in every state of the pump, no gate
-#                   (Izwk: the owner's decision of 2026-12-09, "the load ... No unit for now");
+#                   (Izwk: the owner's decision of 2026-12-09, "the load as a permanent field");
 #                   empty (the default): INVALID
-#   LOAD_FACTOR     its factor, default 1; a CALC expression may stand (100/193)
-#   LOAD_EGU        its unit, default empty (the owner: "No unit for now")
+#   LOAD_OFFSET     subtracted from the field first, default 0: the load is
+#                   (field - LOAD_OFFSET) * LOAD_FACTOR
+#   LOAD_FACTOR     its factor, default 1; a CALC expression may stand (100/(193-7))
+#   LOAD_EGU        its unit, default empty
 #   LOAD_PREC       its display precision, default 0 (no decimals)
-#                   The scale is open (the owner asks whether the load should be a percentage):
-#                   percent would be LOAD_FACTOR=100/193 (193 the highest Izwk seen, in the
-#                   run-up), LOAD_EGU=%, LOAD_PREC as wished, all on the load line in st.cmd.
-#                   No limit, no clipping: above the reference it reads more than 100.
+#                   The rack's load line (st.cmd) sets percent with 7 taken off, the owner's
+#                   decision of 2026-12-09: LOAD_OFFSET=7, LOAD_FACTOR=100/(193-7), LOAD_EGU=%,
+#                   LOAD_PREC=0; where 7 and 193 come from is written there. No limit, no
+#                   clipping: above the reference more than 100, below the offset negative.
 #
 #   dbLoadRecords("db/nt20_monitor.db", "P=TURBO1,PORT=NT20_1,SPEED_FIELD=f_STATOR,...")
 #
@@ -258,7 +260,7 @@ record(calc, "$(P):int:current") {
 record(calc, "$(P):int:load") {
     field(DESC, "Load field times its factor")
     field(INPA, "@STAGE@$(LOAD_FIELD=) NPP MS")
-    field(CALC, "A*($(LOAD_FACTOR=1))")
+    field(CALC, "(A-($(LOAD_OFFSET=0)))*($(LOAD_FACTOR=1))")
     field(FLNK, "$(P):load:get")
 }
 
@@ -326,6 +328,9 @@ record(calcout, "$(P):int:old") {
     field(DESC, "1 when the last whole record is old")
     field(INPA, "$(P):int:takenage NPP")
     field(B, "$(AGE_LIMIT=20)")
+    # Not used by CALC: it names the parser, whose whole records reset int:takenage, so that the
+    # plan's fault analysis (plan/build.py) finds the device behind the records this one disables.
+    field(INPC, "$(P):int:frame.SEVR NPP")
     field(CALC, "A>B")
     field(OOPT, "Transition To Non-zero")
     field(OUT, "$(P):int:pub1.PROC")
@@ -363,12 +368,12 @@ record(ai, "$(P):speed:get") {
     field(DISS, "INVALID")
 }
 
-# The load: LOAD_FIELD (Izwk) times LOAD_FACTOR in LOAD_EGU, today the unit's number without a
-# unit (the owner, 2026-12-09: "the load as a permanent field in the turbo box. No unit for now");
+# The load: (LOAD_FIELD (Izwk) - LOAD_OFFSET) times LOAD_FACTOR in LOAD_EGU (the owner, 2026-12-09:
+# "the load as a permanent field in the turbo box"; the scale is the load line's in st.cmd);
 # no gate: the unit's number in every state (7 seen with the pump standing). INVALID only
 # without a whole record within AGE_LIMIT, or without LOAD_FIELD. No limits, no clipping.
 record(ai, "$(P):load:get") {
-    field(DESC, "load as NT 20 sends it (Izwk), no unit")
+    field(DESC, "Load from the NT 20, scaled (st.cmd)")
     field(INP, "$(P):int:load NPP MS")
     field(EGU, "$(LOAD_EGU=)")
     field(PREC, "$(LOAD_PREC=0)")
