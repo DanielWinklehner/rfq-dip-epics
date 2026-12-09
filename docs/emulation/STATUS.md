@@ -2549,16 +2549,17 @@ turbopump; the valve's half-second pulses and the backing pump on his call): "Go
 - **The backing pump's stop, the last step, on the owner's word ("Stop backing pump"), seen on
   hardware:** `TIC:backing:start:set` stop at 14:51:59.288 with the cart's turbopump reading
   Braking at 0.9 %; reason "Acknowledged", no refusal; `TIC:backing:start:get` stop at
-  14:52:00.9995, `TIC:backing:state:get` Off by 14:52:03.0. The roughing line then filled
+  14:52:00.9995, `TIC:backing:state:get` Off at 14:52:00.9993 (1.71 s). The roughing line then filled
   through the cart's vent: the INFICON 23 torr before, 119 at 14:52:03, 438 at 14:52:14, 747
-  at 14:52:29, 768 at 14:52:50. `TIC:turbo:state:get` Stopped with 0 % by 14:52:50, 12 min
-  20 s after its stop request. The foreline valve closed and agreeing; the APG 0.947 torr at
+  at 14:52:29, 760 at 14:52:31.0, 768 at 14:52:50. `TIC:turbo:state:get` Stopped at
+  14:52:33.005, 12 min 4 s after its stop request and 33 s after the backing pump's; the
+  speed 0 % at 14:52:36.9. The foreline valve closed and agreeing; the APG 0.947 torr at
   14:52:50, having crept from 0.79 torr since the pulse.
 - **So every step of T32 that sends something has met the real TIC** (backing pump on and
   off, turbopump on and off, the AIM on and off), each acknowledged. Not seen: either
   refusal (steps 3 and 6 were left out, and the backing pump's stop came with the turbopump
   long since Braking).
-- **Owner, about 14:52: "Do you know what the big TP frequency is currently?"** Not from
+- **Owner, between 14:51:59 and 14:52:50: "Do you know what the big TP frequency is currently?"** Not from
   here: the NT 20's numbers go only into his recording on the rack server.
 
 - **Owner, about 14:40, for the development session: "Note to dev session: axes need a log
