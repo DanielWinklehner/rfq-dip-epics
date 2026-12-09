@@ -2252,8 +2252,10 @@ computer, following each pull.
    adapter's socket on the rack server is final and its device name may go into the public
    repository (`ports.real.cmd`, `NT20_1`), and that his recording by hand ends when the IOC
    reads the port.
-3. **The NT 20's units:** no reading of its front was given at speed, so `f_STATOR` 597 has
-   no confirmed unit. At the next run: the front's frequency beside a record of the same
+3. **The NT 20's units:** `f_STATOR` 597 has no confirmed unit. The front shows no number,
+   only the LED chain (his words at 16:19 and the manual: the speed during the run-up, the
+   motor current at speed), so it cannot settle the unit. At the next run, if he wants it:
+   which LED is lit during the run-up and how many at speed, beside the records of the same
    minute.
 4. **The run-down:** not in the NT 20's records (above). When the rotor stands is known only
    at the unit itself.
@@ -2721,6 +2723,31 @@ can move the RS-232 readouts of the NT20 properly into the CS?"**
   rack server (10.77.0.6) answers no ping; at 16:07:56 the vacuum Opta (10.77.0.20) answers
   none either. My three logs ended with the disconnect; I stopped their programs between
   16:07:07 and 16:07:56.
+
+**The NT 20's front. Owner, before 16:19:15, after my report that the record shows no
+run-down and that I have no reading of the front: "The front panel shows the load as a stack
+of LEDs that it also uses to indicate ramp-up state. Once it has reached full speed (all LEDs
+are on), they slowly go out until only one remains (ideally) indicating there is not a high
+gas load. I think it is directly related to the current the drive pulls from mains."**
+
+- **The manual says the same** (GA 05.208/11, table 1 and sections 3.2, 3.4, 3.5; read by me
+  in its text): the green chain LOAD shows the pump's speed while the START light is on
+  ("individual LED, linear display"), and the motor current while the NORMAL light is on
+  ("LED chain, logarithmic display"), "starting at the bottom and moving upwards"; with the
+  FAILURE light on, one LED of it flashes as the failure's code. NORMAL comes on at 80 % of
+  the target speed. On STOP: "Pressing the STOP key switches off the pump drive", the STOP
+  light on, NORMAL off, "The TURBOVAC runs down until it stands still". That fits the record:
+  the drive off within one record, nothing about the run-down.
+- **So the front has no number for the frequency:** a light chain only (his words and the
+  manual's table; I have not seen the front). The comparison I had proposed for the next
+  run, "the front's frequency beside a record of the same minute", cannot be made that way.
+  What the front can give beside a record: which LED is lit during the run-up (the speed,
+  linear, coarse) and how many are lit at speed (the current).
+- **`Izwk` runs as he describes the chain at speed** (my comparison of his words with the
+  recording; he gave no times): 141 in the first record at speed (14:16:46), then 125, 100,
+  73, 53, 40, 32, 27, 25, 23, 22, 21 and 20 at 14:18:32, one record every 8 to 9 s, and 19 to
+  20 from there to the stop. In the run-up it stood at 176 to 193, then 136 to 144. Whether
+  `Izwk` is the number behind the chain, and its unit, is not known.
 
 - **Owner, about 14:40, for the development session: "Note to dev session: axes need a log
   option", and right after it: "log-scale".** Passed on in his words. He said no more; that he
