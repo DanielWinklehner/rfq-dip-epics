@@ -23,7 +23,7 @@ stops it switches nothing.
 | `systemd/mist2seq.service` | The unit for the rack server |
 
 Unit tests, from the repository root: `python3 -m unittest discover -s sequences/tests -t sequences`
-(32 tests; they need PyYAML, not pyepics). A file is checked without connecting:
+(33 tests; they need PyYAML, not pyepics). A file is checked without connecting:
 
 ```
 python -m mist2seq --check --config config/mist2.yaml      # in sequences/; exit 2 if refused
