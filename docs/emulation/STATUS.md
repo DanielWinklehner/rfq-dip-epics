@@ -2065,8 +2065,8 @@ repository.
   minute; `TMP_TYPE` 9 would be the rear switches read as a number, ON OFF OFF ON, which the
   manual's Table 4 gives for the TURBOVAC 1100 (A25 says "probably a TURBOVAC 1000 C"; the
   switches' position was asked on 2026-12-08 and not answered).
-- **For the development session:** this is the description its parser waits for (P83's
-  neighbour, `nt20_monitor.db` on the port `NT20_1`). The adapter's socket is not final (it
+- **For the development session:** this is the description its parser waits for
+  (`nt20_monitor.db` on the port `NT20_1`). The adapter's socket is not final (it
   hangs on a hub) and its path is not in `ports.real.cmd`: asked of the owner first, when
   the adapter has its place.
 
