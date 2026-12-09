@@ -2373,6 +2373,15 @@ the TOP log first, then we start the shutdown sequence".**
   current of the converter's intermediate circuit (my reading of the names). **No unit is
   known:** what the NT 20's front shows at speed is asked of the owner.
 - **Not in it yet:** the run-down. The recording runs on; a second copy after the stop.
+
+**The shut-down, through the rack IOC where it can be, in the order of 2026-11-25. Owner,
+before 14:39:05, to the order as I wrote it out (I switch the AIM off; he stops the big
+turbopump at the NT 20 and tells me; I close the foreline valve and stop the cart's
+turbopump; the valve's half-second pulses and the backing pump on his call): "Go".**
+
+| Time | Request or event | Seen |
+|---|---|---|
+| 14:39:05.086 | `TIC:gauge2:on:set` off | reason "Acknowledged"; `TIC:gauge2:on:get` off at 14:39:05.712, state Off at 14:39:08.756 at the latest, the pressure INVALID. The AIM's last value 3.70e-6 torr at 14:39:04.8, its lowest of the run, after 22 min 55 s on |
 - The cup has no position switch: that it travelled out and in was not seen by me. The AIM
   read 5.50e-6 torr at 14:25:51.7 and 5.48e-6 at 14:25:53.7, falling evenly: nothing in the
   pressure.
@@ -2503,7 +2512,8 @@ repository.
   `=`, and a number right-aligned in 5 characters. Two fields per line, with 4 spaces, `;`
   and 5 spaces between them. Line 1 has the text `V2.6` in the second field's place, without
   `=`. Line 11 has one field and ends with the 4 spaces, `;` and 5 spaces (27 bytes; line 1
-  is 31, lines 2 to 10 are 42 each). 21 numbers in all. No empty line and no other byte
+  is 31, lines 2 to 10 are 42 each). 20 numbers in all (`CRC`, nine lines of two, `OVLD`) and
+  the version's text; I had written 21 here, corrected 2026-12-09, 14:40. No empty line and no other byte
   between two records. The names are in mixed case (`Uzwk`, `Izwk`, `f_STATOR`).
 - **The second record is byte for byte the first** (offsets 0x1B4 to 0x367), and the third
   begins the same for its first 88 bytes, where the paste ends.
