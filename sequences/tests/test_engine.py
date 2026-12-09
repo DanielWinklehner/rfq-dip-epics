@@ -285,8 +285,25 @@ class Stops(Base):
                       self.rec("reason:get.VAL$"))
 
     def test_a_request_not_sent(self):
-        self.p.set("TIC:backing:start:set", connected=False)
-        self.p.pvs["TIC:backing:start:set"].connected = True
+        """io.write returns False (the put did not complete): stopped in that cycle, nothing more."""
+        write = self.p.write
+        self.p.write = lambda name, value: False if name == "VALVE:s1:set" else write(name, value)
+        self.to_step(2)
+        self.p.set("PRESSURE:foreline:getpressure", 0.05)
+        while self.rec("step:get") < 3 and self.state() == "running":
+            self.p.run(self.e, 0.2)
+        self.p.run(self.e, 0.2)                  # the cycle that publishes it
+        self.assertEqual(self.state(), "stopped")
+        self.assertIn("step 3 Foreline valve open: request not sent: VALVE:s1:set := 1", self.rec("reason:get.VAL$"))
+        self.assertEqual(self.slot(3), "failed")
+        writes = list(self.p.writes)
+        self.assertEqual([w[1] for w in writes], ["TIC:backing:start:set"])
+        self.p.set("PRESSURE:foreline:getpressure", 1.0)
+        self.p.set("TIC:gauge1:getpressure", 1.0)
+        self.p.run(self.e, 30.0)
+        self.assertEqual(self.p.writes, writes, "a write after the stop")
+
+    def test_a_request_that_never_takes_the_value(self):
         self.p.on_write["TIC:backing:start:set"] = lambda plant, v: None    # never takes the value
         self.start()
         self.p.run(self.e, 3.0)
