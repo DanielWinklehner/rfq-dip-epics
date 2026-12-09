@@ -847,6 +847,69 @@ only on the owner's word, each time** (`CLAUDE.md`): a `caput` to `VALVE:s<n>:se
    change; step 1 then holds for the device name.
 8. **Send back** the `camonitor` log and anything the board's lamps showed that the GUI did not.
 
+### The vacuum start sequence (T39): the first run, one Start for four requests
+
+Since T39 the rack IOC holds the records of a sequence that starts the vacuum system
+(`SEQ-VACSTART:*`, `sequence.db`), run by the service `mist2seq` (`sequences/README.md`,
+`docs/emulation/SEQUENCE.md`). **The sequence has never run on hardware**: it was tested
+against the simulators only. What was seen on hardware is what it builds on: on 2026-12-09
+every request of the cart was acknowledged by the real TIC, on and off (the start by hand in
+the sequence's order, and the shut-down the same day); **the IOC's three refusals ("Refused:
+backing not on", "Refused: turbopump runs", "Refused: APG > 1e-2 torr") have not been seen on
+hardware.** Every pressure and time limit of the steps is ASSUMED (SEQUENCE.md section 4).
+**It is not protection**: it presses the same buttons as the operator; when it stops it
+switches nothing, and what runs keeps running.
+
+The procedure has three steps (install, a start refused, the run). **The run is one press of
+Start, after which the sequence writes all its requests by itself**, each when the condition
+before it holds; only Abort stands between the operator and the next request. There is no mode
+in which it waits for the operator before each request. **The owner's word for the run covers
+four requests to real equipment:** the backing pump's start (`TIC:backing:start:set`), the foreline valve's opening (`VALVE:s1:set`), the cart turbopump's start (`TIC:turbo:start:set`) and, after the operator's Done, the AIM's switch-on (`TIC:gauge2:on:set`). Steps 2 and 3 each need the owner's word. Reading is free. The cart in view, someone at
+the cart who can stop a pump by hand. Pull first (`git pull --rebase origin emulated-iocs`).
+
+1. **Install the service, nothing switched** (the commands of `sequences/README.md`, "On the
+   rack server"; they need `sudo`: the owner runs them). Its unit tests run there as part of it.
+   Then, reading only:
+
+   ```bash
+   caget SEQ-VACSTART:service:get SEQ-VACSTART:state:get SEQ-VACSTART:steps:get SEQ-VACSTART:s1:name SEQ-VACSTART:s9:name
+   ```
+
+   You should see `1`, `idle`, `9`, "Backing pump on", "AIM on". **Send back** the output and
+   the service's first lines (`journalctl -u mist2seq -n 30`). The IOC must have been started
+   after the pull (the records are new in `st.cmd`): with the pumps running that restart needs
+   the owner's word (section 4).
+2. **A start refused, nothing sent** (needs the owner's word, though nothing should switch:
+   it is the first write to the sequence on hardware). With the cart running, press Start on the
+   card "Vacuum start" of the page "Vacuum and gas" and confirm. You should see the state stay
+   as it was and the reason "start refused: backing pump not off (TIC:backing:start:get reads
+   run)", and nothing on the cart change. **Send back** the reason as shown.
+3. **The run**, from rest (both cart pumps off, the AIM off, the foreline valve closed, the vent
+   valve closed), only when the owner says so. Keep a log from before the start:
+
+   ```bash
+   camonitor SEQ-VACSTART:state:get SEQ-VACSTART:step:get SEQ-VACSTART:step:name SEQ-VACSTART:reason:get TIC:backing:start:set TIC:backing:state:get TIC:turbo:start:set TIC:turbo:start:reason TIC:turbo:state:get TIC:turbo:atspeed:get VALVE:s1:set VALVE:s1:position:get PRESSURE:foreline:getpressure TIC:gauge1:getpressure TIC:gauge2:on:set TIC:gauge2:on:get TIC:gauge2:on:reason
+   ```
+
+   and the service's log (`journalctl -u mist2seq -f`), each into a file in a folder outside the
+   repository (the repository is public). Press Start, confirm: **the owner's word for this
+   press covers all four requests** (backing pump, foreline valve, cart turbopump, and after
+   Done the AIM). The sequence then goes on by itself from step to step, each request only when
+   the condition before it holds, without asking again: watch each one, and **press Abort (or stop a pump by hand) at the first thing that looks wrong**; an
+   abort switches nothing, so what is to be stopped is stopped by hand after it. At step 7 it
+   waits for the operator: start the big turbopump at its controller, as on 2026-12-09, then
+   press Done. A step that runs past its time limit stops the sequence ("stopped", MAJOR, with
+   the step and the values read): that is expected possible on the first run, since the limits
+   are ASSUMED. **Send back** both logs, how long each step took, and anything the cart did
+   that the GUI did not show.
+4. **After a stop or an abort** the sequence stays "stopped" (MAJOR) or "aborted" and the page
+   "Vacuum and gas" shows the alarm. First stop by hand what is to be stopped; then press
+   **Clear** on the card (it asks nothing and switches nothing): the sequence reads idle and the
+   alarm is gone. A clear after "done" puts the finished run away the same way.
+5. **After the run** nothing is undone by the sequence: the shut-down is by hand, in the order
+   of 2026-12-09 (section 4, "The TIC cart's pumps and the AIM from the IOC", step 9). There is
+   no shut-down sequence.
+
 ## 5. First high voltage
 
 Only when `caget -a interlock_open` shows 0 without alarm and the limits are yours, and only

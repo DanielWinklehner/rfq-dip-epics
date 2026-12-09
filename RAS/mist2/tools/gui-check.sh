@@ -26,15 +26,15 @@
 #   9  tabs as windows: a page opened in a window of its own shows the values
 #      Channel Access reads, its tab is marked and brings it to the front,
 #      "attach" and closing bring it back, the windows close with the main window
+#  10  the data logger (and any service with a role `alive`): its chip in the
+#      strip, its widget on the Infrastructure page, on no drawing; in the state
+#      Channel Access reads, and when no logger runs also alive, with a stand-in
+#      counting in its place for 90 s
 #  11  the foreline valve's position switches (T34): at rest it shows closed and
 #      agrees; with its switches forced (open pressed, then both) its position
 #      and the comparison with the request show it in the device window and the
 #      tag; the relay expansion lost shows in the device window and on the
 #      Infrastructure page; everything back after the release
-#  10  the data logger (and any service with a role `alive`): its chip in the
-#      strip, its widget on the Infrastructure page, on no drawing; in the state
-#      Channel Access reads, and when no logger runs also alive, with a stand-in
-#      counting in its place for 90 s
 #  12  the value axis of the graphs (T40): a gauge's pressure graph starts log;
 #      with the gauge's pressure forced through the decades on its simulator, a
 #      labelled tick at every decade; zoomed into less than a decade, labelled
@@ -47,6 +47,12 @@
 #      the pump stopped again
 #  14  the turbopump's speed (invalid_at_rest) quiet at rest, the tag and tab ok; its NT 20
 #      silent: tag and tab in alarm, the speed still quiet; back at rest after
+#  15  the vacuum start sequence (T39): its card on its page and its window; the
+#      cart at rest and the gauges forced, a start through the confirmation
+#      dialog (which lists what it switches), the requests one by one, the
+#      operator's prompt and done, a stop shown with its reason; the cart and
+#      the gauges as before, then Clear (no dialog): the card idle and the page's
+#      tab as before the run
 # Screenshots go to tools/screenshots/. Exit code 1 on any failure.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -98,6 +104,7 @@ faults=""
 ioc_container=""
 ilk_sim=""
 ilk_input=""
+restart_cart=""  # set while check 12 holds the TIC cart at rest
 released=()  # "simulator signal" pairs the switch check forces, released at the end
 restore=()   # "PV value" pairs the loop check writes back at the end
 # Work files inside the repository, which the tools container sees at /repo.
@@ -107,6 +114,7 @@ cleanup() {
     [ -n "$faults" ] && ca clear $faults >/dev/null 2>&1
     [ -n "$ilk_sim" ] && ca release "$ilk_sim" "$ilk_input" >/dev/null 2>&1
     for pair in "${released[@]}"; do ca release $pair >/dev/null 2>&1; done
+    [ -n "$restart_cart" ] && ca cart run >/dev/null 2>&1
     [ -n "$ioc_container" ] && docker start "$ioc_container" >/dev/null 2>&1
     for pair in "${restore[@]}"; do ca put $pair >/dev/null 2>&1; done
     rm -rf "$work"
@@ -409,6 +417,41 @@ faults=""
 ca wait "$(role "$ld_id" age)" 0 20; result $?
 sleep 2
 browser quiet "$ld_id" speed rest; result $?
+
+# ---- 15: the vacuum start sequence ---------------------------------------------------
+# The device of class sequence and its gauges' simulators from the registry and the
+# sequence's configuration (gui_check_ca.py sequence). The cart's pumps are brought to rest
+# for the start and run again at the end, as the emulation starts them.
+step "15: the vacuum start sequence"
+read -r seq_id fl_sim fl_sig fl_pv apg_sim apg_sig apg_pv < <(ca sequence)
+seq_state=$(role "$seq_id" state)
+seq_step=$(role "$seq_id" step)
+echo "  $seq_id; gauges $fl_pv ($fl_sim $fl_sig), $apg_pv ($apg_sim $apg_sig)"
+ca wait "$(role "$seq_id" service)" 1 15; result $?
+browser sequence card; result $?
+released=("$fl_sim $fl_sig" "$apg_sim $apg_sig")
+restart_cart=1
+ca cart rest; result $?
+ca set "$fl_sim" "$fl_sig" 0.05; result $?          # every pressure condition holds at once
+ca set "$apg_sim" "$apg_sig" 5e-3; result $?
+browser sequence start; result $?
+ca cart turbo; result $?                            # its run-up cut short once it is started
+ca wait "$seq_state" "waiting for the operator" 60; result $?
+browser sequence prompt "$(ca get "$(role "$seq_id" step_name)")"; result $?
+ca wait "$seq_step" 8 5; result $?
+ca wait "$seq_state" running 5; result $?
+# A stop: the cross's pressure held above step 8's goal, the backing pump's state lost (kept
+# since step 1) for longer than the grace: stopped, with the step and why.
+released+=("$apg_sim backing.state")
+ca set "$apg_sim" backing.state 0; result $?
+ca wait "$seq_state" stopped 20; result $?
+browser sequence state stopped major "no longer holds"; result $?
+for pair in "${released[@]}"; do ca release $pair; result $?; done
+released=()
+ca cart run; result $?
+restart_cart=""
+browser sequence clear; result $?
+ca wait "$seq_state" idle 5; result $?
 
 # ---- 6: no PV names in the sources ---------------------------------------------
 step "6: no PV name or prefix in the application sources"

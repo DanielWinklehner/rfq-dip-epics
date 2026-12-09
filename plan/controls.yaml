@@ -23,7 +23,7 @@
 meta:
   title: "MIST-2 Control System Rebuild at IBA"
   subtitle: "Device inventory, connections, process variables and work plan"
-  revision: "0.46"
+  revision: "0.47"
   date: "2026-12-09"
   author: "D. Winklehner"
   basis:
@@ -54,6 +54,7 @@ meta:
     - "Revision 0.33: the rack IOC reads the TIC station on the rack server (lab session, 2026-11-25, 15:06): identity, variant, the APG on socket 1 and both pumps' states valid. Its serial line is named tic_station (owner). No record changed."
     - "Revision 0.35 (T31): the homemade gauge box is out of the system (owner, 2026-11-25: 'Yes, drop it'): the rack IOC no longer loads pressure.db and libcom1_device.db on AVR6, and its PVs (PRESSURE:apg:*, PRESSURE:diag_box:*, PRESSURE:id and the box's others) end. The six-way cross's pressures are TIC:gauge1 (APG) and TIC:gauge2 (AIM, socket 2, owner); TIC socket 3 is empty and marked so (channel_flags, not installed). The GUI draws the TIC's gauges and the foreline gauge."
     - "Revision 0.37 (T32): the TIC cart's pumps are started and stopped from the IOC and the GUI, and the AIM on the TIC's socket 2 is switched on and off (owner, 2026-11-25: 'yes, I want to start and stop the pumps from the GUI', and the AIM 'definitely through the GUI too'). New database tic_control.db beside tic.db (which stays read only): three acknowledged requests (TIC:turbo:start:set, TIC:backing:start:set, TIC:gauge2:on:set), their read-backs from the TIC's own states, the turbopump's at-speed, three refusals in the IOC (turbopump start without the backing pump on, backing pump stop under a running turbopump, AIM on unless the APG reads 1e-2 torr or lower), the take-over at the first contact, and the AIM's slave setup read only. The device tic shows its pumps as channels with the widget class turbo; their start and stop ask for confirmation, the turbopump's stop warns while the foreline valve is not known closed."
+    - "Revision 0.47 (T39): the start of the vacuum system as one sequence in the control system (owner, 2026-12-09, answer 94): the sequence service sequences/mist2seq beside the rack IOC (Python, pyepics, systemd unit; in the emulation the Compose service seq at .41), its records in the rack IOC (new database sequence.db, prefix SEQ-VACSTART, device vac_start with the class sequence: start, abort and done requests, state, step, what it waits for, time against limit, reason, service alive, twelve step slots; a clear request that puts an ended run away, so that a stop does not keep the page in alarm), the GUI's card on the page Vacuum and gas and its window. Nine steps in the owner's order; the big turbopump is started by him at its controller and ended by his done; every pressure and limit ASSUMED. Never run on hardware. Software component and work package WP13 added. Also in this revision (the lead, at the merge): the turbopump's load is drawn as a graph in place of its current, which has no source (trends); the TIC station's flag says what was seen on hardware on 2026-12-09."
     - "Revision 0.46 (T38): the NT 20's RS-232 record as seen on hardware (lab session, 2026-12-09, with the pump off and running): 11 lines of text, 436 bytes, 20 numbers under the unit's own names and the text V2.6, in place of the invented one-line format. New PVs per pump: TURBO<n>:nt20:<NAME>:get for the 20 fields (CRC, PTCK1, PTCT, NKORR, EVZRG, PSTEU, PTCK2, Uzwk, Izwk, GATE_TIME, UOFFSET, PT_TEMP, U24V, U12V, USER, TMP_TYPE, f_STATOR, TMP_ZU, FAILURE, OVLD), integers without a unit, meaning NOT KNOWN, and TURBO<n>:nt20:version:get. A record is taken whole or not at all (framed by the silence between two records); the numbers turn INVALID when no whole record came for 20 s. TURBO<n>:speed:get follows f_STATOR (factor 1, Hz ASSUMED, A65) only while TMP_ZU is 3, 4 or 5, and is INVALID otherwise (not 597, not 0: from STOP on the unit sends its standstill record while the rotor still coasts, seen in the run-down of 2026-12-09); TURBO<n>:current:get has no source and is INVALID. Both are configuration values of the load line in st.cmd. raw:get holds the whole record with its CR LF (1024 characters). No PV renamed or removed; the internal records int:* changed. The registry marks the two PVs that are INVALID at rest (invalid_at_rest). Owner's decision of 2026-12-09: new PV TURBO<n>:load:get, the load ((Izwk - 7) / (193 - 7) * 100 %, 'Percent, 7 taken off', in every state, not clipped; the name is the lead's), on the pump's card beside the speed as Load; current:get leaves the card (the lead's decision)."
     - "Revision 0.45 (T37): the interlock is one relay contact of IBA's interlock system, closed while good, on the vacuum Opta's own input I8 (the owner, 2026-12-09: 'IBA has taken over the interlock system', 'let's wire that through OPTA-0, we don't need a separate readout for this', 'Yes, I8'; decided, not wired; since 11:34 that day I8 is bridged to the supply plus by a wire, flag bridged of device ilk_old). New database interlock_input.db: INTLK:good:get (good, not good) and interlock_open (unchanged in name, type and meaning), processed after each poll of the vacuum Opta. The rack IOC no longer loads interlockbox.db and libcom1_device.db on AVR11: INTLK:data, INTLK:int:fanout, INTLK:i1:get_interlock, INTLK:i2:get_interlock, INTLK:id, INTLK:firmware and INTLK:channels end; AVR11 leaves both port files and the emulation loses the simulator interlockbox. While the vacuum Opta is not read the permit is INVALID and the supplies go off, latched. No hold time: an opening shorter than a poll (0.5 s) can go unseen. The device ilk_new and the chapter interlock carry the decision in a first line; the chapter's questions it answers are marked answered."
     - "Revision 0.44: the Faraday cup is in with its relay off and out with it on (VALVE:s4: 0 = in, 1 = out), as the owner plumbed it on 2026-12-09 ('the cup is in with loss of power and out when the relay is engaged'); the words were the other way round before, an assumption. No record changed: the words are the plan's, for the GUI and the logger. The emulation's plant model reads the cup the same way now (the cup current with the relay off), and the emulation's extraction scan asks for VALVE:s4:get = 0. The line of revision 0.43 below is history."
@@ -514,7 +515,7 @@ devices:
       - {db: first_contact.db, macros: {P: TIC, N: backing, REQ: "TIC:backing:start:set", RB: "TIC:backing:start:get"}}
       - {db: first_contact.db, macros: {P: TIC, N: gauge2, REQ: "TIC:gauge2:on:set", RB: "TIC:gauge2:on:get"}}
     status: new
-    flags: {assumed: "The start and stop of the pumps and the AIM's switch (T32) have not met the real TIC through the IOC; the AIM's command is from the manual only, never sent. Reading: by the rack IOC since 2026-11-25, through one pump-down (lab session)"}
+    flags: {assumed: "The IOC's three refusals (backing not on, turbopump runs, APG above 1e-2 torr) have not been seen on hardware. Seen on hardware (2026-12-09, lab session, one pump-down and one shut-down): every request of T32 acknowledged by the real TIC, both pumps' start and stop and the AIM on and off; before the big turbopump ran the TIC dropped the AIM twice (P92). Reading: by the rack IOC since 2026-11-25"}
     labels: {gauge1: "APG, six-way cross", gauge2: "AIM, six-way cross", gauge3: "TIC socket 3 (empty)",
              turbo: "Cart turbopump (EXT75DX)", backing: "Cart backing pump"}
     # the cart's two pumps are channels of the station, shown with the widget of a turbopump (T32)
@@ -735,6 +736,27 @@ devices:
       - "Replaced by the vacuum Opta (device valves) at the owner's word of 2026-12-08. Since T34 neither the rack IOC, the emulation, the GUI nor the logger has it: its PV names (VALVE:*) belong to the vacuum Opta, with their meaning; VALVE:id reads VacuumOpta instead of SolenoidValveBox."
       - "Its database (EPICS/Db/solenoidbox.db, with its defaults: its own poll on its port) and its device case (emulation/devtest/libcom1_devices) stay in the repository, in case the box comes back. Its udev line (99-mist2-serial.rules, /dev/mist2/valves) stays until the box is out of the rack."
       - "Channels (owner, 2026-11-21): 1 foreline valve, 2 MFC shutoff valve, 3 vent valve, 4 Faraday cup actuator, 5 to 8 unused. Relays SRD-05VDC-SL-C (owner, 2026-11-24). It sat in the NIM crate, which is to go (owner, 2026-12-08)."
+
+  - id: vac_start
+    name: "Vacuum start"
+    model: "Sequence: records EPICS/Db/sequence.db, steps in the service sequences/mist2seq (configuration sequences/config/mist2.yaml)"
+    subsystem: vacuum
+    location: rack
+    host: ioc_rack
+    link: "records of the rack IOC; the sequence service talks to them and to the devices' requests over Channel Access"
+    protocol: "Channel Access"
+    epics: {db: sequence.db, macros: {P: SEQ-VACSTART}}
+    status: new
+    flags: {assumed: "Never run on hardware: built and tested against the simulators only (T39). Every pressure and every time limit of its steps is ASSUMED: the pressures are the lab session's choice from the owner's run of 2026-11-25, which he left unchanged on 2026-12-09 ('Go'); the limits are about three times what was seen that day (sequences/config/mist2.yaml, docs/emulation/SEQUENCE.md). The prefix SEQ-VACSTART is the lead's"}
+    labels: {service: "sequence service"}
+    states: {service: ["not alive", "alive"]}
+    confirm:
+      start_cmd: {value: 1, text: "Start the vacuum start? The sequence switches real equipment, step by step, each when its condition holds:"}
+    notes:
+      - "The owner, 2026-12-09 (answer 94): 'I would like to have an automated start (except for the big TP, of course, there you can tell me to start it manually when it is time), but the roughing, the cart TP, the valve, the gauges, that should all be one sequence in the CS'. His order of 2026-11-25 (answer 69): backing pump on, foreline valve open, the cart's turbopump on, the big turbopump on."
+      - "Nine steps (docs/emulation/SEQUENCE.md): backing pump on; foreline below 0.1 torr; foreline valve open; foreline and cross below 5 torr; the cart's turbopump on, until at speed; cross below 6e-3 torr; 'Start big turbopump at its controller', ended by the operator's done (no step writes TURBO1:start:set); cross below 1e-4 torr; the AIM on (after the big turbopump: P92). Before the first step: both cart pumps off, the AIM off, the foreline valve closed and agreeing, the vent valve's request closed, the relay expansion found, and every PV it names connected and valid."
+      - "It writes the same requests as the GUI's buttons, so every refusal of the IOC stays in force. It stops on a step's time limit, a kept condition that fails for more than 5 s, a request not accepted within 2 s (with the IOC's own reason) and the operator's abort; then it switches nothing, and what runs keeps running. No resume, no skipping, no shut-down (questions 35 b, c, d). A convenience that presses the operator's buttons in order, not protection."
+      - "While the service is not alive the records show it (service:get, MAJOR; the state 'no service' instead of running) and clear every request."
 
   # ------------------------------------------------------------------ cooling and interlocks
   - id: flow_opta
@@ -1093,6 +1115,12 @@ work_packages:
     items:
       - "Motors, picoammeter and deflection voltage as PVs."
       - "Same scan tool as the dipole scan."
+  - id: WP13
+    name: "Procedures: sequences"
+    phase: 1
+    items:
+      - "Built (T39): the sequence service sequences/mist2seq (Python, pyepics) beside the rack IOC, its records in the rack IOC (EPICS/Db/sequence.db), the start of the vacuum system as its first sequence (SEQ-VACSTART, device vac_start), its card and window in the GUI. Tested against the simulators only. Docs: docs/emulation/SEQUENCE.md."
+      - "Open: the first run on hardware, step by step on the owner's word (docs/emulation/LAB-SETUP.md); the owner's pressures and limits (question 35 a), what a stop does (35 b), a system partly running (35 c), a shut-down sequence (35 d)."
 
 software:
   intro:
@@ -1101,6 +1129,7 @@ software:
   components:
     - {id: iocs, name: "Device IOCs", text: "Rack IOC and HV platform IOC", status: modify}
     - {id: loops, name: "Loop service", text: "Python service beside the HV platform IOC (loops/mist2loop): the discharge current PID is built, NN later", status: new}
+    - {id: sequences, name: "Sequence service", text: "Python service beside the rack IOC (sequences/mist2seq): the start of the vacuum system is built (T39), never run on hardware", status: new}
     - {id: gui, name: "GUI", text: "React Automation Studio, new layout", status: modify}
     - {id: archiver, name: "Data logger", text: "Channel Access logger (logger/mist2log) on TimescaleDB, Grafana: three retention tiers plus events", status: new}
     - {id: report, name: "Snapshot report", text: "One PDF with all pertinent values, plus JSON", status: new}
@@ -1164,7 +1193,7 @@ global_questions:
 # unit). beside: a set point that is drawn in the graph of the read-back it is for, where a device
 # has both. plan/registry.py writes this section into the registry (key "trends").
 trends:
-  roles: [vread, iread, value, p, speed, current, flow, pv, out]
+  roles: [vread, iread, value, p, speed, load, flow, pv, out]   # load: the NT 20's (T38); its current has no source and no graph
   beside: {pv: sp_cmd}
 
 # ---------------------------------------------------------------------- logging: tier of every PV
@@ -1553,6 +1582,34 @@ databases:
     internal: [_mode, _active, _count, _dead, _drop, _c1, _s1, _c2, _s2, _c3, _s3, _act, _hb, _out, _target, _write]
     invalid_on:
       _write: []               # writes the actuator only in PID; the suite's fault tests run in MANUAL
+
+  sequence.db:                 # one sequence of the sequence service sequences/mist2seq (T39)
+    class: sequence
+    roles:
+      start_cmd: {record: "start:set", readback: null, test: [0, 0], ack: true,
+                  note: "the operator's start, cleared by the service when it takes or refuses it, and by the IOC while the service is not alive. A test writes only 0: a start switches pumps and valves"}
+      abort_cmd: {record: "abort:set", readback: null, test: [0, 0], ack: true,
+                  note: "the operator's abort: the sequence stops where it is and switches nothing; cleared as the start"}
+      confirm_cmd: {record: "confirm:set", readback: null, test: [0, 0], ack: true,
+                    note: "the operator's done for a step that waits for it; taken only while the state reads 'waiting for the operator'; cleared as the start"}
+      clear_cmd: {record: "clear:set", readback: null, test: [0, 0], ack: true,
+                  note: "the operator's clear: puts an ended sequence away (done, stopped, aborted: idle, no alarm, the steps pending, the reason 'none'); switches nothing; not taken while it runs or waits; cleared as the start"}
+      state: {record: "state:get", note: "idle, running, waiting for the operator, done, stopped (MAJOR), aborted, no service (MAJOR: the service not alive while it ran)"}
+      reason: {record: "reason:get", note: "why it refused a start, stopped or was aborted, with the step, the PV and the request's own reason; full text in the field VAL$"}
+      step: {record: "step:get", note: "the step that runs or ran last, from 1"}
+      steps: "steps:get"
+      step_name: "step:name"
+      wait: {record: "wait:get", note: "what the step waits for, in words; full text in the field VAL$"}
+      elapsed: {record: "elapsed:get", note: "seconds since the step began, while it runs"}
+      limit: {record: "limit:get", note: "the step's time limit in seconds, 0: none"}
+      switches: {record: "switches:get", note: "one line per step that writes a request: what a start switches; full text in the field VAL$"}
+      service: {record: "service:get", note: "1 while the sequence service's counter changes within the watchdog time (3 s), else 0 (MAJOR)"}
+    channels:
+      "s<n>":
+        name: "s<n>:name"
+        state: {record: "s<n>:state:get", note: "not used, pending, running, done, failed (MAJOR); running reads failed while the service is not alive"}
+    internal: [_state, _show, _count, _dead, _drop,
+               "s1:_state", "s1:_show", "s2:_state", "s2:_show", "s3:_state", "s3:_show", "s4:_state", "s4:_show", "s5:_state", "s5:_show", "s6:_state", "s6:_show", "s7:_state", "s7:_show", "s8:_state", "s8:_show", "s9:_state", "s9:_show", "s10:_state", "s10:_show", "s11:_state", "s11:_show", "s12:_state", "s12:_show"]
 
   logger_status.db:
     class: logger

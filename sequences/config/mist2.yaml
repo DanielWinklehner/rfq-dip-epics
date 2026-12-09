@@ -1,0 +1,96 @@
+# mist2seq configuration: the sequences the service runs (task T39). The same file for the
+# emulation and the rack server. Format and meaning: docs/emulation/SEQUENCE.md.
+#
+# THIS SEQUENCE HAS NEVER RUN ON HARDWARE. It was run against the simulators only. Every step
+# switches real equipment in the lab; its first run there follows docs/emulation/LAB-SETUP.md,
+# "The vacuum start sequence (T39)", step by step on the owner's word.
+#
+# A sequence is a convenience that presses the operator's buttons in order. It is not protection:
+# every refusal it meets is the IOC's (tic_control.db), and it switches nothing when it stops.
+#
+# Pressures: the IOC's records, all in torr: PRESSURE:foreline:getpressure (vgc401.db, converted
+# to torr from the controller's unit, EGU torr), TIC:gauge1:getpressure (tic.db, the APG, the
+# TIC's pascal divided by 133.322368, EGU torr).
+
+# Cycle of the service, s: the requests and conditions are read by monitors, decided every cycle.
+period_s: 0.2
+# Seconds a request of a step may take to read the written value without alarm (E5). ASSUMED (the
+# lead's value): the TIC acknowledges a command in about 20 ms (seen), the vacuum Opta's relay in
+# one poll of 0.5 s; a refused request falls back at once (0.02 s, tic_control.db).
+accept_s: 2.0
+# Seconds a kept condition may fail before the sequence stops (E6). ASSUMED (the lead's value): so
+# that one INVALID sample of a gauge, or a read-back between two polls, does not stop it.
+keep_grace_s: 5.0
+
+sequences:
+  # The start of the vacuum system, in the owner's order of 2026-11-25 ("Backing on - Foreline
+  # valve open - little turbo on - big turbo on"; answer 69) and as the lab session ran it by hand
+  # on 2026-12-09 (answer 94, question 35). Every pressure and every limit below is ASSUMED: the
+  # pressures are the lab session's choice from the owner's run of 2026-11-25 (he changed nothing
+  # and said "Go"), the limits about three times what was seen on 2026-12-09 (STATUS.md, "Seen on
+  # hardware", 2026-12-09). The big turbopump (TURBO1) is started by the owner at its controller:
+  # no step writes its request, and a test says so (sequences/tests/test_config.py).
+  - prefix: SEQ-VACSTART
+    title: Vacuum start
+    preconditions:
+      - {pv: "TIC:backing:start:get", op: "==", value: stop, text: "backing pump not off"}
+      - {pv: "TIC:turbo:start:get", op: "==", value: stop, text: "cart turbopump not off"}
+      - {pv: "TIC:gauge2:on:get", op: "==", value: "off", text: "AIM not off"}
+      - {pv: "VALVE:s1:position:get", op: "==", value: closed, text: "foreline valve not closed"}
+      - {pv: "VALVE:s1:agree:get", op: "==", value: agrees, text: "foreline valve does not agree with its request"}
+      - {pv: "VALVE:s3:set", op: "==", value: 0, text: "vent valve request not closed"}
+      - {pv: "VACOPTA:expansion:get", op: "==", value: found, text: "relay expansion not found"}
+    steps:
+      # 1. Seen 2026-12-09: "Acknowledged", the state On 1.1 s after the request.
+      - name: Backing pump on
+        put: {pv: "TIC:backing:start:set", value: 1}
+        reason: "TIC:backing:start:reason"
+        until: [{pv: "TIC:backing:state:get", op: "==", value: "On"}]
+        limit: 10
+        keep: true
+      # 2. Seen: 0.1 torr reached 4 min after the backing pump's start.
+      - name: Foreline below 0.1 torr
+        until: [{pv: "PRESSURE:foreline:getpressure", op: "<", value: 0.1}]
+        limit: 720
+      # 3. Seen: open-end switch, position open and "agrees" 0.4 s after the request.
+      - name: Foreline valve open
+        put: {pv: "VALVE:s1:set", value: 1}
+        until: [{pv: "VALVE:s1:position:get", op: "==", value: open}]
+        limit: 10
+        keep: true
+      # 4. Seen: both below 5 torr 2 min 31 s after the valve. The pump's manual names 8 mbar
+      #    (6 torr) as its critical backing pressure (question 35 a).
+      - name: Foreline and cross below 5 torr
+        until:
+          - {pv: "PRESSURE:foreline:getpressure", op: "<", value: 5}
+          - {pv: "TIC:gauge1:getpressure", op: "<", value: 5}
+        limit: 480
+      # 5. Seen: "Acknowledged", Accelerating after 2.5 s, at speed (95.7 %) after 2 min 11 s.
+      - name: Cart turbopump on
+        put: {pv: "TIC:turbo:start:set", value: 1}
+        reason: "TIC:turbo:start:reason"
+        until: [{pv: "TIC:turbo:atspeed:get", op: "==", value: "at speed"}]
+        limit: 420
+        keep: [{pv: "TIC:turbo:start:get", op: "==", value: run}]
+      # 6. Seen: 6e-3 torr reached 9 min 55 s after the cart turbopump's start.
+      - name: Cross below 6e-3 torr
+        until: [{pv: "TIC:gauge1:getpressure", op: "<", value: 6.0e-3}]
+        limit: 1800
+      # 7. The owner starts the big turbopump at its controller; his "done" ends the step. Nothing
+      #    of the big turbopump is read (its contacts are not wired, and its speed record is
+      #    INVALID while it stands, T38).
+      - name: Start big turbopump at its controller
+        confirm: true
+        limit: 1800
+      # 8. Seen: the APG at its floor (7.50062e-5 torr) 62 s after the pump took hold.
+      - name: Cross below 1e-4 torr
+        until: [{pv: "TIC:gauge1:getpressure", op: "<", value: 1.0e-4}]
+        limit: 600
+      # 9. Seen: with the APG at its floor, Striking for 1 s, then On with a moving value, held
+      #    (P92: before the big turbopump, at 9.8e-3 torr, the TIC dropped the gauge twice). The
+      #    IOC refuses it above 1e-2 torr by itself.
+      - name: AIM on
+        put: {pv: "TIC:gauge2:on:set", value: 1}
+        reason: "TIC:gauge2:on:reason"
+        until: [{pv: "TIC:gauge2:on:get", op: "==", value: "on"}]
+        limit: 30

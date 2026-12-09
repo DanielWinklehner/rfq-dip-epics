@@ -18,6 +18,12 @@ with the repository at /repo. Every name comes from the registry.
                                 logger does with its counter (a stand-in)
     wait PV VALUE [SECONDS]     until PV reads VALUE (as a string), exit 1 if not
     hold PV VALUE SECONDS       PV reads VALUE all that time, exit 1 if not
+    sequence                    print the device of class sequence and the simulators and
+                                signals of its two gauges (the vacuum start, T39)
+    cart rest|turbo|run         the TIC cart at rest (both pumps off, the AIM off, the
+                                foreline valve closed); once its turbopump is started,
+                                at speed at once; or running again (both pumps on, the
+                                turbopump at speed, the AIM on, the valve closed)
     compare A.json B.json GUI.json
                                 check the GUI's values against two reads that
                                 bracket it in time; prints one line per failure
@@ -146,6 +152,102 @@ def interlock():
         entry = next(e for e in yaml.safe_load(f) if e["name"] == sims[0])
     print(sims[0], entry["options"]["channels"][place[0]]["id"], permit)
     return 0
+
+
+def _sequence():
+    """The sequence of the device of class sequence, read with the service's own reader from
+    its configuration file, and the TIC's roles in the registry."""
+    sys.path.insert(0, "/repo/sequences")
+    from mist2seq.config import load
+    device = next(i for i, d in registry["devices"].items() if d["class"] == "sequence")
+    state = registry["devices"][device]["roles"]["state"]
+    config = load("/repo/sequences/config/mist2.yaml")
+    seq = next(s for s in config.sequences if state.startswith(s.prefix + ":"))
+    return device, seq
+
+
+def _sim_of(pv):
+    for device in registry["devices"].values():
+        if pv in device["pvs"]:
+            ref = device["pvs"][pv].get("sim") or device["simulators"][0]
+            return device, ref.partition(":")[0]
+    raise KeyError(pv)
+
+
+def sequence():
+    """The device, then for the foreline gauge and the cross's gauge (the until of steps 2 and
+    6): the simulator, its pressure signal and the PV."""
+    device, seq = _sequence()
+    foreline = seq.steps[1].until[0].pv
+    apg = seq.steps[5].until[0].pv
+    out = [device]
+    for pv in (foreline, apg):
+        dev, sim = _sim_of(pv)
+        channel = next((c for c, ch in dev.get("channels", {}).items() if ch["roles"].get("p") == pv), None)
+        # the TIC's gauge on socket N: its signal gN.pressure; a gauge of its own: pressure
+        out += [sim, "g%s.pressure" % channel[len("gauge"):] if channel else "pressure", pv]
+    print(" ".join(out))
+    return 0
+
+
+def _tic():
+    _, seq = _sequence()
+    backing_req, valve_req, turbo_req, aim_req = [s.put.pv for s in seq.steps if s.put]
+    dev, sim = _sim_of(backing_req)
+    roles = {c: ch["roles"] for c, ch in dev["channels"].items()}
+    valve = next(ch["roles"] for d in registry["devices"].values() for ch in d.get("channels", {}).values()
+                 if ch["roles"].get("cmd") == valve_req)
+    return sim, roles, valve, (backing_req, valve_req, turbo_req, aim_req)
+
+
+def _wait(test, seconds, what):
+    deadline = time.time() + seconds
+    while time.time() < deadline:
+        if test():
+            return True
+        time.sleep(0.3)
+    print(f"FAIL {what} within {seconds} s")
+    return False
+
+
+def _value(pv, as_string=False):
+    return epics.caget(pv, as_string=as_string, use_monitor=False, timeout=3)
+
+
+def cart(what):
+    sim, r, valve, (backing, valve_req, turbo, aim) = _tic()
+    client = control(sim)[0]
+    ok = True
+    with client:
+        def cut_short(speed, words):
+            client.set("turbo.speed", float(speed))
+            client.release("turbo.speed")
+            return _wait(lambda: _value(r["turbo"]["state"], True) == words, 10, f"turbopump {words}")
+        if what == "rest":
+            for pv in (aim, valve_req, turbo):
+                epics.caput(pv, 0, wait=True, timeout=10)
+            ok &= cut_short(0.0, "Stopped")
+            ok &= _wait(lambda: _value(turbo.replace("start:set", "_started")) == 0, 15, "the turbopump start's hold over")
+            epics.caput(backing, 0, wait=True, timeout=10)
+            ok &= _wait(lambda: all(_value(pv) == 0 for pv in (r["backing"]["run_state"], r["turbo"]["run_state"],
+                                                              r["gauge2"]["enable_state"]))
+                        and _value(valve["position"], True) == "closed" and _value(valve["agree"], True) == "agrees",
+                        15, "the cart at rest")
+        elif what == "turbo":
+            ok &= _wait(lambda: _value(r["turbo"]["run_state"]) == 1, 60, "the turbopump started")
+            ok &= cut_short(100.0, "Running")
+        else:
+            epics.caput(valve_req, 0, wait=True, timeout=10)
+            epics.caput(backing, 1, wait=True, timeout=10)
+            ok &= _wait(lambda: _value(r["backing"]["state"], True) == "On", 10, "the backing pump On")
+            epics.caput(turbo, 1, wait=True, timeout=10)
+            ok &= _wait(lambda: _value(r["turbo"]["run_state"]) == 1, 10, "the turbopump runs")
+            ok &= cut_short(100.0, "Running")
+            ok &= _wait(lambda: (_value(r["gauge1"]["p"]) or 1.0) <= 1e-2, 15, "the APG at 1e-2 torr or below")
+            epics.caput(aim, 1, wait=True, timeout=10)
+            ok &= _wait(lambda: _value(r["gauge2"]["enable_state"]) == 1, 10, "the AIM on")
+    print(f"{'PASS' if ok else 'FAIL'} the cart {what}")
+    return 0 if ok else 1
 
 
 def same(seen, value):
@@ -306,6 +408,10 @@ def main():
         return wait(*args)
     elif command == "hold":
         return hold(*args)
+    elif command == "sequence":
+        return sequence()
+    elif command == "cart":
+        return cart(*args)
     elif command == "compare":
         return compare(*args)
     else:

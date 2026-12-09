@@ -94,6 +94,17 @@ const roleWords = {
   buffer: "buffer in use",
   dropped: "rows lost",
   count: "counter",
+  // A sequence of the sequence service (docs/emulation/SEQUENCE.md, T39).
+  start_cmd: "start",
+  abort_cmd: "abort",
+  confirm_cmd: "done",
+  clear_cmd: "clear",
+  step: "step",
+  steps: "steps",
+  step_name: "step name",
+  wait: "waits for",
+  elapsed: "time in the step",
+  switches: "what a start switches",
 };
 
 export const roleWord = (role) => roleWords[role] ?? role;

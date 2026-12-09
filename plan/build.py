@@ -1057,7 +1057,7 @@ def software_dot(m):
         ids.add(comp["id"])
         out.append('  %s [label=%s, %s%s];' % (comp["id"], box_label(comp["name"], _wrap(comp.get("text", ""), 34).split("\n"), comp["status"]),
                                          node_style(comp["status"]), ", penwidth=2" if comp["id"] in ("iocs", "loops") else ""))
-    flows = [("hw", "iocs", "serial, USB, Ethernet", "both", ""), ("iocs", "ca", "", "both", ""), ("loops", "ca", "reads and writes", "both", ""),
+    flows = [("hw", "iocs", "serial, USB, Ethernet", "both", ""), ("iocs", "ca", "", "both", ""), ("loops", "ca", "reads and writes", "both", ""), ("sequences", "ca", "reads and writes", "both", ""),
              ("ca", "gui", "show and command", "both", ""), ("ca", "archiver", "monitor", "forward", ""), ("ca", "report", "read once", "forward", ""),
              ("ca", "clients", "scan, tune", "both", ""), ("archiver", "gui", "history plots", "forward", "dashed"),
              ("archiver", "clients", "training data", "forward", "dashed"), ("gui", "report", "trigger", "forward", "dashed"),

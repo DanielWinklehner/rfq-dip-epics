@@ -932,6 +932,92 @@ const phases = {
     }
   },
 
+  // The sequence's card (T39) on its page: `card` it is there with its steps, and in its
+  // window; `start` the start asks first and lists what it switches, then sends; `prompt`
+  // the operator's done shows only while the sequence waits for it, with the step's name, and
+  // is pressed; `state WORD ALARM [TEXT]` the card shows the state (and the reason contains
+  // TEXT).
+  async sequence() {
+    const [what, ...rest] = args;
+    const id = Object.keys(devices).find((d) => devices[d].class === "sequence");
+    const roles = devices[id].roles;
+    const tab = slug(devices[id].page);
+    const page = await openMain(tab);
+    await settle(page);
+    const card = page.locator(`[data-page-tab="${tab}"] [data-card="${id}"]`);
+    const shownText = (pv) => card.locator(`span[data-pv="${pv}"]`).first().innerText();
+    if (what === "card") {
+      check(await card.isVisible(), `page ${tab}: the card of ${id} is shown`);
+      const slots = await card.locator("[data-slot]").count();
+      const [steps] = await until(async () => Number((await shownText(roles.steps)) || 0), (n) => n > 0, 10);
+      check(slots === steps && steps > 0, `${id}: the card lists ${slots} steps, the sequence has ${steps}`);
+      const prompt = await card.locator("[data-sequence-prompt]").count();
+      check(prompt === 0, `${id}: no done button while the sequence does not wait for the operator`);
+      await shot(page, "sequence-card");
+      const [found] = await until(async () => (await tabStates(page))[tab], (alarm) => alarm !== undefined, 10);
+      fs.writeFileSync(`${work}/sequence-tab.txt`, found ?? "");
+      pass(`page ${tab}: its tab's state before the sequence's run: ${found}`);
+      const window = await openDevice(id);
+      await settle(window);
+      check((await window.locator('[data-part="Controls"] [data-sequence]').count()) === 1, `device window ${id}: the sequence's widget`);
+      await shot(window, "sequence-device", false);
+      await window.close();
+    } else if (what === "start") {
+      await card.locator(`button[data-pv="${roles.start_cmd}"]`).click();
+      const dialog = page.getByRole("dialog");
+      const shown = await dialog.waitFor({ state: "visible", timeout: 2000 }).then(() => true).catch(() => false);
+      check(shown, `${id}: the start asks for confirmation`);
+      if (shown) {
+        await page.waitForTimeout(1500); // fades in, the list's PV connects
+        const list = (await dialog.locator(`[data-switches] span[data-pv="${roles.switches}"]`).innerText()).trim();
+        const lines = list.split("\n").filter((line) => line.includes(":="));
+        check(lines.length > 0, `${id}: the start's dialog lists what the sequence switches (${lines.length} lines: ${lines.join(" | ")})`);
+        await shot(page, "sequence-start-dialog", false);
+        await dialog.getByRole("button").last().click();
+        await page.waitForTimeout(1000);
+      }
+    } else if (what === "prompt") {
+      const prompt = card.locator("[data-sequence-prompt]");
+      const [seen, seconds] = await until(() => prompt.count(), (n) => n === 1, 30);
+      check(seen === 1, `${id}: the done button shows while the sequence waits for the operator (after ${seconds} s)`);
+      if (seen === 1) {
+        const name = (await prompt.locator(`span[data-pv="${roles.step_name}"]`).innerText()).trim();
+        check(name === rest.join(" "), `${id}: beside it the step's words "${name}", expected "${rest.join(" ")}"`);
+        await shot(page, "sequence-prompt");
+        await prompt.locator(`button[data-pv="${roles.confirm_cmd}"]`).click();
+        const [gone, after] = await until(() => prompt.count(), (n) => n === 0, 5);
+        check(gone === 0, `${id}: done pressed, the button is gone after ${after} s`);
+      }
+    } else if (what === "clear") {
+      // the clear asks nothing and puts the stop away: the card idle, the page's tab as before
+      const clear = card.locator(`button[data-pv="${roles.clear_cmd}"]`);
+      check(await clear.isEnabled(), `${id}: Clear can be pressed after the stop`);
+      await clear.click();
+      const asked = await page.getByRole("dialog").waitFor({ state: "visible", timeout: 1500 }).then(() => true).catch(() => false);
+      check(!asked, `${id}: Clear asks for no confirmation`);
+      const word = async () => (await shownText(roles.state)).trim().replace(/ [▲■?×]$/, "");
+      const [shown, seconds] = await until(word, (w) => w === "idle", 10);
+      check(shown === "idle", `${id}: the card shows ${shown} after ${seconds} s, expected idle`);
+      check(!(await clear.isEnabled()), `${id}: Clear cannot be pressed while idle`);
+      const before = fs.readFileSync(`${work}/sequence-tab.txt`, "utf8");
+      const [after, s2] = await until(async () => (await tabStates(page))[tab], (alarm) => alarm === before, 15);
+      check(after === before, `page ${tab}: its tab ${after} after ${s2} s, as before the run (${before})`);
+      await shot(page, "sequence-cleared");
+    } else if (what === "state") {
+      const [word, alarm, ...text] = rest;
+      const read = async () => [
+        (await shownText(roles.state)).trim().replace(/ [▲■?×]$/, ""), // the alarm's mark after the word
+        await card.locator(`span[data-pv="${roles.state}"]`).first().getAttribute("data-alarm"),
+        (await shownText(roles.reason)).trim(),
+      ];
+      const ok = ([w, a, r]) => w === word && a === alarm && r.includes(text.join(" "));
+      const [[w, a, r], seconds] = await until(read, ok, 15);
+      check(ok([w, a, r]), `${id}: the card shows ${w} (${a}) after ${seconds} s, expected ${word} (${alarm}); reason: ${r}`);
+      await shot(page, `sequence-${word.replace(/ /g, "-")}`);
+    }
+    await page.close();
+  },
+
   async scale() {
     const [gaugeId, gaugePv, zeroId, zeroPv] = args;
     const notDrawn = "values of zero or below are not drawn";

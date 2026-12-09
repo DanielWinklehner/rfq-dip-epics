@@ -150,6 +150,12 @@ dbLoadRecords("$(MIST2_DB)/first_contact.db", "P=TURBO2,N=start,REQ=TURBO2:start
 dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO1,PORT=NT20_1,SPEED_FIELD=f_STATOR,SPEED_FACTOR=1,GATE_FIELD=TMP_ZU,SPEED_WHILE=A=3||A=4||A=5,SPEED_REST=,CURRENT_FIELD=,CURRENT_FACTOR=1,LOAD_FIELD=Izwk,LOAD_OFFSET=7,LOAD_FACTOR=100/(193-7),LOAD_EGU=%,LOAD_PREC=0")
 dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO2,PORT=NT20_2,SPEED_FIELD=f_STATOR,SPEED_FACTOR=1,GATE_FIELD=TMP_ZU,SPEED_WHILE=A=3||A=4||A=5,SPEED_REST=,CURRENT_FIELD=,CURRENT_FACTOR=1,LOAD_FIELD=Izwk,LOAD_OFFSET=7,LOAD_FACTOR=100/(193-7),LOAD_EGU=%,LOAD_PREC=0")
 
+# The start of the vacuum system as one sequence (T39): the records of the sequence service
+# sequences/mist2seq (sequence.db), which runs beside this IOC and writes the same requests as the
+# GUI's buttons (TIC, foreline valve, AIM), so every refusal above stays in force. Never run on
+# hardware. A convenience, not protection.
+dbLoadRecords("$(MIST2_DB)/sequence.db",       "P=SEQ-VACSTART")
+
 ## Limits (the current limits of the HV supplies): autosave. At the start the defaults file of
 ## this IOC is restored, then the file saved at run time in $(MIST2_SAVE)/$(IOC), which
 ## overrides it (missing at the first start: the defaults apply). Every PV of a record with
