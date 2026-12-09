@@ -926,7 +926,7 @@ const phases = {
     } else if (what === "state") {
       const [word, alarm, ...text] = rest;
       const read = async () => [
-        (await shownText(roles.state)).trim(),
+        (await shownText(roles.state)).trim().replace(/ [▲■?×]$/, ""), // the alarm's mark after the word
         await card.locator(`span[data-pv="${roles.state}"]`).first().getAttribute("data-alarm"),
         (await shownText(roles.reason)).trim(),
       ];
