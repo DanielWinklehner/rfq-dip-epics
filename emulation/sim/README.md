@@ -317,7 +317,7 @@ Discharge    I_plasma(V) = k (V - V_min)^1.5 (p_ch - p_min) / (p_ch - p_min + p_
              then lands on that point, and its current limit keeps working.
 Extraction   I_beam = beam_fraction I_dis (1 - exp(-(V_src + V_puller) / V_sat))  only with both on
              source supply on the load I_beam(V) + V / R_leak, same CV/CC rule; R = V / I written
-             cup current = I_beam with the cup in (valve s4), else 0
+             cup current = I_beam with the cup in (valve s4's relay off, config/plant.yaml), else 0
 Heat         t1 back plate        = base + back_plate_k   (P_f + P_dis)           lag plate_tau
              t2 filament feedthr. = base + feedthrough_k  P_f                     lag plate_tau
              t3 transformer 1     = base + rise (P_TDK / 2400 W)^2                lag transformer_tau

@@ -55,8 +55,10 @@ def check_plant_config(data):
     for name, spec in data["inputs"].items():
         if name not in INPUTS:
             raise PlantConfigError("inputs: unknown model input %r (known: %s)" % (name, ", ".join(INPUTS)))
-        if not isinstance(spec, dict) or "signal" not in spec or set(spec) - {"signal", "scale"}:
-            raise PlantConfigError("inputs.%s: expected {signal, scale}" % name)
+        if not isinstance(spec, dict) or "signal" not in spec or set(spec) - {"signal", "scale", "invert"}:
+            raise PlantConfigError("inputs.%s: expected {signal, scale, invert}" % name)
+        if not isinstance(spec.get("invert", False), bool):
+            raise PlantConfigError("inputs.%s: invert must be true or false" % name)
         if split_signal(spec["signal"])[0] not in links:
             raise PlantConfigError("inputs.%s: no link for %r" % (name, spec["signal"]))
     for target in data["outputs"]:
@@ -142,10 +144,10 @@ class Plant:
         for name, link in config["links"].items():
             self.links[name] = Link(name, link["host"], int(link["port"]),
                                     float(config["timeout_s"]), float(config["retry_s"]))
-        self.wanted_in = {}        # input -> (link, signal, scale)
+        self.wanted_in = {}        # input -> (link, signal, scale, invert)
         for name, spec in config["inputs"].items():
             sim, sig = split_signal(spec["signal"])
-            self.wanted_in[name] = (sim, sig, float(spec.get("scale", 1.0)))
+            self.wanted_in[name] = (sim, sig, float(spec.get("scale", 1.0)), bool(spec.get("invert", False)))
         self.wanted_out = {}       # link -> [(signal, output path)]
         for target, path in config["outputs"].items():
             sim, sig = split_signal(target)
@@ -240,10 +242,11 @@ class Plant:
 
     def _inputs(self):
         u = {}
-        for name, (sim, sig, scale) in self.wanted_in.items():
+        for name, (sim, sig, scale, invert) in self.wanted_in.items():
             v = self.links[sim].values.get(sig)
             if v is not None:
-                u[name] = float(v) * scale
+                # invert: an on/off signal read the other way round (0 -> 1, anything else -> 0)
+                u[name] = (0.0 if float(v) else 1.0) if invert else float(v) * scale
         return u
 
     async def cycle(self, dt):

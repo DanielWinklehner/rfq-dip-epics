@@ -35,7 +35,7 @@ dwell: 2.0                              # s. ASSUMED
 conditions:
   - {pv: "AU-20P15-1:read_output_status", op: "==", value: 1}   # source supply on
   - {pv: "AU-20P7-2:read_output_status", op: "==", value: 1}   # puller on
-  - {pv: "VALVE:s4:get", op: "==", value: 1}                   # Faraday cup in
+  - {pv: "VALVE:s4:get", op: "==", value: 0}                   # Faraday cup in: its relay off (owner, 2026-12-09)
 
 end: previous
 

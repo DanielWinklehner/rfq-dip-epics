@@ -38,7 +38,8 @@ links:
   faradaycup:   {host: sim-rack, port: 6016}
   nt20_1:       {host: sim-rack, port: 6032}
 
-# What the plant reads: model input <- <simulator>.<signal>, times `scale`.
+# What the plant reads: model input <- <simulator>.<signal>, times `scale`; with `invert: true` an
+# on/off signal is read the other way round (0 -> 1, anything else -> 0).
 inputs:
   filament_current: {signal: tdk.mc}                     # A, measured output current
   rek_vset:         {signal: rek.1.vset}                 # V
@@ -48,7 +49,7 @@ inputs:
   foreline_open:    {signal: vacuum_opta.s1}
   shutoff_open:     {signal: vacuum_opta.s2}
   vent_open:        {signal: vacuum_opta.s3}                # vents the turbopump
-  cup_in:           {signal: vacuum_opta.s4}
+  cup_in:           {signal: vacuum_opta.s4, invert: true}  # relay off = cup in, relay on = cup out (owner, 2026-12-09: his hoses)
   turbo_speed:      {signal: nt20_1.speed, scale: 1.6666667e-3}  # Hz -> fraction of 600 Hz (36,000 rpm, rack.yaml)
   source_vset:      {signal: mat_opt.1.vset}             # V, ion source supply AU20P15
   source_iset:      {signal: mat_opt.1.iset}             # A

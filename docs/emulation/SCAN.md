@@ -223,7 +223,9 @@ The source has to run first. Done by hand for T23 (with `flock /tmp/mist2emu.loc
 `MFC:setSP 20`, wait for `TURBO1:atspeed:get` 1 (about 70 s), `TDK:voltage:setpoint 8`,
 `TDK:current:setpoint 88`, `TDK:status:setpoint 1`, `REK-1:voltage:setpoint 150`,
 `REK-1:SetToggleOutput 1`, `AU-20P15-1:voltage:setpoint 1000`, `AU-20P7-2:voltage:setpoint 2000`,
-`AU-20P15-1:SetToggleOutput 1`, `AU-20P7-2:SetToggleOutput 1`, `VALVE:s4:set 1`. Then
+`AU-20P15-1:SetToggleOutput 1`, `AU-20P7-2:SetToggleOutput 1`, `VALVE:s4:set 0` (the cup is in
+with its relay off, as plumbed on 2026-12-09; in the run of 2026-11-24 below the model still took 1
+as in). Then
 `python -m mist2scan check` and `run` (scans/README.md, "In the emulation"); afterwards every
 output off and the set points back to 0, `make -C emulation down`.
 

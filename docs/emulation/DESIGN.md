@@ -169,7 +169,10 @@ interlock system arrives, only the macro changes.
   9600 baud come from the snapshot.
 - **Faraday cup Opta**: assumed libcom1 over TCP with one current channel. The cup actuator is
   assumed to be valve channel `VALVE:s4`, as labelled in the lab GUI. (Settled by the lab's
-  files of 2026-11-24, T26: `FC1`, two values, libcom1 protocol 1 on a USB serial line.)
+  files of 2026-11-24, T26: `FC1`, two values, libcom1 protocol 1 on a USB serial line.) The
+  actuator is on the vacuum Opta expansion's relay 4 (`VALVE:s4`), seen moving on 2026-12-09:
+  relay off = cup in, relay on = cup out, as the owner plumbed it (the cup is also the beam
+  stop, and a loss of the relay drives it in).
 - **nAIM**: the snapshot's `enable` sends `!C752 0|1` and does not read the reply. I add the
   reply from the Edwards manual, so that a missing answer raises an alarm.
 

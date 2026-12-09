@@ -130,12 +130,16 @@ class PlantProcessTest(unittest.TestCase):
         self.assertLess(values(self.ctl("rek"), "1.vout")[0], 149.0)
         self.device("rek", "#1 ICN 100")
 
-        # extraction: source 15 kV, puller 3 kV, cup out: nothing on the cup; cup in: beam
+        # extraction: source 15 kV, puller 3 kV. The cup is in with its relay (s4) off: beam on the
+        # cup; relay on, cup out: nothing on the cup (plant.yaml: cup_in inverted; the owner's
+        # hoses of 2026-12-09)
         self.device("mat_opt", "#1 REN", "#1 VCN 75", "#1 ICN 100", "#1 SW1",
                     "#2 REN", "#2 VCN 15", "#2 ICN 100", "#2 SW1")
         self.assertTrue(wait_until(lambda: self.plant_get("beam_current") > 1e-4, 3))
-        self.assertEqual(values(self.ctl("faradaycup"), "i1")[0], 0.0)
+        self.assertTrue(wait_until(lambda: values(self.ctl("faradaycup"), "i1")[0] > 1e-4, 3))
         self.device("vacuum_opta", "Ss41")
+        self.assertTrue(wait_until(lambda: values(self.ctl("faradaycup"), "i1")[0] == 0.0, 3))
+        self.device("vacuum_opta", "Ss40")
         self.assertTrue(wait_until(lambda: values(self.ctl("faradaycup"), "i1")[0] > 1e-4, 3))
         # the source supply delivers beam plus leakage
         self.assertTrue(wait_until(lambda: abs(values(self.ctl("mat_opt"), "1.iout")[0]
@@ -196,6 +200,27 @@ class PlantProcessTest(unittest.TestCase):
         self.assertEqual(values(self.ctl("tic"), "g1.pressure")[0], 4.3e-6)
         self.assertEqual(values(self.ctl("vgc401"), "pressure")[0], 0.03)
         self.assertEqual(aim(), 2.0e-6)
+
+    def test_an_inverted_input_reads_an_on_off_signal_the_other_way_round(self):
+        """plant.yaml: cup_in is vacuum_opta.s4 inverted. The plant's own inputs show it, and a
+        value of invert that is not true or false is refused when the configuration is read."""
+        self.assertIs(self.cfg["inputs"]["cup_in"].get("invert"), True)
+        self.assertTrue(wait_until(lambda: self.plant._inputs().get("cup_in") == 1.0, 3))    # relay off
+        self.device("vacuum_opta", "Ss41")
+        self.assertTrue(wait_until(lambda: self.plant._inputs().get("cup_in") == 0.0, 3))    # relay on
+        self.device("vacuum_opta", "Ss40")
+        self.assertTrue(wait_until(lambda: self.plant._inputs().get("cup_in") == 1.0, 3))
+        with open(os.path.join(CONFIG, "plant.yaml")) as f:
+            text = f.read()
+        spec = "{signal: vacuum_opta.s4, invert: true}"
+        self.assertEqual(text.count(spec), 1)
+        import tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".yaml") as tmp:
+            tmp.write(text.replace(spec, "{signal: vacuum_opta.s4, invert: 2}"))
+            tmp.flush()
+            with self.assertRaises(Exception) as caught:
+                load_plant_config(tmp.name)
+        self.assertIn("invert must be true or false", str(caught.exception))
 
     def test_waits_for_simulators_that_are_not_there(self):
         self.t_plant.stop()
