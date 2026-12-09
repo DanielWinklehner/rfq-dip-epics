@@ -873,10 +873,13 @@ const phases = {
     const tab = slug(devices[id].page);
     const main = await openMain(tab);
     await settle(main);
-    await shownIn(`page ${tab}`, main, `[data-page-tab="${tab}"] svg[data-page] `, (role) => ["position", "agree"].includes(role));
+    // required on the drawing: the roles a tag reads that a check names (the load: T38)
+    await shownIn(`page ${tab}`, main, `[data-page-tab="${tab}"] svg[data-page] `, (role) => ["position", "agree", "load"].includes(role));
     await shot(main, `position-${name}-page`);
     await main.close();
-    if (channel === "-") {
+    // a device's own roles on the Infrastructure page, for a device that is shown there (the
+    // valves' expansion; a turbopump is not: the load check, T38)
+    if (channel === "-" && !name.startsWith("load-")) {
       const infra = await openMain("infrastructure");
       await settle(infra);
       await shownIn("Infrastructure page", infra, `[data-device="${id}"] `, () => true);

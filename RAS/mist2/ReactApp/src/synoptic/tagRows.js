@@ -7,7 +7,7 @@ const tagRoles = {
   supply: ["vread", "iread", "out_state"],
   valve: ["state", "position", "agree"],
   gauge: ["p", "result"],
-  turbo: ["state", "speed", "result"],
+  turbo: ["state", "speed", "load", "result"],
   mfc: ["flow", "sp"],
   reading: ["value"],
   interlock: ["open", "state"],

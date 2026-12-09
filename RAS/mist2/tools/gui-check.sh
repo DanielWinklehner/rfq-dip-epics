@@ -31,6 +31,8 @@
 #      and the comparison with the request show it in the device window and the
 #      tag; the relay expansion lost shows in the device window and on the
 #      Infrastructure page; everything back after the release
+#  12  the turbopump's load (T38): in its tag and device window as Channel Access
+#      reads it, at rest and running at speed; the pump stopped again
 #  10  the data logger (and any service with a role `alive`): its chip in the
 #      strip, its widget on the Infrastructure page, on no drawing; in the state
 #      Channel Access reads, and when no logger runs also alive, with a stand-in
@@ -324,6 +326,28 @@ for pair in "${restore[@]}"; do ca put $pair; result $?; done
 restore=()
 ca wait "$position" closed 10; result $?
 browser position "$pv_id" - found expansion=found:ok; result $?
+
+# ---- 12: the turbopump's load (T38) ----------------------------------------------
+# The load (the role `load`, the owner's decision of 2026-12-09) in the turbopump's tag on its
+# page and in its device window, as Channel Access reads it (formatted with the record's PREC, as
+# the GUI does): at rest, and running at speed.
+step "12: the turbopump's load at rest and running"
+read -r ld_id < <(reg "next(i for i in d if 'load' in d[i]['roles'] and not d[i]['flags'].get('not_installed'))")
+load_pv=$(role "$ld_id" load)
+run_pv=$(role "$ld_id" run_cmd)
+load=$(ca get "$load_pv")
+echo "  $ld_id: $load_pv = $load at rest"
+browser position "$ld_id" - load-rest "load=$load:ok"; result $?
+restore=("$run_pv 0")
+ca put "$run_pv" 1; result $?
+ca wait "$(role "$ld_id" state)" normal 120; result $?
+ca wait "$load_pv" 20 120; result $?   # the emulation's load at speed (rack.yaml)
+load=$(ca get "$load_pv")
+echo "  $ld_id: $load_pv = $load running at speed"
+browser position "$ld_id" - load-run "load=$load:ok"; result $?
+ca put "$run_pv" 0; result $?
+restore=()
+ca wait "$(role "$ld_id" run_state)" stop 15; result $?
 
 # ---- 6: no PV names in the sources ---------------------------------------------
 step "6: no PV name or prefix in the application sources"
