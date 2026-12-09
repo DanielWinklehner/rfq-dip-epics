@@ -1480,7 +1480,16 @@ run-down is to be read at the shut-down.
 **and T39** (the automated start, on my assumptions: question 35). **Your note of about 14:40,
 "axes need a log option"** (answer 95): the pressure graphs have a logarithmic axis already,
 by their unit, so I asked the lab session what the page on the lab computer shows; a switch on
-every graph is planned as T40 (question 38).
+every graph is being built as T40 (question 38), started after the lab session's reading: the
+pressure graph on the lab computer is logarithmic, its labelled ticks two decades apart.
+
+**The lab computer has T37** (pulled by the lab session; seen there: plan revision 0.45, the
+strip shows "Interlock (IBA)" without connection beside "interlock" INVALID, as it must until
+the rack IOC is restarted). **The shut-down** is in the lab session's section: the AIM off, the
+big turbopump off by your hand, the foreline valve closed and the cart's turbopump stopped
+through the rack IOC, each acknowledged, the first stop of a pump through the IOC seen on
+hardware; the backing pump's stop waits for your call. The NT 20's run-down is recorded on the
+rack server and not read yet; you gave no reading of its front.
 
 State of 2026-12-08, late evening. **Nothing is running.** T36 is merged (the Done block of
 that name). In the lab the rack server and the vacuum Opta are off, or off the network, since
@@ -1602,7 +1611,7 @@ nothing of the simulator but a new module with its tests and a line of its READM
 | 32 | The state of the lab, the rack computer, the logger's home (2026-11-24) | "Nothing is running in the lab right now. We moved to a new location and everything was in storage for over a year. I expect to bring devices back online one by one. My plan, thus, is to copy the data from the rack computer then wipe it and do a fresh install of Ubuntu. Then install epics and the Matsusada driver, proto and db files according to your instructions as the first step. Where should the logger live? Main control computer? It has the most modern hardware, the largest disk and easiest to add more disks." | `LAB-SETUP.md` section 1 rewritten for it: what to save from Windows before the wipe (the lab IOC's folder, the list of adapters Windows remembers), a check of the CO-U32 from the installer stick before Windows is gone, Ubuntu 24.04. There is no lab IOC to protect or to ask for `dbl`. The logger: my answer is under question 11; it waits for the operating system of the main control computer |
 | 33 | The main lab computer (2026-11-24) | "The main lab computer already runs ubuntu, so I can test the CO-U32 there, right?" | Yes. `LAB-SETUP.md` section 1: the adapter check is done there with the rule file itself, before the rack computer's Windows is wiped. It also settles the logger's home (question 11): the main lab computer, if it stays on whenever the IOCs are on. In the plan since revision 0.21 |
 | 94 | An automated start of the vacuum system (2026-12-09, your words to the lab session, relayed by it and written in its section) | "I would like to have an automated start (except for the big TP, of course, there you can tell me to start it manually when it is time), but the roughing, the cart TP, the valve, the gauges, that should all be one sequence in the CS" | On 2026-11-25 you had said "Later we will implement spin-up and shut-down procedures" (answer 69, with your order: backing on, foreline valve open, little turbo on, big turbo on). **Nothing of it exists.** It is task T39 (`PLAN.md`); what I propose and what I need from you is question 35. Today the lab session sends the single requests by hand in your order, on your go, through the rack IOC |
-| 95 | The graphs' axes (2026-12-09, about 14:40, your words to the lab session for me, relayed by it and written in its section) | "Note to dev session: axes need a log option", and right after it: "log-scale" | Not built. The pressures' graphs have a log axis already; which graph you meant is question 38; a switch on every graph is planned as T40 |
+| 95 | The graphs' axes (2026-12-09, about 14:40, your words to the lab session for me, relayed by it and written in its section) | "Note to dev session: axes need a log option", and right after it: "log-scale" | Being built as T40: a switch on every graph. The pressures' graphs have a log axis already; which graph you meant is question 38 |
 | 93 | The Faraday cup: in with its relay off, out with it on, and why (2026-12-09, your words to the lab session, relayed by it and written in its section; **seen on hardware**: the rack IOC switched relay 4 on and off on your word and by your word the cup moved) | "The cup moved. Note: I did the hoses such that the cup is in with loss of power and out when the relay is engaged". Then, to the lab session's remark that every reset or power loss of OPTA-0 drives the cup in: "That's good, because the cup in is a safety feature. Beam is interrupted early where it has low energy and the cup can take the nominal 10 mA at 15 keV." | The plan had the words the other way round (0 = out, 1 = in), an assumption from the lab GUI's label. Turned round the same day, plan 0.44: `VALVE:s4` 0 = in, 1 = out; the emulation's plant model and its extraction scan follow. No record changed. Until the lab computer's GUI has pulled, its "in" is the cup out (the lab session told you). Question 34 |
 | 92 | One interlock signal, read by OPTA-0; no separate interlock Opta (2026-12-09, your words to the lab session, relayed by it and written in its section; decided, not built) | First: "Do we need two? I feel like there is only one readout interlock broken/good" and "the two signals are historical, right? From when we were reading out the two door switches" (the lab session: yes, by the repository). Then: "So change the sketch to a single input. Better yet, let's wire that through OPTA-0, we don't need a separate readout for this, right? We may go more complex on the software interface in the future, but for now, the CS just needs to know that the interlock system thinks the source is good to run." | Task T37. No new firmware: OPTA-0 reports all its inputs already. The contact of answer 91 goes between OPTA-0's supply plus and one free input: the Opta's own I8 (the lab session's proposal, I agree: free, seen working at the bench on 2026-12-08, and not behind the expansion; your word a little later: "Yes, I8"; A63). `interlock_open` keeps its name and meaning and is worked out from that input; the lost box's records `INTLK:*` and its port leave the rack IOC; the GUI and the plan get one line in place of the two doors (A64). What I need from you is question 32 |
 | 91 | The interlock Opta's inputs from IBA's system (2026-12-09, your words to the lab session, relayed by it and written in its section; decided, not built) | "So we're requesting a relay from the interlock system, that is closed when good and we send the OPTA + to the relay and the return goes into I1. Same for I2" | That is how the sketch reads its inputs (high = good, a broken wire or a missing supply reads as not good), so nothing changes in the firmware or the databases. It takes the place of A48 (door switches). The lab session added for you: the contact must be free of IBA's voltages and carries about 2.7 mA at 24 V per input. Open (question 32): whether "same for I2" is a second contact or the one contact on both inputs, what each input stands for (the GUI still calls them the HV cage's lower and upper door), which Opta, which supply, and the Opta's own two contacts. Overtaken the same morning by answer 92: one contact, on OPTA-0 |
@@ -2136,14 +2145,22 @@ nothing of the simulator but a new module with its tests and a line of its READM
     option", "log-scale". The GUI's graphs already draw a logarithmic value axis for every
     value in torr, mbar or Pa (the pressures: on the vacuum page, in a device window and on
     the Trends page) and a linear one for everything else. So which is it:
-    - a. A graph you looked at was linear: which one? Then it is a unit I have not listed,
-      or the log axis does not show on the lab computer (I asked the lab session to read
-      the page).
-    - b. You want to switch any graph between linear and log yourself. That is what I plan
-      as task T40: a switch on each graph, its start by the unit as now, the choice
-      remembered in the browser. Values of zero or below cannot be drawn on a log axis; the
-      graph would say so.
+    - a. A graph you looked at was linear: which one? **The lab session read the page on
+      the lab computer** (14:48, its own view): the pressure graph of "Vacuum and gas" is
+      logarithmic there, with three labelled ticks two decades apart (1.0e-4, 1.0e-2,
+      1.0e+0); the graph beside it (a speed) is linear. So the log axis works there, and
+      it reads coarse over the seven decades of a pump-down. What you had picked on the
+      Trends page it cannot see.
+    - b. You want to switch any graph between linear and log yourself. **That is what T40
+      builds, started 2026-12-09 on this reading of your words:** a switch "lin" and
+      "log" on each graph, its start by the unit as now, the choice remembered in the
+      browser; on a log axis a labelled tick at every decade; values of zero or below
+      cannot be drawn on a log axis, and the graph says so.
     - c. Something else: the time axis, the scan's plots, the data logger's dashboards.
+    - d. For you to know: **a graph begins when its page is opened** (the lab session: both
+      time axes began at 14:25, when the page was opened). The GUI keeps no history; the
+      earlier part of a pump-down is only in the data logger, which is not installed in
+      the lab (question 37 a).
 
 ## Seen on hardware, lab session
 
@@ -4668,6 +4685,8 @@ exit code: 1
 - 2026-11-25: T32 two rounds: the first 136 minutes; the second 70 minutes after my review (the hold after an acknowledged command, a wording in the lab steps, a label in the GUI). Model reported both times: `claude-opus-5-5`.
 - 2026-12-08: T33 (the vacuum Opta's firmware) and T34 (its IOC side) started side by side, each in its own worktree. T33 one round, 24 minutes.
 - 2026-12-08: T36 (the vacuum Opta's link in the emulation, the times of a reconnect) by the engineer of T34, resumed with its context; one round, about 80 minutes, most of it waiting for full runs; three notes from me while it ran, with the bench's facts for its texts. Model reported: `claude-opus-5-5`.
+- 2026-12-09: T40 (a switch between a linear and a logarithmic axis on every graph) started as a third
+  engineer beside T38 and T39, a task in the GUI only; Opus 5.5.
 - 2026-12-09: T38 (the NT 20's records) and T39 (the automated start of the vacuum system) started
   side by side after T37's push, each by a new engineer with its brief in a worktree of its own;
   Opus 5.5. They share the one emulation through the lock.
