@@ -45,7 +45,7 @@
 #  13  the turbopump's load (T38): in its tag and device window as Channel Access
 #      reads it, at rest and running at speed, the speed at speed in the normal style;
 #      the pump stopped again
-#  15  the turbopump's speed (invalid_at_rest) quiet at rest, the tag and tab ok; its NT 20
+#  14  the turbopump's speed (invalid_at_rest) quiet at rest, the tag and tab ok; its NT 20
 #      silent: tag and tab in alarm, the speed still quiet; back at rest after
 # Screenshots go to tools/screenshots/. Exit code 1 on any failure.
 set -uo pipefail
@@ -392,11 +392,11 @@ ca put "$run_pv" 0; result $?
 restore=()
 ca wait "$(role "$ld_id" run_state)" stop 15; result $?
 
-# ---- 15: a value without alarm, and a dead link (T38) ----------------------------
+# ---- 14: a value without alarm, and a dead link (T38) ----------------------------
 # The speed is marked invalid_at_rest by the registry: INVALID with the pump standing, it puts
 # nothing into alarm. The NT 20's port silent: the tag and the page's tab go to an alarm through
 # the records that count (age MAJOR, the 20 numbers INVALID), the speed stays quiet.
-step "15: the turbopump's speed quiet at rest; its NT 20 silent"
+step "14: the turbopump's speed quiet at rest; its NT 20 silent"
 nt_sim=$(reg "d['$ld_id']['pvs'][d['$ld_id']['roles']['raw']]['fails_with'][0]")
 # the pump of step 13 standing again: the record says so (TMP_ZU 0), the speed is INVALID
 ca wait "$(role "$ld_id" nt20_TMP_ZU)" 0 30; result $?
