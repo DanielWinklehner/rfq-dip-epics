@@ -234,10 +234,13 @@ standstill record (`TMP_ZU` 0, `f_STATOR` 597) while the rotor still coasts for 
 #### Connecting the real unit to the IOC, step by step (for 2026-12-15)
 
 Open points, not facts yet: the `NT20_1` port in `ports.real.cmd` holds no device (only the
-placeholder `/dev/mist2/nt20-1`); the adapter's name on the rack server goes into the port file
-only on the owner's word, because the repository is public; only one program can read a serial
+placeholder `/dev/mist2/nt20-1`); the adapter is named by its place on the rack server
+(`/dev/serial/by-path/...`), as the TIC's adapter is, and that name may stand in the port file
+(the owner's word of 2026-12-09: "assume fixed for now"), but the name itself is not known today
+(the rack server is off) and is read at the next start; only one program can read a serial
 port, so the owner's recording by hand ends when the IOC reads the adapter; the IOC reads the
-new database only after a pull and a restart. Steps marked **[owner's word]** switch or change
+new database only after a pull and a restart. Naming the ports independently of the socket is an
+open question to the owner (his "sore point"), not part of this step. Steps marked **[owner's word]** switch or change
 something and wait for the owner; the others only read. None needs `sudo`.
 
 1. **The adapter's name** (reading only), with the adapter in the socket it keeps from now on:
@@ -263,11 +266,10 @@ something and wait for the owner; the others only read. None needs `sudo`.
    git -C rfq-dip-epics pull --rebase origin emulated-iocs
    ```
 
-4. **[owner's word] The name into the port file.** In
-   `EPICS/ioc/iocBoot/iocRack/ports.real.cmd`, in the line
+4. **The name into the port file** (the lab session; the owner allowed the name by place on
+   2026-12-09). In `EPICS/ioc/iocBoot/iocRack/ports.real.cmd`, in the line
    `drvAsynSerialPortConfigure("NT20_1","/dev/mist2/nt20-1")`, the `/dev/serial/by-path/...` name
-   of step 1 in place of `/dev/mist2/nt20-1`. Commit it only if the owner agrees to that name in
-   the public repository; otherwise keep the change local and say so in `STATUS.md`.
+   of step 1 in place of `/dev/mist2/nt20-1`, as for the TIC. The adapter keeps that socket.
 5. **[owner's word] Restart the rack IOC** (`exit` in its shell, then section 4's
    `run-ioc.sh iocRack real` in `tmux`). Only with nothing pumping or switched that a restart
    could touch (`CLAUDE.md`). Its log must show `drvAsynSerialPortConfigure("NT20_1", ...)` with
@@ -279,13 +281,14 @@ something and wait for the owner; the others only read. None needs `sudo`.
    ```
 
    ```bash
-   caget -a TURBO1:age:get TURBO1:nt20:TMP_ZU:get TURBO1:nt20:f_STATOR:get TURBO1:speed:get
+   caget -a TURBO1:age:get TURBO1:nt20:TMP_ZU:get TURBO1:nt20:f_STATOR:get TURBO1:speed:get TURBO1:nt20:Izwk:get TURBO1:load:get
    ```
 
    The first prints the last record with its line ends (11 lines, `CRC      =18591    ;     V2.6`
    first). The age stays under about 11 s. With the pump standing or coasting `TMP_ZU` is 0,
    `f_STATOR` reads 597 and `speed:get` is INVALID, as built; while the drive runs,
-   `speed:get` equals `f_STATOR`. If the numbers are INVALID while the age is low, the records do
+   `speed:get` equals `f_STATOR`. `load:get` equals `Izwk` in every state (7 standing, without a
+   unit; the owner's decision). If the numbers are INVALID while the age is low, the records do
    not match the layout seen: send me the first command's output. The GUI's window of
    turbopump 1 shows the 20 numbers in its expert view.
 
