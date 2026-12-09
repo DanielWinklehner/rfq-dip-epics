@@ -2059,10 +2059,20 @@ Nothing seen on hardware in this entry.
   11 to 20. Inputs: REMOTE 1 (-) and 2 (+), STOP 3 and 4, START 5 and 6, HEATING 7 and 8;
   9 GND, 10 +15 V. Outputs: NORMAL 11 and 12, FAILURE 13 (normally open), 14 (common), 15
   (normally closed), ACCEL 16 and 17, 18 to 20 optional. The figure's example for one
-  on/off contact: 1, 3 and 5 to 9; 2 to 10; 4 and 6 joined, the contact between 10 and that
-  pair. Closed runs, open brakes (STOP is low-active and wins); a contact closed at power-on
-  starts the pump. The contact then feeds two inputs, at most 20 mA at 15 V by the manual's
-  10 mA per input, which is the Opta relay's least load and not above it (P79).
+  on/off contact, **corrected at 12:52 after the development session asked me to look
+  again:** 9 to 5 to 3 to 1 (the minus sides on GND); 10 to 6 and on to 2 (+15 V fixed on
+  START + and REMOTE +); the contact between 10 and 4 (STOP +) alone. Closed runs, open
+  brakes (STOP is low-active and wins); a contact closed at power-on starts the pump. The
+  contact feeds one input, at most 10 mA at 15 V (150 mW) by the manual, which is under the
+  Opta relay's least load of 300 mW (P79, question 30 e).
+  **My first reading was wrong** and I had given it to the owner: "4 and 6 joined, the
+  contact between 10 and that pair", with 20 mA. I had read the page at the size the tool
+  showed it. Rendered at 400 dots per inch and traced line by line: terminal 4 has one line,
+  to the switch's lower contact, and it crosses the link from 6 to 2 and the link from 5 to
+  3 without a junction; the only dots in the example are the switch's two contacts. The
+  manual's note fits ("a jumper ... between Pin 4 and 10" starts the pump at power-on). My
+  wrong wiring would have run and braked the pump the same way, with twice the current
+  through the contact; it is not what the manual shows. Corrected to him in the same hour.
 - **His question whether the status also comes over RS-232,** my answer: the record names
   `FAILURE` and `OVLD` and nothing called NORMAL or ACCEL; what the numbers mean is not
   known, only a record with the pump off was seen, and a record comes every 8 s against the
