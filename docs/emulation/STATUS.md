@@ -2381,7 +2381,12 @@ turbopump; the valve's half-second pulses and the backing pump on his call): "Go
 
 | Time | Request or event | Seen |
 |---|---|---|
-| 14:39:05.086 | `TIC:gauge2:on:set` off | reason "Acknowledged"; `TIC:gauge2:on:get` off at 14:39:05.712, state Off at 14:39:08.756 at the latest, the pressure INVALID. The AIM's last value 3.70e-6 torr at 14:39:04.8, its lowest of the run, after 22 min 55 s on |
+| 14:39:05.086 | `TIC:gauge2:on:set` off | reason "Acknowledged"; `TIC:gauge2:on:get` off and state Off at 14:39:05.712, the pressure INVALID. The AIM's last value 3.70e-6 torr at 14:39:04.8, its lowest of the run, after 22 min 55 s on |
+
+- **Owner, about 14:40, for the development session: "Note to dev session: axes need a log
+  option", and right after it: "log-scale".** Passed on in his words. He said no more; that he
+  means the axes of the GUI's plots of the pressures is my reading (he has had the GUI open on
+  the lab computer since 14:25, and the pressures of this run cover seven decades).
 - The cup has no position switch: that it travelled out and in was not seen by me. The AIM
   read 5.50e-6 torr at 14:25:51.7 and 5.48e-6 at 14:25:53.7, falling evenly: nothing in the
   pressure.
@@ -2513,7 +2518,7 @@ repository.
   and 5 spaces between them. Line 1 has the text `V2.6` in the second field's place, without
   `=`. Line 11 has one field and ends with the 4 spaces, `;` and 5 spaces (27 bytes; line 1
   is 31, lines 2 to 10 are 42 each). 20 numbers in all (`CRC`, nine lines of two, `OVLD`) and
-  the version's text; I had written 21 here, corrected 2026-12-09, 14:40. No empty line and no other byte
+  the version's text; I had written 21 here, corrected 2026-12-09, 14:39. No empty line and no other byte
   between two records. The names are in mixed case (`Uzwk`, `Izwk`, `f_STATOR`).
 - **The second record is byte for byte the first** (offsets 0x1B4 to 0x367), and the third
   begins the same for its first 88 bytes, where the paste ends.
