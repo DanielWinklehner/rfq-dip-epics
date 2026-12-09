@@ -2059,7 +2059,7 @@ Nothing seen on hardware in this entry.
   11 to 20. Inputs: REMOTE 1 (-) and 2 (+), STOP 3 and 4, START 5 and 6, HEATING 7 and 8;
   9 GND, 10 +15 V. Outputs: NORMAL 11 and 12, FAILURE 13 (normally open), 14 (common), 15
   (normally closed), ACCEL 16 and 17, 18 to 20 optional. The figure's example for one
-  on/off contact, **corrected at 12:52 after the development session asked me to look
+  on/off contact, **corrected at 12:51 after the development session asked me to look
   again:** 9 to 5 to 3 to 1 (the minus sides on GND); 10 to 6 and on to 2 (+15 V fixed on
   START + and REMOTE +); the contact between 10 and 4 (STOP +) alone. Closed runs, open
   brakes (STOP is low-active and wins); a contact closed at power-on starts the pump. The
