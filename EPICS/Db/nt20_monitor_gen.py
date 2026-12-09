@@ -244,15 +244,31 @@ record(calc, "$(P):int:current") {
 
 # --- ages: counters that each input (age:get) and each whole record (int:takenage) reset ---
 
-# int:raw is also processed when the read fails (port closed): reset the age only for a record
+# int:raw is also processed when the read fails (port closed), and with the port closed
+# StreamDevice reports some reads as an empty input without an error (seen in the emulation,
+# T38). So input counts only when the read succeeded and brought at least one byte
+# (LEN > 1): then the age is reset and the input is kept for raw:get.
 record(calcout, "$(P):int:fresh") {
-    field(DESC, "Input arrived: age = 0")
+    field(DESC, "Input arrived: age = 0, keep it")
     field(INPA, "$(P):int:raw.SEVR NPP")
-    field(CALC, "A<3")
+    field(INPB, "$(P):int:raw.LEN NPP")
+    field(CALC, "A<3&&B>1")
     field(OOPT, "When Non-zero")
-    field(DOPT, "Use OCAL")
-    field(OCAL, "0")
-    field(OUT, "$(P):age:get.VAL NPP")
+    field(OUT, "$(P):int:got.PROC")
+}
+
+record(seq, "$(P):int:got") {
+    field(SELM, "All")
+    field(DO1, "0")
+    field(LNK1, "$(P):age:get.VAL NPP")
+    field(DO2, "1")
+    field(LNK2, "$(P):int:keep.PROC")
+}
+
+record(lsi, "$(P):int:keep") {
+    field(DESC, "Last input that brought bytes")
+    field(INP, "$(P):int:raw.VAL$ NPP")
+    field(SIZV, "1024")
 }
 
 record(calc, "$(P):age:get") {
@@ -308,7 +324,7 @@ record(fanout, "$(P):int:refresh") {
 # The input as it came: the record's 11 lines with their CR LF (436 bytes), or what else came
 record(lsi, "$(P):raw:get") {
     field(DESC, "Last input from $(P), unparsed")
-    field(INP, "$(P):int:raw.VAL$ NPP MS")
+    field(INP, "$(P):int:keep.VAL$ NPP")
     field(SIZV, "1024")
     field(SDIS, "$(P):int:stale NPP")
     field(DISV, "1")
