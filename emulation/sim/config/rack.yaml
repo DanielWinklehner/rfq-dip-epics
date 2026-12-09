@@ -200,12 +200,12 @@
   port: 5032
   baud: 9600                  # seen: 9600 8N1, no handshake
   options: &pump
-    period_s: 8.0             # the manual; seen: a record every 8 to 10 s
+    period_s: 8.0             # the manual; seen: a record every 8 to 10 s, mostly 9
     rated_speed_hz: 600.0     # TURBOVAC 1000 C (owner: "I think"): 36,000 rpm, GA 05.118/14.02
     ramp_up_s: 60.0           # ASSUMED
     run_down_s: 120.0         # ASSUMED
     brake_s: 30.0             # ASSUMED
-    rundown_state: 0          # ASSUMED: TMP_ZU while the rotor runs down after a stop (not seen yet)
+    rundown_state: 0          # seen 2026-12-09: TMP_ZU 0 from the first record after STOP while the rotor coasts
     opta_host: 127.0.0.1      # vacuum_opta runs in the same process
     opta_port: 6036           # its control port
     run_signal: r1            # the Opta's relay 1

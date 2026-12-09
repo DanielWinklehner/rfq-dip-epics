@@ -4,7 +4,8 @@ From the operating instructions GA 05.208/8 (01/97), see docs/emulation/DESIGN.m
   * started and stopped through the remote inputs (here: one Opta relay, closed = run),
   * three status relays: NORMAL (speed above 80 % of the target speed), ACCEL, FAILURE,
   * a failure is reset with the STOP command,
-  * the RS-232 port only talks: "all main internal parameters" every 8 s at 9600 baud.
+  * the RS-232 port only talks: "all main internal parameters" every 8 s at 9600 baud (seen:
+    every 8 to 10 s, mostly 9; 487 records of 2026-12-09: 8 s 99 times, 9 s 385, 10 s twice).
 
 THE RECORD'S LAYOUT IS SEEN ON HARDWARE (lab session, 2026-12-09, docs/emulation/STATUS.md,
 "Seen on hardware, lab session"): one record is 436 bytes of printable ASCII in 11 lines, each
@@ -12,7 +13,8 @@ ended by CR LF, nothing between two records. A field is the unit's name left-ali
 characters, "=", and a number right-aligned in 5; two fields per line, 4 spaces, ";" and 5 spaces
 between them. Line 1 has the text "V2.6" in the second field's place (no "="), line 11 has one
 field and ends with the 4 spaces, ";" and 5 spaces. 20 numbers and the text in all. The record
-with the pump off (the fixture of tests/test_nt20_monitor.py):
+with the pump off, the morning's before the day's first start (the fixture of
+tests/test_nt20_monitor.py and AT_REST below):
 
     CRC      =18591    ;     V2.6
     PTCK1    =    9    ;     PTCT     =    9
@@ -26,22 +28,28 @@ with the pump off (the fixture of tests/test_nt20_monitor.py):
     TMP_ZU   =    0    ;     FAILURE  =    0
     OVLD     =    0    ;
 
-Seen with the pump running (314 records of the same afternoon): TMP_ZU is a state, 0 at
-standstill, 3 from the pump's start, 4 from f_STATOR 482, 5 from f_STATOR 595 and at full speed;
-f_STATOR follows the pump only while TMP_ZU is not 0 (68 rising evenly to 597) and keeps its last
-value at standstill (597 with the pump standing). NOT KNOWN: what the names mean, every unit
-(f_STATOR in Hz is the lead's assumption A65), what the unit sends while the pump runs down or
-has failed, what CRC is computed over. Uzwk, Izwk, GATE_TIME, UOFFSET, U12V and PTCT changed in
-the run-up; this model does not drive them (their meaning is not known): they keep the values
-seen at rest unless a test sets them.
+Seen over the day (487 whole records, the run-up and the run-down): TMP_ZU is a state and
+took 0, 3, 4, 5, 0 and no other value: 0 at standstill, 3 from the pump's start, 4 from f_STATOR
+482, 5 from f_STATOR 595 and at full speed, and 0 AT ONCE from the first record after STOP, while
+the rotor still coasted for many minutes (no state for braking or coasting). f_STATOR follows the
+pump while TMP_ZU is not 0 (68 rising evenly to 597) and read 597 in all 123 records after the
+STOP from full speed: a coasting rotor and a standing one give the same record. FAILURE and OVLD
+were 0 throughout. Two records at rest are seen: the morning's (the fixture: UOFFSET 0, PSTEU
+127) and one after a run (UOFFSET 17, PSTEU 128, Uzwk falling 6, 5, 4). NOT KNOWN: what the
+names mean, every unit (f_STATOR in Hz is the lead's assumption A65), what f_STATOR shows after a
+STOP during the run-up, what the unit sends after a failure, what CRC is computed over. Uzwk,
+Izwk, GATE_TIME, UOFFSET, PSTEU, U12V and PTCT change between run and rest; this model does not
+drive them (their meaning is not known): they keep the morning's values unless a test sets them.
 
 Every field is a signal of the same name (CRC, PTCK1, ..., f_STATOR, TMP_ZU, ...), so that the
 control port can set it. The pump model drives two of them:
   TMP_ZU    0 while the pump stands, state_start (3) from its start, state_mid (4) from
             mid_hz (482), state_speed (5) from speed_hz (595). After a stop or a failure:
-            rundown_state (ASSUMED, not seen on hardware: 0) until the rotor stands, then 0.
-  f_STATOR  the model's speed in Hz, rounded, while TMP_ZU is not 0; at standstill it keeps the
-            last value. f_stator_start (597) at the simulator's start, as the real unit had it.
+            rundown_state (0, as seen after a STOP from full speed) with the next record,
+            while the model's rotor still runs down.
+  f_STATOR  the model's speed in Hz, rounded, while TMP_ZU is not 0; at TMP_ZU 0 it keeps the
+            value it had (seen after a STOP from full speed; ASSUMED after a STOP during the
+            run-up or a failure). f_stator_start (597) at the simulator's start, as seen.
 Signal "cut": a number of bytes, set on the control port, cuts the next record once: N > 0 sends
 only its first N bytes, N < 0 only its last -N bytes (what an IOC that starts in the middle of a
 record sees). Then it goes back to 0. The core's faults (silent, garbage, close, down) act on the
@@ -129,7 +137,7 @@ class Nt20Monitor(Simulator):
 
     DEFAULTS = {"baud": 9600, "out_terminator": ""}   # the record carries its own line ends
     OPTIONS = {
-        "period_s": 8.0,            # one record every 8 s (GA 05.208/8; seen: 8 to 10 s)
+        "period_s": 8.0,            # GA 05.208/8: every 8 s; seen: 8 to 10 s, mostly 9
         "rated_speed_hz": 1200.0,   # ASSUMED (72000 rpm), depends on the pump
         "normal_fraction": 0.8,     # NORMAL above 80 % of the target speed (GA 05.208/8)
         "ramp_up_s": 120.0,         # ASSUMED time from 0 to the rated speed
@@ -145,9 +153,9 @@ class Nt20Monitor(Simulator):
         "mid_hz": 482.0,            # seen: the first record with 4 had f_STATOR 482
         "state_speed": 5,           # seen: TMP_ZU from f_STATOR speed_hz and at full speed
         "speed_hz": 595.0,          # seen: the first record with 5 had f_STATOR 595
-        "rundown_state": 0,         # ASSUMED (the run-down is not seen yet): TMP_ZU while the
-                                    # rotor turns after a stop or a failure; 0 = as standing
-                                    # (f_STATOR keeps the value of the stop)
+        "rundown_state": 0,         # TMP_ZU while the rotor turns after a stop or a failure:
+                                    # seen 0 after a STOP from full speed (2026-12-09), the
+                                    # value of a failure ASSUMED; f_STATOR keeps its value
         "f_stator_start": 597,      # seen: f_STATOR with the pump standing, before any run
         "opta_host": "127.0.0.1",   # where the Opta simulator's control port is
         "opta_port": 0,             # its control port, 0 = no coupling

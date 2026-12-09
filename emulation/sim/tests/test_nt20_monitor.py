@@ -132,7 +132,8 @@ class ModelTest(unittest.TestCase):
 
     def test_tmp_zu_and_f_stator_as_seen(self):
         """597 at the start with the pump standing; 3 from the start, 4 from 482, 5 from 595, the
-        speed while running; after the stop (ASSUMED rundown_state 0) the value of the stop."""
+        speed while running; from the stop on TMP_ZU 0 at once, while the rotor still coasts, and
+        f_STATOR the value of the stop (both seen 2026-12-09 after a STOP from full speed)."""
         sim = self.sim
         self.assertEqual(zu_f(sim), (0, 597))
         sim.run.target = 1
