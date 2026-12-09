@@ -2529,6 +2529,13 @@ for the sequence as written out.
   had the switch with the pull, without a rebuild. Not seen: a logarithmic axis with data,
   its labels by decade, and the line of text for values of zero or below; there is no
   connection and no data. And no click on the switch by anybody here yet.
+- **The owner, after 18:00:34, when the lines were back in his window: "OK, looks like the text
+  reappeared. Must have been a sync problem. Bad internet connection or some such."** So by
+  his words the cause was his window's connection and not this session; he follows it from
+  another device. Before that, 17:58 to 18:00, he had written "OK, the entire four hours are
+  gone from the chat window", and I wrote the day's conversation out of the session's record
+  into a text file in the lab's folder outside the repository (his 57 messages of the day,
+  each found in it at its time).
 - **For whoever reads this after a loss of memory:** the lab has been off since 14:58, the
   handover above is the state, and every word of the owner for something that switches was
   for that one step then. Nothing of it holds now.
