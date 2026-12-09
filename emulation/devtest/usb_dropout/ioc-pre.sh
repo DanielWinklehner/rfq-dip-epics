@@ -5,10 +5,10 @@
 set -e
 gcc -O2 -Wall -o /tmp/ptybridge /case/ptybridge.c
 mkdir -p /dev/mist2
-#                      name                simulator      control port (in this container)
-/tmp/ptybridge /dev/mist2/nt20-1 "$SIM_HOST" 5001 7001 >> /tmp/ptybridge.log 2>&1 &
-/tmp/ptybridge /dev/mist2/nt20-2 "$SIM_HOST" 5002 7002 >> /tmp/ptybridge.log 2>&1 &
-/tmp/ptybridge /dev/mist2/tic_station "$SIM_HOST" 5034 7034 >> /tmp/ptybridge.log 2>&1 &
+#              name                 simulator      control port (in this container), baud
+/tmp/ptybridge /dev/mist2/nt20-1 "$SIM_HOST" 5001 7001 9600 >> /tmp/ptybridge.log 2>&1 &
+/tmp/ptybridge /dev/mist2/nt20-2 "$SIM_HOST" 5002 7002 9600 >> /tmp/ptybridge.log 2>&1 &
+/tmp/ptybridge /dev/mist2/tic_station "$SIM_HOST" 5034 7034 9600 >> /tmp/ptybridge.log 2>&1 &
 for i in $(seq 1 50); do
     [ -L /dev/mist2/nt20-1 ] && [ -L /dev/mist2/nt20-2 ] && [ -L /dev/mist2/tic_station ] && exit 0
     sleep 0.1

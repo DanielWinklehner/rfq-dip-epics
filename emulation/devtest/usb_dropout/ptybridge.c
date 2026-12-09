@@ -3,10 +3,13 @@
  * Built and started by ioc-pre.sh in the IOC's container (a pseudo-terminal lives in the
  * container that opened it). Standard C library only.
  *
- *   ptybridge LINK SIMHOST SIMPORT CTLPORT
+ *   ptybridge LINK SIMHOST SIMPORT CTLPORT BAUD
  *       A pseudo-terminal behind the name LINK (a symbolic link, as /dev/mist2/<name> is one
  *       on the real computer). The bytes go both ways between its master and the device's
- *       simulator (TCP SIMHOST:SIMPORT). Commands on TCP CTLPORT, one line each, one line back:
+ *       simulator (TCP SIMHOST:SIMPORT). Towards the IOC they are paced at the line's rate
+ *       (BAUD, 10 bits a byte), as a USB adapter hands them on: the simulator sends a reply
+ *       or a record at once, so without the pacing nothing could cut a record in its middle.
+ *       Commands on TCP CTLPORT, one line each, one line back:
  *         away      the device goes: the master is closed (the slave, still open in the IOC,
  *                   is hung up by the kernel) and LINK is removed. The simulator's bytes are
  *                   dropped while it is away, as a real line drops them.
@@ -121,6 +124,9 @@ static int master = -1, keep_slave = -1, sim = -1, ctl_listen = -1, ctl = -1;
 static char slave_name[64] = "", last_name[64] = "";
 static unsigned long to_ioc, to_sim, returns;
 static int waiting_byte;
+static double rate, tokens, last_tick;        /* pacing: bytes per second, allowance, time */
+static char pend[65536];                      /* simulator's bytes not yet handed to the IOC */
+static size_t pend_len;
 static double next_sim_try;
 
 static void logf_(const char *fmt, const char *a)
@@ -173,6 +179,7 @@ static void go_away(void)
     close(keep_slave);
     master = keep_slave = -1;
     slave_name[0] = 0;
+    pend_len = 0;
 }
 
 static void sim_connect(void)
@@ -303,17 +310,35 @@ static int bridge(void)
         p[n].fd = ctl_listen; p[n].events = POLLIN; ip_l = n++;
         if (ctl >= 0) { p[n].fd = ctl; p[n].events = POLLIN; ip_c = n++; }
         for (int i = 0; i < n; i++) p[i].revents = 0;
-        if (poll(p, n, 200) < 0) continue;
+        if (poll(p, n, pend_len ? 5 : 200) < 0) continue;
+
+        double t = now();                     /* the line's rate: hand on what is due */
+        tokens += (t - last_tick) * rate;
+        last_tick = t;
+        if (tokens > 16) tokens = 16;
+        if (pend_len == 0) tokens = tokens > 1 ? 1 : tokens;
+        if (master >= 0 && pend_len && tokens >= 1) {
+            ssize_t w = write(master, pend, (size_t)tokens < pend_len ? (size_t)tokens : pend_len);
+            if (w > 0) {
+                to_ioc += w;
+                tokens -= w;
+                memmove(pend, pend + w, pend_len - w);
+                pend_len -= w;
+                if (waiting_byte) { waiting_byte = 0; reply("ok byte"); }
+            } else if (w < 0 && errno == EAGAIN) {
+                pend_len = 0;                 /* full buffer: the bytes are lost */
+            }
+        }
 
         if (ip_sim >= 0 && p[ip_sim].revents) {
             ssize_t r = read(sim, buf, sizeof buf);
             if (r <= 0) {
                 close(sim); sim = -1;
                 logf_("simulator closed%s", "");
-            } else if (master >= 0) {
-                ssize_t w = write(master, buf, r);   /* full buffer: the bytes are lost */
-                if (w > 0) to_ioc += w;
-                if (w > 0 && waiting_byte) { waiting_byte = 0; reply("ok byte"); }
+            } else if (master >= 0) {         /* away: the bytes are lost */
+                size_t k = (size_t)r < sizeof pend - pend_len ? (size_t)r : sizeof pend - pend_len;
+                memcpy(pend + pend_len, buf, k);
+                pend_len += k;
             }
         }
         if (ip_m >= 0 && p[ip_m].revents) {
@@ -350,14 +375,16 @@ static int bridge(void)
 int main(int argc, char **argv)
 {
     if (argc == 2 && strcmp(argv[1], "--probe") == 0) return probe();
-    if (argc != 5) {
-        fprintf(stderr, "usage: ptybridge LINK SIMHOST SIMPORT CTLPORT | ptybridge --probe\n");
+    if (argc != 6) {
+        fprintf(stderr, "usage: ptybridge LINK SIMHOST SIMPORT CTLPORT BAUD | ptybridge --probe\n");
         return 2;
     }
     /* started from a shell that the IOC's container runs: keep no descriptor but 0, 1, 2 */
     for (int fd = 3; fd < 1024; fd++) close(fd);
     link_name = argv[1]; sim_host = argv[2]; sim_port = argv[3];
     setenv("CTLPORT", argv[4], 1);
+    rate = atof(argv[5]) / 10.0;
+    last_tick = now();
     setvbuf(stdout, NULL, _IOLBF, 0);
     return bridge();
 }

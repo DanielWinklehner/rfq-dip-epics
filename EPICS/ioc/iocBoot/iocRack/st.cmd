@@ -147,6 +147,10 @@ dbLoadRecords("$(MIST2_DB)/first_contact.db", "P=TURBO2,N=start,REQ=TURBO2:start
 # A new reference is a change of that one number (FULL; ZERO twice) in both lines. Whole percent
 # (one count of Izwk is about half a percent). Not clipped: above FULL more than 100 %, below
 # ZERO less than 0 %, so that a run that leaves the scale is seen.
+# After a USB dropout (T41): the IOC never writes to these ports, so the database closes a port
+# that brought no input for AGE_LIMIT + 1 s (21) and again every REOPEN_PERIOD s (the default
+# 30, ASSUMED) while it stays silent; asyn opens the name again. A port without its device
+# (TURBO2 today) is closed every 30 s without a log line. See EPICS/Db/nt20_monitor.db.
 dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO1,PORT=NT20_1,SPEED_FIELD=f_STATOR,SPEED_FACTOR=1,GATE_FIELD=TMP_ZU,SPEED_WHILE=A=3||A=4||A=5,SPEED_REST=,CURRENT_FIELD=,CURRENT_FACTOR=1,LOAD_FIELD=Izwk,LOAD_OFFSET=7,LOAD_FACTOR=100/(193-7),LOAD_EGU=%,LOAD_PREC=0")
 dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO2,PORT=NT20_2,SPEED_FIELD=f_STATOR,SPEED_FACTOR=1,GATE_FIELD=TMP_ZU,SPEED_WHILE=A=3||A=4||A=5,SPEED_REST=,CURRENT_FIELD=,CURRENT_FACTOR=1,LOAD_FIELD=Izwk,LOAD_OFFSET=7,LOAD_FACTOR=100/(193-7),LOAD_EGU=%,LOAD_PREC=0")
 
