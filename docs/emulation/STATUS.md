@@ -1326,9 +1326,10 @@ plan's words, one option of the plant model, one line of a scan's configuration)
   scan program's unit tests (73), the plan check without a warning, and the system tests on
   this change alone (293 passed, 2 deselected). The GUI check, the device cases and the
   extraction scan in the emulation ran on the tree merged with T37: the Done block of T37
-  below.
-- **Not verified:** on hardware, the GUI's words (the computer that shows the GUI needs a pull
-  and the GUI's restart; until then its "in" is the cup out). Whether the cup also goes in without compressed air: not said. The cup has no
+  below, and its last point for the scan.
+- **Seen on the lab computer since** (lab session, 14:26:31, after its pull; no restart was
+  needed): the page reads "Faraday Cup, state in" with `VALVE:s4` 0.
+- **Not verified:** Whether the cup also goes in without compressed air: not said. The cup has no
   position switch in the control system: "in" and "out" are the relay's state, not the
   cup's position.
 
@@ -1382,7 +1383,18 @@ round; reviewed, merged with the Faraday cup's change and today's bench texts, a
   check (357 passed, none failed); the start of both IOCs with the real port files ("All initialization complete" once each; the rack IOC without the port `AVR11`); the old interlock sketch's PC tests (firmware and simulator, 101
   lines identical). I read every changed file. The engineer saw each property fail once with
   a changed line (seven changes, listed in its report); my own two at the system level and
-  the extraction scan in the emulation follow in the next entry.
+  the extraction scan in the emulation are the next two points.
+- **Two changed lines of mine, each caught by the system tests and taken back:** the good
+  level turned round in the rack IOC's load line (`GOOD=0`): the test of the open interlock
+  failed (1 failed, 1 error). `interlock_open` reading its input without the alarm (`MS`
+  taken off, so that a board not read would look good): all four tests of the board not
+  read failed (silent, close, down, restart).
+- **The extraction scan in the full emulation with the plant model, by me** (the source
+  started as `SCAN.md` section 7 says). Cup in (relay off): cup current 0.26 mA with the
+  source supply at 1 kV; `mist2scan check` exit 0; the run completed, 15 of 15 points, exit
+  0, the cup current rising to 3.07 mA at 15 kV. Cup out (relay on): the cup's current was at the channel's noise within 1 s (ten readings between -1.4e-9 and 3.9e-9 A); `mist2scan check` and `run` both ended with exit 3, "refused, nothing written: condition VALVE:s4:get == 0 does not hold: VALVE:s4:get is 1", the supply's set point untouched; with the relay off again the current was back within 1 s.
+  My first try of the second half stopped at a check of mine that asked the cup's current
+  for exactly 0; the simulated channel has a noise of 2e-9 A. I ran that half again.
 - **Not verified:** nothing of it on hardware. IBA's contact is not wired; I8 carries your
   wire, so `interlock_open` will read 0 there whatever IBA's system says. A low at I8 has
   not been seen on hardware (A63). The emulated restart of the board is its simulator gone and
