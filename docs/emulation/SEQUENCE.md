@@ -3,8 +3,12 @@
 **The sequence has never run on hardware.** It was built and tested against the simulators of
 the emulation only. Every step of it switches real equipment in the lab (the TIC cart's backing
 pump and turbopump, the foreline valve, the AIM). Its first run there is in
-[`LAB-SETUP.md`](LAB-SETUP.md), "The vacuum start sequence (T39)": single steps, each on the
-owner's word.
+[`LAB-SETUP.md`](LAB-SETUP.md), "The vacuum start sequence (T39)": three steps of the procedure (install, a
+start refused, the run). In the run there is ONE press of Start, after which the sequence writes
+all its requests by itself, each when the condition before it holds, with only Abort between
+the operator and the next request. There is no mode in which it waits for the operator before
+each request: one word of the owner for the run covers four requests to real equipment,
+the backing pump's start (`TIC:backing:start:set`), the foreline valve's opening (`VALVE:s1:set`), the cart turbopump's start (`TIC:turbo:start:set`) and, after the operator's Done, the AIM's switch-on (`TIC:gauge2:on:set`).
 
 **A sequence is not protection.** It is a convenience that presses the operator's buttons in
 order: it writes the same request records as the GUI's buttons, so every refusal of the IOC
@@ -204,4 +208,4 @@ and wrote is in its own log, not in the logger.
 | `python3 -m unittest discover -s sequences/tests -t sequences` | The file (the repository's is valid, in the owner's order, writes no request of the big turbopump; every kind of mistake refused with its place) and the engine with a fake Channel Access side and clock: the whole start, each request only when its condition holds, every kind of step, a time limit (not one cycle early), a kept condition lost longer and shorter than the grace, a request not accepted with the IOC's words, a request that never takes the value, an INVALID and a disconnected PV, abort, done only while waiting, each precondition refusing a start, an INVALID or missing PV refusing it, a start while running, no resume after a stop, the service's restart in the middle, a request set before the service, its records lost, SIGTERM |
 | `emulation/devtest/run.sh emulation/devtest/sequence` | `sequence.db` with the service over real Channel Access against soft records: the requests cleared without the service, `service:get`, the long strings, a refused start, a kill in a run ("no service", MAJOR, within the watchdog), the restart ("stopped"), SIGTERM ("aborted") |
 | `make -C emulation test ARGS="emulation/tests/test_14_sequence.py"` | The full emulation: the whole start with the pressures forced step by step, each request reaching its simulator when its condition holds and not before, the prompt and done, a stop by the time limit of step 1, a stop by the IOC's refusal with its words, a start refused while a pump runs, an abort, nothing written after a stop or an abort |
-| `RAS/mist2/tools/gui-check.sh`, check 12 | The card, a start through the dialog, the prompt and done, a stop shown with its reason |
+| `RAS/mist2/tools/gui-check.sh`, check 14 | The card, a start through the dialog, the prompt and done, a stop shown with its reason |

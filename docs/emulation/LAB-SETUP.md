@@ -758,7 +758,7 @@ only on the owner's word, each time** (`CLAUDE.md`): a `caput` to `VALVE:s<n>:se
    change; step 1 then holds for the device name.
 8. **Send back** the `camonitor` log and anything the board's lamps showed that the GUI did not.
 
-### The vacuum start sequence (T39): the first run, one step at a time
+### The vacuum start sequence (T39): the first run, one Start for four requests
 
 Since T39 the rack IOC holds the records of a sequence that starts the vacuum system
 (`SEQ-VACSTART:*`, `sequence.db`), run by the service `mist2seq` (`sequences/README.md`,
@@ -771,8 +771,11 @@ hardware.** Every pressure and time limit of the steps is ASSUMED (SEQUENCE.md s
 **It is not protection**: it presses the same buttons as the operator; when it stops it
 switches nothing, and what runs keeps running.
 
-**Every step below that starts the sequence or lets it go on needs the owner's word, each
-time** (it switches pumps, a valve and the AIM). Reading is free. The cart in view, someone at
+The procedure has three steps (install, a start refused, the run). **The run is one press of
+Start, after which the sequence writes all its requests by itself**, each when the condition
+before it holds; only Abort stands between the operator and the next request. There is no mode
+in which it waits for the operator before each request. **The owner's word for the run covers
+four requests to real equipment:** the backing pump's start (`TIC:backing:start:set`), the foreline valve's opening (`VALVE:s1:set`), the cart turbopump's start (`TIC:turbo:start:set`) and, after the operator's Done, the AIM's switch-on (`TIC:gauge2:on:set`). Steps 2 and 3 each need the owner's word. Reading is free. The cart in view, someone at
 the cart who can stop a pump by hand. Pull first (`git pull --rebase origin emulated-iocs`).
 
 1. **Install the service, nothing switched** (the commands of `sequences/README.md`, "On the
@@ -800,9 +803,10 @@ the cart who can stop a pump by hand. Pull first (`git pull --rebase origin emul
    ```
 
    and the service's log (`journalctl -u mist2seq -f`), each into a file in a folder outside the
-   repository (the repository is public). Press Start, confirm. The sequence then goes on by
-   itself from step to step, each request only when the condition before it holds: watch each
-   one, and **press Abort (or stop a pump by hand) at the first thing that looks wrong**; an
+   repository (the repository is public). Press Start, confirm: **this one press is the
+   owner's word for all four requests** (backing pump, foreline valve, cart turbopump, and after
+   Done the AIM). The sequence then goes on by itself from step to step, each request only when
+   the condition before it holds, without asking again: watch each one, and **press Abort (or stop a pump by hand) at the first thing that looks wrong**; an
    abort switches nothing, so what is to be stopped is stopped by hand after it. At step 7 it
    waits for the operator: start the big turbopump at its controller, as on 2026-12-09, then
    press Done. A step that runs past its time limit stops the sequence ("stopped", MAJOR, with

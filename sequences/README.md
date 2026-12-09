@@ -8,7 +8,8 @@ the requests its steps write over Channel Access. Design, rules, records and the
 
 **The sequence has never run on hardware.** Every step of the vacuum start switches real
 equipment. Its first run in the lab is in `docs/emulation/LAB-SETUP.md`, "The vacuum start
-sequence (T39)", one step at a time on the owner's word. **It is not protection**: it writes
+sequence (T39)": one press of Start, on the owner's word, after which the sequence writes its
+four requests by itself, with only Abort between the operator and the next one. **It is not protection**: it writes
 the same requests as the GUI's buttons, every refusal of the IOC stays in force, and when it
 stops it switches nothing.
 
