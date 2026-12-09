@@ -1902,7 +1902,7 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
-### 2026-12-09: the interlock Opta: by this section's record it has never answered the IOC, and no flash of its sketch is written down
+### 2026-12-09: the interlock system is IBA's now (owner); the interlock Opta: what it expects, and by this section's record it has never answered the IOC
 
 Nothing seen on hardware in this entry beyond the reads of the entry below.
 
@@ -1926,6 +1926,27 @@ Nothing seen on hardware in this entry beyond the reads of the entry below.
   So nothing is known to have changed on the evening of 2026-12-08. The first question is
   whether a board with the interlock sketch exists yet: asked of him. The two reads on the
   rack server (handover, open item 2) tell something only once such a board is plugged in.
+
+**Owner, a few minutes later (before 11:10):** "IBA has taken over the interlock system, so I'm
+currently only interested in what input(s) the OPTA expects from the hardware interlock
+system".
+
+- **New from him:** the interlock system is IBA's now. Who builds what of it, what signals it
+  gives and whether the Opta's own contacts (relays 1 and 2) are still wanted he did not say.
+  The plan's chapter on the interlock and its device "Interlock system (new)" were written
+  before this; they are the development session's to bring in line, with him.
+- **What I told him, from the sketch, its README and `interlockbox.db`:** two inputs, I1 and
+  I2, each high while its part of the interlock is good (high from 6.6 V up to 24 V, low
+  below 4.46 V, against the Opta's supply minus, A49; 8.9 kOhm, so about 2.7 mA at 24 V, my
+  division). The IOC wants both high: `interlock_open` is 0 only then. Fail-safe is a contact
+  of IBA's system that is closed while the interlock is good, fed from the Opta's own supply
+  plus; a voltage signal instead needs its 0 V joined to the Opta's supply minus. A low is
+  reported at once and for at least 1 s; a high counts after 1 s without interruption. With
+  one signal only, it goes to both inputs. Nothing has to go back from the Opta to IBA's
+  system.
+- **My reading, not his words:** the Opta then only reports IBA's interlock to the IOC, which
+  keeps the AU supplies and the REK off in software while `interlock_open` is 1 or INVALID.
+  Asked of him: one signal or two, a contact or a voltage.
 
 ### 2026-12-09: the rack server is on and the rack IOC runs; the vacuum Opta, absent at the IOC's start, is read by itself 18.6 s after it answers a ping again
 
