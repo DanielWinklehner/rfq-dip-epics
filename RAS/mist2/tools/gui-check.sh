@@ -12,9 +12,10 @@
 #      unchanged, and back after the fault is cleared
 #   4  a stopped IOC: its PVs "no connection", the banner says so, and back
 #   5  a set point typed in arrives, the vent valve opens through the
-#      confirmation dialog, an output switches on without one, an open door
-#      switches it off and clears the request (the switch shows it), closing the
-#      door brings nothing back, switching on again works, ALL HV OFF works
+#      confirmation dialog, an output switches on without one, an open
+#      interlock (its input on the vacuum Opta forced to 0, T37) switches it off
+#      and clears the request (the switch shows it), the interlock good again
+#      brings nothing back, switching on again works, ALL HV OFF works
 #   6  no PV name or PV prefix of the registry in the application sources
 #   7  the loop: PID requested with the supplies off is refused and the reason
 #      is on the screen; with its permits fulfilled PID from its tag; a set
@@ -75,7 +76,7 @@ ca() {
 faults=""
 ioc_container=""
 ilk_sim=""
-door=""
+ilk_input=""
 released=()  # "simulator signal" pairs the switch check forces, released at the end
 restore=()   # "PV value" pairs the loop check writes back at the end
 # Work files inside the repository, which the tools container sees at /repo.
@@ -83,7 +84,7 @@ work=$(mktemp -d "$here/tools/.work.XXXXXX")
 cwork=/repo/RAS/mist2/tools/$(basename "$work")
 cleanup() {
     [ -n "$faults" ] && ca clear $faults >/dev/null 2>&1
-    [ -n "$ilk_sim" ] && ca release "$ilk_sim" "$door" >/dev/null 2>&1
+    [ -n "$ilk_sim" ] && ca release "$ilk_sim" "$ilk_input" >/dev/null 2>&1
     for pair in "${released[@]}"; do ca release $pair >/dev/null 2>&1; done
     [ -n "$ioc_container" ] && docker start "$ioc_container" >/dev/null 2>&1
     for pair in "${restore[@]}"; do ca put $pair >/dev/null 2>&1; done
@@ -192,16 +193,19 @@ browser command tic gauge2 enable 1 nodialog; result $?
 ca wait "$aim" on 15; result $?
 
 step "5b: the permit latches"
-read -r ilk_sim door permit < <(python3 -c "
-import json; d = json.load(open('$registry'))['devices']['ilk_old']
-print(d['simulators'][0], sorted(d['channels'])[0], d['roles']['open'])")
-ca set "$ilk_sim" "$door" 0; result $?
+# The interlock's input (T37: the vacuum Opta's i8, the contact of IBA's interlock system) and its
+# one line "Interlock (IBA)": not good (MAJOR) while it is open, good again after.
+read -r ilk_sim ilk_input permit < <(ca interlock)
+ilk_channel=$(reg "next(iter(d['ilk_old']['channels']))")
+ca set "$ilk_sim" "$ilk_input" 0; result $?
 ca wait "$permit" 1 10; result $?
+browser position ilk_old "$ilk_channel" interlock-open "state=not good:major"; result $?
 ca wait "$state" OFF 10; result $?
 ca wait "$request" DISABLED 10; result $?
 browser shows au_src out_cmd 0; result $?
-ca release "$ilk_sim" "$door"; result $?
+ca release "$ilk_sim" "$ilk_input"; result $?
 ca wait "$permit" 0 10; result $?
+browser position ilk_old "$ilk_channel" interlock-good state=good:ok; result $?
 ca hold "$state" OFF 8; result $?
 ca hold "$request" DISABLED 1; result $?
 browser command au_src - out_cmd 1 nodialog; result $?

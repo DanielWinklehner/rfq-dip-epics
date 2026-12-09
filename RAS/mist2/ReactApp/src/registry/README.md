@@ -16,7 +16,7 @@ the only place where the GUI and the tests learn device and PV names.
 ## A device
 
 - `name`, `model`, `class` (widget class), `subsystem`, `page`, `ioc`, `status`.
-- `flags`, each with a reason: `assumed` (the device rests on an assumption) and `not_installed` (records kept, hardware not there; the GUI hides it). `not_polled` is still known but no device uses it since lens 3 lost its records.
+- `flags`, each with a reason: `assumed` (the device rests on an assumption), `not_installed` (records kept, hardware not there; the GUI hides it) and `bridged` (a wire stands in for the signal the device is meant to read, so its reading says nothing about that signal: the interlock's input since 2026-12-09, T37). `not_polled` is still known but no device uses it since lens 3 lost its records.
 - `roles`: role to PV name. This includes the identity roles `id`, `firmware` and `channel_list`
   of libcom1 devices. Supplies: `vset`, `vread`, `power`, `out_cmd`, `out_state`, plus:
   - TDK: `iset`, `iread`, `mode`, `fault`.
