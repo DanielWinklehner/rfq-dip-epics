@@ -48,7 +48,9 @@
 # VACOPTA), task T34. In place of the valve box (Arduino Mega, AVR12) and the turbopump Opta
 # (TURBO, never built). Firmware AVR/devices/VacuumOpta (T33); its channel map, in query-all order:
 #   s1..s8  the expansion's relays 1 to 8: s1 foreline valve, s2 MFC shutoff, s3 vent valve,
-#           s4 Faraday cup actuator, s5 to s8 free (as on the valve box). 1 = relay on.
+#           s4 Faraday cup actuator (relay off = cup in, relay on = cup out: the owner's hoses,
+#           2026-12-09; the plant reads it inverted, plant.yaml), s5 to s8 free (as on the valve
+#           box). 1 = relay on.
 #   r1..r4  the Opta's relays: r1 run turbopump 1, r2 run turbopump 2 (not installed), r3, r4 free
 #   i1..i8  the Opta's inputs: i1, i2, i3 turbopump 1 NORMAL, ACCEL, FAILURE; i4, i5, i6 turbopump 2
 #           (driven by nt20_1 and nt20_2 below); i7 free; i8 the interlock contact of IBA's

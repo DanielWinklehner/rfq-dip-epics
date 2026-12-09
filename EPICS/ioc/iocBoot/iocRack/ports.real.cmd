@@ -61,8 +61,10 @@ asynSetOption("AIM",-1,"crtscts","N")
 # identity over USB, a ping and the probe's reading over the network from the lab computer; the
 # rack IOC reads the board over Ethernet since 2026-12-08 and switches relays through it; the
 # foreline valve's relay and its two position switches are wired and seen working; the board is
-# in the rack and was found again by the IOC after each of two power-offs. The other valves and
-# the turbopump are not wired yet. The current state: docs/emulation/STATUS.md, P84, P86, P89,
+# in the rack and was found again by the IOC after each of two power-offs. Seen on 2026-12-09:
+# the Faraday cup's valve on the expansion's relay 4, switched through the IOC, the cup moved
+# (owner; relay off = cup in, relay on = cup out, so a restart of the board drives the cup in).
+# The MFC shutoff valve, the vent valve and the turbopump are not wired yet. The current state: docs/emulation/STATUS.md, P84, P86, P89,
 # P90 and answer 89.
 #
 # Two ways to the same port, one of them active. Ethernet is for production, USB to bring the

@@ -224,8 +224,11 @@ hosts line below before the IOC can reach the board. Seen on hardware by 2026-12
 build's bench check, the network build's identity over USB (`FW=Dec  8 2026 tcp`), a ping and the
 probe's reading over the network from the lab computer; the rack IOC reads the board over
 Ethernet since 2026-12-08 and switches relays through it; the foreline valve's relay and its
-two position switches are wired and seen working; the other valves and the turbopump are not
-wired yet. The current state: `docs/emulation/STATUS.md`, P84, P86, P89, P90 and answer 89.
+two position switches are wired and seen working; since 2026-12-09 the Faraday cup's valve is
+wired on the expansion's relay 4 (`VALVE:s4`), was switched through the IOC, and the cup moved
+(your word). **`VALVE:s4` 0 = cup in, 1 = cup out**, as you plumbed it: the cup is the beam
+stop, and every release of the relays (a restart of the board, its power off) drives it in. The
+MFC shutoff valve, the vent valve and the turbopump are not wired yet. The current state: `docs/emulation/STATUS.md`, P84, P86, P89, P90 and answer 89.
 
 - **The address.** By your scheme (answers 80 to 82) OPTA-X has 10.77.0.2X. The vacuum Opta
   is OPTA-0: **10.77.0.20**.
@@ -306,7 +309,7 @@ caget -a IOC-RACK:heartbeat interlock_open AU-20P7-3:status:read AU-20P7-3:volta
 |---|---|---|---|
 | AU 3, 4 on CO-U32 (`mat_co`); AU 1, 2 on USB-OPT (`mat_opt`) | 9600 8N1 | `AU-20P15-1:` (the source supply, the lab's name) and `AU-20P7-<n>:` (2, 3, 4) `status:read`, `:voltage:read`, `:current:limit` | A41 reply format; A24 behaviour in local control; the lab's `st.cmd` puts units 2, 3, 4 on one line and 1, 5 on the other (question 18) |
 | The interlock (since T37): IBA's contact on the vacuum Opta's own input I8, read with the vacuum Opta (`VACOPTA`); no port of its own (the interlock box, `AVR11`, is out) | the vacuum Opta's | `INTLK:good:get`, `interlock_open` | decided, IBA's contact not wired; I8 bridged to the supply plus by a wire since 2026-12-09, 11:34: "The interlock: IBA's contact on the vacuum Opta's I8", below |
-| The vacuum Opta (`VACOPTA`): valves, the foreline valve's switches, turbopump 1's relay and contacts; in place of the valve box (`AVR12`) since T34 | Ethernet (`opta-0:5025`) since 2026-12-08; the USB serial lines are comments in the port file | `VALVE:id` (VacuumOpta), `VACOPTA:expansion:get`, `VALVE:s1:get` | the USB build on the board since 2026-12-08, its bench check passed by the owner's word; the network build on the board the same day (its identity seen over USB; a ping and the probe's reading over the network from the lab computer); the rack IOC reads the board over Ethernet since 2026-12-08 and switches relays through it; the foreline valve's relay and its two position switches are wired and seen working, the rest is not wired yet (the current state: `STATUS.md`, P84, P86, P89, P90, answer 89): "The vacuum Opta", below |
+| The vacuum Opta (`VACOPTA`): valves, the foreline valve's switches, turbopump 1's relay and contacts; in place of the valve box (`AVR12`) since T34 | Ethernet (`opta-0:5025`) since 2026-12-08; the USB serial lines are comments in the port file | `VALVE:id` (VacuumOpta), `VACOPTA:expansion:get`, `VALVE:s1:get` | the USB build on the board since 2026-12-08, its bench check passed by the owner's word; the network build on the board the same day (its identity seen over USB; a ping and the probe's reading over the network from the lab computer); the rack IOC reads the board over Ethernet since 2026-12-08 and switches relays through it; the foreline valve's relay and its two position switches are wired and seen working; the Faraday cup's valve on the expansion's relay 4 since 2026-12-09 (0 = cup in, 1 = cup out); the rest is not wired yet (the current state: `STATUS.md`, P84, P86, P89, P90, answer 89): "The vacuum Opta", below |
 | Flow meter Opta (`AVR23`, the lab's COM23) | 115200 8N1 | `FLOW:f1:getflow` to `FLOW:f5:getflow` (l/min) | which circuit each is (question 18 c); no identity records (protocol 1) |
 | nAIM (`AIM`) | 9600 8N1 | deferred (owner, 2026-11-25): not connected, its PVs INVALID | protocol from INFICON's description (A15, A40) |
 | Foreline gauge, INFICON VGC401 (`VGC`) | 9600 8N1, the controller's default | `PRESSURE:foreline:getpressure`, `:getstate`, `:getgauge`, `:getunit` | never run on the controller (A51): "The foreline gauge and the TIC", below |

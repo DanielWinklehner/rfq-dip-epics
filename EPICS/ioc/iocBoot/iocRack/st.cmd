@@ -78,12 +78,15 @@ dbLoadRecords("$(MIST2_DB)/flowmeters.db",     "PORT=AVR23,DEVICE=FLOW")
 # (TURBO). It switches the valves, reads the foreline valve's position switches and starts, stops
 # and reads turbopump 1 (owner, 2026-12-08). Its 37 channels: vacuum_opta.db. Which relay or input
 # is which valve, switch or contact is said by the macros below (the lab session's proposal of
-# 2026-12-08, not yet wired); the firmware knows only plain channels.
+# 2026-12-08; wired and seen working by 2026-12-09: the foreline valve with its two switches and
+# the Faraday cup's valve; the rest not wired); the firmware knows only plain channels.
 # After each poll the board processes, in this order: its expansion's records, the valves' array,
 # the foreline valve's position switches, the interlock's input and interlock_open (below).
 dbLoadRecords("$(MIST2_DB)/vacuum_opta.db",    "PORT=VACOPTA,DEVICE=VACOPTA,FLNK1=VALVE:data,FLNK2=VALVE:s1:_closed,FLNK3=INTLK:_good")
 # The valves, VALVE:* as on the old box: s1 foreline valve, s2 MFC shutoff valve, s3 vent valve,
-# s4 Faraday cup, s5 to s8 free, on the expansion's relays 1 to 8 (the board's values 0 to 7).
+# s4 Faraday cup (relay off = cup in, relay on = cup out, as the owner plumbed it, 2026-12-09:
+# a released relay drives the cup in), s5 to s8 free, on the expansion's relays 1 to 8 (the
+# board's values 0 to 7).
 # VALVE:data takes them from the board's array (no poll of its own) and is INVALID while the
 # expansion is lost. Identity, firmware and channel list of the board: VALVE:id and the others.
 dbLoadRecords("$(MIST2_DB)/solenoidbox.db",    "PORT=VACOPTA,DEVICE=VALVE,DTYP=Soft Channel,INP=VACOPTA:data NPP MS,SCAN=Passive,SIML=VACOPTA:_exp:lost,SIOL=VACOPTA:data NPP")

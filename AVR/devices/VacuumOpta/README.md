@@ -133,7 +133,8 @@ any other wiring is a change of the IOC's database only.
 | Opta | I7 | free | `i7` |
 | Opta | I8 | **the interlock contact of IBA's interlock system: closed while good, fed from this Opta's supply plus, high = good (DECIDED by you, 2026-12-09, "Yes, I8"; IBA's contact is not wired). Since 2026-12-09, 11:34 I8 is bridged to the supply plus by a wire (yours, to mimic a closed interlock, with the outputs of the HV supplies not cabled): while it is there, `interlock_open` says nothing about IBA's system; the wire has to give way to IBA's contact before an output of a supply is cabled.** The IOC reads it with `interlock_input.db` (task T37) | `i8` |
 | D1608E | relay 1 | **foreline valve (CONFIRMED by you, 2026-12-08)** | `s1` |
-| D1608E | relays 2 to 4 | MFC shutoff valve, vent valve, Faraday cup | `s2` .. `s4` |
+| D1608E | relays 2, 3 | MFC shutoff valve, vent valve (not wired) | `s2`, `s3` |
+| D1608E | relay 4 | **the Faraday cup's valve (wired; seen on 2026-12-09: switched through the IOC, the cup moved, by your word). Relay off = cup in, relay on = cup out, as you plumbed it: a restart of this board, which releases every relay, drives the cup in** | `s4` |
 | D1608E | relays 5 to 8 | free, for the valves to come | `s5` .. `s8` |
 | D1608E | I1, I2 | the foreline valve's two microswitches: closed, open (the valve is confirmed, the terminals are the proposal) | `x1`, `x2` |
 | D1608E | I3 to I16 | free, for further position switches | `x3` .. `y8` |
