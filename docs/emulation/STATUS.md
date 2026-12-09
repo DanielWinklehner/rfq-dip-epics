@@ -1284,10 +1284,13 @@ subagent: three lines of a database and a protocol file, and one test)
   has the request it is INVALID, which is right: the request is not known. Against the
   simulator, by the IOC's time stamps, five runs: the position with the array, the read-back
   0.53 s later, the request and the agreement with the read-back. So there the agreement came
-  one poll earlier than on the board. My explanation, NOT VERIFIED: on the board the
-  take-over had not finished when the agreement was worked out in that poll, and it came with
-  the next one; the request's time stamp in the lab session's log would show it. The new
-  test accepts both (two polls at most). It is a second of INVALID once after an IOC start;
+  one poll earlier than on the board. My explanation: on the board the take-over had not
+  finished when the agreement was worked out in that poll, and it came with the next one.
+  The lab session's reading fits it (seen on hardware, the records' own time stamps): the
+  request was worked at 11:04:56.622462, 0.15 ms after the read-back's first valid value
+  (11:04:56.622311), and the agreement lost its alarm at 11:04:57.121726, one poll later.
+  Not in its log: the order in which the two threads ran within that poll. The new test
+  accepts both (two polls at most). It is a second of INVALID once after an IOC start;
   I change nothing for it.
 - **Verified by me**, on the working tree that is committed: the vacuum Opta's device case
   (22 passed), the plan check without a warning, the rack IOC's start with the real port file
