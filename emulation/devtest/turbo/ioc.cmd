@@ -10,10 +10,10 @@ dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO1,PORT=NT20_1,SPEED_FIELD
 drvAsynIPPortConfigure("NT20_2", "$(SIM_HOST):5002")
 dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO2,PORT=NT20_2,SPEED_FIELD=f_STATOR,SPEED_FACTOR=1,GATE_FIELD=TMP_ZU,SPEED_WHILE=A=3||A=4||A=5,SPEED_REST=,CURRENT_FIELD=,CURRENT_FACTOR=1")
 # Test only, on pump 1's port beside TURBO1 (every protocol on the port frames alike):
-#   TURBO3  no source: SPEED_FIELD and GATE_FIELD empty, the defaults otherwise
+#   TURBO3  no source: SPEED_FIELD empty, the gate as TURBO1's (open while the pump runs)
 #   TURBO4  as TURBO1 with SPEED_REST=0 (the one change once the run-down is known), and
 #           CURRENT_FIELD=Izwk with a factor (the mechanism of current:get)
-dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO3,PORT=NT20_1,SPEED_FIELD=,GATE_FIELD=")
+dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO3,PORT=NT20_1,SPEED_FIELD=,SPEED_FACTOR=1,GATE_FIELD=TMP_ZU,SPEED_WHILE=A=3||A=4||A=5,SPEED_REST=0")
 dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO4,PORT=NT20_1,SPEED_FIELD=f_STATOR,SPEED_FACTOR=1,GATE_FIELD=TMP_ZU,SPEED_WHILE=A=3||A=4||A=5,SPEED_REST=0,CURRENT_FIELD=Izwk,CURRENT_FACTOR=0.5")
 # Test only: TURBO5 on a third NT 20 simulator that prints "Izwx" in the place of "Izwk"
 drvAsynIPPortConfigure("NT20_3", "$(SIM_HOST):5003")

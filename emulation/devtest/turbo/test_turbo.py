@@ -4,7 +4,8 @@ The monitor port (T38): the record as seen on hardware, 11 lines and 20 numbers 
 names, taken whole or not at all (E2); speed:get follows f_STATOR only while TMP_ZU is 3, 4 or 5
 and is INVALID otherwise, current:get has no source (E4). Test-only loads of nt20_monitor.db
 (ioc.cmd): TURBO3 without a source, TURBO4 with SPEED_REST=0 and a current source, both on pump
-1's port; TURBO5 on a simulator that prints another name in a field's place."""
+1's port (TURBO3 with SPEED_REST=0 too, so that its INVALID while running comes from
+the missing field); TURBO5 on a simulator that prints another name in a field's place."""
 import os
 import re
 import subprocess
@@ -269,12 +270,12 @@ def test_a_wider_and_a_negative_number_are_read_whole(pumps):
 
 def test_speed_at_rest_and_its_configuration(pumps):
     """TMP_ZU 0 and f_STATOR 597: TURBO1 INVALID; with SPEED_REST=0 (TURBO4, same port) 0;
-    without a source (TURBO3) INVALID. Current: none on TURBO1, Izwk * 0.5 on TURBO4."""
+    TURBO3 (no speed field, SPEED_REST=0) 0. Current: none on TURBO1, Izwk * 0.5 on TURBO4."""
     at_rest(1)
     assert read("TURBO1:nt20:f_STATOR:get") == (597, 0)
     wait_for("TURBO1:speed:get", lambda v, s: s == INVALID, timeout=RECORD)
     assert read("TURBO4:speed:get") == (0, 0)
-    assert read("TURBO3:speed:get")[1] == INVALID
+    assert read("TURBO3:speed:get") == (0, 0)           # its SPEED_REST=0 at rest
     assert read("TURBO1:current:get")[1] == INVALID
     assert read("TURBO4:current:get") == (3.5, 0)
 
@@ -282,7 +283,7 @@ def test_speed_at_rest_and_its_configuration(pumps):
 def test_start_accelerate_normal_stop(pumps):
     """While running, speed:get is f_STATOR and TMP_ZU 3, 4, 5 (as seen); after the stop TMP_ZU
     is 0 (the simulator's ASSUMED run-down), f_STATOR keeps 600 and the speed is INVALID: no
-    valid value is posted once the record says 0. TURBO3 (no source) stays INVALID throughout."""
+    valid value is posted once the record says 0. TURBO3 (no speed field) is INVALID while it runs."""
     at_rest(1)
     state = Recorder("TURBO1:state:get")
     assert put("TURBO1:start:set", 1) == 0
@@ -292,7 +293,7 @@ def test_start_accelerate_normal_stop(pumps):
     wait_for("TURBO1:speed:get", lambda v, s: 0 < v < RATED and s == 0, timeout=RECORD)
     assert read("TURBO1:nt20:TMP_ZU:get")[0] in (3, 4)
     assert read("TURBO1:speed:get")[0] == read("TURBO1:nt20:f_STATOR:get")[0]
-    assert read("TURBO3:speed:get")[1] == INVALID
+    assert read("TURBO3:speed:get")[1] == INVALID        # gate open, but no speed field
     wait_for("TURBO1:state:get", lambda v, s: v == NORMAL and s == 0, timeout=20.0)
     assert read("TURBO1:atspeed:get")[0] == 1 and read("TURBO1:accel:get")[0] == 0
     wait_for("TURBO1:speed:get", lambda v, s: v == pytest.approx(RATED, abs=1) and s == 0, timeout=RECORD)
