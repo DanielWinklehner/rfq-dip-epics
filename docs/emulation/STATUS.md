@@ -2418,9 +2418,11 @@ computer, following each pull.
    pastes, since I have no access there: the IOC log's lines at the pull and at the return,
    `ls -l /dev/mist2/ /dev/serial/by-path/` after it (which `ttyUSB` number, where the name
    points), and the IOC's CPU load in `top` while the adapter is out.
-10. **The load in the turbopump's box:** from `Izwk`, permanent, no unit (his word). Whether
-   it becomes percent of 193 is asked of him and not answered; the development session sets
-   it in one line when he says so.
+10. **The load in the turbopump's box:** from `Izwk`, permanent, and in percent with the 7
+   of the drive at rest taken off: (`Izwk` - 7) / (193 - 7) (his word, 2026-12-09, before
+   17:50:03: "Percent, 7 taken off"; before that "No unit for now"). The development session
+   builds it with T38. The 193 is from one run-up and is a configuration value; whether the
+   field is held between 0 and 100 he has not said.
 
 Everything that switches needs his word each time; today's words were for each single step or
 for the sequence as written out.
@@ -2984,6 +2986,14 @@ port-agnostic and I was hoping we could do that again."**
   configuration values. Today's run then reads: 91 to 100 % in the first part of the run-up,
   69 to 74 % in the second, 72 % on reaching speed, 7 % at speed with one LED lit (20 gives
   7.0, 19 gives 6.5), 0 % with the drive off. Put to him, not decided.
+- **Owner, before 17:50:03, asked by me how the load's field shall be scaled (percent with
+  the 7 taken off, percent of 193 as it comes, or the raw number): "Percent, 7 taken off".**
+  Decided by him: the load is (`Izwk` - 7) / (193 - 7) in percent, with 7 and 193 as
+  configuration values. For this field it takes the place of his "No unit for now"; that the
+  field then carries "%" is my reading of his answer. The raw `Izwk` stays among the 20
+  numbers. Not said by him: whether the field is held between 0 and 100 (a later run may
+  bring an `Izwk` above 193), and how many digits it shows. The 193 is from one run-up.
+  Passed to the development session in his words.
 - **Beside it, from the same page of the manual:** the TURBOVAC 600 and 1000 are rated at
   36 000 min-1, which is 600 Hz; `f_STATOR` ends at 597. It supports A65 (Hz) and does not
   prove it.
