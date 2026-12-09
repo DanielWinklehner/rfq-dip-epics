@@ -2529,7 +2529,7 @@ for the sequence as written out.
   had the switch with the pull, without a rebuild. Not seen: a logarithmic axis with data,
   its labels by decade, and the line of text for values of zero or below; there is no
   connection and no data. And no click on the switch by anybody here yet.
-- **The owner, after 18:00:34, when the lines were back in his window: "OK, looks like the text
+- **The owner, before 19:50:39, when the lines were back in his window: "OK, looks like the text
   reappeared. Must have been a sync problem. Bad internet connection or some such."** So by
   his words the cause was his window's connection and not this session; he follows it from
   another device. Before that, 17:58 to 18:00, he had written "OK, the entire four hours are
