@@ -289,10 +289,12 @@ something and wait for the owner; the others only read. None needs `sudo`.
    not match the layout seen: send me the first command's output. The GUI's window of
    turbopump 1 shows the 20 numbers in its expert view.
 
-**What I need back from the next run:** the NT 20's front reading at full speed (the number and
-its unit, if it shows one) beside a record of the same minute (`caget -S TURBO1:raw:get.VAL$`
-then, or the recording, outside the repository). It settles the unit of `f_STATOR`, which is
-still assumed to be Hz (A65).
+**What I need back from the next run:** what the NT 20's front can give beside a record of the
+same minute (`caget -S TURBO1:raw:get.VAL$` then, or the recording, outside the repository): which
+LED of the green LOAD chain is lit during the run-up, and how many are lit at speed. The front
+shows no number, so neither gives a unit: the unit of `f_STATOR` stays assumed (Hz, A65: 597 at
+speed beside the pump's 600 Hz) until the maker's description of the data output is had (the
+manual: "more details on request").
 
 **Open question to the owner (the lead's, `STATUS.md` question 33 b), not a step:** a STOP during
 the run-up would tell whether `f_STATOR` keeps its last value or shows 597 whenever the drive is

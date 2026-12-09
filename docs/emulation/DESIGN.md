@@ -240,7 +240,9 @@ in all 123 records after the STOP from full speed. So a coasting rotor and a sta
 the same record: **the NT 20's data output gives the speed only while its drive runs (`TMP_ZU`
 3, 4, 5). From STOP on it sends its standstill record while the rotor still coasts, so INVALID
 there means "not told by the unit", not a fault.** `FAILURE` and `OVLD` were 0 throughout. **Not
-known:** what the names mean, every unit (`f_STATOR` in Hz is assumption A65), what `CRC` covers,
+known:** what the names mean, every unit (`f_STATOR` in Hz is assumption A65: 597 at speed beside
+the pump's 600 Hz; the front shows no number, only a chain of LEDs, so only the maker's
+description of the data output can settle it), what `CRC` covers,
 what `f_STATOR` shows after a STOP during the run-up, and what the unit sends after a failure.
 
 - The IOC takes a record whole or not at all: it frames a record by the silence between two

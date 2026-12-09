@@ -607,7 +607,7 @@ devices:
       - "Not known (P79): the current the NT 20's remote input draws through the run relay, against the relays' least load (the Opta's 12.5 mA at 24 V)."
     questions:
       - "Is the RS-232 port fitted on your two NT 20 units? Which TURBOVAC pumps do they drive?"
-      - "What does the NT 20's front show at full speed (a frequency near 597 would settle f_STATOR's unit, question 33 b)? Can Leybold give the description of the data output (the names and their units, question 33 c)?"
+      - "Can Leybold give the description of the data output (the names and their units, question 33 c; the manual says 'more details on request')? Only that can settle the unit of f_STATOR: the front shows no number (owner, 2026-12-09: a chain of LEDs, the load)."
       - "What current does the NT 20's remote input draw through the run relay (question 30 e)?"
 
   - id: turbo1
@@ -632,6 +632,7 @@ devices:
       - "Seen with the pump running (2026-12-09, 314 records): TMP_ZU 0 standing, 3 from the start, 4 from f_STATOR 482, 5 from 595 and at speed; f_STATOR rose evenly from 68 to 597 in the run-up (595 after 5 min 51 s) and keeps its last value at standstill. Uzwk, Izwk, GATE_TIME, UOFFSET, U12V and PTCT changed in the run-up; the other fields did not. Not seen: the run-down, a failure, every unit (A17, A65)."
       - "Seen with the run-down (2026-12-09, the owner's recording, 487 whole records over the day): TMP_ZU took 0, 3, 4, 5, 0 and no other value; at STOP it went to 0 in the first record after the key (14:40:02 TMP_ZU 5, f_STATOR 597; 14:40:10 TMP_ZU 0, f_STATOR 597) and f_STATOR read 597 in all 123 records after it, while the rotor ran down for many minutes. A coasting rotor and a standing one give the same record. FAILURE and OVLD were 0 in all 487. A record every 8 to 10 s, mostly 9 (8 s 99 times, 9 s 385 times, 10 s twice)."
       - "The NT 20's data output gives the speed only while its drive runs (TMP_ZU 3, 4, 5). From STOP on it sends its standstill record while the rotor still coasts for minutes, so INVALID there means \"not told by the unit\", not a fault. TURBO1:speed:get therefore is INVALID at TMP_ZU 0 and SPEED_REST stays empty (never 0). Not seen: what f_STATOR shows after a STOP during the run-up (from full speed, keeping its last value and showing 597 cannot be told apart). TURBO1:current:get is INVALID (no source)."
+      - "The front (owner, 2026-12-09, and GA 05.208/11): no number; the green LOAD chain shows the speed with START lit (one LED, linear), the motor current with NORMAL lit (a chain, logarithmic), a failure's code with FAILURE lit. A comparison of the lab session, not a finding: TMP_ZU changes from 3 to 4 at f_STATOR 482, 80.7 % of 597, where NORMAL lights (80 %); Izwk at speed falls from 141 to 20 within about 100 s, as the owner describes the chain. Whether Izwk is the number behind the chain, and its unit, is not known; no state of TMP_ZU gets a word. No OVERLOAD and no FAILURE was seen."
       - "Two records at rest are seen: the morning's before the first start (UOFFSET 0, PSTEU 127) and after a run (UOFFSET 17, PSTEU 128; Uzwk falling 6, 5, 4). Whether UOFFSET returns to 0 after the unit's power was off is not known."
 
   - id: turbo2
