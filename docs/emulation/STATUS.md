@@ -2030,6 +2030,30 @@ contact open until someone resets it. I asked him whether it does; no answer yet
 - **Until T37 is merged, pulled on the rack server and the IOC restarted** (his step and his
   word), `interlock_open` stays 1 with INVALID, as now.
 
+**Owner, before 11:34:** "I8 is connected. Full disclosure, it is just directly connected to
++V for now to mimic a closed interlock. The outputs of the HV power supplies are floating (no
+cables) so it is safe to turn them on later."
+
+- **Seen from the lab computer, 11:34:07 to 11:34:08, reading only:** the read-only probe
+  shows `i8` 1, every other input of the Opta itself (`i1` to `i7`) 0, `x1` 1 (the foreline
+  valve's closed-end switch), every relay 0, `e1` 1, and ends "as expected". Through the
+  rack IOC the same: `VACOPTA:data` has 1 at the 20th value (`i8`), the 21st (`x1`) and the
+  last (`e1`), 0 elsewhere. The IOC runs since its start of 10:53:42 (heartbeat 2425 at
+  11:34:07); the vacuum Opta's id and channel check are valid, the foreline valve closed and
+  agreeing.
+- **What it is, by his words:** a wire from the supply plus to I8, standing in for IBA's
+  contact. It is not IBA's interlock. Once T37 runs on the rack server, `interlock_open` will
+  read 0, "good to run", whatever IBA's system says, for as long as the wire is there. He
+  names the reason he accepts that for now: the HV supplies' outputs have no cables (his
+  words, not seen by me). The wire has to give way to IBA's contact before an output is
+  cabled; that is his to keep in view, and I name it here so that it is written down.
+- **Not seen:** the input low with the wire off (only the high level was read after the
+  wiring); whether the board was without power for the wiring (no watch ran between 11:06
+  and 11:34).
+- **`interlock_open` is 1 with LINK INVALID at 11:34:08, as before:** the rack IOC still
+  works it out from `INTLK`, until T37.
+- Switching a supply on later is his word each time, as everything that switches.
+
 ### 2026-12-09: the rack server is on and the rack IOC runs; the vacuum Opta, absent at the IOC's start, is read by itself 18.6 s after it answers a ping again
 
 Owner, before 10:54: "Rack computer is on, IOC is running". He started both; I have no access
