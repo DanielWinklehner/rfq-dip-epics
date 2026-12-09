@@ -133,6 +133,16 @@ DB_HEAD = """\
 #                   597) while the rotor coasts for minutes. At TMP_ZU 0 the rotor may turn.
 #   CURRENT_FIELD   the field that $(P):current:get shows; empty (the default): INVALID
 #   CURRENT_FACTOR  its factor to A, default 1
+#   LOAD_FIELD      the field that $(P):load:get shows in every state of the pump, no gate
+#                   (Izwk: the owner's decision of 2026-12-09, "the load ... No unit for now");
+#                   empty (the default): INVALID
+#   LOAD_FACTOR     its factor, default 1; a CALC expression may stand (100/193)
+#   LOAD_EGU        its unit, default empty (the owner: "No unit for now")
+#   LOAD_PREC       its display precision, default 0 (no decimals)
+#                   The scale is open (the owner asks whether the load should be a percentage):
+#                   percent would be LOAD_FACTOR=100/193 (193 the highest Izwk seen, in the
+#                   run-up), LOAD_EGU=%, LOAD_PREC as wished, all on the load line in st.cmd.
+#                   No limit, no clipping: above the reference it reads more than 100.
 #
 #   dbLoadRecords("db/nt20_monitor.db", "P=TURBO1,PORT=NT20_1,SPEED_FIELD=f_STATOR,...")
 #
@@ -198,6 +208,7 @@ record(fanout, "$(P):int:commit") {
     field(LNK2, "$(P):int:pub1")
     field(LNK3, "$(P):int:gate")
     field(LNK4, "$(P):int:current")
+    field(LNK5, "$(P):int:load")
 }
 
 record(calcout, "$(P):int:taken") {
@@ -242,6 +253,13 @@ record(calc, "$(P):int:current") {
     field(INPA, "@STAGE@$(CURRENT_FIELD=) NPP MS")
     field(CALC, "A*$(CURRENT_FACTOR=1)")
     field(FLNK, "$(P):current:get")
+}
+
+record(calc, "$(P):int:load") {
+    field(DESC, "Load field times its factor")
+    field(INPA, "@STAGE@$(LOAD_FIELD=) NPP MS")
+    field(CALC, "A*($(LOAD_FACTOR=1))")
+    field(FLNK, "$(P):load:get")
 }
 
 # --- ages: counters that each input (age:get) and each whole record (int:takenage) reset ---
@@ -319,6 +337,7 @@ record(fanout, "$(P):int:refresh") {
     field(LNK0, "$(P):raw:get")
     field(LNK1, "$(P):speed:get")
     field(LNK2, "$(P):current:get")
+    field(LNK3, "$(P):load:get")
 }
 
 # --- the public records of the input, speed and current, refreshed every second ---
@@ -339,6 +358,20 @@ record(ai, "$(P):speed:get") {
     field(EGU, "Hz")
     field(PREC, "0")
     field(HOPR, "1500")
+    field(SDIS, "$(P):int:old NPP")
+    field(DISV, "1")
+    field(DISS, "INVALID")
+}
+
+# The load: LOAD_FIELD (Izwk) times LOAD_FACTOR in LOAD_EGU, today the unit's number without a
+# unit (the owner, 2026-12-09: "the load as a permanent field in the turbo box. No unit for now");
+# no gate: the unit's number in every state (7 seen with the pump standing). INVALID only
+# without a whole record within AGE_LIMIT, or without LOAD_FIELD. No limits, no clipping.
+record(ai, "$(P):load:get") {
+    field(DESC, "load as NT 20 sends it (Izwk), no unit")
+    field(INP, "$(P):int:load NPP MS")
+    field(EGU, "$(LOAD_EGU=)")
+    field(PREC, "$(LOAD_PREC=0)")
     field(SDIS, "$(P):int:old NPP")
     field(DISV, "1")
     field(DISS, "INVALID")

@@ -137,9 +137,11 @@ dbLoadRecords("$(MIST2_DB)/first_contact.db", "P=TURBO2,N=start,REQ=TURBO2:start
 # 0: seen on hardware (2026-12-09), TMP_ZU is 0 from the first record after STOP while the rotor
 # still coasts for minutes, and f_STATOR keeps 597 then; the unit does not tell the run-down.
 # f_STATOR in Hz, factor 1, is ASSUMED (A65). TURBO<n>:current:get has no source (CURRENT_FIELD
-# empty: INVALID): Izwk has no known unit. See EPICS/Db/nt20_monitor.db.
-dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO1,PORT=NT20_1,SPEED_FIELD=f_STATOR,SPEED_FACTOR=1,GATE_FIELD=TMP_ZU,SPEED_WHILE=A=3||A=4||A=5,SPEED_REST=,CURRENT_FIELD=,CURRENT_FACTOR=1")
-dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO2,PORT=NT20_2,SPEED_FIELD=f_STATOR,SPEED_FACTOR=1,GATE_FIELD=TMP_ZU,SPEED_WHILE=A=3||A=4||A=5,SPEED_REST=,CURRENT_FIELD=,CURRENT_FACTOR=1")
+# empty: INVALID): Izwk has no known unit. TURBO<n>:load:get shows LOAD_FIELD (Izwk) times
+# LOAD_FACTOR in every state, without a unit (the owner's decision, 2026-12-09). See
+# EPICS/Db/nt20_monitor.db.
+dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO1,PORT=NT20_1,SPEED_FIELD=f_STATOR,SPEED_FACTOR=1,GATE_FIELD=TMP_ZU,SPEED_WHILE=A=3||A=4||A=5,SPEED_REST=,CURRENT_FIELD=,CURRENT_FACTOR=1,LOAD_FIELD=Izwk,LOAD_FACTOR=1,LOAD_EGU=,LOAD_PREC=0")
+dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO2,PORT=NT20_2,SPEED_FIELD=f_STATOR,SPEED_FACTOR=1,GATE_FIELD=TMP_ZU,SPEED_WHILE=A=3||A=4||A=5,SPEED_REST=,CURRENT_FIELD=,CURRENT_FACTOR=1,LOAD_FIELD=Izwk,LOAD_FACTOR=1,LOAD_EGU=,LOAD_PREC=0")
 
 ## Limits (the current limits of the HV supplies): autosave. At the start the defaults file of
 ## this IOC is restored, then the file saved at run time in $(MIST2_SAVE)/$(IOC), which
