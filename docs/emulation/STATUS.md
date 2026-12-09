@@ -1332,13 +1332,70 @@ plan's words, one option of the plant model, one line of a scan's configuration)
   position switch in the control system: "in" and "out" are the relay's state, not the
   cup's position.
 
+**T37: the interlock is IBA's contact on OPTA-0's input I8** (2026-12-09; one engineer, one
+round; reviewed, merged with the Faraday cup's change and today's bench texts, and checked by me)
+
+- **Your decision** (answers 90 to 92, A63): IBA has taken over the interlock system; it gives
+  one relay contact, closed while good, between OPTA-0's supply plus and its own input I8;
+  there is no separate interlock Opta. The control system only reads it.
+- **What changed in the rack IOC.** New database `interlock_input.db`: `INTLK:good:get`
+  ("good", or "not good" with MAJOR) and `interlock_open`, which keeps its name, its record
+  type and its meaning (0 good, 1 open), so the supplies' databases and the platform IOC read
+  it as before. Both are worked out after each poll of OPTA-0 (every 0.5 s), with no Channel
+  Access link in between. **Gone, none renamed:** `INTLK:data`, `INTLK:int:fanout`,
+  `INTLK:i1:get_interlock`, `INTLK:i2:get_interlock`, `INTLK:id`, `INTLK:firmware`,
+  `INTLK:channels`, and the port `AVR11` in both port files. `interlockbox.db` stays in the
+  repository, loaded by no IOC; its device case still runs. The udev line of the lost box
+  stays, marked as not used, so that a copy already installed stays equal and nothing has to
+  be installed again.
+- **The emulation:** the simulated OPTA-0 has `i8` at 1 at rest; the tests open the interlock
+  by forcing it to 0. The simulator of the interlock box left the rack's configuration.
+- **The GUI:** one line "Interlock (IBA)", good or not good, in place of the two doors, in the
+  card and in the status strip, and a note "Bridged by a wire" on the card (a new flag of the
+  plan). The permit's own line ("interlock", open or closed) is still beside it (question
+  32 h). Plan revision 0.45.
+- **Times in the emulation, my run:** from the input's change to `interlock_open` 1: 0.03 to
+  0.45 s; to the ion source supply's output off: 0.08 to 0.47 s; to the REK's output off (on
+  the platform IOC): 0.06 to 0.49 s (eight openings; with the interlock box polled at 10 Hz it
+  was 0.11 to 0.23 s). The spread is the 0.5 s poll.
+- **No hold time.** OPTA-0 reports the level of the moment. Openings of 0.6 s and of 0.5 s
+  were seen by the IOC 20 of 20 times, of 0.25 s 9 of 20, of 0.1 s 2 of 20 (my run; the poll's
+  period was 0.465 to 0.535 s). So an opening shorter than a poll can go unseen: question
+  32 b.
+- **OPTA-0 not read:** `interlock_open` is INVALID after 0.2 to 1.3 s and every gated output
+  is off after 0.4 to 1.4 s, latched (silent, connection closed, gone, restarted). It is valid
+  again 0.3 to 0.4 s after a silent board answers, and 18 to 20 s after a board that was gone
+  is back (asyn's wait after a refused connect). Nothing switches on by itself. An IOC
+  started without the board: the supply found on was off 9.0 s after the restart, and the
+  permit was valid 11.1 s after the board came, nothing sent to the board. A lost relay
+  expansion leaves the input valid.
+- **On top of the engineer's work, by me:** the PC test of the old interlock sketch names the
+  configuration that still has its simulator's entry (the engineer had put a fallback into
+  the tool, since it was not to edit under `AVR/`); the texts of today's bench (the Faraday
+  cup's valve wired on relay 4, 0 = in, 1 = out) in `st.cmd`, the port file, `rack.yaml`,
+  `LAB-SETUP.md`, the firmware's README and the plan.
+- **Verified by me, on the merged tree:** the plan check without a warning and the registry
+  as committed; the simulators' tests (206); the scan's tests (73); the device cases
+  vacuum_opta (28, six new), libcom1_devices (82), matsusada (93), tic_control (23), tic (13),
+  vgc401 (23), turbo (10), faradaycup (9), scan (10); the system tests (292 passed, 2 deselected; before T37
+  293: six tests of the interlock box went, five of the interlock's input came); the GUI
+  check (357 passed, none failed); the start of both IOCs with the real port files ("All initialization complete" once each; the rack IOC without the port `AVR11`); the old interlock sketch's PC tests (firmware and simulator, 101
+  lines identical). I read every changed file. The engineer saw each property fail once with
+  a changed line (seven changes, listed in its report); my own two at the system level and
+  the extraction scan in the emulation follow in the next entry.
+- **Not verified:** nothing of it on hardware. IBA's contact is not wired; I8 carries your
+  wire, so `interlock_open` will read 0 there whatever IBA's system says. A low at I8 has
+  not been seen on hardware (A63). The emulated restart of the board is its simulator gone and
+  back with its relays released, not a real reboot. On the rack server T37 needs a pull and
+  an IOC restart (your step and word, after the pump-down).
+
 ## Running
 
 State of 2026-12-09, late morning. **Nothing is running here.** In the lab (the lab session's
 entries of that day): you switched the rack server on and started the rack IOC at about 10:53
 while the vacuum Opta was off or off the network. The board answers since 11:04:37, and the
 IOC read it 18.6 s after its first ping reply, without a restart (seen on hardware, one run).
-Your decisions of that morning on the interlock (answers 90 to 92): IBA has taken over the interlock system, it gives one contact that is closed while good, and OPTA-0 reads it; there is no separate interlock Opta. Task T37 builds that (question 32 for what I assume). Until it is merged, pulled and the IOC restarted, the rack IOC shows `interlock_open` 1 with INVALID, as since 2026-11-25 (P91, corrected). **I8 is bridged to the supply plus by a wire since 11:34** (your words to the lab session: "just directly connected to +V for now to mimic a closed interlock. The outputs of the HV power supplies are floating (no cables) so it is safe to turn them on later."; the lab session read `i8` = 1). So once T37 runs on the rack server, `interlock_open` will read 0 for as long as that wire is there, whatever IBA's system says: **the wire has to give way to IBA's contact before an output of a supply is cabled.** T37 writes that into the plan's flag and `LAB-SETUP.md`. The words of the channel check are
+Your decisions of that morning on the interlock (answers 90 to 92): IBA has taken over the interlock system, it gives one contact that is closed while good, and OPTA-0 reads it; there is no separate interlock Opta. Task T37 built that and is merged (the Done block of that name; question 32 for what I assume). **Until the rack server has pulled and its IOC is restarted** (after the pump-down, on your word), the rack IOC shows `interlock_open` 1 with INVALID, as since 2026-11-25 (P91, corrected). **I8 is bridged to the supply plus by a wire since 11:34** (your words to the lab session: "just directly connected to +V for now to mimic a closed interlock. The outputs of the HV power supplies are floating (no cables) so it is safe to turn them on later."; the lab session read `i8` = 1). So once T37 runs on the rack server, `interlock_open` will read 0 for as long as that wire is there, whatever IBA's system says: **the wire has to give way to IBA's contact before an output of a supply is cabled.** T37 writes that into the plan's flag and `LAB-SETUP.md`. The words of the channel check are
 changed for what that start showed (the Done block "The channel check's words, and an IOC
 started without the board"): **on the rack server this needs a pull and an IOC restart to
 take effect**, and the next restart you do anyway is soon enough. Questions 30 k, l and m
@@ -1359,8 +1416,7 @@ the request, no other relay changed, no alarm). By your word the cup moved, and 
 the plan's words were the other way round and are turned, plan 0.44; question 34). So of the
 terminal proposal `s1` (foreline) and `s4` (Faraday cup) are wired; `s2` and `s3` are not, as far as
 the lab session knows. The port file's comment, the plan, `LAB-SETUP.md` and the firmware's README
-still say that only the foreline valve is wired: I bring them up to date when T37 is merged, because
-its engineer has those files open.
+said that only the foreline valve is wired: brought up to date with T37's merge.
 
 The same day, from about 13:45: **a pump-down of about an hour, the cart's pumps through the rack
 IOC for the first time** (the lab session's section; your wish, for the NT 20's readout with the
@@ -1390,6 +1446,23 @@ the boot of 2026-12-08 from the working tree (the lab session), so it is as new 
 pushed, and a pull shows at once. The push with the cup's words and T37 needs a pull only, no
 container rebuilt or restarted. Until the rack IOC is restarted with T37, the GUI's new line
 "Interlock (IBA)" shows no connection there: its record does not exist in the IOC as it runs.
+
+**14:26:31: the lab computer's GUI has the cup's words** (the lab session pulled `8cc73a0`; the
+page reloaded by itself and reads "Faraday Cup, state in" with `VALVE:s4` 0; seen there, no
+container restarted). **Forty seconds before, at 14:25:50, the cup's relay was on for about
+2 s** (seen on hardware, the lab session's section: `VALVE:s4:get` 1 at 14:25:51.1 and 0 at
+14:25:53.1, the request's stamp 14:25:52.389 with 0), not sent by the lab session. A browser on
+the lab computer had opened the page 39 s earlier, with the old words on it. **It was your click**
+(your words to the lab session's question: "Yes, that was me"): the first switching of a real
+relay from the GUI's page. Nothing else changed. **No log would have said so** (P93, question 37). The wrong words
+were on that page from 13:15, when the lab found them, until 14:26:31.
+
+**The NT 20's records with the pump running** (your recording on the rack server, 13:46 to
+14:32, read by the lab session; its section has the table): 314 records, every one whole, one
+every 8 to 10 s. `TMP_ZU` is a state and `f_STATOR` follows the run-up; at standstill
+`f_STATOR` keeps the 597 it ended at. T38's brief is revised with that before its start: the
+speed follows `f_STATOR` only while `TMP_ZU` says that the pump runs (A65, question 33). The
+run-down is to be read at the shut-down.
 
 State of 2026-12-08, late evening. **Nothing is running.** T36 is merged (the Done block of
 that name). In the lab the rack server and the vacuum Opta are off, or off the network, since
@@ -1887,8 +1960,8 @@ nothing of the simulator but a new module with its tests and a line of its READM
     interlock system; it gives one relay contact, closed while good, fed from the Opta's
     supply plus; it is read by OPTA-0, with no separate interlock Opta; for now the control
     system only needs to know whether the interlock system thinks the source is good to run.
-    I build that as task T37 (no new firmware). What I assume for it, and what I need from
-    you:
+    Built as task T37 (no new firmware; the Done block of that name). What I assumed for
+    it, and what I need from you:
     - a. **The terminal: OPTA-0's own I8.** Answered the same morning: "Yes, I8" (A63).
     - b. **Does IBA's contact stay open until someone resets it?** OPTA-0 reports the level
       of the moment and the IOC reads it every 0.5 s, so an opening shorter than that can go
@@ -1915,19 +1988,32 @@ nothing of the simulator but a new module with its tests and a line of its READM
       proposed `ilk:*` PVs go?
     - g. The three Opta RS485 are free again, and the sketch `InterlockOpta` stays in the
       repository, unused ("We may go more complex on the software interface in the future").
+    - h. **Two lines in the GUI that say the same.** The status strip and the interlock's
+      card now show the permit ("interlock", closed or open, as before) and the new
+      "Interlock (IBA)" (good or not good). Both, or only one, and which?
 
 33. **The NT 20's records: which number is the speed (2026-12-09).** Your lead works: the
-    unit sends its records, and the lab session read their layout from your paste (A17): 21
-    numbers under the unit's own names, every 8 s or so. What the names mean is not in the
+    unit sends its records, and the lab session read their layout from your paste (A17): 20
+    numbers under the unit's own names, every 8 to 10 s. What the names mean is not in the
     manual. With the pump off the record has `f_STATOR` = 597, `Uzwk` = 4, `Izwk` = 7,
-    `FAILURE` = 0, `OVLD` = 0. I will not guess which number is the speed or the current:
-    - a. Task T38 makes the IOC read all 21 numbers and show them under the unit's own names,
-      without units, and makes the simulator send records of that layout. `TURBO1:speed:get`
-      and `TURBO1:current:get` keep their names and show INVALID until we know which number
-      feeds them. Is that right for you, or do you want them gone from the GUI until then?
-    - b. When the pump runs next: one more recording of a minute, and what the NT 20's front
-      shows at that time (a frequency, the lamps). The numbers that changed against today's
-      record, beside the front's reading, tell which is which.
+    `FAILURE` = 0, `OVLD` = 0.
+    **With the pump running (the same afternoon; your recording of 13:46 to 14:32, read by
+    the lab session, its section has the table):** `TMP_ZU` is a state: 0 while the pump
+    stands, 3 from its start, 4 from `f_STATOR` 482, 5 from 595 and at full speed.
+    `f_STATOR` rises evenly in the run-up, from 68 to 595 in 5 min 51 s, and stands at 597
+    at speed. **At standstill it keeps its last value**, which is why it read 597 with the
+    pump off. So:
+    - a. Task T38 makes the IOC read all 20 numbers and show them under the unit's own names,
+      without units, and makes the simulator send records of that layout. **Changed with
+      the running records:** `TURBO1:speed:get` follows `f_STATOR` while `TMP_ZU` is 3, 4
+      or 5, and is INVALID at any other value: a standing pump must not read 597, and I do
+      not show 0 either, because nobody has seen yet whether `TMP_ZU` 0 means that the rotor
+      stands or only that the drive is off while it coasts. I take the number as Hz (A65).
+      `TURBO1:current:get` stays INVALID: `Izwk` falls from about 190 in the run-up to 20
+      at speed, as a current would, but it has no unit. Is that right for you?
+    - b. **Answered for the run-up and full speed.** Still open: what the NT 20's front
+      shows at speed (if it is a frequency near 597, the unit is settled), and the
+      run-down, which the lab session records at the shut-down.
     - c. If you can ask Leybold for the description of this data output ("more details on
       request" in GA 05.208), that would settle the names and the units at once.
 
@@ -2007,6 +2093,21 @@ nothing of the simulator but a new module with its tests and a line of its READM
     - b. **The request stays and an alarm says they differ** (as the foreline valve's
       "disagrees"): a dropped gauge is then plainly an alarm, but so is every use of the
       panel, until someone presses the same button in the GUI.
+
+37. **Who wrote it? (2026-12-09, P93.)** The cup's relay switched for 2 s at 14:25:50 and
+    no log says who or what sent it: it was your click in the GUI, known only because the
+    lab session asked you. Three things could record it, each on its own; tell me which
+    you want:
+    - a. **The data logger on the lab computer** (it exists, `LOGGER.md`; "not needed on
+      the first day" so far): it records every change of a request with its time and the
+      old and new value. It cannot say who.
+    - b. **A log of writes in the IOCs** (the EPICS module caPutLog): for every write the
+      time, the PV, the value and the computer and user it came from. For a write from the
+      GUI that is always the GUI's server, not the person or the browser. It needs a
+      rebuild of the IOC on both computers.
+    - c. **A line per write in the GUI's server log**, with the browser's address. That is
+      the only one that tells two browsers apart; it is a change in the GUI's server that
+      I have not looked into yet.
 
 ## Seen on hardware, lab session
 
@@ -4416,6 +4517,7 @@ exit code: 1
   (answer 85), nothing else. The build with Ethernet is on the board since the same day: its
   identity line seen over USB (answer 88), and over the network a ping and the probe's reading
   from the lab computer, no more (P84).
+- The interlock on OPTA-0's input I8 (T37): against the simulator only. On hardware `i8` was read as 1 with your wire on it (A63); a low, IBA's contact and the IOC with T37's database have not been seen.
 - Grafana by a person in a browser: I looked at screenshots of one dashboard.
 - The GUI over hours. The checks keep a window open for a minute at most. Each trend line
   keeps its last 3000 values, which is 5 minutes of a value that changes ten times a second.
@@ -4431,8 +4533,10 @@ exit code: 1
 - 2026-11-25: T32 two rounds: the first 136 minutes; the second 70 minutes after my review (the hold after an acknowledged command, a wording in the lab steps, a label in the GUI). Model reported both times: `claude-opus-5-5`.
 - 2026-12-08: T33 (the vacuum Opta's firmware) and T34 (its IOC side) started side by side, each in its own worktree. T33 one round, 24 minutes.
 - 2026-12-08: T36 (the vacuum Opta's link in the emulation, the times of a reconnect) by the engineer of T34, resumed with its context; one round, about 80 minutes, most of it waiting for full runs; three notes from me while it ran, with the bench's facts for its texts. Model reported: `claude-opus-5-5`.
-- 2026-12-09: T37 (the interlock signal through the vacuum Opta) started, by the engineer of
-  T34 and T36 if its context can be resumed, else a new one with the brief; Opus 5.5.
+- 2026-12-09: T37 (the interlock signal through the vacuum Opta) by a new engineer with the brief (the
+  engineer of T34 and T36 could not be resumed), one round, about 109 minutes, most of it waiting for
+  full runs. Model reported: `claude-opus-5-5`. It could not edit under `AVR/` and said so; I made
+  that change.
 - 2026-12-08: T34 (the IOC's side of the vacuum Opta) by a second engineer, one round, about two and a half hours, most of it waiting for full runs (the system suite takes 13 minutes, the GUI check about as long). Its first hand-back came without a report while its last run was still going; one message from me brought the last commits and the report. Its first full runs failed on three of its own new tests; it fixed them and said so.
 - 2026-12-08: T35 (the TCP server beside USB) by the engineer of T33, two rounds: 24 minutes, then 6 minutes after my review (one test for a fault of mine that had passed).
 - 2026-11-24: the engineer of T23 stopped once without a report (the harness: "no progress for
@@ -4465,6 +4569,10 @@ exit code: 1
 
 | Decision | Reason |
 |---|---|
+| `INTLK:good:get` and `interlock_open` are processed by OPTA-0's records after each poll, not scanned and not through a Channel Access link (T37) | The permit is then never a poll older than the board's reading; the valves' read-backs, which go through Channel Access, lag one poll |
+| The udev line of the lost interlock box stays, marked as not used (T37) | A copy already installed on the rack server stays equal to the repository, so no command with sudo is needed; the line names the lost box's serial number and matches nothing that is there |
+| A loop hands back within 1.5 s of an open interlock, where it was 1 s (T37) | The interlock is now read with OPTA-0's poll of 0.5 s, the box was polled at 10 Hz. I did not make OPTA-0's poll faster: its period is part of what T34 and T36 measured, and the protection is IBA's hardware, not this |
+| T37 is plan revision 0.45 | The Faraday cup's direction took 0.44 the same afternoon, before the merge |
 | The words of `VALVE:s4` follow the hoses: 0 = in, 1 = out (2026-12-09); the emulation's plant model follows, by an option that reads an on/off input the other way round | Your plumbing and its reason (answer 93: the cup in is the safe state). I did not add a second pair of records with a request "cup in": `VALVE:s4:set` is the lab's name for the relay and stays what it is; the words say what each value does. The plant model keeps its input "cup in" and reads the relay inverted, so the model's tests still read as the physics does |
 | `VACOPTA:channels:check` reads "not checked" until its first match, "as expected" after one (2026-12-09); the alarm stays the result | Seen on hardware: an IOC started without the board read "as expected" under INVALID, because both values had that word. A value whose only word is the good one says more than was checked wherever the alarm is not shown (a `caget` without `-a`). I did not make the value follow the alarm after a later loss (it would take two more records): there it behaves as every other reading, which keeps its last value under INVALID |
 | `plan/` committed in two commits: sources, then `out/` | `out/` is 10 MB of generated files. A separate commit is easy to drop before the first push |
@@ -4612,10 +4720,11 @@ A19 (the output gate is wanted, and it latches).
 | A61 | **Seen on hardware 2026-12-08 for opening (lab session, air on): the open-end switch is high 0.36 s after the request, at the IOC's grain of 0.5 s; 5 s is ample. Closing: the open-end switch is released 0.19 s after the request; in the run of 21:56 the closed-end switch did not come (P89), in the run of 22:08 it was high at the next reading, 0.55 s after the request. Both travels lie inside one reading interval of the IOC (0.5 s). From the ten cycles of 22:10 (lab session): a reading 0.07 and 0.08 s after a request found the valve between its ends, an end was reported 0.10 and 0.12 s after a request, so the travel is about a tenth of a second by the time stamps; 5 s is ample.** Was: The foreline valve travels from one end to the other within 5 s (T34: after a change of the request the position may differ for `TRAVEL` = 5 s before it counts as a disagreement, MAJOR) | No number from you and none from a data sheet; a macro of the `valve_position.db` line in the rack IOC's `st.cmd` | The first switching of the valve with its switches wired: the time from the request to "open" in the `camonitor` log (`LAB-SETUP.md`, "The vacuum Opta", step 4) |
 | A62 | **CONFIRMED 2026-12-08, seen on hardware (lab session): at 21:54, valve closed and no compressed air, `x1` = 1 and `x2` = 0, the IOC reads `closed`, `agrees`, no alarm; at 21:56:48, valve opened through the IOC with air on, the open-end switch reads high and the IOC reads `open`, `agrees`. Both switches read high at their end. But see P89: with air on the closed-end switch does not come back.** Was: The foreline valve's two switches go to the expansion's inputs I1 (closed end) and I2 (open end), the channels `x1` and `x2` | The lab session's proposal of 2026-12-08; nothing is wired yet. The macros `CLOSED` and `OPEN` of the same `st.cmd` line | You, when you wire them (question 30 j) |
 | A63 | **CONFIRMED by you, 2026-12-09 ("Yes, I8", to the lab session's question; not wired yet):** the interlock contact of IBA's system goes to OPTA-0's own input I8 (channel `i8`, the 20th value of the board's array), high = good (T37) | The lab session's proposal, with which I agreed: I7 and I8 are the Opta's free inputs, I8 was seen working at your bench check of 2026-12-08, and an input of the Opta itself is read even when the expansion is lost | **Seen on hardware 2026-12-09, 11:34 (lab session, reading only): `i8` reads 1 with the probe and in the rack IOC's `VACOPTA:data`. It is a wire from the supply plus to I8, not IBA's contact** (your words: "just directly connected to +V for now to mimic a closed interlock"). Not seen: the input low with the wire off, and IBA's contact. The input's place is one macro of the rack IOC's start file |
-| A64 | With the interlock signal on OPTA-0, the lost box's records `INTLK:*` leave the rack IOC and one new record shows the input; the GUI and the plan call it "Interlock (IBA)" with the words good and not good (T37) | Your words of 2026-12-09: "we don't need a separate readout for this", "the CS just needs to know that the interlock system thinks the source is good to run", "interlock broken/good". The record's name and the words are mine | Question 32 c. `interlock_open` is not touched by this: same name, same meaning |
+| A64 | **Built so with T37 (2026-12-09): `INTLK:good:get`, "good" and "not good", the label "Interlock (IBA)". Still yours to confirm or change (question 32 c).** Was: With the interlock signal on OPTA-0, the lost box's records `INTLK:*` leave the rack IOC and one new record shows the input; the GUI and the plan call it "Interlock (IBA)" with the words good and not good (T37) | Your words of 2026-12-09: "we don't need a separate readout for this", "the CS just needs to know that the interlock system thinks the source is good to run", "interlock broken/good". The record's name and the words are mine | Question 32 c. `interlock_open` is not touched by this: same name, same meaning |
+| A65 | **`f_STATOR` is the stator's frequency in Hz**, so `TURBO<n>:speed:get` (its unit is Hz already) takes it with the factor 1, and only while `TMP_ZU` is 3, 4 or 5; the three values mean "the pump runs". Built so by T38, as configuration values of the IOC's load line | The lab session's table of 2026-12-09: the number rose evenly through the run-up and stands at 597 at speed, and the simulator's configuration gives the pump 600 Hz (a TURBOVAC 1000 C at 36,000 rpm; the pump's type is your "I think"). No document I have gives the unit, and the states are read from one run | The NT 20's front at speed (question 33 b); Leybold's description (33 c); the run-down's records |
 | A15 | nAIM answers `!C752` as in the Edwards manual | INFICON's description of the protocol | The gauge |
 | A16 | One Opta drives both NT 20, wired as "ON/OFF switch" (Fig. 6). Read by me on 2026-12-08 in GA 05.208/11 (10/2002), with the same terminal table in GA 05.208/8: terminals 1/2 REMOTE -/+, 3/4 STOP -/+, 5/6 START -/+, 7/8 HEATING -/+, 9 GND, 10 +15 V, 11/12 NORMAL, 13/14/15 FAILURE NO/C/NC, 16/17 ACCEL; in Fig. 6 the switch sits between 10 and 4, with 10, 6 and 2 linked and 9, 5, 3 and 1 linked. Since 2026-12-08 it is the vacuum Opta (answer 77), and the cable is proposed in question 31 A | Manual | You: the cable as you solder it (question 31) |
-| A17 | **The layout is seen on hardware (2026-12-09, lab session, your paste of a recording on the rack server with the pump off): a record is 436 bytes of text in 11 lines, each ended by CR LF, 21 numbers under the unit's own names (`CRC`, `PTCK1`, `PTCT`, `NKORR`, `EVZRG`, `PSTEU`, `PTCK2`, `Uzwk`, `Izwk`, `GATE_TIME`, `UOFFSET`, `PT_TEMP`, `U24V`, `U12V`, `USER`, `TMP_TYPE`, `f_STATOR`, `TMP_ZU`, `FAILURE`, `OVLD`) and the text `V2.6`; 9600 baud, 8 data bits, no parity, 1 stop bit, no handshake; seven records in 60 s. NOT KNOWN: what the names mean, their units, and which number is the speed and which the current: with the pump off `f_STATOR` reads 597, so it is not the speed of a turning pump as it stands. All seven records of the 60 s were the same, the `CRC` field too. A record with the pump running has not been seen.** Until T38 the simulator and the parser use an invented format of one line | Manual: "more details on request". The lab session's entry of 2026-12-09 has one record retyped | T38 builds the parser and the simulator for the layout as seen. Which number is the speed: a recording with the pump running, beside what the unit's front shows (question 33) |
+| A17 | **With the pump running (2026-12-09, afternoon; the owner's recording, the lab session's entry): `TMP_ZU` is a state (0 standing, 3, 4, 5 running) and `f_STATOR` follows the run-up (68 to 597) while `TMP_ZU` is not 0; at standstill it keeps its last value. Units, the other fields' meaning, the run-down and a failure: not known. See A65 and question 33.** **The layout is seen on hardware (2026-12-09, lab session, your paste of a recording on the rack server with the pump off): a record is 436 bytes of text in 11 lines, each ended by CR LF, 20 numbers under the unit's own names (I wrote 21 until the afternoon of 2026-12-09: a miscount, the names listed here are 20) (`CRC`, `PTCK1`, `PTCT`, `NKORR`, `EVZRG`, `PSTEU`, `PTCK2`, `Uzwk`, `Izwk`, `GATE_TIME`, `UOFFSET`, `PT_TEMP`, `U24V`, `U12V`, `USER`, `TMP_TYPE`, `f_STATOR`, `TMP_ZU`, `FAILURE`, `OVLD`) and the text `V2.6`; 9600 baud, 8 data bits, no parity, 1 stop bit, no handshake; seven records in 60 s. NOT KNOWN: what the names mean, their units, and which number is the speed and which the current: with the pump off `f_STATOR` reads 597, so it is not the speed of a turning pump as it stands. All seven records of the 60 s were the same, the `CRC` field too. A record with the pump running has not been seen.** Until T38 the simulator and the parser use an invented format of one line | Manual: "more details on request". The lab session's entry of 2026-12-09 has one record retyped | T38 builds the parser and the simulator for the layout as seen. Which number is the speed: a recording with the pump running, beside what the unit's front shows (question 33) |
 | A20 | Emulation subnet `172.30.0.0/24` | Free choice | You, if it collides with a network of yours |
 | A21 | Linux device names in `ports.real.cmd` are placeholders (`/dev/mist2/<name>`) | Only `/dev/mist2/co-u32` has a udev rule, not tested (`EPICS/ioc/host/`). The others do not exist yet | Work package WP4 |
 | A22 | The platform IOC runs the same EPICS top as the rack IOC | Its `st.cmd` is unknown. Its operating system is a light Ubuntu variant (your answer 22), variant and version unknown, so the Python version there is unknown too | Lab files, and `lsb_release -a` on the mini PC |
@@ -4723,6 +4832,7 @@ loop, see "Done").
 | P84 | The TCP side of the vacuum Opta's firmware (T35): the network build is on the board since 2026-12-08 and gives its identity over USB (`FW=Dec  8 2026 tcp`, answer 88). **Seen over the network, from the lab computer (lab session, 2026-12-08, its section of that day): a ping, and the probe's reading (`I`, `A`, `ge1`) as expected, `e1` = 1; your paste of the probe's output from the lab computer in the development session shows the same: the identity with ` tcp`, `build: USB and TCP`, 36 values 0 and `e1` = 1, 0.111 s for `I`, 0.002 s for `A` and for `ge1`, `result: as expected`. Seen since, the same evening, through the rack IOC (P86): the way from the rack server, a set over TCP (relay `s5`), and a restart of the board with a client connected (the IOC had valid readings again after 21.0 s). Not seen: two clients at once, a pulled cable, and the watch over USB of the bench test's steps 5 to 11 (whether a pass of the loop ever stands still).** NOT KNOWN from the source: how long the precompiled network calls take, whether a client counts as gone when the cable is pulled, whether the listening socket survives it, whether sockets are freed over many connections, how much loop time the core's reader threads take (each client has one, and it does not sleep while it waits). Seen in the source: the core never notices a peer that closes, so a closed client keeps its place until it is replaced or a write to it fails | The bench test of the README's section "Ethernet", 13 steps, nothing wired to the relays; each is the owner's step. The first of them on 2026-12-08 (answer 87): `I` ending in ` tcp`, a ping, the probe from the lab computer (reading; the lab session may run the last two) |
 | P85 | Line endings: the repository has no `.gitattributes`. 44 tracked files are stored with Windows line endings or mixed ones (the old Arduino sketches under `AVR/` and `EPICS/Db/IOC.temperature.db`; `git ls-files --eol`, counted 2026-12-08), the other text files with Unix ones. Git for Windows writes the Unix ones out with Windows endings by default, so a clone checked out there shows nearly every file as changed to a git on Linux looking at the same folder. Happened on your laptop on 2026-12-08 ("It was the line endings. I had used Git for windows to check it out and just tried it in Ubuntu which didn't work. It's up to date now."). Nothing was lost and nothing in the repository changed | A rule for each clone: use the git it was checked out with. Or one line in a new `.gitattributes` (`* -text`) so that every git writes the files as stored; every Windows clone then needs one fresh checkout. Not done: your word first, and not on a day you flash from that clone |
 | P86 | **Closed in part 2026-12-08, seen on hardware (answer 89): the rack IOC reads the board over Ethernet: identity, firmware, channel order, expansion found, requests equal to read-backs, no alarm; with no switch wired the foreline valve reads `moving` and `disagrees` (MAJOR), as it must (lab session, 20:57). A set through the IOC, on your word to the lab session (20:58): the free relay `s5` on and off by `caput VALVE:s5:set`, the read-back followed 0.74 s and 0.57 s after the request (the poll is every 0.5 s), the expansion stayed `found`; the relay itself by your words to the lab session: "Yes, it clicked twice and the lamp lit". A restart of the Opta with the IOC connected (you pressed RESET at 21:02; the lab session's `camonitor`): `VACOPTA:expansion:get` INVALID from 21:02:26.09 to 21:02:47.09, that is 21.0 s, then valid again by itself without alarm; the read-backs half a second later, the identity at its next read (it is read every 10 s). It fits what asyn's source says: one attempt at once, which fails while the Opta starts, the next 20 s later. All requests were 0, so this run does not show what a request does after a restart. The board moved into the rack, power and network off for about 20 minutes (lab session's log): readings INVALID from 21:06:37.59, valid again at 21:26:23.09 by themselves, the IOC not restarted; the time from power-on to valid is not known. Then the foreline valve's relay through the IOC on your word ("Test switching on the foreline valve"): `caput VALVE:s1:set 1` at 21:27:27.88, read-back 1 after 0.71 s, the agreement `travelling` at once and `disagrees` (MAJOR) 5.0 s later, which is `TRAVEL`, with both switch inputs low (not wired); your word after it: "Works"; off again on your word at 21:28:45.42, read-back after 0.68 s. The switches wired (your words at 21:54: "Switches are wired, Opta is back on"; the board away from 21:30:15 to 21:54:11, found again by the IOC a second time without a restart): with the valve closed the IOC reads closed-end switch pressed, open-end not, position `closed`, agreement `agrees`, no alarm (A62). The valve opened and closed with compressed air on (21:56, on your word): `open` 0.36 s after the request, `agrees`; **after closing the closed-end switch stays low, and it had gone low already when the air came on (P89).** Open: P89; what "Works" covers (the relay, or the valve itself: what is wired to relay 1 is not told); a restart with a relay on (the requests must keep their values, the read-backs show 0, nothing is sent by itself); a pulled cable alone.** Was: The rack IOC has never met the vacuum Opta: T34 ran against the simulator only. After a pull of T34 the rack IOC no longer opens the valve box; until the Opta hangs on the rack server every `VALVE:*` and `TURBO1:*` PV is INVALID there (the last commit with the valve box in the IOC: `e17e7cc`). The board's USB serial number is not known, so it has no udev line yet. Since 2026-12-08 the port file opens the board over Ethernet (answer 87): the board needs the network build and the rack server a hosts line for `opta-0` | The first start: `LAB-SETUP.md` section 4, "The vacuum Opta": the way to the board (the hosts line is the owner's command; name, ping and probe are reading), then reading only. The lab session; every relay on the owner's word |
+| P93 | **A write leaves no trace of who wrote it, and in the lab none of when either.** Seen 2026-12-09 (lab session): the Faraday cup's relay switched on and off at 14:25:50 and its source was in no log; it is known only because you said so ("Yes, that was me": your click in the GUI on the lab computer). Channel Access does not say who wrote a value (`LOGGER.md`); the data logger records every change of a request with its time and the old and new value (a `set` event), but it is not installed in the lab yet; the GUI's pvServer logs connections, not writes; the IOCs log nothing | Question 37: the data logger in the lab (when and what, not who); the EPICS module caPutLog in both IOCs (the writing computer and user of every write; through the GUI that is always the pvServer); a line per write in the pvServer's log (the browser's address). Nothing built |
 | P92 | **The TIC dropped the AIM twice on 2026-12-09 (seen on hardware, lab session), and the IOC's request did not show it.** Switched on through the IOC at 13:58:05 with the APG at 9.8e-3 torr: On with one standing value for 250 s, then "New Gauge Id", off, pressure INVALID (14:02:15). At 14:10:00 Striking again (from the panel or by the TIC, not by the IOC), Off after 18 s, "New Gauge Id", Off since. Your words: "The AIMs switched off on its own and doesn't come back". The alert number was not logged at the dropouts and read 0 afterwards. The lab session's guess, not a finding: the AIM does not strike at 1e-2 to 5e-3 torr with only the cart's turbopump on the cross, and the TIC drops it; on 2026-11-25 it came to life after the big turbopump took hold. **In the IOC:** `TIC:gauge2:on:set` still reads "on" without alarm while `TIC:gauge2:on:get` reads off; the same would hold for a pump stopped at the TIC's panel or by the TIC. Nothing compares a request of the cart with its read-back (the foreline valve has `agree:get`, the cart has not). **From our own record, a reading and not a finding:** on 2026-11-25 the state "New Gauge Id" was what this TIC showed for a newly plugged gauge until you accepted it at the front panel (`TIC.md`, "Seen on the lab's TIC"); so the TIC may have lost and found the AIM's identification (its cable, or a gauge that does not strike) and be waiting for you at the panel. Passed to the lab session | **The third try held (seen on hardware, lab session, 14:16:09, on your word): with the big turbopump running and the APG at its floor, Striking for a second, then On with 2.26e-5 torr and a moving value from the first second, alert 0, On for more than seven minutes when written down. No standing value that time.** So the AIM wants the big turbopump first; whether the two drop-outs were a failed strike or the TIC waiting at its panel is not settled (the lab session asks you about the panel and the cable). For the IOC: question 36 (the request follows the TIC, or an alarm on the disagreement). For the start sequence: the AIM after the big turbopump (question 35) |
 | P91 | Two things from the lab session's handover of the evening of 2026-12-08, both read from the lab computer, causes NOT KNOWN: (1) the interlock Opta does not answer the rack IOC (`INTLK:id` INVALID with COMM, the interlock's input INVALID with LINK). **Corrected 2026-12-09 (lab session):** not "since some time that evening", as I wrote from the handover. By the lab section's own record `INTLK:id` was INVALID with COMM on 2026-11-25 already, and no entry records that one of the three Opta RS485 was flashed with `InterlockOpta`: the sketch has never run on a board (P61). So nothing is known to have changed that evening. **(1) is settled by your decision of 2026-12-09 (answer 92):** there is no separate interlock Opta; the records that nothing answers leave the rack IOC with T37, and until then `INTLK:id` and `interlock_open` stay INVALID there. (2) At 22:18:16 the vacuum Opta's readings were INVALID for 21.0 s and came back by themselves, while you were putting the lids on: the same length as after the RESET at 21:02, which is what one failed connection attempt and asyn's 20 s wait give; whether the board restarted or only the link was lost for a moment cannot be told from the IOC (every relay was off before and after) | (1) T37; the two reads on the rack server are not needed any more. (2) If it happens again with a relay on, the read-backs tell: 0 after a restart, unchanged after a lost link. A firmware that counts its restarts would tell it at once: a later task if you want it |
 | P90 | With the compressed air off the foreline valve does not move and no alarm comes while an open request is shorter than `TRAVEL` = 5 s (seen on hardware 2026-12-08, lab session, on your word "Air is off. Test again"): ten cycles 3.1 s apart; cycles 1 to 3 on the air left in the line, both ends reported; cycle 4 slower (open reported after 0.72 s); cycles 5 to 10 no move, the closed-end switch pressed throughout, the agreement `travelling` during each open request and `agrees` again with each close request. As built: the alarm needs the request to differ from the position for more than 5 s. **Seen at 22:17, on your word ("Yes, hold 7 s"): an open request held 7.2 s with the air off gives `disagrees` (MAJOR) 5.00 s after the request, the valve at its closed end throughout; with the close request `agrees` at once and the alarm gone.** So the position logic is seen on the real valve in all four cases: reaches the open end, reaches the closed end, does not move, stands at neither end | Open only as a decision. Question 30 k: a shorter `TRAVEL` (my proposal 2 s); one macro in `st.cmd`, with the device case's copy and the plan |
