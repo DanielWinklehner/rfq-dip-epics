@@ -2146,6 +2146,25 @@ time). I sent nothing in this time; what moved the AIM came from the TIC's panel
 - The INFICON rose with the big turbopump's start, from 3.9e-4 torr (14:11:05) to 8.2e-4
   torr (14:13:48): the big turbopump's gas now goes through the roughing line.
 
+**The AIM's third try, with the cross at the APG's floor, seen on hardware. Owner, before
+14:16:09: "Send AIM on".**
+
+- `TIC:gauge2:on:set` on at 14:16:09.520, reason "Acknowledged". `TIC:gauge2:state:get`
+  "Striking" at 14:16:09.707 (seen at the 1 s scan this time), On at 14:16:10.755 with the
+  first value 2.26099e-05 torr, and the value moves from the first second: 1.85e-5 at
+  14:16:11.7, 1.35e-5 at 14:16:15.7, 8.77e-6 at 14:17:02, 6.15e-6 at 14:22:44, 5.93e-6 at
+  14:23:42. No standing value. `TIC:gauge2:alert:get` 0 and priority OK from before the
+  request to 14:22:44; On for seven and a half minutes when this was written, past the 250 s
+  of the first dropout.
+- So with the big turbopump pumping the AIM strikes within a second and measures at once.
+  That fits my guess above and does not prove it. The development session's reading is not
+  ruled out either: after "New Gauge Id" the TIC may wait for the gauge to be accepted at its
+  panel. The state went from "New Gauge Id" to Off at 14:09:48 and at 14:10:33 without a
+  request from the IOC; whether that was the owner's hand at the panel, and who switched it
+  on at 14:10:00, is asked of him.
+- The INFICON peaked at 9.75e-4 torr at 14:15:04 and was back at 3.95e-4 at 14:19:36; it
+  reads 3.76e-4 since 14:20:13.
+
 ### 2026-12-09: the Faraday cup's valve on the expansion's relay 4: switched through the IOC, the cup moved (owner); as plumbed the cup is IN with the relay off and OUT with it on
 
 - **Owner, before 13:15:** "wiring up the FC valve right now, what relay is that on the
