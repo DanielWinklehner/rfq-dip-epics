@@ -803,8 +803,8 @@ the cart who can stop a pump by hand. Pull first (`git pull --rebase origin emul
    ```
 
    and the service's log (`journalctl -u mist2seq -f`), each into a file in a folder outside the
-   repository (the repository is public). Press Start, confirm: **this one press is the
-   owner's word for all four requests** (backing pump, foreline valve, cart turbopump, and after
+   repository (the repository is public). Press Start, confirm: **the owner's word for this
+   press covers all four requests** (backing pump, foreline valve, cart turbopump, and after
    Done the AIM). The sequence then goes on by itself from step to step, each request only when
    the condition before it holds, without asking again: watch each one, and **press Abort (or stop a pump by hand) at the first thing that looks wrong**; an
    abort switches nothing, so what is to be stopped is stopped by hand after it. At step 7 it
@@ -813,7 +813,11 @@ the cart who can stop a pump by hand. Pull first (`git pull --rebase origin emul
    the step and the values read): that is expected possible on the first run, since the limits
    are ASSUMED. **Send back** both logs, how long each step took, and anything the cart did
    that the GUI did not show.
-4. **After the run** nothing is undone by the sequence: the shut-down is by hand, in the order
+4. **After a stop or an abort** the sequence stays "stopped" (MAJOR) or "aborted" and the page
+   "Vacuum and gas" shows the alarm. First stop by hand what is to be stopped; then press
+   **Clear** on the card (it asks nothing and switches nothing): the sequence reads idle and the
+   alarm is gone. A clear after "done" puts the finished run away the same way.
+5. **After the run** nothing is undone by the sequence: the shut-down is by hand, in the order
    of 2026-12-09 (section 4, "The TIC cart's pumps and the AIM from the IOC", step 9). There is
    no shut-down sequence.
 

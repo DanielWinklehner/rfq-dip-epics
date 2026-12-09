@@ -26,7 +26,7 @@ IDLE, RUNNING, WAITING, DONE, STOPPED, ABORTED = range(len(STATES))
 SLOT_STATES = ["not used", "pending", "running", "done", "failed"]
 UNUSED, PENDING, SLOT_RUNNING, SLOT_DONE, FAILED = range(len(SLOT_STATES))
 
-REQUESTS = ("start:set", "abort:set", "confirm:set")
+REQUESTS = ("start:set", "abort:set", "confirm:set", "clear:set")
 OWN_READS = REQUESTS + ("_state", "_count", "step:get")
 # The long strings are never written empty: an empty char array reaches the GUI as no value at
 # all ("no connection"). sequence.db starts them with these words, too.
@@ -171,6 +171,8 @@ class Engine:
                 self.complete(now)
             else:
                 self.log.info("done request while %s: not taken", STATES[self.state])
+        if self.request("clear:set"):
+            self.clear()
         if self.request("start:set"):
             self.try_start(now)
 
@@ -218,6 +220,22 @@ class Engine:
         self.state = RUNNING
         self.log.info("START: every PV connected and valid, every precondition holds")
         self.begin(0, now)
+
+    def clear(self):
+        """The operator puts an ended sequence away (done, stopped, aborted): idle, no alarm.
+        Switches nothing and writes to no device."""
+        if self.state not in (DONE, STOPPED, ABORTED):
+            self.log.info("clear request while %s: not taken, nothing changed", STATES[self.state])
+            return
+        self.log.info("cleared by the operator (was %s: %s)", STATES[self.state], self.reason or NO_REASON)
+        self.state = IDLE
+        self.reason = ""
+        self.index = None
+        self.slots = [PENDING] * len(self.seq.steps)
+        self.phase = None
+        self.keeps, self.lost_since = [], {}
+        self.wait_words = ""
+        self.show("elapsed:get", 0.0)
 
     def refuse(self, why):
         self.reason = "start refused: %s" % why

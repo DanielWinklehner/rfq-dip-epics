@@ -78,6 +78,15 @@ have not been seen on hardware**, and **the sequence itself has never run there.
   every case the service **switches nothing**: it stops sending, the state is "stopped"
   (MAJOR) or "aborted", the reason says which step and why, and what runs keeps running.
   After "done" the service watches nothing.
+- **What a stop leaves, and how it is put away:** "stopped" stays MAJOR, with its reason, until
+  the operator acts, and the page "Vacuum and gas" and the Overview show the alarm meanwhile.
+  What runs is stopped by hand if needed; then **Clear** (`:clear:set`) puts the ended run away:
+  taken only from done, stopped or aborted (also after a service restart that stopped a run),
+  the state becomes idle without alarm, the step 0, the steps pending, the wait "nothing", the
+  time and limit 0, the reason "none", and the log says "cleared by the operator (was stopped:
+  <the reason>)". It switches nothing and writes to no device. While the sequence runs or waits
+  a clear is not taken and changes nothing. A start from done, stopped or aborted needs no
+  clear before it.
 - **The service writes** only the `put`s of its steps and its own records, never a request a
   second time, never again after a stop. Every write and every decision is a line in its log
   with the time, the step, the PV, the value and the outcome (journald on the rack server,
@@ -152,7 +161,7 @@ still applies. A kept condition is checked only while the sequence runs.
 
 | PV | Type | What |
 |---|---|---|
-| `:start:set`, `:abort:set`, `:confirm:set` | bo | the operator's requests (1); cleared by the service when taken or refused, and by the IOC itself while the service is not alive |
+| `:start:set`, `:abort:set`, `:confirm:set`, `:clear:set` | bo | the operator's requests (1); cleared by the service when taken or refused, and by the IOC itself while the service is not alive |
 | `:state:get` | mbbi | idle, running, waiting for the operator, done, stopped (MAJOR), aborted, no service (MAJOR) |
 | `:step:get`, `:steps:get` | longin | the step that runs or ran last (from 1), and how many |
 | `:step:name` | stringin | its name |
@@ -179,7 +188,8 @@ The page "Vacuum and gas" shows the sequence as a card below its drawing; the Ov
 as a tag (state, step, step name); a click on the card's name opens its window. In both: the
 state, the step with what it waits for and its time against its limit, the reason, every step
 with its state; **Start** asks first and lists what the sequence switches (the record
-`switches:get`); **Abort** asks nothing; **Done** shows only while the sequence waits for the
+`switches:get`); **Abort** asks nothing; **Clear** asks nothing and can be pressed only after an end (done,
+stopped, aborted); **Done** shows only while the sequence waits for the
 operator, with the step's name large beside it. Everything comes from the registry (class
 `sequence`) and the records: no PV name and nothing of this one sequence is in the application's
 sources.
@@ -205,7 +215,7 @@ and wrote is in its own log, not in the logger.
 
 | Command | What it proves |
 |---|---|
-| `python3 -m unittest discover -s sequences/tests -t sequences` | The file (the repository's is valid, in the owner's order, writes no request of the big turbopump; every kind of mistake refused with its place) and the engine with a fake Channel Access side and clock: the whole start, each request only when its condition holds, every kind of step, a time limit (not one cycle early), a kept condition lost longer and shorter than the grace, a request not accepted with the IOC's words, a request that never takes the value, an INVALID and a disconnected PV, abort, done only while waiting, each precondition refusing a start, an INVALID or missing PV refusing it, a start while running, no resume after a stop, the service's restart in the middle, a request set before the service, its records lost, SIGTERM |
-| `emulation/devtest/run.sh emulation/devtest/sequence` | `sequence.db` with the service over real Channel Access against soft records: the requests cleared without the service, `service:get`, the long strings, a refused start, a kill in a run ("no service", MAJOR, within the watchdog), the restart ("stopped"), SIGTERM ("aborted") |
-| `make -C emulation test ARGS="emulation/tests/test_14_sequence.py"` | The full emulation: the whole start with the pressures forced step by step, each request reaching its simulator when its condition holds and not before, the prompt and done, a stop by the time limit of step 1, a stop by the IOC's refusal with its words, a start refused while a pump runs, an abort, nothing written after a stop or an abort |
-| `RAS/mist2/tools/gui-check.sh`, check 14 | The card, a start through the dialog, the prompt and done, a stop shown with its reason |
+| `python3 -m unittest discover -s sequences/tests -t sequences` | The file (the repository's is valid, in the owner's order, writes no request of the big turbopump; every kind of mistake refused with its place) and the engine with a fake Channel Access side and clock: the whole start, each request only when its condition holds, every kind of step, a time limit (not one cycle early), a kept condition lost longer and shorter than the grace, a request not accepted with the IOC's words, a request that never takes the value, an INVALID and a disconnected PV, abort, clear from each end (done, stopped, aborted, after a restart) and not while it runs or waits, done only while waiting, each precondition refusing a start, an INVALID or missing PV refusing it, a start while running, no resume after a stop, the service's restart in the middle, a request set before the service, its records lost, SIGTERM |
+| `emulation/devtest/run.sh emulation/devtest/sequence` | `sequence.db` with the service over real Channel Access against soft records: the requests cleared without the service, `service:get`, the long strings, a refused start, a kill in a run ("no service", MAJOR, within the watchdog), the restart ("stopped"), the clear (idle, nothing written), SIGTERM ("aborted") |
+| `make -C emulation test ARGS="emulation/tests/test_14_sequence.py"` | The full emulation: the whole start with the pressures forced step by step, each request reaching its simulator when its condition holds and not before, the prompt and done, a stop by the time limit of step 1 put away by a clear, a stop by the IOC's refusal with its words, a start refused while a pump runs, an abort, nothing written after a stop or an abort |
+| `RAS/mist2/tools/gui-check.sh`, check 15 | The card, a start through the dialog, the prompt and done, a stop shown with its reason, then Clear (no dialog): the card idle and the page's tab as before the run |

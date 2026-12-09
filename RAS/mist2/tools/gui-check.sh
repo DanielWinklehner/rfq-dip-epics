@@ -42,11 +42,12 @@
 #      the value axis and keeps one of the time axis; a reload keeps lin, its
 #      device window has it linear too, "log" there brings it back; the graph
 #      of a value that is 0 at rest says on "log" that such values are not drawn
-#  14  the vacuum start sequence (T39): its card on its page and its window; the
+#  15  the vacuum start sequence (T39): its card on its page and its window; the
 #      cart at rest and the gauges forced, a start through the confirmation
 #      dialog (which lists what it switches), the requests one by one, the
 #      operator's prompt and done, a stop shown with its reason; the cart and
-#      the gauges as before
+#      the gauges as before, then Clear (no dialog): the card idle and the page's
+#      tab as before the run
 # Screenshots go to tools/screenshots/. Exit code 1 on any failure.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -368,11 +369,11 @@ sleep 4
 touch "$work/scale-go"
 wait $scale_run; result $?
 
-# ---- 14: the vacuum start sequence ---------------------------------------------------
+# ---- 15: the vacuum start sequence ---------------------------------------------------
 # The device of class sequence and its gauges' simulators from the registry and the
 # sequence's configuration (gui_check_ca.py sequence). The cart's pumps are brought to rest
 # for the start and run again at the end, as the emulation starts them.
-step "14: the vacuum start sequence"
+step "15: the vacuum start sequence"
 read -r seq_id fl_sim fl_sig fl_pv apg_sim apg_sig apg_pv < <(ca sequence)
 seq_state=$(role "$seq_id" state)
 seq_step=$(role "$seq_id" step)
@@ -400,6 +401,8 @@ for pair in "${released[@]}"; do ca release $pair; result $?; done
 released=()
 ca cart run; result $?
 restart_cart=""
+browser sequence clear; result $?
+ca wait "$seq_state" idle 5; result $?
 
 # ---- 6: no PV names in the sources ---------------------------------------------
 step "6: no PV name or prefix in the application sources"

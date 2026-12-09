@@ -8,7 +8,8 @@ before; the prompt for the big turbopump and the operator's done; a stop by a re
 (the shortest, 10 s, step 1: the backing pump's state held Off on the simulator); a stop by a
 refusal of the IOC with the IOC's words in the reason (the cart's turbopump refused while the
 backing pump is not On); an abort; nothing written after a stop or an abort (the simulators'
-counters); a start refused while a pump runs. The station is left as the suite found it.
+counters); a stop put away by the operator's clear (idle, no alarm, nothing written); a start
+refused while a pump runs. The station is left as the suite found it.
 
 The sequence's PVs come from the registry (the device of class sequence); the PVs of its steps
 from its configuration file (sequences/config/mist2.yaml), read with the service's own reader."""
@@ -234,6 +235,13 @@ def test_stop_by_the_time_limit_of_step_1(station):
     S.sim_release(TIC, "backing.state")     # the pump comes on now: nothing more is sent
     pressures(foreline=0.05)
     quiet("the stop", before)
+    # the operator puts the stop away: idle, no alarm, the steps pending, nothing written
+    press("clear_cmd")
+    S.wait_for(lambda: state() == "idle", 2.0, state)
+    assert S.sevr(R["state"]) == S.NO_ALARM
+    assert step() == 0 and _long(R["reason"]) == "none"
+    assert S.get(reg.devices[SEQ_DEV]["channels"]["s1"]["roles"]["state"], as_string=True) == "pending"
+    quiet("the clear", before)
     S.report("stop by the time limit: %.1f s after the start (limit %g s); reason: %s" % (took, limit, reason))
 
 

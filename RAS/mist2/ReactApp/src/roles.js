@@ -98,6 +98,7 @@ const roleWords = {
   start_cmd: "start",
   abort_cmd: "abort",
   confirm_cmd: "done",
+  clear_cmd: "clear",
   step: "step",
   steps: "steps",
   step_name: "step name",

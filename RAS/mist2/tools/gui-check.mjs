@@ -905,6 +905,9 @@ const phases = {
       const prompt = await card.locator("[data-sequence-prompt]").count();
       check(prompt === 0, `${id}: no done button while the sequence does not wait for the operator`);
       await shot(page, "sequence-card");
+      const [found] = await until(async () => (await tabStates(page))[tab], (alarm) => alarm !== undefined, 10);
+      fs.writeFileSync(`${work}/sequence-tab.txt`, found ?? "");
+      pass(`page ${tab}: its tab's state before the sequence's run: ${found}`);
       const window = await openDevice(id);
       await settle(window);
       check((await window.locator('[data-part="Controls"] [data-sequence]').count()) === 1, `device window ${id}: the sequence's widget`);
@@ -936,6 +939,21 @@ const phases = {
         const [gone, after] = await until(() => prompt.count(), (n) => n === 0, 5);
         check(gone === 0, `${id}: done pressed, the button is gone after ${after} s`);
       }
+    } else if (what === "clear") {
+      // the clear asks nothing and puts the stop away: the card idle, the page's tab as before
+      const clear = card.locator(`button[data-pv="${roles.clear_cmd}"]`);
+      check(await clear.isEnabled(), `${id}: Clear can be pressed after the stop`);
+      await clear.click();
+      const asked = await page.getByRole("dialog").waitFor({ state: "visible", timeout: 1500 }).then(() => true).catch(() => false);
+      check(!asked, `${id}: Clear asks for no confirmation`);
+      const word = async () => (await shownText(roles.state)).trim().replace(/ [▲■?×]$/, "");
+      const [shown, seconds] = await until(word, (w) => w === "idle", 10);
+      check(shown === "idle", `${id}: the card shows ${shown} after ${seconds} s, expected idle`);
+      check(!(await clear.isEnabled()), `${id}: Clear cannot be pressed while idle`);
+      const before = fs.readFileSync(`${work}/sequence-tab.txt`, "utf8");
+      const [after, s2] = await until(async () => (await tabStates(page))[tab], (alarm) => alarm === before, 15);
+      check(after === before, `page ${tab}: its tab ${after} after ${s2} s, as before the run (${before})`);
+      await shot(page, "sequence-cleared");
     } else if (what === "state") {
       const [word, alarm, ...text] = rest;
       const read = async () => [

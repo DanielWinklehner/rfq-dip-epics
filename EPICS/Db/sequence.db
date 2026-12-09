@@ -52,6 +52,16 @@ record(bo, "$(P):confirm:set") {
     field(ONAM, "done")
 }
 
+# Put an ended sequence away: taken only from done, stopped or aborted; the state becomes idle (no
+# alarm), the steps pending, the reason "none". Switches nothing. A start needs no clear before it.
+record(bo, "$(P):clear:set") {
+    field(DESC, "Clear an ended sequence")
+    field(UDF,  "0")
+    field(PINI, "YES")
+    field(ZNAM, "no")
+    field(ONAM, "clear")
+}
+
 # --- the state --------------------------------------------------------------------------------------
 
 # The state as the service sets it: 0 idle, 1 running, 2 waiting for the operator, 3 done,
@@ -176,7 +186,8 @@ record(calcout, "$(P):_dead") {
     field(INPB, "$(P):start:set CP")
     field(INPC, "$(P):abort:set CP")
     field(INPD, "$(P):confirm:set CP")
-    field(CALC, "!A&&(B||C||D)")
+    field(INPE, "$(P):clear:set CP")
+    field(CALC, "!A&&(B||C||D||E)")
     field(OOPT, "When Non-zero")
     field(OUT,  "$(P):_drop.PROC PP")
 }
@@ -190,6 +201,8 @@ record(seq, "$(P):_drop") {
     field(LNK2, "$(P):abort:set PP")
     field(DO3,  "0")
     field(LNK3, "$(P):confirm:set PP")
+    field(DO4,  "0")
+    field(LNK4, "$(P):clear:set PP")
 }
 
 # --- the steps: twelve slots, s1 to s12 ---------------------------------------------------------------

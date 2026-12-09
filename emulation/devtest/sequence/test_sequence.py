@@ -80,7 +80,7 @@ def rest():
 def test_without_the_service_not_alive_and_a_start_is_cleared():
     assert get(P + ":service:get") == 0 and sevr(P + ":service:get") == 2       # MAJOR
     assert state() == "idle"
-    for request in ("start", "abort", "confirm"):
+    for request in ("start", "abort", "confirm", "clear"):
         put("%s:%s:set" % (P, request), 1)
         t0 = time.monotonic()
         t = wait_for(lambda: get("%s:%s:set" % (P, request)) == 0, 1.0, "%s:set cleared without the service" % request)
@@ -148,6 +148,17 @@ def test_the_service_killed_in_a_run_and_started_again():
         put("PRESSURE:foreline:getpressure", 0.01)
         time.sleep(2)
         assert get("VALVE:s1:set") == 0, "the restarted service went on"
+        # the operator puts the stop away: idle without alarm, the steps pending, nothing written
+        writes = [get(pv) for pv in ("TIC:backing:start:set", "VALVE:s1:set", "TIC:turbo:start:set", "TIC:gauge2:on:set")]
+        put(P + ":clear:set", 1)
+        wait_for(lambda: get(P + ":clear:set") == 0, 2, "clear:set cleared by the service")
+        wait_for(lambda: state() == "idle", 2, state)
+        assert sevr(P + ":state:get") == 0
+        assert get(P + ":step:get") == 0 and get(P + ":step:name", as_string=True) == ""
+        assert [get(P + ":s%d:state:get" % n, as_string=True) for n in (1, 2, 9)] == ["pending"] * 3
+        assert (text("reason:get"), text("wait:get")) == ("none", "nothing")
+        assert get(P + ":elapsed:get") == 0 and get(P + ":limit:get") == 0
+        assert [get(pv) for pv in ("TIC:backing:start:set", "VALVE:s1:set", "TIC:turbo:start:set", "TIC:gauge2:on:set")] == writes
     finally:
         assert again.end(signal.SIGTERM) == 0
 

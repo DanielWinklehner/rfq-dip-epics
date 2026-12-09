@@ -12,7 +12,8 @@ import PvText from "../fields/PvText";
 // A sequence of the sequence service (docs/emulation/SEQUENCE.md): its state,
 // the step that runs with what it waits for and its time against its limit,
 // why it refused, stopped or was aborted, the start (asks first, listing what
-// the sequence switches), the abort (asks nothing), the operator's "done"
+// the sequence switches), the abort (asks nothing), the clear (only after an end: done,
+// stopped, aborted; asks nothing, it switches nothing), the operator's "done"
 // (only while the sequence waits for it, with the step's words large beside
 // it), and every step with its state. Everything from the registry and the
 // records: the words of the states are those of sequence.db, the steps' names
@@ -22,6 +23,8 @@ import PvText from "../fields/PvText";
 const waitingWord = "waiting for the operator";
 const runningWord = "running";
 const unusedWord = "not used";
+// The ends a clear puts away (sequence.db: done, stopped, aborted).
+const endWords = ["done", "stopped", "aborted"];
 
 const indexOf = (pv, word) => pvInfo(pv).states?.indexOf(word) ?? -1;
 
@@ -76,6 +79,8 @@ const Prompt = ({ id }) => {
 
 const Sequence = ({ id }) => {
   const roles = rolesOf(id);
+  const state = useEpicsPV({ pv: roles.state });
+  const ended = state.initialized && endWords.map((word) => indexOf(roles.state, word)).includes(Number(state.value));
   const slots = channelsOf(id);
   const confirm = pvInfo(roles.start_cmd).confirm;
   const switches = (
@@ -88,6 +93,7 @@ const Sequence = ({ id }) => {
       <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
         <PvAction pv={roles.start_cmd} label="Start" confirm={confirm} details={switches} />
         <PvAction pv={roles.abort_cmd} label="Abort" />
+        <PvAction pv={roles.clear_cmd} label="Clear" disabled={!ended} />
         <Box sx={{ flex: 1 }} />
         <PvLamp pv={roles.service} label={roleText(id, "service")} words={wordsOf(id, undefined, "service")} />
       </Stack>

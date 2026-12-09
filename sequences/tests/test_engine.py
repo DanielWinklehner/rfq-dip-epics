@@ -402,6 +402,87 @@ class StartRefused(Base):
         self.assertEqual(self.p.writes[writes][1:], ("TIC:backing:start:set", 1))
 
 
+class Clear(Base):
+    """The operator's clear puts an ended sequence away: idle, no alarm, nothing switched."""
+
+    def cleared(self, was):
+        writes = list(self.p.writes)
+        self.press("clear")
+        self.assertEqual(self.rec("clear:set"), 0)
+        self.assertEqual(self.state(), "idle", "clear from %s" % was)
+        self.assertEqual(self.rec("step:get"), 0)
+        self.assertEqual(self.rec("step:name"), "")
+        self.assertEqual([self.slot(n) for n in range(1, 10)], ["pending"] * 9)
+        self.assertEqual(self.slot(10), "not used")
+        self.assertEqual(self.rec("wait:get.VAL$"), "nothing")
+        self.assertEqual(self.rec("elapsed:get"), 0)
+        self.assertEqual(self.rec("limit:get"), 0)
+        self.assertEqual(self.rec("reason:get.VAL$"), "none")
+        self.p.run(self.e, 30.0)
+        self.assertEqual(self.p.writes, writes, "a write to a device by a clear")
+
+    def test_clear_after_done(self):
+        self.to_step(9)
+        self.p.set("TIC:gauge1:getpressure", 7.5e-5)
+        self.p.run(self.e, 5.0)
+        self.assertEqual(self.state(), "done")
+        self.cleared("done")
+
+    def test_clear_after_a_stop(self):
+        self.start()
+        self.p.run(self.e, 722.0)
+        self.assertEqual(self.state(), "stopped")
+        self.cleared("stopped")
+
+    def test_clear_after_an_abort(self):
+        self.to_step(4)
+        self.press("abort")
+        self.assertEqual(self.state(), "aborted")
+        self.cleared("aborted")
+
+    def test_clear_after_the_service_restarted_in_a_run(self):
+        self.to_step(5)
+        self.e = make_engine(self.seq, self.cfg.settings, self.p)
+        self.p.run(self.e, 1.0)
+        self.assertEqual(self.state(), "stopped")
+        self.cleared("stopped by the restart")
+
+    def test_clear_not_taken_while_running_or_waiting(self):
+        for step, state in ((2, "running"), (7, "waiting for the operator")):
+            with self.subTest(state=state):
+                self.to_step(step) if step == 2 else self.to_step_from_here(step)
+                self.p.run(self.e, 0.4)
+                before = ({k: v for k, v in self.p.own.items() if not k.endswith(("_count", "elapsed:get", "clear:set"))},
+                          list(self.p.writes))
+                self.press("clear")
+                self.assertEqual(self.rec("clear:set"), 0)
+                self.assertEqual(self.state(), state)
+                after = ({k: v for k, v in self.p.own.items() if not k.endswith(("_count", "elapsed:get", "clear:set"))},
+                         list(self.p.writes))
+                self.assertEqual(after, before)
+
+    def to_step_from_here(self, n):
+        """Go on from where the sequence is to the beginning of step n (as to_step, no start)."""
+        start, self.start = self.start, lambda: None
+        try:
+            self.to_step(n)
+        finally:
+            self.start = start
+
+    def test_a_start_after_a_clear_begins_at_step_1(self):
+        self.start()
+        self.p.run(self.e, 722.0)                # stopped at step 2, the backing pump runs
+        self.press("clear")
+        for pv, value in (("TIC:backing:start:get", 0), ("TIC:backing:start:set", 0),
+                          ("TIC:backing:state:get", 0)):
+            self.p.set(pv, value)
+        writes = len(self.p.writes)
+        self.start()
+        self.assertEqual(self.state(), "running", self.rec("reason:get.VAL$"))
+        self.assertEqual(self.rec("step:get"), 1)
+        self.assertEqual(self.p.writes[writes][1:], ("TIC:backing:start:set", 1))
+
+
 class Restart(Base):
     def test_the_service_restarted_in_the_middle(self):
         self.to_step(5)
