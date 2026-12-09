@@ -2522,7 +2522,13 @@ turbopump; the valve's half-second pulses and the backing pump on his call): "Go
 | before 14:40:26 | the big turbopump stopped at its controller (**owner: "Big TP is off"**; not in the IOC) | the APG at its floor, the INFICON 3.76e-4 torr |
 | 14:40:26.366 | `VALVE:s1:set` 0 | "travelling"; the closed-end switch, position closed and "agrees" at 14:40:26.622 (0.26 s), read-back 0 at 14:40:27.122 |
 | 14:40:29.164 | `TIC:turbo:start:set` stop, sent only after the valve read closed and agreeing | reason "Acknowledged"; `TIC:turbo:state:get` Braking and `TIC:turbo:start:get` stop at 14:40:30.931 (1.77 s); `TIC:turbo:atspeed:get` no at 14:40:34.933. The INFICON off its standing value at once: 0.75 torr at 14:40:31.0, 2.98 at 14:40:33, 9.7 at 14:40:59, 18.2 at 14:41:42 (the pump vents itself against the running backing pump). The speed 97.8 % at 14:40:33, 53 % at 14:41:07, 28 % at 14:41:42 |
-| 14:43:52.024 and 14:43:52.558 | **one pulse of the foreline valve on the owner's word ("Pulse now")**: `VALVE:s1:set` 1, then 0 after 0.53 s | open-end switch at 14:43:52.122, closed-end switch and "agrees" at 14:43:52.626. **The APG from its floor (7.50062e-05 torr, there until the pulse) to 0.79 torr**, read at 14:43:55, 0.80 at 14:44:00, 0.81 at 14:44:11; the INFICON from 22.4 torr to 18 and back at 22.4 within 8 s. The cart's turbopump at 5.2 % before it, still Braking; the backing pump On. The big turbopump had been off for about three and a half minutes |
+| 14:43:52.024 and 14:43:52.558 | **one pulse of the foreline valve on the owner's word ("Pulse now")**: `VALVE:s1:set` 1, then 0 after 0.53 s | open-end switch at 14:43:52.122, closed-end switch and "agrees" at 14:43:52.626. **The APG from its floor (7.50062e-05 torr, there until the pulse) to 0.79 torr**, read at 14:43:55, 0.80 at 14:44:00, 0.81 at 14:44:11; the APG's first value after it 0.71 torr at 14:43:52.760; the INFICON from 22.4 torr to 7.76 at 14:43:53.0 and back at 22.4 by 14:43:59.8. The cart's turbopump at 5.2 % before it, still Braking; the backing pump On. The big turbopump had been off for about three and a half minutes |
+
+- **Told to the owner with these numbers: one pulse let in far more than "a little extra
+  air", and the roughing line was full again within seven seconds. Owner, about 14:46, to
+  "Shall I pulse the foreline valve once more?": "No more pulses".** So one pulse today,
+  against two single ones and four in a row on 2026-11-25, when the first came seven minutes
+  after the cart's turbopump's stop.
 
 - **Owner, about 14:40, for the development session: "Note to dev session: axes need a log
   option", and right after it: "log-scale".** Passed on in his words. He said no more; that he
