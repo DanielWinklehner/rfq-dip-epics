@@ -382,6 +382,10 @@ const phases = {
         const speed = els.find((e) => e.part === "Controls" && e.pv === "TURBO1:speed:get");
         check(zu?.row[1] === "0" && speed?.alarm === "invalid" && speed?.text === "INVALID",
           `device window turbo1: TMP_ZU ${zu?.row[1]}, the speed shows ${speed?.text} (${speed?.alarm})`);
+        // what that INVALID means, in the window (the plan's flag of the device, not app code)
+        const flag = await page.evaluate(() => document.querySelector('[data-flag="assumed"]')?.innerText ?? "");
+        check(flag.includes("not told by the unit") && flag.includes("TMP_ZU 3, 4, 5"),
+          `device window turbo1: the flag says what an INVALID speed means: ${flag.slice(0, 80)}...`);
       }
       await shot(page, `normal-device-${id}`, false);
       if (id === "valves" || id === "au_src") {

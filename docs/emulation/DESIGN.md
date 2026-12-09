@@ -226,16 +226,22 @@ pump by one `st.cmd` line.
 
 **The record, seen on hardware (lab session, 2026-12-09; task T38).** 9600 baud, 8 data bits,
 no parity, 1 stop bit, no handshake; the unit sends on pin 2 of its 25-pin socket. One record
-is 436 bytes of printable ASCII in 11 lines, each ended by CR LF, one every 8 to 10 s. A field is
+is 436 bytes of printable ASCII in 11 lines, each ended by CR LF, one every 8 to 10 s, mostly 9
+(487 records: 8 s 99 times, 9 s 385 times, 10 s twice). A field is
 the unit's name left-aligned in 9 characters, `=`, a number right-aligned in 5; two fields per
 line, `    ;     ` between them; line 1 has the text `V2.6` in the second place, line 11 one field.
 The 20 names: `CRC`, `PTCK1`, `PTCT`, `NKORR`, `EVZRG`, `PSTEU`, `PTCK2`, `Uzwk`, `Izwk`,
 `GATE_TIME`, `UOFFSET`, `PT_TEMP`, `U24V`, `U12V`, `USER`, `TMP_TYPE`, `f_STATOR`, `TMP_ZU`,
-`FAILURE`, `OVLD`. With the pump running (314 records): `TMP_ZU` is a state, 0 standing, 3 from
-the start, 4 from `f_STATOR` 482, 5 from 595 and at speed; `f_STATOR` follows the pump while
-`TMP_ZU` is not 0 and keeps its last value at standstill (597 with the pump standing). **Not
+`FAILURE`, `OVLD`. Over the day of the run-up and the run-down (487 whole records): `TMP_ZU` is a
+state and took 0, 3, 4, 5, 0 and no other value: 0 standing, 3 from the start, 4 from `f_STATOR`
+482, 5 from 595 and at speed, and 0 **at once**, in the first record after STOP, while the rotor
+still coasted for many minutes. `f_STATOR` follows the pump while `TMP_ZU` is not 0 and read 597
+in all 123 records after the STOP from full speed. So a coasting rotor and a standing one give
+the same record: **the NT 20's data output gives the speed only while its drive runs (`TMP_ZU`
+3, 4, 5). From STOP on it sends its standstill record while the rotor still coasts, so INVALID
+there means "not told by the unit", not a fault.** `FAILURE` and `OVLD` were 0 throughout. **Not
 known:** what the names mean, every unit (`f_STATOR` in Hz is assumption A65), what `CRC` covers,
-and what the unit sends while the pump runs down or has failed.
+what `f_STATOR` shows after a STOP during the run-up, and what the unit sends after a failure.
 
 - The IOC takes a record whole or not at all: it frames a record by the silence between two
   records (1 s; a record takes 0.45 s), matches the whole layout, and only then copies the 20
@@ -245,12 +251,14 @@ and what the unit sends while the pump runs down or has failed.
   followed by the separator as seen are read as they are; anything else fails the record.
 - `speed:get` and `current:get` are configuration values of the load line in `st.cmd` (field,
   factor; for the speed the state field, the states in which it follows, and the value
-  otherwise). Today: `f_STATOR` times 1 while `TMP_ZU` is 3, 4 or 5, INVALID otherwise (a
-  standing pump reads neither 597 nor 0); the current has no source.
+  otherwise). `f_STATOR` times 1 while `TMP_ZU` is 3, 4 or 5, INVALID otherwise (neither 597
+  nor 0: at `TMP_ZU` 0 the rotor may still turn, so the value otherwise stays empty and must not
+  be 0); the current has no source.
 - The database and the protocol are written by `EPICS/Db/nt20_monitor_gen.py`, the one place
   of the layout and of the PV names' pattern. The simulator (`nt20_monitor.py`) sends the record
-  seen, its model drives `TMP_ZU` and `f_STATOR` as seen, the run-down's state is ASSUMED (0),
-  and the other fields keep their values at rest.
+  seen, its model drives `TMP_ZU` and `f_STATOR` as seen (0 from the stop on, `f_STATOR` keeping
+  its value; ASSUMED for a stop during the run-up and a failure), and the other fields keep the
+  morning's values at rest.
 
 ## 5. The RAS application
 
