@@ -361,6 +361,8 @@ ca wait "$(role "$ld_id" run_state)" stop 15; result $?
 # the records that count (age MAJOR, the 20 numbers INVALID), the speed stays quiet.
 step "13: the turbopump's speed quiet at rest; its NT 20 silent"
 nt_sim=$(reg "d['$ld_id']['pvs'][d['$ld_id']['roles']['raw']]['fails_with'][0]")
+# the pump of step 12 standing again: the record says so (TMP_ZU 0), the speed is INVALID
+ca wait "$(role "$ld_id" nt20_TMP_ZU)" 0 30; result $?
 browser quiet "$ld_id" speed rest; result $?
 faults="$nt_sim"
 ca fault "$nt_sim"; result $?
