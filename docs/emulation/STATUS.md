@@ -2083,6 +2083,10 @@ no second gauge has checked.
   beam stop, and "in" is its safe state by design: no power, no relay or a restarted board
   all put it in. (10 mA at 15 keV is 150 W, my multiplication.) Whether the cup also goes
   in without compressed air he did not say.
+- **13:19:17, on his word ("Move it out now. I want to see the damage on the broken wire"):**
+  `VALVE:s4:set` 1 at 13:19:17.239, `VALVE:s4:get` 1 at 13:19:18.122. **Relay 4 is left on,
+  the cup out,** until he says otherwise. Told to him: the cup goes in by itself if OPTA-0
+  restarts or loses its power while he works at it.
 
 ### 2026-12-09: the owner's plan for the turbopump and for the pump-down: next week
 
