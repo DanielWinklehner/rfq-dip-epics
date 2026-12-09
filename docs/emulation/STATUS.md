@@ -2519,9 +2519,9 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
   (air, from the one valve pulse at 14:43:52). The roughing line at atmosphere. Both pumps of
   the cart off, the AIM off. The big turbopump stopped by his hand at 14:40; how long its
   rotor turned is in no record.
-- **The lab computer is on:** the GUI's containers run and serve plan revision 0.45
-  (`http://localhost:3000/`), now without any connection. This checkout is at the branch's
-  head.
+- **The lab computer is on:** the GUI's containers run and serve plan revision 0.46 since
+  the pull of 22:04 (0.45 until then; `http://localhost:3000/`), without any connection. This
+  checkout is at the branch's head.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
@@ -2535,8 +2535,8 @@ computer, following each pull.
 **Open, in the order I would take it:**
 
 1. **At the next start of the rack server: a pull there and the rack IOC's start, his steps
-   and his word.** That brings T37 (the interlock through the vacuum Opta) and, if merged by
-   then, T38. After it, reading only: `caget -a interlock_open INTLK:good:get` (expected 0
+   and his word.** One start brings T37 (the interlock through the vacuum Opta) and T38 (the
+   NT 20's records, merged 2026-12-09, item 2). After it, reading only: `caget -a interlock_open INTLK:good:get` (expected 0
    and good with his wire on I8) and `VACOPTA:channels:check` ("as expected").
 2. **The NT 20 in the control system (T38, question 39):** he wants it ("so we can move the
    RS-232 readouts of the NT20 properly into the CS"), with the load as a permanent field in
@@ -2546,6 +2546,20 @@ computer, following each pull.
    paste of `ls -l /dev/mist2/ /dev/serial/by-path/`), before it goes into a rule or the
    port file. His recording by hand ends when the IOC reads the port; he has not said a word
    to that.
+   **T38 is merged (the development session's message of 22:05, its commit 30c7d4b; pulled
+   here at 22:04:09 by the clock).** Seen on the lab computer after the pull, reading only, no
+   click (my browser pane, 22:04 to 22:05): the page "Vacuum and gas" has a card "Turbopump 1"
+   with the fields state, speed, Load and run request, each "no connection"; the GUI's server
+   gives plan revision 0.46. Nothing of T38 is seen on hardware. **The steps for 2026-12-15
+   are in `LAB-SETUP.md`, the NT 20's section:** first the adapter's name read on the rack
+   server (reading only, his paste); then that name into
+   `EPICS/ioc/iocBoot/iocRack/ports.real.cmd` in place of `/dev/mist2/nt20-1` (one line, by
+   me, as the TIC's; it is a path of the rack server in this public repository: his "assume
+   fixed for now" is my reading of his yes to that, told to him and not contradicted); then
+   the pull on the rack server and the IOC's start, his steps and his word. By the
+   development session, for reading the page later: the speed with the drive off shows "no
+   value" in grey and raises no alarm, which is meant; a dead link still shows through the
+   record's age.
 3. **The NT 20's units:** `f_STATOR` 597 has no confirmed unit. The front shows no number,
    only the LED chain (his words before 16:19:15 and the manual: the speed during the run-up, the
    motor current at speed), so it cannot settle the unit. At the next run, if he wants it:
@@ -2561,10 +2575,14 @@ computer, following each pull.
 7. **The development session's questions to him:** 33 (the NT 20's unit; one STOP during
    the run-up, if he agrees), 35 (the automated start's conditions, T39), 37 (a record of
    who writes through the GUI), 38 (the switch between linear and log, T40), 39.
-   **Its message, before 16:10:52:** T38 is not merged yet (it writes when it is pushed; its
-   `LAB-SETUP.md` gets a section for connecting the real NT 20, each step that needs his
-   word or `sudo` marked). T39, the start sequence, has never run on hardware: its first
-   run is single steps on his word. T40 reaches the lab computer's GUI with a pull.
+   Also 40 (names that do not depend on the USB socket; which adapters to buy, my answer in
+   the entry below) and 41 (a rule for the time after the conversation was summarised; a
+   click in the GUI).
+   **Its tasks, by its message of 22:05:** T37, T38 and T40 are merged; T40 (lin and log on
+   every graph) is on the lab computer since the pull of 17:52, T38 since the pull of 22:04.
+   T39, the start sequence, is still being built and has never run on hardware: its first
+   run is single steps on his word. T41 (the IOC finds a serial device again after a USB
+   dropout) is started, in the emulation.
 8. **The big turbopump's contacts on the Opta:** his "project for next week".
 9. **The test of a USB dropout** (his remark on sparks; the development session's question
    40 and P94; proposed to him, not decided, and by the development session's message of
@@ -2578,9 +2596,10 @@ computer, following each pull.
    points), and the IOC's CPU load in `top` while the adapter is out.
 10. **The load in the turbopump's box:** from `Izwk`, permanent, and in percent with the 7
    of the drive at rest taken off: (`Izwk` - 7) / (193 - 7) (his word, 2026-12-09, before
-   17:50:03: "Percent, 7 taken off"; before that "No unit for now"). The development session
-   builds it with T38. The 193 is from one run-up and is a configuration value; whether the
-   field is held between 0 and 100 he has not said.
+   17:50:03: "Percent, 7 taken off"; before that "No unit for now"). Built so by T38, in
+   whole percent and not held between 0 and 100, so that an `Izwk` above 193 reads more than
+   100 %: these two are the development session's decisions, put to him in its question
+   33 a. The 193 is from one run-up and is a configuration value.
 
 Everything that switches needs his word each time; today's words were for each single step or
 for the sequence as written out.
@@ -3178,7 +3197,11 @@ port-agnostic and I was hoping we could do that again."**
   known: that the isolation would have kept a USB device on the bus in the sparks he has
   seen. By this repository's files the adapters without a serial number today are the TIC's,
   the NT 20's, the nAIM's and, on the platform computer, the REK's; the port file has a
-  second NT 20.
+  second NT 20. **Of these the nAIM's line is not in use** (added 22:05, asked by the
+  development session): the nAIM is deferred by his word of 2026-11-25 ("We defer the nAIM to
+  later"), `AIM:*` of the rack IOC has no device, and the AIM of today hangs on the TIC.
+  Whether the nAIM's adapter is plugged in on the rack server I have not seen. So three lines
+  in use hang on adapters without a serial number: the TIC's, the NT 20's and the REK's.
 - **Owner, later that evening: "Does this one work: StarTech 2m USB Seriell Kabel, USB-A auf
   DB9, FTDI (1P6FFC-USB-SERIAL)".** My answer: yes. Read by me in StarTech's data sheet for
   this product ID: "Chipset ID: FTDI - FT232R", a DB/DE-9 male connector, straight through,
