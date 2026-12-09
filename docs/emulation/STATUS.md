@@ -1784,7 +1784,13 @@ nothing of the simulator but a new module with its tests and a line of its READM
     and the signal ground is pin 7. Which of the two the NT 20 sends on is NOT KNOWN: a meter
     between pin 7 and each of them shows it (the sending pin rests at a steady negative voltage
     of several volts). The cable to a 9-pin serial adapter is then two leads: the sending pin
-    to pin 2 of the 9-pin side, pin 7 to pin 5. Whether the NT 20 waits for a handshake line is
+    to pin 2 of the 9-pin side, pin 7 to pin 5. **Seen on hardware 2026-12-09 (your meter at
+    the unit, through the lab session): "2 reads as -8.6 V", "3 reads as 0". So the NT 20
+    sends on pin 2, and the lead is socket pin 2 to the adapter's pin 2 and socket pin 7 to
+    the adapter's pin 5; you are making it from a stub cable. Not said: whether the meter was
+    against pin 7 or the shell. A computer-to-modem cable crosses 2 and 3 and hears nothing,
+    which would explain the two empty recordings; how the cable used for them is wired was
+    not measured. Next: a new recording on the rack server (lab session).** Whether the NT 20 waits for a handshake line is
     NOT KNOWN. The records' format has to be captured from the unit before the IOC can parse
     them; until then `TURBO1:raw:get` shows the last record as it came.
 
