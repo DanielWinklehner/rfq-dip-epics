@@ -2260,10 +2260,13 @@ computer, following each pull.
    then, T38. After it, reading only: `caget -a interlock_open INTLK:good:get` (expected 0
    and good with his wire on I8) and `VACOPTA:channels:check` ("as expected").
 2. **The NT 20 in the control system (T38, question 39):** he wants it ("so we can move the
-   RS-232 readouts of the NT20 properly into the CS"). Still his to say: whether the
-   adapter's socket on the rack server is final and its device name may go into the public
-   repository (`ports.real.cmd`, `NT20_1`), and that his recording by hand ends when the IOC
-   reads the port.
+   RS-232 readouts of the NT20 properly into the CS"), with the load as a permanent field in
+   the turbopump's box, without a unit. The adapter's socket: "assume fixed for now", and he
+   hopes for names that do not depend on the socket; its adapter reports no serial number
+   (the entry below). At the rack server's next start the adapter's name is read there (his
+   paste of `ls -l /dev/mist2/ /dev/serial/by-path/`), before it goes into a rule or the
+   port file. His recording by hand ends when the IOC reads the port; he has not said a word
+   to that.
 3. **The NT 20's units:** `f_STATOR` 597 has no confirmed unit. The front shows no number,
    only the LED chain (his words before 16:19:15 and the manual: the speed during the run-up, the
    motor current at speed), so it cannot settle the unit. At the next run, if he wants it:
@@ -2770,6 +2773,32 @@ gas load. I think it is directly related to the current the drive pulls from mai
   from 3 to 4 in the record with `f_STATOR` 482, which is 80.7 % of 597, and the manual puts
   NORMAL at 80 % of the target speed; 5 came with 595. No overload and no failure was seen,
   so what the unit sends for them is not known.
+
+**The load in the GUI, and the adapter's socket. Owner, before 16:25:33, to the development
+session's question whether `Izwk` shall be shown as "load" without a unit beside the speed
+(question 33 a), and to mine whether the adapter's socket is final and its device name may go
+into the port file (question 39 a): "I would like to have the load as a permanent field in
+the turbo box. No unit for now." and "Regarding the USB, assume fixed for now, but it's a
+sore point, because we spent significant time in the past trying to make everything
+port-agnostic and I was hoping we could do that again."**
+
+- **The load:** decided by him. A field of its own in the turbopump's box of the GUI, always
+  there, without a unit. That it is fed from `Izwk` is the comparison above, which he has
+  seen and did not contradict; he did not name the field.
+- **The socket:** to be taken as fixed for now. I read that as his yes to naming the adapter
+  by its place on the rack server, as the TIC's adapter is named, and to that name standing
+  in the repository. Nothing is written yet: the rack server is off, and the name is read
+  there anew at its next start (his paste), since the adapter hangs on his hub.
+- **His wish, "port-agnostic", and where it stands in the repository** (read by me in
+  `ports.real.cmd` and `EPICS/ioc/host/99-mist2-serial.rules`): the IOC opens every serial
+  device under a name of its own (`/dev/mist2/<name>`, here `nt20-1`), made by a udev rule.
+  Where the adapter reports a serial number the rule goes by that number and the name
+  follows the adapter to any socket (the INFICON's FTDI adapter, the MFC's). Where it reports
+  none the rule can only go by the socket: the two Matsusada adapters, the TIC's Prolific
+  adapter, and the NT 20's, which is a second Prolific adapter of the same type
+  (`067b:2303`; 2026-12-08, his paste). So for the NT 20 and the TIC the name is tied to
+  the socket because of the adapters, not because of the scheme: two adapters of a type
+  that reports a serial number would make both independent of the socket. Told to him so.
 
 - **Owner, about 14:40, for the development session: "Note to dev session: axes need a log
   option", and right after it: "log-scale".** Passed on in his words. He said no more; that he
