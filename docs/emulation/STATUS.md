@@ -2349,6 +2349,19 @@ computer, following each pull.
    word or `sudo` marked). T39, the start sequence, has never run on hardware: its first
    run is single steps on his word. T40 reaches the lab computer's GUI with a pull.
 8. **The big turbopump's contacts on the Opta:** his "project for next week".
+9. **The test of a USB dropout** (his remark on sparks; the development session's question
+   40 and P94; proposed to him, not decided, and by the development session's message of
+   before 16:30:36 to come after its task for the NT 20's port, which by the serial driver's
+   source would not come back by itself). With the IOC running he pulls one adapter and puts
+   it back: first the INFICON's, then, once the IOC reads it, the NT 20's. I watch from the
+   lab computer with `camonitor`: the seconds from the plug's return to the first valid
+   reading, and for the NT 20 `TURBO1:age:get` over the time. From the rack server, his
+   pastes, since I have no access there: the IOC log's lines at the pull and at the return,
+   `ls -l /dev/mist2/ /dev/serial/by-path/` after it (which `ttyUSB` number, where the name
+   points), and the IOC's CPU load in `top` while the adapter is out.
+10. **The load in the turbopump's box:** from `Izwk`, permanent, no unit (his word). Whether
+   it becomes percent of 193 is asked of him and not answered; the development session sets
+   it in one line when he says so.
 
 Everything that switches needs his word each time; today's words were for each single step or
 for the sequence as written out.
