@@ -80,8 +80,21 @@ sends a value only when it changes. It ends where its record turns INVALID or
 the connection is lost, and starts again with the next valid value. A trend
 without any valid value says so. A zoom stays until a double click.
 
+Every graph has a switch "lin" / "log" in its title line for its value axis
+(the time axis stays). A graph starts on log for a unit that spans decades
+(below) and on lin for every other one; the choice is kept per kind of graph
+(its role and unit) in the browser's `localStorage`, so it holds in every
+window of that browser and after a reload, and lasts as long as the page where
+the storage is blocked. A zoom of the value axis is dropped when the switch
+changes it; the time axis keeps its zoom. A log axis has a labelled tick
+(`1.0e-4`) at every decade while the labels fit in the graph's height (about
+20 px each), else at every second, third, ... decade; over three decades or
+fewer it draws dotted lines at 2 to 9 between the decades, and within one
+decade plotly's own ticks. A log axis cannot draw a value of zero or below:
+while such a value is in a graph on log, the graph says so.
+
 Values are shown in the record's precision and unit. Units that span decades
-(torr, mbar, Pa) are always in exponent format and trended on a log scale; an
+(torr, mbar, Pa) are always in exponent format and start on a log axis; an
 SI unit (A, V, W, Hz, s) takes a prefix when a value is below 0.01 or from
 10 000 on, and keeps the record's resolution up to three decimals
 (999 nA, 1.000 µA, 15.234 kV).
@@ -89,7 +102,7 @@ SI unit (A, V, W, Hz, s) takes a prefix when a value is below 0.01 or from
 `tools/gui-check.sh` checks the GUI against the running emulation (pages,
 values against Channel Access, a silent simulator, a stopped IOC, writes,
 sources, the latch of the interlock permit, the loop, values set in place, pages in
-windows of their own, the data logger) with a
+windows of their own, the data logger, lin and log on the graphs) with a
 headless browser and saves
 screenshots to `tools/screenshots/`.
 It needs `make -C emulation up` and `make dev-up`, takes about ten minutes and
