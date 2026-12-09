@@ -2,6 +2,7 @@
 words say; every kind of mistake refuses the whole file, with the place named. No EPICS."""
 import copy
 import os
+import tempfile
 import unittest
 
 import yaml
@@ -100,14 +101,12 @@ class Refused(unittest.TestCase):
         self.refused(lambda d: d["sequences"].append(copy.deepcopy(d["sequences"][0])), "a prefix appears twice")
 
     def test_not_yaml(self):
-        path = os.path.join(HERE, "_bad.yaml")
-        with open(path, "w") as handle:
-            handle.write("period_s: [1\n")
-        try:
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "bad.yaml")
+            with open(path, "w") as handle:
+                handle.write("period_s: [1\n")
             with self.assertRaises(C.ConfigError):
                 C.load(path)
-        finally:
-            os.remove(path)
 
 
 if __name__ == "__main__":
