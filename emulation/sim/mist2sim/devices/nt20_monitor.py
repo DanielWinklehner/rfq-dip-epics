@@ -34,8 +34,9 @@ took 0, 3, 4, 5, 0 and no other value: 0 at standstill, 3 from the pump's start,
 the rotor still coasted for many minutes (no state for braking or coasting). f_STATOR follows the
 pump while TMP_ZU is not 0 (68 rising evenly to 597) and read 597 in all 123 records after the
 STOP from full speed: a coasting rotor and a standing one give the same record. FAILURE and OVLD
-were 0 throughout. Two records at rest are seen: the morning's (the fixture: UOFFSET 0, PSTEU
-127) and one after a run (UOFFSET 17, PSTEU 128, Uzwk falling 6, 5, 4). NOT KNOWN: what the
+were 0 throughout. Three records at rest are seen: the morning's, read by hand (the fixture:
+UOFFSET 0, PSTEU 127), the one before the day's first start in the owner's recording (UOFFSET
+0, PSTEU 128) and one after a run (UOFFSET 17, PSTEU 128, Uzwk falling 6, 5, 4); Izwk 7 in all. NOT KNOWN: what the
 names mean, every unit (f_STATOR in Hz is the lead's assumption A65), what f_STATOR shows after a
 STOP during the run-up, what the unit sends after a failure, what CRC is computed over. Uzwk,
 GATE_TIME, UOFFSET, PSTEU, U12V and PTCT change between run and rest; this model does not drive
