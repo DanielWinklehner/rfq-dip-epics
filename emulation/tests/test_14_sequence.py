@@ -109,7 +109,11 @@ def quiet(what, before):
 
 def to_rest():
     """Both cart pumps off, the AIM off, the foreline valve closed, the gauges at atmosphere
-    (forced), nothing of the TIC held but the pressures."""
+    (forced), nothing of the TIC held but the pressures. A sequence still running (a test that
+    failed in the middle) is aborted first."""
+    if state() in ("running", "waiting for the operator"):
+        press("abort_cmd")
+        S.wait_for(lambda: state() == "aborted", 2.0, state)
     for sig in ("backing.state", "turbo.speed"):
         if (TIC, sig) in S.forced:
             S.sim_release(TIC, sig)
@@ -141,6 +145,8 @@ def station():
     S.wait_for(lambda: S.get(R["service"]) == 1, 30.0, "the sequence service alive")
     found = {pv: S.get(pv) for pv in (BACKING_REQ, TURBO_REQ, AIM_REQ, VALVE_REQ)}
     yield
+    if state() in ("running", "waiting for the operator"):
+        press("abort_cmd")
     S.clear_everything()
     pressures(apg=5e-3)
     S.sim_release(TIC, "g1.pressure")
@@ -169,7 +175,7 @@ def test_whole_start(station):
     S.wait_for(lambda: S.sim_value(TIC, "backing.state") == 4, ECHO, "the TIC's backing pump on")
     assert tic_commands() == sent + 1
     at_step(2, ECHO)
-    assert FORELINE + " < 0.1" in _long(R["wait"])
+    S.wait_for(lambda: FORELINE + " < 0.1" in _long(R["wait"]), 2.0, lambda: _long(R["wait"]))
     # 2, 3: the valve not before the foreline is below 0.1 torr
     pressures(foreline=0.2)
     time.sleep(STEP)
