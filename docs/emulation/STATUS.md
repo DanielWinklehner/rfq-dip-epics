@@ -2404,6 +2404,94 @@ time). I sent nothing in this time; what moved the AIM came from the TIC's panel
 - The INFICON peaked at 9.75e-4 torr at 14:15:04 and was back at 3.95e-4 at 14:19:36; it
   reads 3.76e-4 since 14:20:13.
 
+**The GUI on the lab computer. Owner, about 14:22: "Can we update the GUI and have it running
+on the lab computer?"**
+
+- **It runs and needs no update step** (read here, 14:23): the three containers of
+  `RAS/mist2/compose.dev.yaml` run since the lab computer's boot on 2026-12-08, 10:53,
+  without a restart. The frontend is the development server with `ReactApp/src` mounted from
+  this working tree, so a pull shows in the page without a rebuild or a restart. Checked: the
+  registry the server gives out has the working tree's checksum and `plan_revision` 0.43;
+  the page at `http://localhost:3000/` shows the live values of the pump-down and T32's
+  controls. Told to the owner at about 14:25, with the note that the Faraday cup's label
+  was still the reverse of the plumbing.
+- **Plan 0.44 (the cup's words) pulled at 14:26:31** (`8cc73a0`): the server gives out
+  `plan_revision` 0.44 with the tree's checksum, and the page reads "Faraday Cup, state in"
+  with `VALVE:s4` 0, the command buttons IN and OUT. No container restarted; my logs ran on.
+
+**Seen on hardware, 14:25:50: the Faraday cup's relay was on for about 2 s. Not sent by me.**
+
+- `VALVE:s4:get` 1 at 14:25:51.122 and 0 at 14:25:53.122 (the read-back shows one poll
+  late); `VALVE:s4:set` carries the stamp 14:25:52.389 with the value 0, where it had the
+  stamp 13:32:13 before. So a request 1 came at about 14:25:50 and a request 0 at
+  14:25:52.389. Relay off and the request 0 since; every other request keeps its stamp
+  (`VALVE:s1:set` 13:51:31, the foreline valve open and agreeing throughout).
+- **Who sent it is not in any log.** I sent no `caput` to `VALVE:s4` after 13:32:13, and in
+  the GUI I only read the page (no click). The pvServer does not log writes. What its log and
+  the web server's show: my reading of the page connected at 14:24:08, and a browser on the
+  lab computer opened the page at 14:25:11 (connected 14:25:13), 39 s before the relay
+  switched, with the old label on it ("state out" with the cup in). **Asked of the owner
+  whether it was his click.** The label was the wrong way round at that moment.
+  **Owner, after 14:29, to "Did you click the Faraday cup's button in the GUI at 14:25:50?":
+  "Yes, that was me".** So the source is known: his click in the GUI on the lab computer.
+  That was the first switching of a real relay from the GUI's page that is in this record;
+  what the cup did he has not said.
+- Since 14:29:15 a third log holds every request that switches a valve, a relay or a pump
+  (`VALVE:s1:set` to `VALVE:s8:set`, `TURBO1:start:set`, `TURBO2:start:set`, the cart's
+  three), on the development session's suggestion; outside the repository like the others.
+
+**The NT 20's records with the pump running (question 33 b). Owner, about 14:31: "Can I copy
+the turbo log for you? We will have to switch off the system soon", and about 14:33: "Look at
+the TOP log first, then we start the shutdown sequence".**
+
+- **The recording** is his, on the rack server, started before the pump-down; he copied it to
+  the lab computer at 14:32 (kept outside the repository). 314 records from 13:46:41 to
+  14:32:37 by the rack server's clock (0.37 s behind the lab computer's), each with the 11
+  lines and 20 named numbers of this morning, none damaged, `V2.6` in every one. A record
+  every 8 to 10 s (63 times 8 s, 248 times 9 s, twice 10 s).
+- **The start in it:** the last record at standstill 14:10:45, the first with the pump running
+  14:10:55; the APG's fall began between 14:10:49 and 14:10:53.
+
+| Field | Standstill | Run-up, 14:10:55 to 14:16:37 | At speed, from 14:16:46 |
+|---|---|---|---|
+| `TMP_ZU` | 0 | 3; 4 from 14:15:26 | 5 |
+| `f_STATOR` | 597 | 68, rising evenly by about 1.5 a second to 587 | 595, then 597 from 14:16:55 on |
+| `Uzwk` | 4 | 38 rising to 179 | 182 to 198, then 192 to 193 |
+| `Izwk` | 7 | 176 to 193 until 14:14:51 (`f_STATOR` 449), then 136 to 144 | falls from 141 to 20 within about 100 s, then 19 to 20 |
+| `GATE_TIME` | 10500 | 6688 falling to about 2970 | 2962, rising within about 100 s to 5610 to 5680 |
+| `UOFFSET` | 0 | 17 | 17 |
+| `U12V` | 146 | falls to 136 | 136 rising to 145 |
+| `PTCT` | 9 | 8 from 14:14:33 | 8 until 14:18:24, then 9 |
+| `U24V`, `USER` | 153 or 154; 147 or 148 | 152 to 155; 147 to 150 | the same |
+
+- **The same in every record:** `CRC` 18591, `PTCK1` 9, `NKORR` 129, `EVZRG` 0, `PSTEU` 128
+  (it was 127 in this morning's seven records), `PTCK2` 7, `PT_TEMP` 0, `TMP_TYPE` 9,
+  `FAILURE` 0, `OVLD` 0.
+- **What the numbers say by themselves:** `f_STATOR` follows the pump only while `TMP_ZU` is
+  not 0; at standstill it shows 597, the value it ends at. `TMP_ZU` is a state: 0 at
+  standstill, 3 and then 4 during the run-up, 5 at speed. The run-up from the first running
+  record to 595 took 5 min 51 s. `Uzwk` and `Izwk` rise and fall like the voltage and the
+  current of the converter's intermediate circuit (my reading of the names). **No unit is
+  known:** what the NT 20's front shows at speed is asked of the owner.
+- **Not in it yet:** the run-down. The recording runs on; a second copy after the stop.
+
+**The shut-down, through the rack IOC where it can be, in the order of 2026-11-25. Owner,
+before 14:39:05, to the order as I wrote it out (I switch the AIM off; he stops the big
+turbopump at the NT 20 and tells me; I close the foreline valve and stop the cart's
+turbopump; the valve's half-second pulses and the backing pump on his call): "Go".**
+
+| Time | Request or event | Seen |
+|---|---|---|
+| 14:39:05.086 | `TIC:gauge2:on:set` off | reason "Acknowledged"; `TIC:gauge2:on:get` off and state Off at 14:39:05.712, the pressure INVALID. The AIM's last value 3.70e-6 torr at 14:39:04.8, its lowest of the run, after 22 min 55 s on |
+
+- **Owner, about 14:40, for the development session: "Note to dev session: axes need a log
+  option", and right after it: "log-scale".** Passed on in his words. He said no more; that he
+  means the axes of the GUI's plots of the pressures is my reading (he has had the GUI open on
+  the lab computer since 14:25, and the pressures of this run cover seven decades).
+- The cup has no position switch: that it travelled out and in was not seen by me. The AIM
+  read 5.50e-6 torr at 14:25:51.7 and 5.48e-6 at 14:25:53.7, falling evenly: nothing in the
+  pressure.
+
 ### 2026-12-09: the Faraday cup's valve on the expansion's relay 4: switched through the IOC, the cup moved (owner); as plumbed the cup is IN with the relay off and OUT with it on
 
 - **Owner, before 13:15:** "wiring up the FC valve right now, what relay is that on the
@@ -2530,7 +2618,8 @@ repository.
   `=`, and a number right-aligned in 5 characters. Two fields per line, with 4 spaces, `;`
   and 5 spaces between them. Line 1 has the text `V2.6` in the second field's place, without
   `=`. Line 11 has one field and ends with the 4 spaces, `;` and 5 spaces (27 bytes; line 1
-  is 31, lines 2 to 10 are 42 each). 21 numbers in all. No empty line and no other byte
+  is 31, lines 2 to 10 are 42 each). 20 numbers in all (`CRC`, nine lines of two, `OVLD`) and
+  the version's text; I had written 21 here, corrected 2026-12-09, 14:39. No empty line and no other byte
   between two records. The names are in mixed case (`Uzwk`, `Izwk`, `f_STATOR`).
 - **The second record is byte for byte the first** (offsets 0x1B4 to 0x367), and the third
   begins the same for its first 88 bytes, where the paste ends.
