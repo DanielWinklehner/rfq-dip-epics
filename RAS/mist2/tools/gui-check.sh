@@ -33,6 +33,8 @@
 #      Infrastructure page; everything back after the release
 #  12  the turbopump's load (T38): in its tag and device window as Channel Access
 #      reads it, at rest and running at speed; the pump stopped again
+#  13  the turbopump's speed (invalid_at_rest) quiet at rest, the tag and tab ok; its NT 20
+#      silent: tag and tab in alarm, the speed still quiet; back at rest after
 #  10  the data logger (and any service with a role `alive`): its chip in the
 #      strip, its widget on the Infrastructure page, on no drawing; in the state
 #      Channel Access reads, and when no logger runs also alive, with a stand-in
@@ -344,11 +346,30 @@ ca put "$run_pv" 1; result $?
 ca wait "$(role "$ld_id" state)" normal 120; result $?
 ca wait "$load_pv" 7 120; result $?    # the emulation's Izwk at speed, 20 (rack.yaml): (20-7)/186 = 7 %
 load=$(ca get "$load_pv")
-echo "  $ld_id: $load_pv = $load running at speed"
-browser position "$ld_id" - load-run "load=$load${egu:+ $egu}:ok"; result $?
+speed_pv=$(role "$ld_id" speed)
+speed=$(ca get "$speed_pv")
+speed_egu=$(reg "d['$ld_id']['pvs']['$speed_pv'].get('egu', '')")
+echo "  $ld_id: $load_pv = $load, $speed_pv = $speed running at speed"
+browser position "$ld_id" - load-run "load=$load${egu:+ $egu}:ok" "speed=$speed${speed_egu:+ $speed_egu}:ok"; result $?
 ca put "$run_pv" 0; result $?
 restore=()
 ca wait "$(role "$ld_id" run_state)" stop 15; result $?
+
+# ---- 13: a value without alarm, and a dead link (T38) ----------------------------
+# The speed is marked invalid_at_rest by the registry: INVALID with the pump standing, it puts
+# nothing into alarm. The NT 20's port silent: the tag and the page's tab go to an alarm through
+# the records that count (age MAJOR, the 20 numbers INVALID), the speed stays quiet.
+step "13: the turbopump's speed quiet at rest; its NT 20 silent"
+nt_sim=$(reg "d['$ld_id']['pvs'][d['$ld_id']['roles']['raw']]['fails_with'][0]")
+browser quiet "$ld_id" speed rest; result $?
+faults="$nt_sim"
+ca fault "$nt_sim"; result $?
+browser quiet "$ld_id" speed alarm; result $?
+ca clear "$nt_sim"; result $?
+faults=""
+ca wait "$(role "$ld_id" age)" 0 20; result $?
+sleep 2
+browser quiet "$ld_id" speed rest; result $?
 
 # ---- 6: no PV names in the sources ---------------------------------------------
 step "6: no PV name or prefix in the application sources"
