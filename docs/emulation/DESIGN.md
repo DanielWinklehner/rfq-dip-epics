@@ -90,7 +90,7 @@ until the lab's test, `LAB-SETUP.md`, "A USB plug pulled and put back"):
 
 - **A port the IOC asks** on a period: the first write to the dead node fails (EIO), asyn
   closes the port and opens the name again by autoConnect, at once and then every 20 s while
-  it is missing. The TIC was valid again 1 to 21 s after its device came back, in six runs,
+  it is missing. The TIC was valid again 1 to 21 s after its device came back (seven measurements),
   with no restart and nothing in the databases for it. On a re-opening StreamDevice runs the
   `@init` handlers again: they only read (MFC, TDK, from the protocol files).
 - **A port the IOC only listens to** (the NT 20s): before T41 it never came back (150 s

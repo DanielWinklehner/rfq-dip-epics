@@ -27,12 +27,23 @@ of one core; the log lines while away / after the return until the first valid r
     NT 20, 5 s    never (150 s)                     0 / 0      0.0013 / 0.0000     11 / 11
     NT 20, 60 s   never (150 s)                     0 / 0      0.0017 / 0.0017     11 / 11
 
-The TIC comes back within 2 s: while the IOC asks, asyn tries to open the name at each request
-2 s after the last try (asynManager, autoConnectDevice), not only every 20 s. The NT 20 never
-comes back: nothing is written, so asyn never closes the dead slave, and the IOC's poll reads 0
-bytes from it once a second (no busy thread: CPU the same). The log says nothing about it.
+The TIC comes back by itself: the first write to the dead slave fails (EIO), asyn closes the
+port and opens the name again by autoConnect, at once and then every 20 s while it is missing.
+(Why it took only 1 to 2 s in some runs, sooner than the 20 s timer, is not explained.) The
+NT 20 never comes back: nothing is written, so asyn never closes the dead slave, and the IOC's
+poll reads 0 bytes from it once a second (no busy thread: CPU the same). The log says nothing.
 
-The same with the remedy of T41: see the test functions' output (-s) and build/e3.txt.
+With the remedy of T41 (the same measurement, one run each, 2026-12-09):
+
+    TIC, 5 s      16.6 s                            12 / 3     0.0023 / 0.0000     11 / 11
+    TIC, 60 s     1.2 s                             12 / 5     0.0030 / 0.0010     11 / 11
+    NT 20, 5 s    17.6 s                            0 / 0      0.0023 / 0.0020     11 / 11
+    NT 20, 60 s   26.1 s                            1 / 1      0.0027 / 0.0030     11 / 11
+
+The TIC's time depends on where its return falls in asyn's 20 s between openings (1 to 21 s
+over all runs). The NT 20 after 5 s away: the closing at an age of 21 s, then the next record;
+after 60 s away: asyn's next opening (every 20 s) and the next record. The NT 20's two log
+lines: "autoConnect could not connect" once while it is away, "port is now connected" after.
 """
 import os
 import time
@@ -50,7 +61,7 @@ SIM = os.environ["SIM_HOST"]
 AGE_LIMIT, PERIOD = 20, 30          # the rack's NT 20: the database's defaults
 NT20_BACK = AGE_LIMIT + 1 + 20 + 10 + 5   # the closing, asyn's 20 s between openings, a record
                                     # every 8 to 10 s, margin
-TIC_BACK = 20 + 5                   # asyn's openings while the IOC asks: every 2 s, 20 at most
+TIC_BACK = 20 + 5                   # asyn opens the name every 20 s while it is missing
 
 
 def valid_after(t):
