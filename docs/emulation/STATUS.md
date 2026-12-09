@@ -2331,6 +2331,13 @@ on the lab computer?"**
   lab computer opened the page at 14:25:11 (connected 14:25:13), 39 s before the relay
   switched, with the old label on it ("state out" with the cup in). **Asked of the owner
   whether it was his click.** The label was the wrong way round at that moment.
+  **Owner, after 14:29, to "Did you click the Faraday cup's button in the GUI at 14:25:50?":
+  "Yes, that was me".** So the source is known: his click in the GUI on the lab computer.
+  That was the first switching of a real relay from the GUI's page that is in this record;
+  what the cup did he has not said.
+- Since 14:29:15 a third log holds every request that switches a valve, a relay or a pump
+  (`VALVE:s1:set` to `VALVE:s8:set`, `TURBO1:start:set`, `TURBO2:start:set`, the cart's
+  three), on the development session's suggestion; outside the repository like the others.
 - The cup has no position switch: that it travelled out and in was not seen by me. The AIM
   read 5.50e-6 torr at 14:25:51.7 and 5.48e-6 at 14:25:53.7, falling evenly: nothing in the
   pressure.
