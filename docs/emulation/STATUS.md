@@ -1445,6 +1445,72 @@ one engineer, two rounds; reviewed, checked and merged by me)
   other 13 on lin. Not seen there: a log axis with data, the decade labels, the text for
   values of zero or below (the GUI has no connection), and no click by anybody.
 
+**T38: the NT 20's data output as the real unit sends it, and the load in percent** (2026-12-09;
+one engineer, one long round with additions from the lab's findings of the day and one
+return after my review; reviewed, checked and merged by me; plan 0.46)
+
+- **What the rack IOC reads now:** the record as seen on hardware that day (436 bytes, 11
+  lines, 20 numbers and the text V2.6), in place of the invented format. A record is taken
+  whole or not at all: a cut or garbled one gives no values, and the numbers keep what they
+  had until the last whole record is 20 s old, then they turn INVALID.
+- **New PVs per pump:** `TURBO<n>:nt20:<NAME>:get` for the 20 numbers under the unit's own
+  names, without units (what they mean is not known), `TURBO<n>:nt20:version:get`, and
+  `TURBO<n>:load:get`. No PV renamed or removed.
+- **The speed** (`TURBO<n>:speed:get`) follows `f_STATOR` only while `TMP_ZU` is 3, 4 or 5 (the
+  drive runs) and is INVALID otherwise: from STOP on the unit sends its standstill record
+  (`f_STATOR` 597) while the rotor still coasts for minutes, so the unit does not tell the
+  speed then. Never 0 and never 597 there. Hz is ASSUMED (A65).
+- **The load** (`TURBO<n>:load:get`, your decisions of the day, answers 98, 100, 101):
+  (`Izwk` - 7) / (193 - 7) in whole percent, in every state of the unit, not held between 0
+  and 100. 7 and 193 stand on the two load lines of the rack IOC's `st.cmd` with where they
+  come from; a new reference is one number on each line. With the run seen: 0 % with the
+  drive off, 91 to 100 % and then 69 to 74 % in the run-up, 7 % at speed.
+- **The current** (`TURBO<n>:current:get`) keeps its name, has no source and is INVALID; it
+  left the turbopump's card and is in the expert view (my decision, for you: question 33 a).
+- **In the GUI:** "Load" beside the speed on the turbopump's tag and in its window; the 20
+  numbers and the version in the expert table.
+- **What my review found, and the return fixed: the tabs were in alarm with nothing at
+  fault.** With the speed INVALID whenever the drive is off (my decision above) and every
+  reading of a device counting for its alarm, the tabs "Overview", "Vacuum and gas" and
+  "Infrastructure" read "invalid" at rest, for good. The engineer's GUI check passed all the
+  same, because it took what to expect from the records. A tab that is always in alarm hides
+  the next real fault on its page. Now: a record the plan marks as INVALID at rest
+  (`invalid_at_rest`, with its reason) counts for no alarm in the GUI and shows "no value" in
+  grey with the reason as a tooltip, in place of INVALID in the alarm's look. The IOC is
+  unchanged: INVALID is the true state of a value the unit does not send. A dead link still
+  shows: with the NT 20 silent the pump's tag and its page's tab go to MAJOR after 12 s (the
+  record's age), seen in the check. The check now has the tabs' state at rest written down
+  (overview ok, vacuum-and-gas ok, infrastructure major).
+- **Found on the way (the engineer):** with a port closed, StreamDevice reports some reads as
+  empty input without an error; they reset the record's age. Input now counts only when it
+  brought bytes. It matters for T41 (a port whose device is gone).
+- **The simulator** sends the seen record byte for byte and drives `TMP_ZU`, `f_STATOR` and
+  `Izwk` (the values seen; the shape between them is the emulation's choice).
+- **For the lab:** `LAB-SETUP.md` has the steps for 2026-12-15 (the adapter's name read first,
+  then the port file, then the IOC's start, each of your steps marked). No device path is in
+  any file.
+- **Verified by me, on the work branch with T38 merged (and T40):** I read the database, the
+  protocol, the load lines, the plan's changes, the GUI's change and the check's new steps.
+  The plan check without a warning, the registry as committed, the generator's check. The
+  simulators' tests 217, the scan's 73, the GUI's unit tests 32. Nine device cases (vacuum
+  Opta 28, libcom1 devices 82, Matsusada 93, TIC control 23, TIC 13, INFICON 23, turbopump
+  20, Faraday cup 9, scan 10). The system tests: 292 passed, 2 deselected. The GUI check: 405
+  passed, none failed (377 before; the 28 new lines are the load at rest and at speed, the
+  quiet speed, the NT 20 silent, the tabs at rest, the 20 numbers in the window). Both IOCs
+  start with the real port file (complete once, exit 124). Two lines of the database changed
+  by me in a scratch copy were each caught by the turbopump's device case (the load without
+  its offset: 6 failed; a record taken without a match: 2 failed). I looked at the
+  screenshots of the card at rest and of the page with the NT 20 silent.
+- **Not verified:** nothing of it on hardware. The rack IOC has never read a real NT 20: the
+  port holds no device until the adapter's name is in the port file. What `f_STATOR` shows
+  after a STOP during the run-up, and what the unit sends on an overload or a failure, were
+  never seen. I did not see the GUI check fail with the alarm filter taken out myself (the
+  engineer reports 3 failures of the assertion at rest).
+- **Left for a small follow-up, seen by me on the screenshots:** the page "Vacuum and gas"
+  has a graph "current (A)" that can never show a value, and none for the load; and the TIC
+  cart's note still says that its requests "have not met the real TIC", which they did on
+  2026-12-09. Both are lines of the plan; I change them with T39's merge.
+
 ## Running
 
 State of 2026-12-09, late morning. **Nothing is running here.** In the lab (the lab session's
@@ -1591,6 +1657,16 @@ devices is not in it. The lab session now asks for your word before any click in
 connection or some such." So the lines missing from your window, and the old ones shown
 again, were your window's connection; the lab session lost nothing and sent nothing.
 
+**Late evening: T38 is merged and pushed** (the Done block of that name; plan 0.46): the NT
+20's records as the real unit sends them, the speed only while the drive runs, the load in
+percent with the 7 taken off. On the rack server it needs a pull, the adapter's name in the
+port file and the rack IOC's start, on 2026-12-15, your steps (question 39). On the lab
+computer a pull shows the new card; its values stay without connection until then.
+**T39** (the start sequence) came back twice and is with its engineer a third time: a
+stopped sequence stayed "stopped", an alarm, until the next successful start, and kept
+its page's tab in alarm; it gets a request "Clear". **T41** (after a USB dropout the IOC
+finds every serial device again, P94) is started on T38's tree.
+
 State of 2026-12-08, late evening. **Nothing is running.** T36 is merged (the Done block of
 that name). In the lab the rack server and the vacuum Opta are off, or off the network, since
 about 22:25:45 (the lab session: its monitor lost every channel of the rack IOC then, and at
@@ -1712,12 +1788,12 @@ nothing of the simulator but a new module with its tests and a line of its READM
 | 33 | The main lab computer (2026-11-24) | "The main lab computer already runs ubuntu, so I can test the CO-U32 there, right?" | Yes. `LAB-SETUP.md` section 1: the adapter check is done there with the rule file itself, before the rack computer's Windows is wiped. It also settles the logger's home (question 11): the main lab computer, if it stays on whenever the IOCs are on. In the plan since revision 0.21 |
 | 94 | An automated start of the vacuum system (2026-12-09, your words to the lab session, relayed by it and written in its section) | "I would like to have an automated start (except for the big TP, of course, there you can tell me to start it manually when it is time), but the roughing, the cart TP, the valve, the gauges, that should all be one sequence in the CS" | On 2026-11-25 you had said "Later we will implement spin-up and shut-down procedures" (answer 69, with your order: backing on, foreline valve open, little turbo on, big turbo on). **Nothing of it exists.** It is task T39 (`PLAN.md`); what I propose and what I need from you is question 35. Today the lab session sends the single requests by hand in your order, on your go, through the rack IOC |
 | 95 | The graphs' axes (2026-12-09, about 14:40, your words to the lab session for me, relayed by it and written in its section) | "Note to dev session: axes need a log option", and right after it: "log-scale" | Built as T40 and merged: a switch "lin" and "log" on every graph, a tick at every decade on a log axis. Which graph you meant is still question 38 |
-| 96 | The NT 20's readout into the control system (2026-12-09, before 16:05, your words to the lab session, relayed by it and written in its section) | "I switched everything off except the lab computer. I downloaded the final log file for the NT-20 before I did that. Can you 1. Tell me how the ramp-down went and 2. Send info to the dev session so we can move the RS-232 readouts of the NT20 properly into the CS?" | Being built as T38 (the records' layout, the speed while the drive runs, all 20 numbers in the GUI). What the real unit needs from you: question 39 |
+| 96 | The NT 20's readout into the control system (2026-12-09, before 16:05, your words to the lab session, relayed by it and written in its section) | "I switched everything off except the lab computer. I downloaded the final log file for the NT-20 before I did that. Can you 1. Tell me how the ramp-down went and 2. Send info to the dev session so we can move the RS-232 readouts of the NT20 properly into the CS?" | Built as T38 and merged 2026-12-09 (the records' layout, the speed while the drive runs, all 20 numbers in the GUI). Never read from the real unit by the IOC yet. What the real unit needs from you: question 39 |
 | 97 | What the NT 20's front shows (2026-12-09, before 16:19, your words to the lab session, relayed by it and written in its section) | "The front panel shows the load as a stack of LEDs that it also uses to indicate ramp-up state. Once it has reached full speed (all LEDs are on), they slowly go out until only one remains (ideally) indicating there is not a high gas load. I think it is directly related to the current the drive pulls from mains." And, after the lab session showed you `Izwk`'s fall beside it: "In both our test runs, it went to the single LED after a short time" | The front shows no number, so it cannot settle the unit of `f_STATOR` (A65 stays assumed; question 33 b, c). The manual (GA 05.208/11, read by the lab session): the chain is the speed in the run-up and the motor current at speed; STOP switches the drive off and the pump runs down, as the records show |
-| 98 | The load on the turbopump's card (2026-12-09, before 16:25, your words to the lab session, relayed by it and written in its section; asked: shall `Izwk` be shown as "load", without a unit, beside the speed) | "I would like to have the load as a permanent field in the turbo box. No unit for now." | Being built with T38: `TURBO<n>:load:get` from `Izwk` (A66), a field "Load" on the card and in the window |
+| 98 | The load on the turbopump's card (2026-12-09, before 16:25, your words to the lab session, relayed by it and written in its section; asked: shall `Izwk` be shown as "load", without a unit, beside the speed) | "I would like to have the load as a permanent field in the turbo box. No unit for now." | Built with T38 and merged: `TURBO<n>:load:get` from `Izwk` (A66), a field "Load" on the card and in the window |
 | 99 | The NT 20 adapter's socket, and port-independent names (2026-12-09, the same message, and one added before 16:27) | "Regarding the USB, assume fixed for now, but it's a sore point, because we spent significant time in the past trying to make everything port-agnostic and I was hoping we could do that again." And: "(in the past, sparks have caused USB port assignments to shuffle)" | The adapter is named by its socket, as the TIC's; the name is read at the rack server's next start and goes into the port file then (question 39 a closed). Port-independent names: question 40, nothing built |
-| 100 | The load's source and scale (2026-12-09, before 16:28, your words to the lab session, relayed by it and written in its section) | "Would it make sense to use percentage for the load (yes base on Izwk for now) instead of the raw numbers?" | The source is decided: `Izwk`, for now (A66). Percent is your question, not a decision yet: my answer is in question 33 a; T38 keeps the scale a configuration value, raw today |
-| 101 | The load's scale (2026-12-09, before 17:50, your words to the lab session, relayed by it and written in its section; asked: percent with the 7 taken off, percent of 193 as it comes, or the raw number) | "Percent, 7 taken off" | Being built with T38: load = (`Izwk` - 7) / (193 - 7) in percent, both numbers as named configuration values. It takes the place of "No unit for now" (answer 98) for this field |
+| 100 | The load's source and scale (2026-12-09, before 16:28, your words to the lab session, relayed by it and written in its section) | "Would it make sense to use percentage for the load (yes base on Izwk for now) instead of the raw numbers?" | The source is decided: `Izwk`, for now (A66). Percent is your question, not a decision yet: my answer is in question 33 a. Decided by you with answer 101 |
+| 101 | The load's scale (2026-12-09, before 17:50, your words to the lab session, relayed by it and written in its section; asked: percent with the 7 taken off, percent of 193 as it comes, or the raw number) | "Percent, 7 taken off" | Built with T38 and merged: load = (`Izwk` - 7) / (193 - 7) in whole percent, not held between 0 and 100; 7 and 193 stand on the IOC's two load lines. It takes the place of "No unit for now" (answer 98) for this field |
 | 93 | The Faraday cup: in with its relay off, out with it on, and why (2026-12-09, your words to the lab session, relayed by it and written in its section; **seen on hardware**: the rack IOC switched relay 4 on and off on your word and by your word the cup moved) | "The cup moved. Note: I did the hoses such that the cup is in with loss of power and out when the relay is engaged". Then, to the lab session's remark that every reset or power loss of OPTA-0 drives the cup in: "That's good, because the cup in is a safety feature. Beam is interrupted early where it has low energy and the cup can take the nominal 10 mA at 15 keV." | The plan had the words the other way round (0 = out, 1 = in), an assumption from the lab GUI's label. Turned round the same day, plan 0.44: `VALVE:s4` 0 = in, 1 = out; the emulation's plant model and its extraction scan follow. No record changed. Until the lab computer's GUI has pulled, its "in" is the cup out (the lab session told you). Question 34 |
 | 92 | One interlock signal, read by OPTA-0; no separate interlock Opta (2026-12-09, your words to the lab session, relayed by it and written in its section; decided, not built) | First: "Do we need two? I feel like there is only one readout interlock broken/good" and "the two signals are historical, right? From when we were reading out the two door switches" (the lab session: yes, by the repository). Then: "So change the sketch to a single input. Better yet, let's wire that through OPTA-0, we don't need a separate readout for this, right? We may go more complex on the software interface in the future, but for now, the CS just needs to know that the interlock system thinks the source is good to run." | Task T37. No new firmware: OPTA-0 reports all its inputs already. The contact of answer 91 goes between OPTA-0's supply plus and one free input: the Opta's own I8 (the lab session's proposal, I agree: free, seen working at the bench on 2026-12-08, and not behind the expansion; your word a little later: "Yes, I8"; A63). `interlock_open` keeps its name and meaning and is worked out from that input; the lost box's records `INTLK:*` and its port leave the rack IOC; the GUI and the plan get one line in place of the two doors (A64). What I need from you is question 32 |
 | 91 | The interlock Opta's inputs from IBA's system (2026-12-09, your words to the lab session, relayed by it and written in its section; decided, not built) | "So we're requesting a relay from the interlock system, that is closed when good and we send the OPTA + to the relay and the return goes into I1. Same for I2" | That is how the sketch reads its inputs (high = good, a broken wire or a missing supply reads as not good), so nothing changes in the firmware or the databases. It takes the place of A48 (door switches). The lab session added for you: the contact must be free of IBA's voltages and carries about 2.7 mA at 24 V per input. Open (question 32): whether "same for I2" is a second contact or the one contact on both inputs, what each input stands for (the GUI still calls them the HV cage's lower and upper door), which Opta, which supply, and the Opta's own two contacts. Overtaken the same morning by answer 92: one contact, on OPTA-0 |
@@ -2319,7 +2395,7 @@ nothing of the simulator but a new module with its tests and a line of its READM
     96): the NT 20's readout "properly into the CS".** T38 builds it; a to c are what the
     real unit needs from you, and the lab session has put them to you. During the run-down you asked the lab
     session for the big turbopump's frequency and it could not tell: the NT 20's records
-    go only into your recording on the rack server. Task T38, being built, makes the rack IOC
+    go only into your recording on the rack server. Task T38, merged 2026-12-09, makes the rack IOC
     read them and the GUI show them (the speed while the pump runs, and all 20 numbers). For
     that on the real unit I need from you:
     - a. Is the adapter's socket on the rack server final? Then its device name goes into
@@ -2332,8 +2408,8 @@ nothing of the simulator but a new module with its tests and a line of its READM
       recording by hand stops; the data logger would take its place (question 37 a). The
       lab session told you so; you said nothing against it.
     - c. It needs a pull and a restart of the rack IOC, the same restart as T37's. The rack
-      server is off now and you are back on 2026-12-15: if T38 is merged by then, one pull
-      and one start serve both.
+      server is off now and you are back on 2026-12-15. **T38 is merged (2026-12-09), so one
+      pull and one start serve both;** the steps are in `LAB-SETUP.md`.
 
 40. **Device names that do not depend on the USB socket (2026-12-09, answer 99).** Your
     words: "it's a sore point, because we spent significant time in the past trying to
@@ -2346,8 +2422,12 @@ nothing of the simulator but a new module with its tests and a line of its READM
       tied to the adapter's serial number (the INFICON's, the MFC's, the Arduino boards)
       or to the adapter's socket (the TIC, the Matsusada lines, and the NT 20 next).
     - **A name by the socket breaks when a plug is moved by hand.** That is the case for
-      the two Prolific adapters (TIC, NT 20), which report no serial number, and for the
-      two Matsusada lines. **Corrected 2026-12-09 (the lab session's note):** the
+      the adapters that report no serial number, and for the two Matsusada lines. **Which
+      adapters, corrected 2026-12-09 21:30 (the lab session's count from the repository's
+      files; I had named two):** the TIC's and the NT 20's on the rack server, and by the
+      rule file's header also the nAIM's (rack) and the REK's (platform computer), both
+      Prolific; the port file has a second NT 20 that is not installed. Whether the nAIM's
+      line is still in use I do not know (the AIM hangs on the TIC's socket 2 since T32). **Corrected 2026-12-09 (the lab session's note):** the
       Matsusada lines hang on Matsusada's own interface units (CO-U32, USB-OPT, your
       answer 37), not on adapters that could be exchanged; they are named by socket today.
       Neither reports a serial number over USB (A29, seen on the rack server on
@@ -2365,11 +2445,22 @@ nothing of the simulator but a new module with its tests and a line of its READM
     So which do you want:
     - a. **Leave it:** names by serial number where there is one, by socket for the rest,
       the sockets labelled. Nothing to build.
-    - b. **Two adapters that report a serial number, for the TIC and the NT 20.** Then
-      these two names follow their adapters to any socket with the scheme that exists; a
-      rule line each, nothing else to build. It does not help the Matsusada lines (above).
-      My recommendation: it is the only way that sends nothing to a device to find out
-      what it is.
+    - b. **Adapters that report a serial number, for the lines that have none: the TIC
+      and the NT 20, and the nAIM and the REK if they stay** (four, a fifth for a second
+      NT 20). Then these names follow their adapters to any socket with the scheme that
+      exists; a rule line each, nothing else to build. It does not help the Matsusada
+      lines (above). My recommendation: it is the only way that sends nothing to a
+      device to find out what it is.
+      **Your question to the lab session, before 21:30 (not a decision for b): "What
+      USB-RS-232 adapters would you recommend buying?"** Its answer is in its section
+      (from the makers' pages that evening, tested by nobody here): an adapter with
+      FTDI's FT232R chip, which carries a serial number of its own per chip and is the
+      chip of the INFICON's adapter that the rules already name by serial number; from a
+      named maker, since copies of the chip are reported to share one serial number;
+      one with optical isolation for a line that sparks have hit. To check on arrival,
+      reading only: each shows a serial number in `udevadm info`, and no two the same.
+      Not known: whether isolation would have kept a device on the bus in the sparks
+      you have seen.
     - c. **A step before the IOC's start that tells the unnamed ports apart by what the
       devices say** (the NT 20 sends its record unasked, the TIC answers its identity,
       a Matsusada supply its own). No new hardware, but it sends a query to whatever hangs
@@ -5269,6 +5360,7 @@ exit code: 1
   from the lab computer, no more (P84).
 - The interlock on OPTA-0's input I8 (T37): against the simulator only. On hardware `i8` was read as 1 with your wire on it (A63); a low, IBA's contact and the IOC with T37's database have not been seen.
 - The switch between linear and log on the graphs (T40): its working in the emulation's GUI check only. On the lab computer the lab session saw the buttons and where each graph starts (2026-12-09), without data and without a click; no person has used it in a browser.
+- The NT 20's records in the rack IOC (T38): against the simulator only, which sends the record seen on hardware byte for byte. The IOC has never read the real unit; the load's percent is worked out from one run's records.
 - Grafana by a person in a browser: I looked at screenshots of one dashboard.
 - The GUI over hours. The checks keep a window open for a minute at most. Each trend line
   keeps its last 3000 values, which is 5 minutes of a value that changes ten times a second.
@@ -5289,8 +5381,14 @@ exit code: 1
   review (the ticks of a zoomed log axis), most of the second waiting for the shared lock. Model
   reported both times: `claude-opus-5-5`.
 - 2026-12-09: T38 (the NT 20's records) and T39 (the automated start of the vacuum system) started
-  side by side after T37's push, each by a new engineer with its brief in a worktree of its own;
-  Opus 5.5. They share the one emulation through the lock.
+  side by side after T37's push, each by a new engineer with its brief in a worktree of its own.
+  They share the one emulation through the lock. **T38:** one round of about five and three
+  quarter hours, long because the lab's findings of the day came in as additions while it
+  ran (the run-down, the texts, the load, its scale, the offset, percent, the tabs), and most of the
+  time was full runs and waiting for the lock. Model reported: `claude-opus-5-5`. **T39:** a first
+  round of about three and three quarter hours, a second of 26 minutes after my review (one test,
+  the merge of T40, the first run's wording), a third under way (a request to clear a stopped
+  sequence). Model reported both times: `claude-opus-5-5`.
 - 2026-12-09: T37 (the interlock signal through the vacuum Opta) by a new engineer with the brief (the
   engineer of T34 and T36 could not be resumed), one round, about 109 minutes, most of it waiting for
   full runs. Model reported: `claude-opus-5-5`. It could not edit under `AVR/` and said so; I made
@@ -5327,6 +5425,9 @@ exit code: 1
 
 | Decision | Reason |
 |---|---|
+| A record that is INVALID with nothing at fault (the plan's `invalid_at_rest`, with its reason) counts for no alarm in the GUI and shows "no value" in grey; the IOC keeps it INVALID (T38) | The NT 20 does not tell the speed while its drive is off, and the current has no source. INVALID is the true state in the IOC, and the logger and every other client see it. But in the GUI every reading of a device counted for its alarm, so the tabs were in alarm for good, which hides the next real fault. A dead link still shows through the record's age and its 20 numbers, checked |
+| The GUI check has the tabs' state at rest written down (T38) | It took what to expect from the records themselves, so tabs that were wrongly in alarm passed. Found by my review, not by the check |
+| The load's two numbers stand as numbers on the IOC's load lines, not as named variables (T38) | The plan's check compares the macros of `st.cmd` with the plan's as text; a variable would need the check changed. The comment above the lines names them (ZERO 7, FULL 193) and where they come from |
 | The load in percent is shown in whole percent and is not held between 0 and 100 (T38) | One count of `Izwk` is about half a percent, so a decimal would show the counting and nothing more. A value above 100 % or below 0 % says that a run has left the scale taken from the one run seen; clipping would hide it |
 | The choice between linear and log is kept per kind of graph (role and unit), in the browser (T40) | The owner switches "pressure" once and has it on every page and in every window. A choice per page would have to be made again in each device window; a choice in the IOC would be one more record for something that is only a view |
 | The ticks of a log axis are set by us, from the range the axis shows (T40) | The plotting library's own ticks label every second decade in a graph of this height; a fixed rule from the data's range left a zoomed axis without labels, which my review found |
