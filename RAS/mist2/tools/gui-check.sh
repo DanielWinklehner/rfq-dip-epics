@@ -42,6 +42,11 @@
 #      the value axis and keeps one of the time axis; a reload keeps lin, its
 #      device window has it linear too, "log" there brings it back; the graph
 #      of a value that is 0 at rest says on "log" that such values are not drawn
+#  13  the turbopump's load (T38): in its tag and device window as Channel Access
+#      reads it, at rest and running at speed, the speed at speed in the normal style;
+#      the pump stopped again
+#  15  the turbopump's speed (invalid_at_rest) quiet at rest, the tag and tab ok; its NT 20
+#      silent: tag and tab in alarm, the speed still quiet; back at rest after
 # Screenshots go to tools/screenshots/. Exit code 1 on any failure.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -360,6 +365,50 @@ released=()
 sleep 4
 touch "$work/scale-go"
 wait $scale_run; result $?
+
+# ---- 13: the turbopump's load (T38) ----------------------------------------------
+# The load (the role `load`, the owner's decision of 2026-12-09) in the turbopump's tag on its
+# page and in its device window, as Channel Access reads it (formatted with the record's PREC, as
+# the GUI does): at rest, and running at speed.
+step "13: the turbopump's load at rest and running"
+read -r ld_id < <(reg "next(i for i in d if 'load' in d[i]['roles'] and not d[i]['flags'].get('not_installed'))")
+load_pv=$(role "$ld_id" load)
+run_pv=$(role "$ld_id" run_cmd)
+egu=$(reg "d['$ld_id']['pvs']['$load_pv'].get('egu', '')")
+load=$(ca get "$load_pv")
+echo "  $ld_id: $load_pv = $load at rest"
+browser position "$ld_id" - load-rest "load=$load${egu:+ $egu}:ok"; result $?
+restore=("$run_pv 0")
+ca put "$run_pv" 1; result $?
+ca wait "$(role "$ld_id" state)" normal 120; result $?
+ca wait "$load_pv" 7 120; result $?    # the emulation's Izwk at speed, 20 (rack.yaml): (20-7)/186 = 7 %
+load=$(ca get "$load_pv")
+speed_pv=$(role "$ld_id" speed)
+speed=$(ca get "$speed_pv")
+speed_egu=$(reg "d['$ld_id']['pvs']['$speed_pv'].get('egu', '')")
+echo "  $ld_id: $load_pv = $load, $speed_pv = $speed running at speed"
+browser position "$ld_id" - load-run "load=$load${egu:+ $egu}:ok" "speed=$speed${speed_egu:+ $speed_egu}:ok"; result $?
+ca put "$run_pv" 0; result $?
+restore=()
+ca wait "$(role "$ld_id" run_state)" stop 15; result $?
+
+# ---- 15: a value without alarm, and a dead link (T38) ----------------------------
+# The speed is marked invalid_at_rest by the registry: INVALID with the pump standing, it puts
+# nothing into alarm. The NT 20's port silent: the tag and the page's tab go to an alarm through
+# the records that count (age MAJOR, the 20 numbers INVALID), the speed stays quiet.
+step "15: the turbopump's speed quiet at rest; its NT 20 silent"
+nt_sim=$(reg "d['$ld_id']['pvs'][d['$ld_id']['roles']['raw']]['fails_with'][0]")
+# the pump of step 13 standing again: the record says so (TMP_ZU 0), the speed is INVALID
+ca wait "$(role "$ld_id" nt20_TMP_ZU)" 0 30; result $?
+browser quiet "$ld_id" speed rest; result $?
+faults="$nt_sim"
+ca fault "$nt_sim"; result $?
+browser quiet "$ld_id" speed alarm; result $?
+ca clear "$nt_sim"; result $?
+faults=""
+ca wait "$(role "$ld_id" age)" 0 20; result $?
+sleep 2
+browser quiet "$ld_id" speed rest; result $?
 
 # ---- 6: no PV names in the sources ---------------------------------------------
 step "6: no PV name or prefix in the application sources"

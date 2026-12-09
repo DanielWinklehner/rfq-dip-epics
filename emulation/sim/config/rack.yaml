@@ -186,19 +186,33 @@
       - {id: f5, access: rw, behaviour: analog, value: 1.0, noise: 0.05, lo: 0, step: 0.095238}
 
 # --- Leybold NT 20, RS-232 data output, talk only (asyn ports NT20_1, NT20_2) -------------------
-# The record format is INVENTED, see EPICS/Db/nt20_monitor.proto.
-# Run-up and run-down are shorter than a real pump's, so that a desk session does not wait.
+# The record's layout is seen on hardware (lab session, 2026-12-09): 11 lines of text, 436 bytes,
+# 20 numbers under the unit's own names; see the simulator's module and EPICS/Db/nt20_monitor.proto.
+# At rest the simulator sends the record seen with the pump off. Its model drives TMP_ZU (0
+# standing, 3 from the start, 4 from 482 Hz, 5 from 595 Hz, as seen) and f_STATOR (the model's
+# speed in Hz while TMP_ZU is not 0, else the last value; 597 at the start, as seen). A running
+# simulated pump still sends the standstill's Uzwk (4) and Izwk (7) and every other field as at
+# rest: their meaning is not known, so they are not modelled (a test sets them on the control port).
+# Run-up and run-down are shorter than a real pump's, so that a desk session does not wait: the
+# real run-up took 5 min 51 s from the first running record to 595 (2026-12-09).
 - name: nt20_1
   type: nt20_monitor
   port: 5032
-  baud: 9600
-  out_terminator: "\r\n"      # ASSUMED
+  baud: 9600                  # seen: 9600 8N1, no handshake
   options: &pump
-    period_s: 8.0
+    period_s: 8.0             # the manual; seen: a record every 8 to 10 s, mostly 9
     rated_speed_hz: 600.0     # TURBOVAC 1000 C (owner: "I think"): 36,000 rpm, GA 05.118/14.02
     ramp_up_s: 60.0           # ASSUMED
     run_down_s: 120.0         # ASSUMED
     brake_s: 30.0             # ASSUMED
+    rundown_state: 0          # seen 2026-12-09: TMP_ZU 0 from the first record after STOP while the rotor coasts
+    # Izwk, the load (owner, 2026-12-09): the numbers seen in the one run; which goes with which
+    # state, the straight fall at speed and its time here are the EMULATION'S CHOICE
+    load_rest: 7              # seen standing and from the next record after STOP
+    load_start: 185           # seen 176 to 193 early in the run-up (here: TMP_ZU 3)
+    load_accel: 140           # seen 136 to 144 later in the run-up (here: TMP_ZU 4)
+    load_speed: 20            # seen 19 to 20 at speed
+    load_settle_s: 30.0       # seen 106 s from 141 to 20; shorter here, as the ramp is
     opta_host: 127.0.0.1      # vacuum_opta runs in the same process
     opta_port: 6036           # its control port
     run_signal: r1            # the Opta's relay 1
@@ -209,7 +223,6 @@
   type: nt20_monitor
   port: 5033
   baud: 9600
-  out_terminator: "\r\n"
   options:
     <<: *pump
     run_signal: r2            # the Opta's relay 2

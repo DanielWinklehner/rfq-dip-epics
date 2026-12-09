@@ -27,8 +27,7 @@
 - name: nt20_1
   type: nt20_monitor
   port: 5001                  # control port 6001
-  baud: 9600
-  out_terminator: "\r\n"      # ASSUMED line ending
+  baud: 9600                  # the record carries its own line ends (CR LF)
   options: &pump
     period_s: 8.0
     rated_speed_hz: 600.0     # TURBOVAC 1000 C: 36,000 rpm, as in config/rack.yaml
@@ -45,10 +44,15 @@
   type: nt20_monitor
   port: 5002                  # control port 6002
   baud: 9600
-  out_terminator: "\r\n"
   options:
     <<: *pump
     run_signal: r2
     normal_signal: n2
     accel_signal: a2
     failure_signal: f2
+- name: nt20_3                # test only: another name in a field's place (TURBO5)
+  type: nt20_monitor
+  port: 5003                  # control port 6003
+  baud: 9600
+  options:
+    names: {Izwk: Izwx}

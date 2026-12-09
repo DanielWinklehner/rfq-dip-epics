@@ -97,14 +97,17 @@ export const wordsOf = (id, channel, role) =>
 export const roleLabel = (id, role) => devices[id].labels?.[role];
 
 // The records whose severity says whether a device, or one channel of it, is
-// healthy: every read PV that is not internal and not of a spare channel.
+// healthy: every read PV that is not internal, not of a spare channel and not
+// marked invalid_at_rest by the registry (a value the device does not tell in
+// some states, or has no source for: INVALID there is no fault, T38).
+export const countsForAlarm = (info) => info.access === "r" && !info.internal && !info.invalid_at_rest;
+
 export const alarmPvs = (id, channel) => {
   const names = channel ? Object.values(rolesOf(id, channel)) : Object.keys(devices[id].pvs);
   return names.filter((name) => {
     const info = pvInfo(name);
     return (
-      info.access === "r" &&
-      !info.internal &&
+      countsForAlarm(info) &&
       !(info.channel && (isSpare(id, info.channel) || !isChannelInstalled(id, info.channel)))
     );
   });

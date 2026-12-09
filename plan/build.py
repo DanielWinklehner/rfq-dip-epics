@@ -323,6 +323,11 @@ def log_tier(rules, pv):
 #     depends on its logic;
 #   - a record that another record disables at run time (an output link to its DISA field), such
 #     as a first-contact probe that stops once the device has answered;
+#   - a record whose behaviour was SEEN to differ from what the rule decides from the database
+#     (invalid_on_seen: {record: {faults: [...], reason: "..."}}): its statement replaces the
+#     rule's, and needs the reason. Case: an NT 20 port's raw record (InTerminator ""): with the
+#     port closed StreamDevice reports some reads as empty input without an error, so the record
+#     is INVALID only now and then (seen in the turbo device case, T38);
 #   - a StreamDevice record on an output link (OUT) that is processed without being written: by
 #     its own periodic SCAN or by a forward link. It talks to the device every time, so a closed
 #     port fails it; whether a silent device fails it depends on its protocol (does it read a
@@ -464,7 +469,7 @@ class Model:
     def faults(self, source):
         """fault_analysis over every loaded record of both IOCs. source(pv, asyn port, unit) names the
         device behind a StreamDevice record. Missing or needless statements become warnings."""
-        records, statements, where = {}, {}, {}
+        records, statements, where, seen = {}, {}, {}, set()
         for owner in self.owners:
             for pv in owner["pvs"]:
                 if pv["state"] != "existing":
@@ -477,6 +482,10 @@ class Model:
                 records[pv["name"]] = dict(pv, owner=owner["id"], source=source(pv, port, unit) if port else None)
                 where[pv["name"]] = (pv["db"], pv["key"], owner["id"])
                 stated = (rule.get("invalid_on") or {}).get(pv["key"])
+                observed = (rule.get("invalid_on_seen") or {}).get(pv["key"])
+                if isinstance(observed, dict):
+                    stated = observed.get("faults") or []
+                    seen.add(pv["name"])
                 if stated is not None:
                     statements[pv["name"]] = stated
                     for fault in stated:
@@ -484,6 +493,7 @@ class Model:
                             self.warnings.append("%s: invalid_on of record %s names %r; known: %s"
                                                  % (pv["db"], pv["key"], fault, ", ".join(FAULTS)))
         result, missing, needless = fault_analysis(records, statements)
+        needless = [n for n in needless if n not in seen]
         grouped = {}
         for name in missing:
             db, key, owner = where[name]
@@ -545,6 +555,12 @@ class Model:
             for key in rule.get("internal") or []:
                 if key in by_key:
                     by_key[key]["internal"] = True
+            for key, reason in (rule.get("invalid_at_rest") or {}).items():
+                if key in by_key:
+                    by_key[key]["invalid_at_rest"] = reason
+            for key, spec in (rule.get("invalid_on_seen") or {}).items():
+                if key in by_key and isinstance(spec, dict):
+                    by_key[key]["invalid_on_seen"] = spec.get("reason")
             for pv in records:
                 pv.update(db=load["db"], load=load, cls=rule.get("class"))
             pvs += records
@@ -623,6 +639,16 @@ class Model:
             for key in named:
                 if key not in keys:
                     self.warnings.append("%s: controls.yaml names record %s, which the database does not have" % (who, key))
+            for key, spec in (rule.get("invalid_on_seen") or {}).items():
+                if key not in keys:
+                    self.warnings.append("%s: invalid_on_seen names record %s, which the database does not have" % (who, key))
+                elif not isinstance(spec, dict) or not spec.get("reason") or not isinstance(spec.get("faults"), list):
+                    self.warnings.append("%s: invalid_on_seen of record %s needs faults (a list) and its reason" % (who, key))
+            for key, reason in (rule.get("invalid_at_rest") or {}).items():
+                if key not in keys:
+                    self.warnings.append("%s: invalid_at_rest names record %s, which the database does not have" % (who, key))
+                elif not isinstance(reason, str) or not reason:
+                    self.warnings.append("%s: invalid_at_rest of record %s needs its reason as text" % (who, key))
             for rec in records:
                 kind, role, spec = named.get(rec["key"], (None, None, None))
                 if kind is None:

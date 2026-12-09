@@ -1,6 +1,8 @@
 """Read: every PV of every device answers and is not INVALID. The exceptions are asserted, not
 skipped: a record that has never been processed since the IOC started (alarm status UDF), which
-is allowed only for a set record or an internal record that nothing scans. Aliases answer with the
+is allowed only for a set record or an internal record that nothing scans, and a record the
+registry marks invalid_at_rest with its reason (the NT 20's speed while the pump stands, its
+current without a source). Aliases answer with the
 value of their record, spare channels are read and valid. The identity PVs of the libcom1 boards name the
 simulator that the registry puts behind them (the wiring of ports and simulators)."""
 import time
@@ -17,6 +19,8 @@ DEVICES = list(reg.devices) + list(reg.iocs)
 def exception_reason(name, d):
     """Why an INVALID PV is acceptable, or None. Asserts what such a PV must show."""
     spec = reg.pvs[name]
+    if spec.get("invalid_at_rest"):        # the registry says why (NT 20 speed and current, T38)
+        return "INVALID at rest: %s" % spec["invalid_at_rest"]
     if d["status"] != S.UDF:
         return None                       # INVALID for a reason other than "never processed"
     if (spec["access"] == "w" or spec.get("internal")) and S.field(name, "SCAN") == "Passive":
@@ -53,7 +57,7 @@ def test_every_pv_reads_and_is_not_invalid(device):
                lambda: "INVALID without a reason the registry gives: %s" % unexplained(names)[0])
     excused = unexplained(names)[1]
     if excused:
-        print("\n".join(["%s, INVALID (UDF) as allowed:" % device] + excused))
+        print("\n".join(["%s, INVALID as allowed:" % device] + excused))
 
 
 def test_every_alias_answers_with_the_value_of_its_pv():

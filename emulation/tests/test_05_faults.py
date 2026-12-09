@@ -19,9 +19,9 @@ NT20_LIMIT = 25.0            # NT 20 data output, listen only: one record every 
                              # INVALID when the last record is older than AGE_LIMIT 20 s
                              # (nt20_monitor.db): at most 8 + 20 s minus the age already reached,
                              # plus the 1 s scan of age:get; 25 s covers it
-NT20_GARBAGE_LIMIT = 13.0    # a garbled record arrives within one period (8 s); speed and
-                             # current turn INVALID after two 1 s scans with a record that does
-                             # not parse (nt20_monitor.db)
+NT20_GARBAGE_LIMIT = NT20_LIMIT  # since T38 a garbled record gives no values and the numbers
+                             # keep theirs until the last whole record is older than AGE_LIMIT
+                             # (20 s), as under silence (nt20_monitor.db)
 RECOVER_LIMIT = 20.0         # back to valid after clear: asyn reconnects a closed port within a
                              # few seconds; then the next poll
 IDENTITY_LIMIT = 10.0        # identity records: three queries of 1 s reply timeout each (id,
@@ -55,9 +55,11 @@ def key(mode):
 
 
 def expected(sim, unit=None, mode="silent"):
-    """Every PV the registry lists for this fault. Not filtered: a listed PV that is INVALID
-    before the fault, or does not turn INVALID, fails the test."""
-    return reg.fails_with(sim, unit, key(mode))
+    """Every PV the registry lists for this fault, but those the registry marks invalid_at_rest
+    (INVALID before any fault, with the reason it gives: the NT 20's speed while the pump stands,
+    its current without a source). Otherwise not filtered: a listed PV that is INVALID before
+    the fault, or does not turn INVALID, fails the test."""
+    return [n for n in reg.fails_with(sim, unit, key(mode)) if not reg.pvs[n].get("invalid_at_rest")]
 
 
 HOLD = 1.0                   # s every listed PV stays INVALID after all of them are
@@ -160,7 +162,10 @@ def run_fault(sim, mode, live, unit=None, mine=None, keep_valid=()):
         flicker = [n for n in mine if not steady_invalid(n, t_all)]
         assert flicker == [], "%s %s: listed in the registry, but did not stay INVALID for %g s: %s" % (
             sim, mode, hold(sim, mode), S.describe(flicker))
-        same = [n for n in others if reg.pvs[n]["device"] in behind and n not in keep_valid]
+        # a record the registry marks invalid_on_seen is INVALID now and then under a fault, in no
+        # way a test can count on (the NT 20's int:raw with a closed port, T38): not counted
+        same = [n for n in others if reg.pvs[n]["device"] in behind and n not in keep_valid
+                and not reg.pvs[n].get("invalid_on_seen")]
         for n in same:
             if steady_invalid(n, t_all):                 # registry gap: fails, but not listed
                 UNLISTED.setdefault(n, set()).add("%s %s" % (sim, mode))

@@ -8,7 +8,7 @@ import useReading from "./useReading";
 // record (VAL$ for the full text of a long string).
 const PvText = ({ pv, field }) => {
   const theme = useTheme();
-  const { state, text, menu, openMenu } = useReading(pv, undefined, field);
+  const { state, text, why, menu, openMenu } = useReading(pv, undefined, field);
   const colors = alarmColors(theme, state);
   return (
     <Typography
@@ -16,11 +16,12 @@ const PvText = ({ pv, field }) => {
       component="span"
       data-pv={pv}
       data-alarm={state}
+      title={why}
       onContextMenu={openMenu}
       sx={{
         px: 0.5,
         background: colors.fill,
-        outline: state === "ok" ? undefined : `1px ${colors.dashed ? "dashed" : "solid"} ${colors.stroke}`,
+        outline: state === "ok" || state === "quiet" ? undefined : `1px ${colors.dashed ? "dashed" : "solid"} ${colors.stroke}`,
         overflowWrap: "anywhere",
       }}
     >

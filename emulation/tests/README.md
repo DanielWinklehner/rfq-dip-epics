@@ -106,7 +106,8 @@ file is marked as a strict expected failure with its reason, and listed here.
 
 The registry's two fault lists are checked in both directions. Every PV of `fails_with`
 must turn INVALID under `silent` and `garbage` and stay INVALID while the fault lasts. The
-exception is the NT 20 `raw` record, which takes any line and must stay valid under `garbage`.
+exception is the NT 20 `raw` record, which takes any input and must stay valid under `garbage`,
+and a PV marked `invalid_at_rest`, which is INVALID before the fault already.
 The same holds for every PV of `fails_closed` under `close` (`test_05_faults.py::test_*`). No PV
 of a faulted device may stay INVALID without being in the list of that fault
 (`test_05_faults.py::test_registry_fault_lists_name_every_pv_that_fails`).
@@ -115,6 +116,8 @@ of a faulted device may stay INVALID without being in the list of that fault
 
 Used: `roles`, `channels` (labels, `spare`), `states` of a PV (status words of the Matsusada
 supplies), `aliases`, `test`, `ack`, `readback`, `note` (read by a person, not by the code),
-`sim`, `fails_with`, `fails_closed`, `simulators`, `iocs`. Not used, GUI only: `confirm` (a
+`sim`, `fails_with`, `fails_closed`, `invalid_at_rest` (a PV INVALID with nothing at fault: read as
+allowed, left out of the fault checks), `invalid_on_seen` (a record whose INVALID under a fault was seen to come and go:
+left out of the fault checks), `simulators`, `iocs`. Not used, GUI only: `confirm` (a
 question to the operator before a write), `labels`, `page`, `subsystem`, the `not_installed` flag
 (turbopump 2 is simulated and tested like any other device), device-level `states`.

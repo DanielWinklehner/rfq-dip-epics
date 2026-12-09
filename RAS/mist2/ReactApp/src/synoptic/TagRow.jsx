@@ -22,18 +22,20 @@ const Label = ({ x, y, children }) => {
 // A value with two words (registry) gets a lamp.
 const ReadRow = ({ pv, words, label, x, y, w, stateWord }) => {
   const theme = useTheme();
-  const { state, text, on, menu, openMenu } = useReading(pv, words);
-  const why = state !== "ok" && stateWord ? stateWord(state) : null;
+  const { state, text, on, why: quietWhy, menu, openMenu } = useReading(pv, words);
+  const plain = state === "ok" || state === "quiet";
+  const why = !plain && stateWord ? stateWord(state) : null;
   const colors = alarmColors(theme, state);
   return (
     <g data-pv={pv} data-alarm={state} onContextMenu={openMenu}>
+      {quietWhy && <title>{quietWhy}</title>}
       <rect
         x={x + 2}
         y={y}
         width={w - 4}
         height={rowHeight - 1}
         fill={colors.fill}
-        stroke={state === "ok" ? "none" : colors.stroke}
+        stroke={plain ? "none" : colors.stroke}
         strokeDasharray={colors.dashed ? "3 2" : undefined}
       />
       <Label x={x} y={y}>
@@ -49,9 +51,10 @@ const ReadRow = ({ pv, words, label, x, y, w, stateWord }) => {
         x={x + w - 7}
         y={y + 13}
         fontSize={12}
-        fontWeight={600}
+        fontWeight={state === "quiet" ? 400 : 600}
+        fontStyle={state === "quiet" ? "italic" : undefined}
         textAnchor="end"
-        fill={state === "ok" ? theme.palette.text.primary : colors.text}
+        fill={colors.text}
         data-value
       >
         {text}

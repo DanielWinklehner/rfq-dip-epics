@@ -358,6 +358,14 @@ const phases = {
       baseline.pages[tab] = stateMap(els);
       if (tab === "overview") {
         baseline.tabs = await tabStates(page);
+        // At rest with nothing at fault the tabs read as written here, not as the records read
+        // (T38: a record the registry marks invalid_at_rest, INVALID with the pump standing,
+        // must not put a tab into alarm). Infrastructure is MAJOR at rest: as on the work
+        // branch before T38 (no logger runs in the emulation).
+        const atRest = { overview: "ok", "vacuum-and-gas": "ok", infrastructure: "major" };
+        for (const [name, want] of Object.entries(atRest)) {
+          check(baseline.tabs[name] === want, `at rest, nothing at fault: tab ${name} shows ${baseline.tabs[name]}, expected ${want}`);
+        }
         check((await page.title()).startsWith("[SIM] "), `window title "${await page.title()}" starts with [SIM]`);
         const banner = await page.locator("[data-banner]").innerText();
         check(banner.startsWith("EMULATOR"), `emulator banner: ${banner}`);
@@ -385,6 +393,23 @@ const phases = {
       check(lost.length === 0, `device window ${id}: ${controls.length} controls, all connected${lost.length ? ` (not: ${lost.join(", ")})` : ""}`);
       checkWords(els, `device window ${id}`);
       for (const el of els.filter((e) => e.row)) expert[el.pv] = { value: el.row[1], sevr: el.row[2] };
+      if (id === "turbo1") {
+        // T38: the NT 20's 20 numbers and its version in the expert table under the unit's
+        // names, valid; the speed INVALID with the pump standing (TMP_ZU 0), shown quietly:
+        // "no value", no alarm, the registry's reason as its title
+        const fields = els.filter((e) => e.row && /^TURBO1:nt20:[A-Za-z0-9_]+:get$/.test(e.pv));
+        const bad = fields.filter((e) => e.alarm !== "ok").map((e) => e.pv);
+        check(fields.length === 21 && bad.length === 0, `device window turbo1: the record's ${fields.length} fields in the expert table, all valid${bad.length ? ` (not: ${bad.join(", ")})` : ""}`);
+        const zu = els.find((e) => e.row && e.pv === "TURBO1:nt20:TMP_ZU:get");
+        const speed = els.find((e) => e.part === "Controls" && e.pv === "TURBO1:speed:get");
+        const why = await page.locator('[data-part="Controls"] input[data-pv="TURBO1:speed:get"]').getAttribute("title");
+        check(zu?.row[1] === "0" && speed?.alarm === "quiet" && speed?.text === "no value" && why === devices.turbo1.pvs["TURBO1:speed:get"].invalid_at_rest,
+          `device window turbo1: TMP_ZU ${zu?.row[1]}, the speed shows ${speed?.text} (${speed?.alarm}), its title ${why ? "the registry's reason" : why}`);
+        // what that INVALID means, in the window (the plan's flag of the device, not app code)
+        const flag = await page.evaluate(() => document.querySelector('[data-flag="assumed"]')?.innerText ?? "");
+        check(flag.includes("not told by the unit") && flag.includes("TMP_ZU 3, 4, 5"),
+          `device window turbo1: the flag says what an INVALID speed means: ${flag.slice(0, 80)}...`);
+      }
       await shot(page, `normal-device-${id}`, false);
       if (id === "valves" || id === "au_src") {
         await page.getByRole("tab", { name: "Expert" }).click();
@@ -832,6 +857,27 @@ const phases = {
     await main.close();
   },
 
+  // quiet <id> <role> <alarm|rest>: the device's tag on its page and the page's tab (alarm: in
+  // MAJOR or INVALID, waited for up to 45 s; rest: ok), and the role's value in the tag quiet,
+  // "no value" (a record the registry marks invalid_at_rest, T38)
+  async quiet() {
+    const [id, role, expect] = args;
+    const tab = slug(devices[id].page);
+    const pv = rolesOf(id)[role];
+    const main = await openMain(tab);
+    await settle(main);
+    const tag = tagOf(main, tab, id);
+    const read = async () => [await tag.getAttribute("data-alarm"), (await tabStates(main))[tab]];
+    const ok = ([t, p]) => (expect === "alarm" ? ["major", "invalid"].includes(t) && ["major", "invalid"].includes(p) : t === "ok" && p === "ok");
+    const [[tagState, tabState], seconds] = await until(read, ok, 45);
+    check(ok([tagState, tabState]), `${id} ${expect}: its tag ${tagState}, tab ${tab} ${tabState} after ${seconds} s`);
+    const field = tag.locator(`[data-pv="${pv}"]`);
+    const shown = [await field.getAttribute("data-alarm"), (await field.locator("[data-value]").textContent())?.trim()];
+    check(shown[0] === "quiet" && shown[1] === "no value", `${id} ${expect}: ${role} in the tag shows ${shown[1]} (${shown[0]}), expected no value (quiet)`);
+    await shot(main, `quiet-${id}-${expect}`);
+    await main.close();
+  },
+
   async position() {
     const [id, channel, name, ...specs] = args;
     const roles = rolesOf(id, channel);
@@ -871,10 +917,13 @@ const phases = {
     const tab = slug(devices[id].page);
     const main = await openMain(tab);
     await settle(main);
-    await shownIn(`page ${tab}`, main, `[data-page-tab="${tab}"] svg[data-page] `, (role) => ["position", "agree"].includes(role));
+    // required on the drawing: the roles a tag reads that a check names (the load: T38)
+    await shownIn(`page ${tab}`, main, `[data-page-tab="${tab}"] svg[data-page] `, (role) => ["position", "agree", "load", "speed"].includes(role));
     await shot(main, `position-${name}-page`);
     await main.close();
-    if (channel === "-") {
+    // a device's own roles on the Infrastructure page, for a device that is shown there (the
+    // valves' expansion; a turbopump is not: the load check, T38)
+    if (channel === "-" && !name.startsWith("load-")) {
       const infra = await openMain("infrastructure");
       await settle(infra);
       await shownIn("Infrastructure page", infra, `[data-device="${id}"] `, () => true);

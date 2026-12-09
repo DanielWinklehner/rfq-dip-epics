@@ -215,6 +215,95 @@ real name before the device is used.
    `ls -l /dev/serial/by-path/`, put that name into its line of `ports.real.cmd`, and keep the
    device in that socket. The turbopump Opta: its IP address in place of the host name.
 
+### The NT 20's data output (T38)
+
+**The lead, as it was made and seen working (2026-12-09):** the NT 20 sends on pin 2 of its
+25-pin RS-232 socket (pin 2 read -8.6 V idle, pin 3 read 0, the owner's meter). Socket pin 2 to
+pin 2 of the 9-pin USB adapter (its receive line), socket pin 7 to pin 5 (signal ground); the
+adapter's pin 3 is not connected, and no handshake pin is used. 9600 baud, 8 data bits, no
+parity, 1 stop bit, no handshake: `ports.real.cmd` sets exactly that for `NT20_1` and `NT20_2`.
+Seen on it: records of 11 lines, 436 bytes, every 8 to 10 s (mostly 9), with the pump off, running
+and running down.
+
+**What the record can and cannot tell (seen 2026-12-09, the run-down).** The NT 20's data output
+gives the speed only while its drive runs (`TMP_ZU` 3, 4, 5). From STOP on it sends its
+standstill record (`TMP_ZU` 0, `f_STATOR` 597) while the rotor still coasts for minutes, so
+`TURBO1:speed:get` INVALID there means "not told by the unit", not a fault. A record comes every
+8 to 10 s, mostly 9.
+
+#### Connecting the real unit to the IOC, step by step (for 2026-12-15)
+
+Open points, not facts yet: the `NT20_1` port in `ports.real.cmd` holds no device (only the
+placeholder `/dev/mist2/nt20-1`); the adapter is named by its place on the rack server
+(`/dev/serial/by-path/...`), as the TIC's adapter is, and that name may stand in the port file
+(the owner's word of 2026-12-09: "assume fixed for now"), but the name itself is not known today
+(the rack server is off) and is read at the next start; only one program can read a serial
+port, so the owner's recording by hand ends when the IOC reads the adapter; the IOC reads the
+new database only after a pull and a restart. Naming the ports independently of the socket is an
+open question to the owner (his "sore point"), not part of this step. Steps marked **[owner's word]** switch or change
+something and wait for the owner; the others only read. None needs `sudo`.
+
+1. **The adapter's name** (reading only), with the adapter in the socket it keeps from now on:
+
+   ```bash
+   ls -l /dev/serial/by-path/
+   ```
+
+   The line that points at the NT 20's adapter (`../../ttyUSB<n>`). Do not write it into any file
+   yet.
+2. **[owner's word] End the recording by hand.** Close the program that records the NT 20 now;
+   then check that nothing holds the adapter any more (no output = free):
+
+   ```bash
+   fuser -v /dev/ttyUSB0
+   ```
+
+   (with the `ttyUSB<n>` of step 1).
+3. **Pull** the work into the clone on the rack server; no build is needed for this, the IOC
+   reads the database and the protocol file at its start:
+
+   ```bash
+   git -C rfq-dip-epics pull --rebase origin emulated-iocs
+   ```
+
+4. **The name into the port file** (the lab session; the owner allowed the name by place on
+   2026-12-09). In `EPICS/ioc/iocBoot/iocRack/ports.real.cmd`, in the line
+   `drvAsynSerialPortConfigure("NT20_1","/dev/mist2/nt20-1")`, the `/dev/serial/by-path/...` name
+   of step 1 in place of `/dev/mist2/nt20-1`, as for the TIC. The adapter keeps that socket.
+5. **[owner's word] Restart the rack IOC** (`exit` in its shell, then section 4's
+   `run-ioc.sh iocRack real` in `tmux`). Only with nothing pumping or switched that a restart
+   could touch (`CLAUDE.md`). Its log must show `drvAsynSerialPortConfigure("NT20_1", ...)` with
+   the new name and no `could not connect` for `NT20_1`.
+6. **Checks, reading only**, after about 20 s:
+
+   ```bash
+   caget -S TURBO1:raw:get.VAL$
+   ```
+
+   ```bash
+   caget -a TURBO1:age:get TURBO1:nt20:TMP_ZU:get TURBO1:nt20:f_STATOR:get TURBO1:speed:get TURBO1:nt20:Izwk:get TURBO1:load:get
+   ```
+
+   The first prints the last record with its line ends (11 lines, `CRC      =18591    ;     V2.6`
+   first). The age stays under about 11 s. With the pump standing or coasting `TMP_ZU` is 0,
+   `f_STATOR` reads 597 and `speed:get` is INVALID, as built; while the drive runs,
+   `speed:get` equals `f_STATOR`. `load:get` is (`Izwk` - 7) / (193 - 7) * 100 % in every state
+   (the owner's decision): 0 % with the drive off, about 7 % at speed. If the numbers are INVALID while the age is low, the records do
+   not match the layout seen: send me the first command's output. The GUI's window of
+   turbopump 1 shows the 20 numbers in its expert view.
+
+**What I need back from the next run:** what the NT 20's front can give beside a record of the
+same minute (`caget -S TURBO1:raw:get.VAL$` then, or the recording, outside the repository): which
+LED of the green LOAD chain is lit during the run-up, and how many are lit at speed. The front
+shows no number, so neither gives a unit: the unit of `f_STATOR` stays assumed (Hz, A65: 597 at
+speed beside the pump's 600 Hz) until the maker's description of the data output is had (the
+manual: "more details on request").
+
+**Open question to the owner (the lead's, `STATUS.md` question 33 b), not a step:** a STOP during
+the run-up would tell whether `f_STATOR` keeps its last value or shows 597 whenever the drive is
+off. It has not been done. It switches the pump at the unit, so it is the owner's decision and
+his hand alone.
+
 ### The vacuum Opta on Ethernet: its name and its address (T35)
 
 For the network build of the vacuum Opta's firmware (`AVR/devices/VacuumOpta/README.md`,
@@ -316,7 +405,7 @@ caget -a IOC-RACK:heartbeat interlock_open AU-20P7-3:status:read AU-20P7-3:volta
 | Edwards TIC station (`TIC`): the six-way cross's APG (socket 1) and AIM (socket 2), socket 3 empty | 9600 8N1, Xon/Xoff | `TIC:variant:get`, `TIC:gauge1:getpressure` (APG), `TIC:gauge2:getpressure` and `TIC:gauge2:state:get` (AIM), `TIC:turbo:state:get` | read by the rack IOC since 2026-11-25; who switches the AIM on is not seen (the owner's rule: not above 1e-2 torr on the APG) |
 | MFC (`MFC`) | 9600 8N1, address 254 | `MFC:getFlow`, `MFC:setSP` | written from a draft (A11, P11) |
 | Faraday cup Opta (`AVR16`, the lab's COM16) | 115200 8N1 | `FC1:i1:getcurrent`, `FC1:i2:getcurrent` | what i1 and i2 are and their unit, the sketch (question 18 b); no identity records (protocol 1) |
-| NT 20 (`NT20_1`) | 9600 8N1, listen only | `TURBO1:raw:get` | record format invented (P14): send me what it shows |
+| NT 20 (`NT20_1`) | 9600 8N1, no handshake, listen only (seen on hardware 2026-12-09) | `TURBO1:raw:get.VAL$`, `TURBO1:age:get`, `TURBO1:nt20:TMP_ZU:get`, `TURBO1:nt20:f_STATOR:get` | the port holds no device yet; the names' meaning and units; INVALID speed after STOP is the unit's silence, not a fault: "The NT 20's data output", below |
 | TDK (`TDK`), platform | 19200 8N1, address 6 | `TDK:voltage:read`, `TDK:status:get` | A8 |
 | REK (`REK`), platform | 9600 8N1, unit 1 | `matsusada_probe.py <its device> 1` first, then `REK-1:status:read` | A7, A41 |
 | Thermocouples (`thermo`), platform | 19200 8N1; the lab's `st.cmd` said 9600 (A9) | `THM:id`, `THM:t1:get` | firmware |
@@ -813,7 +902,7 @@ and stay off after the interlock is good again. All four AU off at once: `caput 
 ## 7. What I need back
 
 The probe's output with reply times, `ls -l /dev/serial/by-id/` of both computers,
-`lsb_release -a`, both IOC logs, the raw line of the NT 20, your `ports.real.cmd` files, and
+`lsb_release -a`, both IOC logs, the NT 20's record (`TURBO1:raw:get.VAL$`), your `ports.real.cmd` files, and
 every reply that did not match.
 
 Not there yet: udev names for the devices without a serial number (they are named by socket), a start of the IOCs at boot
