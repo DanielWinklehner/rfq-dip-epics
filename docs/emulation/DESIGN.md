@@ -193,7 +193,7 @@ Your proposal holds. The instructions confirm it and add two details.
 | Status relays | **Three**, not two: NORMAL (speed above 80 % of target), ACCEL, FAILURE (changeover). 250 V AC 3 A, 50 V DC 2 A | Three Opta inputs per pump |
 | Failure reset | "with the STOP command (key or remote control)" | No reset PV: writing stop resets |
 | Failure relay | Open at power off, closes on failure | A dead controller does not look failed. The state PV uses all three relays |
-| RS-232 | "Interface for data output", 25-pin D female, 9600 baud, all main parameters every 8 s, "more details on request" | Output only, format unpublished, as you expected |
+| RS-232 | "Interface for data output", 25-pin D female, 9600 baud, all main parameters every 8 s, "more details on request" | Output only, format unpublished, as you expected. **The layout is seen on hardware since 2026-12-09** (below) |
 
 **One Opta serves both pumps**: 2 of 4 relays and 6 of 8 inputs. The two spare relays could
 switch HEATING if the pumps have flange heaters.
@@ -213,14 +213,44 @@ vacuum Opta, the Opta Lite with the relay expansion D1608E that also replaces th
 | `TURBO1:accel:get` | bi | ACCEL relay (added to the plan's list) |
 | `TURBO1:failure:get` | bi | FAILURE relay, MAJOR alarm |
 | `TURBO1:state:get` | mbbi | Stopped, accelerating, normal, failure, inconsistent (added) |
-| `TURBO1:raw:get` | text | Last RS-232 record, unparsed (added) |
-| `TURBO1:age:get` | ai, s | Age of the last record, alarm above 20 s |
-| `TURBO1:speed:get`, `:current:get` | ai | Parsed from the record |
+| `TURBO1:raw:get` | text | Last RS-232 input as it came, the record's 11 lines with CR LF (added) |
+| `TURBO1:age:get` | ai, s | Seconds since the last input, alarm above 20 s |
+| `TURBO1:nt20:<NAME>:get` | longin | The record's 20 numbers under the unit's names (T38), no unit, meaning not known |
+| `TURBO1:nt20:version:get` | stringin | The text of line 1 (`V2.6`) (T38) |
+| `TURBO1:speed:get` | ai, Hz | `f_STATOR` while `TMP_ZU` is 3, 4 or 5; INVALID otherwise (T38) |
+| `TURBO1:current:get` | ai | No source: INVALID (T38) |
 | `TURBO:id`, `:firmware`, `:channels` | | The Opta itself. Gone since T34: the board is the vacuum Opta (`VALVE:id`, ...) |
 
 `TURBO2:*` is the same. The RS-232 parser is one protocol file and one database, loaded per
-pump by one `st.cmd` line. Until you capture real output, simulator and parser share an
-**invented** record format, labelled as such in both files. `raw` and `age` work with any format.
+pump by one `st.cmd` line.
+
+**The record, seen on hardware (lab session, 2026-12-09; task T38).** 9600 baud, 8 data bits,
+no parity, 1 stop bit, no handshake; the unit sends on pin 2 of its 25-pin socket. One record
+is 436 bytes of printable ASCII in 11 lines, each ended by CR LF, one every 8 to 10 s. A field is
+the unit's name left-aligned in 9 characters, `=`, a number right-aligned in 5; two fields per
+line, `    ;     ` between them; line 1 has the text `V2.6` in the second place, line 11 one field.
+The 20 names: `CRC`, `PTCK1`, `PTCT`, `NKORR`, `EVZRG`, `PSTEU`, `PTCK2`, `Uzwk`, `Izwk`,
+`GATE_TIME`, `UOFFSET`, `PT_TEMP`, `U24V`, `U12V`, `USER`, `TMP_TYPE`, `f_STATOR`, `TMP_ZU`,
+`FAILURE`, `OVLD`. With the pump running (314 records): `TMP_ZU` is a state, 0 standing, 3 from
+the start, 4 from `f_STATOR` 482, 5 from 595 and at speed; `f_STATOR` follows the pump while
+`TMP_ZU` is not 0 and keeps its last value at standstill (597 with the pump standing). **Not
+known:** what the names mean, every unit (`f_STATOR` in Hz is assumption A65), what `CRC` covers,
+and what the unit sends while the pump runs down or has failed.
+
+- The IOC takes a record whole or not at all: it frames a record by the silence between two
+  records (1 s; a record takes 0.45 s), matches the whole layout, and only then copies the 20
+  numbers at once into `TURBO<n>:nt20:<NAME>:get`. A cut, garbled or renamed record gives no
+  values; the numbers keep theirs and turn INVALID when no whole record came for 20 s. A
+  number is read with an optional sign and any number of digits, so `-12` and a wider number
+  followed by the separator as seen are read as they are; anything else fails the record.
+- `speed:get` and `current:get` are configuration values of the load line in `st.cmd` (field,
+  factor; for the speed the state field, the states in which it follows, and the value
+  otherwise). Today: `f_STATOR` times 1 while `TMP_ZU` is 3, 4 or 5, INVALID otherwise (a
+  standing pump reads neither 597 nor 0); the current has no source.
+- The database and the protocol are written by `EPICS/Db/nt20_monitor_gen.py`, the one place
+  of the layout and of the PV names' pattern. The simulator (`nt20_monitor.py`) sends the record
+  seen, its model drives `TMP_ZU` and `f_STATOR` as seen, the run-down's state is ASSUMED (0),
+  and the other fields keep their values at rest.
 
 ## 5. The RAS application
 

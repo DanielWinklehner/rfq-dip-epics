@@ -372,6 +372,17 @@ const phases = {
       check(lost.length === 0, `device window ${id}: ${controls.length} controls, all connected${lost.length ? ` (not: ${lost.join(", ")})` : ""}`);
       checkWords(els, `device window ${id}`);
       for (const el of els.filter((e) => e.row)) expert[el.pv] = { value: el.row[1], sevr: el.row[2] };
+      if (id === "turbo1") {
+        // T38: the NT 20's 20 numbers and its version in the expert table under the unit's
+        // names, valid; the speed INVALID with the pump standing (TMP_ZU 0), shown as the word
+        const fields = els.filter((e) => e.row && /^TURBO1:nt20:[A-Za-z0-9_]+:get$/.test(e.pv));
+        const bad = fields.filter((e) => e.alarm !== "ok").map((e) => e.pv);
+        check(fields.length === 21 && bad.length === 0, `device window turbo1: the record's ${fields.length} fields in the expert table, all valid${bad.length ? ` (not: ${bad.join(", ")})` : ""}`);
+        const zu = els.find((e) => e.row && e.pv === "TURBO1:nt20:TMP_ZU:get");
+        const speed = els.find((e) => e.part === "Controls" && e.pv === "TURBO1:speed:get");
+        check(zu?.row[1] === "0" && speed?.alarm === "invalid" && speed?.text === "INVALID",
+          `device window turbo1: TMP_ZU ${zu?.row[1]}, the speed shows ${speed?.text} (${speed?.alarm})`);
+      }
       await shot(page, `normal-device-${id}`, false);
       if (id === "valves" || id === "au_src") {
         await page.getByRole("tab", { name: "Expert" }).click();
