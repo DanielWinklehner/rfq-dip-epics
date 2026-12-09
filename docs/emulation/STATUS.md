@@ -2039,6 +2039,16 @@ Seen by the owner at the unit; nothing read by me.
 - **Not said:** whether the readings were against pin 7 or the shell, and whether pin 2
   twitches every 8 s (the manual's sending interval). The manual has no pin
   table and a web search of today found none.
+- **The lead is made and plugged in** (owner, after 12:08: "Lead is plugged in and I connected
+  the adapter cable through a 4-port USB hub"). **Seen in his paste of
+  `ls -l /dev/mist2/ /dev/serial/by-path/` on the rack server:** one serial device was
+  created at 12:08, `/dev/ttyUSB1`, behind a hub; every other one is from the boot at 10:45.
+  So `/dev/ttyUSB1` is the NT 20's adapter today. Its socket path goes through his hub and is
+  not written here (a new detail of the lab's computers, and not its final place). The TIC's
+  adapter sits on the socket that `ports.real.cmd` names and is `/dev/ttyUSB2`, held by the
+  rack IOC. `/dev/mist2/` has three names, `co-u32`, `usb-opt` and `vgc401`; there is no
+  `nt20-1`, so the IOC's port `NT20_1` holds no device and a recording on `/dev/ttyUSB1`
+  takes nothing from the IOC.
 
 ### 2026-12-09: the interlock system is IBA's now; the owner's decision: one "good to run" signal, read by OPTA-0, no separate interlock Opta for now
 
