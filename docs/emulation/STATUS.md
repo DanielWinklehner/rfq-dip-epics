@@ -2748,6 +2748,10 @@ gas load. I think it is directly related to the current the drive pulls from mai
   73, 53, 40, 32, 27, 25, 23, 22, 21 and 20 at 14:18:32, one record every 8 to 9 s, and 19 to
   20 from there to the stop. In the run-up it stood at 176 to 193, then 136 to 144. Whether
   `Izwk` is the number behind the chain, and its unit, is not known.
+- **`TMP_ZU` beside the manual's lights, my comparison and not a finding:** the state went
+  from 3 to 4 in the record with `f_STATOR` 482, which is 80.7 % of 597, and the manual puts
+  NORMAL at 80 % of the target speed; 5 came with 595. No overload and no failure was seen,
+  so what the unit sends for them is not known.
 
 - **Owner, about 14:40, for the development session: "Note to dev session: axes need a log
   option", and right after it: "log-scale".** Passed on in his words. He said no more; that he
