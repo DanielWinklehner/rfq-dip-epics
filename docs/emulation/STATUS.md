@@ -2016,6 +2016,60 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-09: the NT 20 sends: seven records of 436 bytes in 60 s on the new lead; the record's layout (seen on hardware)
+
+Seen in the owner's paste from the rack server, about 12:13: `wc -c` and the first 960 bytes
+of the capture as `xxd`. The capture itself stays on the rack server, outside the
+repository.
+
+- **The recording:** `/dev/ttyUSB1` set with `stty` to 9600 baud, 8 data bits, no parity, one
+  stop bit, no handshake, raw; `timeout 60 cat` into a file. **3052 bytes.** The lead is the
+  one of the entry below (socket pin 2 to the adapter's pin 2, pin 7 to pin 5). Nothing was
+  sent to the unit.
+- **The line settings are right:** the text is clean ASCII, every byte seen is a printable
+  character, a carriage return (0x0D) or a line feed (0x0A), none with the top bit set.
+- **One record is 436 bytes, 11 lines, each ended by 0x0D 0x0A.** 3052 is exactly 7 times
+  436, and the capture begins with a record's first byte, so seven whole records came in
+  60 s. That fits the manual's 8 s; the interval itself was not timed. At 9600 baud a record
+  takes 0.45 s to send.
+- **The first record, retyped by me from the hex and checked** (a script built the 436 bytes
+  from these lines and compared them with the paste at two offsets and in length):
+
+  ```
+  CRC      =18591    ;     V2.6
+  PTCK1    =    9    ;     PTCT     =    9
+  NKORR    =  129    ;     EVZRG    =    0
+  PSTEU    =  127    ;     PTCK2    =    7
+  Uzwk     =    4    ;     Izwk     =    7
+  GATE_TIME=10500    ;     UOFFSET  =    0
+  PT_TEMP  =    0    ;     U24V     =  153
+  U12V     =  147    ;     USER     =  147
+  TMP_TYPE =    9    ;     f_STATOR =  597
+  TMP_ZU   =    0    ;     FAILURE  =    0
+  OVLD     =    0    ;     
+  ```
+
+- **The layout, as these bytes show it:** a field is a name left-aligned in 9 characters,
+  `=`, and a number right-aligned in 5 characters. Two fields per line, with 4 spaces, `;`
+  and 5 spaces between them. Line 1 has the text `V2.6` in the second field's place, without
+  `=`. Line 11 has one field and ends with the 4 spaces, `;` and 5 spaces (27 bytes; line 1
+  is 31, lines 2 to 10 are 42 each). 21 numbers in all. No empty line and no other byte
+  between two records. The names are in mixed case (`Uzwk`, `Izwk`, `f_STATOR`).
+- **The second record is byte for byte the first** (offsets 0x1B4 to 0x367), and the third
+  begins the same for its first 88 bytes, where the paste ends. Records 3 to 7 I have not
+  seen in full, so which fields change is open; asked of him as a count of the distinct
+  lines of the whole capture.
+- **What the names mean is not in the manual** ("More details on request"). Not known to me:
+  the units, and whether the pump was running during the recording (asked). Two guesses of
+  mine, marked as guesses: `f_STATOR` 597 would be near 600 Hz, which is 36 000 turns a
+  minute; `TMP_TYPE` 9 would be the rear switches read as a number, ON OFF OFF ON, which the
+  manual's Table 4 gives for the TURBOVAC 1100 (A25 says "probably a TURBOVAC 1000 C"; the
+  switches' position was asked on 2026-12-08 and not answered).
+- **For the development session:** this is the description its parser waits for (P83's
+  neighbour, `nt20_monitor.db` on the port `NT20_1`). The adapter's socket is not final (it
+  hangs on a hub) and its path is not in `ports.real.cmd`: asked of the owner first, when
+  the adapter has its place.
+
 ### 2026-12-09: the NT 20's data output: pin 2 of its 25-pin socket reads -8.6 V and pin 3 reads 0 (the owner's meter), so the unit sends on pin 2
 
 Seen by the owner at the unit; nothing read by me.
