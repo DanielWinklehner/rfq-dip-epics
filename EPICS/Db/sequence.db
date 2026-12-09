@@ -57,7 +57,7 @@ record(bo, "$(P):confirm:set") {
 # The state as the service sets it: 0 idle, 1 running, 2 waiting for the operator, 3 done,
 # 4 stopped, 5 aborted (STATES in sequences/mist2seq/engine.py).
 record(longout, "$(P):_state") {
-    field(DESC, "State, set by the service (internal)")
+    field(DESC, "State, set (internal)")
     field(PINI, "YES")
 }
 
@@ -88,7 +88,7 @@ record(mbbi, "$(P):state:get") {
 # Why the sequence refused a start, stopped or was aborted, in words, with the step, the PV and
 # the words of the request's own reason record where the step names one. Until the next start.
 record(lsi, "$(P):reason:get") {
-    field(DESC, "Why it refused, stopped or aborted")
+    field(DESC, "Why refused, stopped, aborted")
     field(SIZV, "256")
     field(PINI, "YES")
 }
@@ -198,7 +198,7 @@ record(stringin, "$(P):s1:name") {
 }
 
 record(longout, "$(P):s1:_state") {
-    field(DESC, "Step 1: state, by the service (internal)")
+    field(DESC, "Step 1: state, set (internal)")
     field(PINI, "YES")
 }
 
@@ -228,7 +228,7 @@ record(stringin, "$(P):s2:name") {
 }
 
 record(longout, "$(P):s2:_state") {
-    field(DESC, "Step 2: state, by the service (internal)")
+    field(DESC, "Step 2: state, set (internal)")
     field(PINI, "YES")
 }
 
@@ -258,7 +258,7 @@ record(stringin, "$(P):s3:name") {
 }
 
 record(longout, "$(P):s3:_state") {
-    field(DESC, "Step 3: state, by the service (internal)")
+    field(DESC, "Step 3: state, set (internal)")
     field(PINI, "YES")
 }
 
@@ -288,7 +288,7 @@ record(stringin, "$(P):s4:name") {
 }
 
 record(longout, "$(P):s4:_state") {
-    field(DESC, "Step 4: state, by the service (internal)")
+    field(DESC, "Step 4: state, set (internal)")
     field(PINI, "YES")
 }
 
@@ -318,7 +318,7 @@ record(stringin, "$(P):s5:name") {
 }
 
 record(longout, "$(P):s5:_state") {
-    field(DESC, "Step 5: state, by the service (internal)")
+    field(DESC, "Step 5: state, set (internal)")
     field(PINI, "YES")
 }
 
@@ -348,7 +348,7 @@ record(stringin, "$(P):s6:name") {
 }
 
 record(longout, "$(P):s6:_state") {
-    field(DESC, "Step 6: state, by the service (internal)")
+    field(DESC, "Step 6: state, set (internal)")
     field(PINI, "YES")
 }
 
@@ -378,7 +378,7 @@ record(stringin, "$(P):s7:name") {
 }
 
 record(longout, "$(P):s7:_state") {
-    field(DESC, "Step 7: state, by the service (internal)")
+    field(DESC, "Step 7: state, set (internal)")
     field(PINI, "YES")
 }
 
@@ -408,7 +408,7 @@ record(stringin, "$(P):s8:name") {
 }
 
 record(longout, "$(P):s8:_state") {
-    field(DESC, "Step 8: state, by the service (internal)")
+    field(DESC, "Step 8: state, set (internal)")
     field(PINI, "YES")
 }
 
@@ -438,7 +438,7 @@ record(stringin, "$(P):s9:name") {
 }
 
 record(longout, "$(P):s9:_state") {
-    field(DESC, "Step 9: state, by the service (internal)")
+    field(DESC, "Step 9: state, set (internal)")
     field(PINI, "YES")
 }
 
@@ -468,7 +468,7 @@ record(stringin, "$(P):s10:name") {
 }
 
 record(longout, "$(P):s10:_state") {
-    field(DESC, "Step 10: state, by the service (internal)")
+    field(DESC, "Step 10: state, set (internal)")
     field(PINI, "YES")
 }
 
@@ -498,7 +498,7 @@ record(stringin, "$(P):s11:name") {
 }
 
 record(longout, "$(P):s11:_state") {
-    field(DESC, "Step 11: state, by the service (internal)")
+    field(DESC, "Step 11: state, set (internal)")
     field(PINI, "YES")
 }
 
@@ -528,7 +528,7 @@ record(stringin, "$(P):s12:name") {
 }
 
 record(longout, "$(P):s12:_state") {
-    field(DESC, "Step 12: state, by the service (internal)")
+    field(DESC, "Step 12: state, set (internal)")
     field(PINI, "YES")
 }
 

@@ -341,6 +341,7 @@ class Engine:
 
     def terminate(self):
         """SIGTERM: a running sequence ends as by an abort; the records say so."""
+        self.log.info("service stopping while %s", STATES[self.state])
         if self.state in (RUNNING, WAITING):
             self.abort("service stopped", self.clock())
             if self.connected:
