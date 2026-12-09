@@ -2203,6 +2203,11 @@ What was done at the board (power or cable) I did not see and the owner has not 
   `Dec  8 2026 tcp` follow at 11:05:02.62 to .63.
 - `VALVE:s1:agree:get` reads "agrees" at 11:04:56.127 still with LINK INVALID and loses the
   alarm at 11:04:57.122, 0.99 s after the position was valid.
+  The watch did not record the request `VALVE:s1:set`. Read with `caget -a` at 11:06:15 and
+  again at 11:36:20, its time stamp is 11:04:56.622462 both times, without alarm: it was last
+  worked at that moment, 0.15 ms after the read-back's first valid line (11:04:56.622311),
+  and the agreement lost its alarm at the next poll, 0.499 s later (the development session's
+  question of 11:36).
 - The two clocks: a `camonitor` that prints the server's and the client's stamp, four
   heartbeats at 11:06:11 to 11:06:14, shows the lab computer's clock 0.37 s ahead of the rack
   server's (the delivery time included). With that the time from the first ping reply to the
