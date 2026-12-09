@@ -152,14 +152,17 @@ still applies. A kept condition is checked only while the sequence runs.
 | `:state:get` | mbbi | idle, running, waiting for the operator, done, stopped (MAJOR), aborted, no service (MAJOR) |
 | `:step:get`, `:steps:get` | longin | the step that runs or ran last (from 1), and how many |
 | `:step:name` | stringin | its name |
-| `:wait:get` | lsi | what it waits for, in words (without values: it changes only when what it waits for changes) |
+| `:wait:get` | lsi | what it waits for, in words (without values: it changes only when what it waits for changes); "nothing" while no step runs |
 | `:elapsed:get`, `:limit:get` | ai | seconds in the step (whole seconds, while it runs), its limit (0: none) |
-| `:reason:get` | lsi | why it refused, stopped or was aborted, with the step, the PV, the value read and the request's own reason |
+| `:reason:get` | lsi | why it refused, stopped or was aborted, with the step, the PV, the value read and the request's own reason; "none" after a start and before the first |
 | `:switches:get` | lsi | one line per step that writes a request: shown in the start's confirmation |
 | `:service:get` | calc | 1 while the service's counter `_count` changes within 3 s (macro `WATCHDOG`), else 0 (MAJOR) |
 | `:s<N>:name`, `:s<N>:state:get` | stringin, mbbi | N = 1 to 12: each step's name ("" where fewer) and state: not used, pending, running, done, failed (MAJOR) |
 
-The long strings are read in full in the field `VAL$` (`caget -S SEQ-VACSTART:reason:get.VAL$`).
+The three long strings start with words (`INP` a constant: "nothing", "none", "not known: the
+service has not written it") and the service never writes them empty: an empty long string
+reaches the GUI as no value at all ("no connection"; seen in the GUI check). They are read in
+full in the field `VAL$` (`caget -S SEQ-VACSTART:reason:get.VAL$`).
 **Without the service the records do not lie:** `state:get` is worked out in the IOC (`_show`)
 from the service's state and `service:get`, so it never reads running or waiting while the
 service is not alive ("no service" instead); a slot's "running" reads "failed" then; `_dead`

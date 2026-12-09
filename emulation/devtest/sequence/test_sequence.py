@@ -87,6 +87,9 @@ def test_without_the_service_not_alive_and_a_start_is_cleared():
         print("%s:set cleared %.2f s after the write" % (request, t - t0))
     assert get("TIC:backing:start:set") == 0
     assert get(P + ":s1:state:get", as_string=True) == "not used"
+    # the long strings start with words, never empty (an empty one reaches the GUI as no value)
+    assert (text("wait:get"), text("reason:get")) == ("nothing", "none")
+    assert text("switches:get") == "not known: the service has not written it"
 
 
 def test_the_service_writes_its_records():

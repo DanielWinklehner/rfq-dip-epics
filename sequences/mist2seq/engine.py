@@ -28,6 +28,10 @@ UNUSED, PENDING, SLOT_RUNNING, SLOT_DONE, FAILED = range(len(SLOT_STATES))
 
 REQUESTS = ("start:set", "abort:set", "confirm:set")
 OWN_READS = REQUESTS + ("_state", "_count", "step:get")
+# The long strings are never written empty: an empty char array reaches the GUI as no value at
+# all ("no connection"). sequence.db starts them with these words, too.
+NO_REASON = "none"
+NO_WAIT = "nothing"
 
 # Phases of a step: the request written and not yet read back, then the wait.
 ACCEPT, WAIT = "accept", "wait"
@@ -240,8 +244,12 @@ class Engine:
                 return
             self.put_t0 = self.clock()
             self.phase = ACCEPT
+            self.wait_words = "%s to read %s without alarm" % (p.pv, fmt(p.value))
         else:
             self.phase = WAIT
+            self.wait_words = "; ".join(c.words() for c in step.until)
+            if step.confirm:
+                self.wait_words = "the operator's done" + (" or " + self.wait_words if self.wait_words else "")
         self.state = WAITING if (step.confirm and self.phase == WAIT) else RUNNING
 
     def accepted(self):
@@ -364,7 +372,7 @@ class Engine:
     def publish(self, now):
         steps = self.seq.steps
         self.show("steps:get", len(steps))
-        self.show("switches:get.VAL$", "\n".join(self.seq.switches()))
+        self.show("switches:get.VAL$", "\n".join(self.seq.switches()) or NO_WAIT)
         for k in range(SLOTS):
             self.show("s%d:name" % (k + 1), steps[k].name if k < len(steps) else "")
             self.show("s%d:_state" % (k + 1), self.slots[k] if k < len(steps) else UNUSED)
@@ -372,9 +380,9 @@ class Engine:
         self.show("step:name", "" if self.index is None else steps[self.index].name)
         active = self.state in (RUNNING, WAITING)
         step = steps[self.index] if self.index is not None else None
-        self.show("wait:get.VAL$", self.wait_words if active else "")
+        self.show("wait:get.VAL$", (self.wait_words or NO_WAIT) if active else NO_WAIT)
         self.show("limit:get", (step.limit or 0) if step else 0)
         if active:
             self.show("elapsed:get", float(int(now - self.step_t0)))
-        self.show("reason:get.VAL$", self.reason)
+        self.show("reason:get.VAL$", self.reason or NO_REASON)
         self.show("_state", self.state)

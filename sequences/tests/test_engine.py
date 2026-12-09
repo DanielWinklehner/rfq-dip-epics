@@ -136,6 +136,20 @@ class Records(Base):
         self.assertIn("TIC:turbo:start:set := 1", self.rec("switches:get.VAL$"))
         self.assertGreater(self.rec("_count"), 3)
         self.assertEqual(self.p.writes, [])
+        # the long strings never empty (an empty one reaches the GUI as no value at all)
+        self.assertEqual(self.rec("wait:get.VAL$"), "nothing")
+        self.assertEqual(self.rec("reason:get.VAL$"), "none")
+
+    def test_the_long_strings_are_never_written_empty(self):
+        written = []
+        put = self.p.put
+        self.p.put = lambda name, value: (written.append((name, value)), put(name, value))
+        self.to_step(9)
+        self.p.set("TIC:gauge1:getpressure", 7.5e-5)
+        self.p.run(self.e, 5.0)
+        self.assertEqual(self.state(), "done")
+        empty = [n for n, v in written if n.endswith(".VAL$") and v == ""]
+        self.assertEqual(empty, [])
 
 
 class WholeStart(Base):
@@ -183,7 +197,7 @@ class WholeStart(Base):
                                        ("TIC:turbo:start:set", 1), ("TIC:gauge2:on:set", 1)])
         self.assertEqual(self.state(), "done")
         self.assertEqual([self.slot(n) for n in range(1, 10)], ["done"] * 9)
-        self.assertEqual(self.rec("reason:get.VAL$"), "")
+        self.assertEqual(self.rec("reason:get.VAL$"), "none")
 
     def test_after_done_nothing_is_watched(self):
         self.to_step(9)
