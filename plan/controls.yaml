@@ -737,6 +737,7 @@ devices:
     epics: {db: sequence.db, macros: {P: SEQ-VACSTART}}
     status: new
     flags: {assumed: "Never run on hardware: built and tested against the simulators only (T39). Every pressure and every time limit of its steps is ASSUMED: the pressures are the lab session's choice from the owner's run of 2026-11-25, which he left unchanged on 2026-12-09 ('Go'); the limits are about three times what was seen that day (sequences/config/mist2.yaml, docs/emulation/SEQUENCE.md). The prefix SEQ-VACSTART is the lead's"}
+    labels: {service: "sequence service"}
     states: {service: ["not alive", "alive"]}
     confirm:
       start_cmd: {value: 1, text: "Start the vacuum start? The sequence switches real equipment, step by step, each when its condition holds:"}
