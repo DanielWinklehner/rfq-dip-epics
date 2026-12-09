@@ -137,11 +137,18 @@ dbLoadRecords("$(MIST2_DB)/first_contact.db", "P=TURBO2,N=start,REQ=TURBO2:start
 # 0: seen on hardware (2026-12-09), TMP_ZU is 0 from the first record after STOP while the rotor
 # still coasts for minutes, and f_STATOR keeps 597 then; the unit does not tell the run-down.
 # f_STATOR in Hz, factor 1, is ASSUMED (A65). TURBO<n>:current:get has no source (CURRENT_FIELD
-# empty: INVALID): Izwk has no known unit. TURBO<n>:load:get shows LOAD_FIELD (Izwk) times
-# LOAD_FACTOR in every state, without a unit (the owner's decision, 2026-12-09). See
-# EPICS/Db/nt20_monitor.db.
-dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO1,PORT=NT20_1,SPEED_FIELD=f_STATOR,SPEED_FACTOR=1,GATE_FIELD=TMP_ZU,SPEED_WHILE=A=3||A=4||A=5,SPEED_REST=,CURRENT_FIELD=,CURRENT_FACTOR=1,LOAD_FIELD=Izwk,LOAD_FACTOR=1,LOAD_EGU=,LOAD_PREC=0")
-dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO2,PORT=NT20_2,SPEED_FIELD=f_STATOR,SPEED_FACTOR=1,GATE_FIELD=TMP_ZU,SPEED_WHILE=A=3||A=4||A=5,SPEED_REST=,CURRENT_FIELD=,CURRENT_FACTOR=1,LOAD_FIELD=Izwk,LOAD_FACTOR=1,LOAD_EGU=,LOAD_PREC=0")
+# empty: INVALID): Izwk has no known unit. TURBO<n>:load:get shows (LOAD_FIELD (Izwk) - LOAD_OFFSET)
+# times LOAD_FACTOR in every state, in LOAD_EGU with LOAD_PREC decimals. See EPICS/Db/nt20_monitor.db.
+# The load in percent, 7 taken off (the owner's decision, 2026-12-09, "Percent, 7 taken off"):
+#   load = (Izwk - ZERO) / (FULL - ZERO) * 100 %, written below as LOAD_OFFSET=ZERO and
+#   LOAD_FACTOR=100/(FULL-ZERO), with
+#   ZERO = 7    Izwk in all 296 records seen with the drive off (2026-12-09)
+#   FULL = 193  the highest Izwk seen, in the run-up of 2026-12-09 (one run)
+# A new reference is a change of that one number (FULL; ZERO twice) in both lines. Whole percent
+# (one count of Izwk is about half a percent). Not clipped: above FULL more than 100 %, below
+# ZERO less than 0 %, so that a run that leaves the scale is seen.
+dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO1,PORT=NT20_1,SPEED_FIELD=f_STATOR,SPEED_FACTOR=1,GATE_FIELD=TMP_ZU,SPEED_WHILE=A=3||A=4||A=5,SPEED_REST=,CURRENT_FIELD=,CURRENT_FACTOR=1,LOAD_FIELD=Izwk,LOAD_OFFSET=7,LOAD_FACTOR=100/(193-7),LOAD_EGU=%,LOAD_PREC=0")
+dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO2,PORT=NT20_2,SPEED_FIELD=f_STATOR,SPEED_FACTOR=1,GATE_FIELD=TMP_ZU,SPEED_WHILE=A=3||A=4||A=5,SPEED_REST=,CURRENT_FIELD=,CURRENT_FACTOR=1,LOAD_FIELD=Izwk,LOAD_OFFSET=7,LOAD_FACTOR=100/(193-7),LOAD_EGU=%,LOAD_PREC=0")
 
 ## Limits (the current limits of the HV supplies): autosave. At the start the defaults file of
 ## this IOC is restored, then the file saved at run time in $(MIST2_SAVE)/$(IOC), which
