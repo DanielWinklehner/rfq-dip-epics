@@ -2799,6 +2799,22 @@ port-agnostic and I was hoping we could do that again."**
   (`067b:2303`; 2026-12-08, his paste). So for the NT 20 and the TIC the name is tied to
   the socket because of the adapters, not because of the scheme: two adapters of a type
   that reports a serial number would make both independent of the socket. Told to him so.
+- **Owner, before 16:27:04, adding to it: "(in the past, sparks have caused USB port
+  assignments to shuffle)".** What I answered, from the files and not from a test: what
+  shuffles when USB devices drop off and come back is the number given in the order of
+  their return (a COM number on the old rack computer, `ttyUSB<n>` here). The rack IOC opens
+  no device by such a number: every name is tied to the adapter's serial number or to its
+  socket, and neither changes when the devices come back in another order. A name by socket
+  breaks only when a plug is moved by hand. His recording by hand used `/dev/ttyUSB1`, a
+  number of that kind; the IOC will not.
+- **Not seen on hardware:** that the running rack IOC finds a USB serial device again by
+  itself after it dropped off the bus and came back. Seen so far: the vacuum Opta over
+  Ethernet, found again without a restart (2026-12-08); and the INFICON's readings coming
+  back by themselves after his unplugging and replugging on 2026-11-25 (P76), where it was
+  not said which plug he pulled. A test that switches nothing: one adapter of a device that
+  is only read (the INFICON's or the NT 20's) pulled and put back with the IOC running, his
+  hand, and I watch whether the readings return and under which `ttyUSB` number the adapter
+  came back. Proposed to him, not decided.
 
 - **Owner, about 14:40, for the development session: "Note to dev session: axes need a log
   option", and right after it: "log-scale".** Passed on in his words. He said no more; that he
