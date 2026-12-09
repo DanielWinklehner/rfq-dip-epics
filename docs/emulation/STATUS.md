@@ -2262,9 +2262,13 @@ computer, following each pull.
    start is not known.
 6. **The INFICON** read "No reply" from 14:57:58, 48 s before the IOC went: switched off with
    the rest is my guess, not said by him.
-7. **The development session's questions to him:** 35 (the automated start's conditions,
-   T39), 37 (a record of who writes through the GUI), 38 (the switch between linear and
-   log, T40), 39.
+7. **The development session's questions to him:** 33 (the NT 20's unit; one STOP during
+   the run-up, if he agrees), 35 (the automated start's conditions, T39), 37 (a record of
+   who writes through the GUI), 38 (the switch between linear and log, T40), 39.
+   **Its message of 16:10:** T38 is not merged yet (it writes when it is pushed; its
+   `LAB-SETUP.md` gets a section for connecting the real NT 20, each step that needs his
+   word or `sudo` marked). T39, the start sequence, has never run on hardware: its first
+   run is single steps on his word. T40 reaches the lab computer's GUI with a pull.
 8. **The big turbopump's contacts on the Opta:** his "project for next week".
 
 Everything that switches needs his word each time; today's words were for each single step or
