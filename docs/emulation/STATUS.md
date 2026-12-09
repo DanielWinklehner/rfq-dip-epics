@@ -1324,6 +1324,14 @@ Your plan of that day (to the lab session): "Ok, Turbo is a project for next wee
 contact and status contacts are not wired, and no pump-down starts before you are back on
 Tuesday, 2026-12-15. So the recording with the pump running (question 33 b) waits until then.
 
+The same day, 13:15: **the Faraday cup's valve is wired on the expansion's relay 4 (`VALVE:s4`)** and the rack IOC
+switched it on and off on your word (seen on hardware, lab session: read-back 0.83 s and 0.65 s after
+the request, no other relay changed, no alarm). Not known yet: whether the valve moved. So of the
+terminal proposal `s1` (foreline) and `s4` (Faraday cup) are wired; `s2` and `s3` are not, as far as
+the lab session knows. The port file's comment, the plan, `LAB-SETUP.md` and the firmware's README
+still say that only the foreline valve is wired: I bring them up to date when T37 is merged, because
+its engineer has those files open.
+
 State of 2026-12-08, late evening. **Nothing is running.** T36 is merged (the Done block of
 that name). In the lab the rack server and the vacuum Opta are off, or off the network, since
 about 22:25:45 (the lab session: its monitor lost every channel of the rack IOC then, and at
