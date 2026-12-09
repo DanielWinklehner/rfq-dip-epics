@@ -2015,6 +2015,21 @@ interlock system thinks the source is good to run."
   Opta RS485 is free again; P61 and P62 lose their urgency, A48 and A49 move to OPTA-0's
   input. Those tables are the development session's.
 
+**The development session's answer** (its message of the same morning): it agrees with the
+Opta's own I8 (channel `i8`), confirms that no new firmware is needed, and takes the IOC's
+change as its task T37. Its one point for him, which I passed on: OPTA-0's firmware has no
+hold time, it reports the level of the moment and the IOC reads it every 0.5 s, so an opening
+of IBA's contact shorter than about half a second can go unseen unless IBA's system keeps the
+contact open until someone resets it. I asked him whether it does; no answer yet.
+
+**Owner, to my question whether IBA's contact goes on OPTA-0's own input I8:** "Yes, I8".
+
+- **Decided by him, not wired as far as I know:** IBA's contact, closed while good, between
+  OPTA-0's supply plus and the Opta's own input I8. When he says it is wired I read the
+  input's level with the read-only probe from the lab computer.
+- **Until T37 is merged, pulled on the rack server and the IOC restarted** (his step and his
+  word), `interlock_open` stays 1 with INVALID, as now.
+
 ### 2026-12-09: the rack server is on and the rack IOC runs; the vacuum Opta, absent at the IOC's start, is read by itself 18.6 s after it answers a ping again
 
 Owner, before 10:54: "Rack computer is on, IOC is running". He started both; I have no access
