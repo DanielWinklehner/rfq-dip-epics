@@ -6,8 +6,8 @@ IOC is down cannot switch the REK on.
 
 Only the REK takes its permit from another IOC in the emulation. The AU supplies are on the rack
 IOC with their permit: their link cannot be lost, they have the same records (the mirror
-_permit:read in matsusada_au20p7.db) and are tested by test_06 for an open door and test_05 for
-a silent interlock box.
+_permit:read in matsusada_au20p7.db) and are tested by test_06 for an open interlock and test_05
+for a silent vacuum Opta, which holds the interlock's input since T37.
 
 The same for the control loops whose permit condition is that PV: in PID they hand back with
 "permit N no data" (the condition shows "no data", INVALID), and a request is refused so, also
@@ -22,7 +22,7 @@ from conftest import restore_writes, snapshot
 from test_09_loop import (AUTOSAVE, LOOPS, Loop, fulfil, go_pid, involved, reason, service_alive,
                           start_value)
 
-ILK = next(d for d, dev in reg.devices.items() if dev["class"] == "interlock")
+ILK = reg.interlock()
 PERMIT = reg.role(ILK, "open")
 PERMIT_IOC = reg.devices[ILK]["ioc"]
 RACK = S.ioc_container(PERMIT_IOC)
@@ -103,7 +103,7 @@ def ioc_up(ioc):
 
 def mirror(device):
     """The supply's own record of the permit (_permit:read): valid once the link is back."""
-    sims = set(reg.devices[ILK]["simulators"])
+    sims = set(reg.permit_sims())
     return next(n for n, s in reg.devices[device]["pvs"].items() if s.get("internal")
                 and s["type"] == "ai" and sims & set(s.get("fails_with", [])))
 
