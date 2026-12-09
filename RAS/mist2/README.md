@@ -90,7 +90,8 @@ changes it; the time axis keeps its zoom. A log axis has a labelled tick
 (`1.0e-4`) at every decade while the labels fit in the graph's height (about
 20 px each), else at every second, third, ... decade; over three decades or
 fewer it draws dotted lines at 2 to 9 between the decades, and within one
-decade plotly's own ticks. A log axis cannot draw a value of zero or below:
+decade plotly's own ticks. The ticks follow the range the axis shows: a zoom,
+a line hidden by a click in the legend, a double click back to the whole range. A log axis cannot draw a value of zero or below:
 while such a value is in a graph on log, the graph says so.
 
 Values are shown in the record's precision and unit. Units that span decades

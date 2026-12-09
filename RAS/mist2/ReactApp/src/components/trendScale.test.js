@@ -3,7 +3,7 @@
 //   docker run --rm -v "$PWD/RAS/mist2/ReactApp/src:/t/src:ro" -w /t mist2ras-node-cache \
 //     sh -c 'ln -s /ReactApp/node_modules node_modules && npx vitest run --config /dev/null src/'
 import { describe, expect, test } from "vitest";
-import { forgetScale, hasNonPositive, logTicks, positiveRange, readScale, scaleKey, startScale, writeScale } from "./trendScale";
+import { forgetScale, hasNonPositive, logRange, logTicks, positiveRange, readScale, scaleKey, startScale, writeScale } from "./trendScale";
 
 // A storage as the browser's localStorage behaves.
 const memory = (entries = {}) => {
@@ -101,29 +101,48 @@ describe("values a log axis does not draw (E5)", () => {
   });
 });
 
-describe("the ticks of a log axis (E4)", () => {
+describe("the range a log axis shows before plotly has drawn", () => {
+  test("the decades of the positive ends, padded about 5 % each side", () => {
+    const [low, high] = logRange([[1e-6, 0, null], [10]]);
+    expect(low).toBeCloseTo(-6.35, 5);
+    expect(high).toBeCloseTo(1.35, 5);
+  });
+  test("no positive value: none", () => {
+    expect(logRange([[0, -1, null]])).toBe(null);
+  });
+});
+
+describe("the ticks of a log axis on the range it shows (E4)", () => {
   test("seven decades in a graph of 260 px: a labelled tick at every decade", () => {
-    const axis = logTicks([[1e-6, 3e-3, 10]], 260);
+    const axis = logTicks([-6.2, 1.3], 260);
     expect(axis).toMatchObject({ tickmode: "linear", tick0: 0, dtick: 1 });
     expect(axis.minor).toBeUndefined();
   });
   test("too wide for the height: every second decade, then every fourth", () => {
-    // 1e-10 .. 1e3: 14 decades; 220 px: room for 8 labels, 120 px: for 3
-    expect(logTicks([[1e-10, 1e3]], 220).dtick).toBe(2);
-    expect(logTicks([[1e-10, 1e3]], 120).dtick).toBe(4); // -8, -4, 0
+    // -10 .. 3: 14 decades; 220 px: room for 8 labels, 120 px: for 3
+    expect(logTicks([-10.2, 3.2], 220).dtick).toBe(2);
+    expect(logTicks([-10.2, 3.2], 120).dtick).toBe(4); // -8, -4, 0
   });
   test("three decades or fewer: unlabelled lines at 2..9 between the decades", () => {
-    const axis = logTicks([[2e-6, 9e-4]], 260);
+    const axis = logTicks([Math.log10(2e-6), Math.log10(9e-4)], 260);
     expect(axis.dtick).toBe(1);
     expect(axis.minor.tickvals).toEqual(expect.arrayContaining([2e-6, 5e-5, 9e-4]));
     expect(axis.minor.tickvals.every((v) => !Number.isInteger(Math.log10(v)))).toBe(true);
   });
-  test("within one decade: plotly's own ticks, the lines between", () => {
-    const axis = logTicks([[2e-6, 4e-6]], 260);
+  test("a zoom into part of a decade, on a graph that holds 760 too: plotly's own ticks", () => {
+    const axis = logTicks([Math.log10(3.7e-6), Math.log10(5e-6)], 260);
     expect(axis.tickmode).toBeUndefined();
-    expect(axis.minor).toBeDefined();
+    expect(axis.dtick).toBeUndefined();
+    expect(axis.minor.tickvals).toEqual(expect.arrayContaining([4e-6, 5e-6]));
   });
-  test("no positive value: nothing set", () => {
-    expect(logTicks([[0, -1]], 260)).toEqual({});
+  test("one decade boundary in view is not two: plotly's own ticks", () => {
+    expect(logTicks([Math.log10(4e-6), Math.log10(3e-5)], 260).tickmode).toBeUndefined();
+  });
+  test("the shown range, not the lines: a zoom to two decades of a wide graph labels both", () => {
+    expect(logTicks([-5.1, -3.9], 260)).toMatchObject({ tickmode: "linear", dtick: 1 });
+  });
+  test("no range or an empty one: nothing set", () => {
+    expect(logTicks(null, 260)).toEqual({});
+    expect(logTicks([2, 2], 260)).toEqual({});
   });
 });

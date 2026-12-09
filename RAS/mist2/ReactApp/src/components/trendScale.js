@@ -74,30 +74,38 @@ export const positiveRange = (lines) => {
 export const tickPitch = 20;
 export const notPlot = 60;
 
-// The ticks of a logarithmic value axis over the lines' positive values, as
-// plotly axis attributes, for a graph `height` pixels high:
-// - a labelled tick at every decade while they fit; where they do not, every
-//   n-th decade (the multiples of n), the smallest n whose labels fit (tickmode linear, tick0 0, dtick n:
-//   on a log axis plotly counts these in decades);
+// The range a log axis shows of the lines before plotly has drawn them: the
+// decades (log10) of their positive ends, padded as plotly's autorange pads
+// them (about 5 % each side); null without a positive value.
+export const logRange = (lines) => {
+  const range = positiveRange(lines);
+  if (!range) return null;
+  const [low, high] = range.map(Math.log10);
+  const pad = Math.max(high - low, 0.1) * 0.05;
+  return [low - pad, high + pad];
+};
+
+// The ticks of a logarithmic value axis that shows `shown` ([low, high] in
+// decades, log10, as plotly reports the range of a log axis), as plotly axis
+// attributes, for a graph `height` pixels high:
+// - a labelled tick at every decade in view while they fit; where they do not,
+//   every n-th decade (the multiples of n), the smallest n whose labels fit
+//   (tickmode linear, tick0 0, dtick n: on a log axis plotly counts these in
+//   decades);
 // - over three decades or fewer, unlabelled grid lines at 2..9 between the
 //   decades (minor ticks at those values);
-// - where fewer than two decades lie in the range, plotly's own ticks (they
-//   label values inside the decade).
-// The range is padded as plotly's autorange pads it (about 5 % each side), so
-// a decade it shows at an end is counted.
-export const logTicks = (lines, height) => {
-  const range = positiveRange(lines);
-  if (!range) return {};
-  const [low, high] = range.map(Math.log10);
-  const span = high - low;
-  const pad = Math.max(span, 0.1) * 0.05;
-  const first = Math.ceil(low - pad);
-  const last = Math.floor(high + pad);
+// - where fewer than two decades are in view, plotly's own ticks (they label
+//   values inside the decade: a zoom into part of a decade).
+export const logTicks = (shown, height) => {
+  if (!shown || !(shown[1] > shown[0])) return {};
+  const [low, high] = shown;
+  const first = Math.ceil(low);
+  const last = Math.floor(high);
   const decades = last - first + 1;
   const axis = {};
-  if (span <= 3) {
+  if (high - low <= 3) {
     const between = [];
-    for (let e = Math.floor(low - pad); e <= last; e += 1) {
+    for (let e = Math.floor(low); e <= last; e += 1) {
       for (let k = 2; k <= 9; k += 1) between.push(Number(`${k}e${e}`));
     }
     axis.minor = { tickmode: "array", tickvals: between, ticks: "", showgrid: true };

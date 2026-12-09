@@ -7,7 +7,7 @@ import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 import { useEpicsPV } from "React-Automation-Studio/components/SystemComponents/EpicsPV";
 import { alarmState } from "../alarm/severity";
-import { hasNonPositive, logTicks, notDrawnText, positiveRange, readScale, scaleKey, writeScale } from "./trendScale";
+import { hasNonPositive, logRange, logTicks, notDrawnText, positiveRange, readScale, scaleKey, writeScale } from "./trendScale";
 
 const keep = 3000; // points per line
 
@@ -116,6 +116,11 @@ const ScaleSwitch = ({ title, scale, onChange }) => (
 // clock; the points carry the IOC's). A zoom by the operator stays until a
 // double click; a zoom of the value axis is dropped when its scale changes
 // (a linear range means nothing on a log axis), the time axis keeps its zoom.
+// The ticks of a log axis follow the range it shows (a zoom, a line hidden in
+// the legend, a double click back): plotly's range after each draw
+// (plotly_afterplot); a change redraws the graph at once. On the first draw,
+// and after a switch to log, the range of the lines as plotly's autorange
+// would show it.
 //
 // `title` heads the graph; `kind` (role) and `units` name the kind of graph
 // whose value axis is linear or logarithmic: by the unit at first (log for a
@@ -128,6 +133,17 @@ const Trend = ({ pvs, legend, title, kind, units, height, redraw = 1000 }) => {
   const box = useRef(null);
   const opened = useRef(Date.now());
   const [drawn, setDrawn] = useState(opened.current);
+  const plot = useRef(null); // plotly's graph div
+  const shown = useRef(null); // { type, range } of the value axis as last drawn
+  const afterPlot = () => {
+    const y = plot.current?._fullLayout?.yaxis;
+    if (!y?.range) return;
+    const [low, high] = y.range.map(Number);
+    const last = shown.current;
+    if (last && last.type === y.type && Math.abs(last.range[0] - low) < 1e-3 && Math.abs(last.range[1] - high) < 1e-3) return;
+    shown.current = { type: y.type, range: [low, high] };
+    if (y.type === "log") setTimeout(() => setDrawn(Date.now()), 0);
+  };
   useEffect(() => {
     const timer = setInterval(() => {
       if (box.current?.offsetParent) setDrawn(Date.now());
@@ -156,7 +172,8 @@ const Trend = ({ pvs, legend, title, kind, units, height, redraw = 1000 }) => {
   const ys = lines.map((line) => line.y);
   const hidden = log && hasNonPositive(ys);
   const nothing = log && !positiveRange(ys);
-  const ticks = log ? logTicks(ys, height) : {};
+  const range = shown.current?.type === "log" ? shown.current.range : logRange(ys);
+  const ticks = log ? logTicks(range, height) : {};
   if (ticks.minor) Object.assign(ticks.minor, { gridcolor: theme.palette.divider, griddash: "dot" });
   const axis = {
     gridcolor: theme.palette.divider,
@@ -216,6 +233,13 @@ const Trend = ({ pvs, legend, title, kind, units, height, redraw = 1000 }) => {
             legend: { orientation: "h", x: 1, xanchor: "right", y: 1, yanchor: "bottom", bgcolor: "rgba(0,0,0,0)" },
           }}
           config={{ displaylogo: false }}
+          onInitialized={(figure, graph) => {
+            plot.current = graph;
+          }}
+          onUpdate={(figure, graph) => {
+            plot.current = graph;
+          }}
+          onAfterPlot={afterPlot}
           useResizeHandler
           style={{ width: "100%", height: "100%" }}
         />
