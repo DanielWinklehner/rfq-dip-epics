@@ -162,7 +162,10 @@ def run_fault(sim, mode, live, unit=None, mine=None, keep_valid=()):
         flicker = [n for n in mine if not steady_invalid(n, t_all)]
         assert flicker == [], "%s %s: listed in the registry, but did not stay INVALID for %g s: %s" % (
             sim, mode, hold(sim, mode), S.describe(flicker))
-        same = [n for n in others if reg.pvs[n]["device"] in behind and n not in keep_valid]
+        # a record the registry marks invalid_on_seen is INVALID now and then under a fault, in no
+        # way a test can count on (the NT 20's int:raw with a closed port, T38): not counted
+        same = [n for n in others if reg.pvs[n]["device"] in behind and n not in keep_valid
+                and not reg.pvs[n].get("invalid_on_seen")]
         for n in same:
             if steady_invalid(n, t_all):                 # registry gap: fails, but not listed
                 UNLISTED.setdefault(n, set()).add("%s %s" % (sim, mode))

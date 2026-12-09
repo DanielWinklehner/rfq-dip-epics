@@ -5561,6 +5561,7 @@
      "access": "r",
      "desc": "Last input from TURBO1",
      "internal": true,
+     "invalid_on_seen": "with the port closed StreamDevice reports some reads as empty input without an error (InTerminator empty), so the record is INVALID now and then or for a while, not in a way a test can count on; seen in the turbo device case and the system test, T38. raw:get keeps the last input that brought bytes",
      "log": "none",
      "sim": "nt20_1"
     },
@@ -6460,6 +6461,7 @@
      "access": "r",
      "desc": "Last input from TURBO2",
      "internal": true,
+     "invalid_on_seen": "with the port closed StreamDevice reports some reads as empty input without an error (InTerminator empty), so the record is INVALID now and then or for a while, not in a way a test can count on; seen in the turbo device case and the system test, T38. raw:get keeps the last input that brought bytes",
      "log": "none",
      "sim": "nt20_2"
     },

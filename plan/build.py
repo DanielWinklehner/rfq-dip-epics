@@ -558,6 +558,9 @@ class Model:
             for key, reason in (rule.get("invalid_at_rest") or {}).items():
                 if key in by_key:
                     by_key[key]["invalid_at_rest"] = reason
+            for key, spec in (rule.get("invalid_on_seen") or {}).items():
+                if key in by_key and isinstance(spec, dict):
+                    by_key[key]["invalid_on_seen"] = spec.get("reason")
             for pv in records:
                 pv.update(db=load["db"], load=load, cls=rule.get("class"))
             pvs += records

@@ -629,7 +629,7 @@ devices:
       - "The pump is a big one, probably a TURBOVAC 1000 C with a DN 250 ISO-K flange (owner, 2026-11-21, from memory: to be read off the pump)."
       - "The RS-232 data port is fitted. The TURBOVAC model is not known yet (owner, 2026-11-21)."
       - "On the bottom flange of the CF 10 inch six-way cross (owner, 2026-11-21)."
-      - "Seen on hardware (2026-12-09, lab session): the RS-232 port is fitted and sends its record on a lead to a USB adapter on the rack server (socket pin 2 to the adapter's pin 2, pin 7 to pin 5). The IOC's port NT20_1 holds no device yet (the adapter's socket is not final)."
+      - "Seen on hardware (2026-12-09, lab session): the RS-232 port is fitted and sends its record on a lead to a USB adapter on the rack server (socket pin 2 to the adapter's pin 2, pin 7 to pin 5). The IOC's port NT20_1 holds no device yet. The adapter's socket is taken as fixed for now (owner, 2026-12-09: 'Regarding the USB, assume fixed for now'): its name is read on the rack server at its next start and goes into ports.real.cmd then; no name is written before. Naming the ports independently of the socket is an open question to the owner."
       - "Seen with the pump running (2026-12-09, 314 records): TMP_ZU 0 standing, 3 from the start, 4 from f_STATOR 482, 5 from 595 and at speed; f_STATOR rose evenly from 68 to 597 in the run-up (595 after 5 min 51 s) and keeps its last value at standstill. Uzwk, Izwk, GATE_TIME, UOFFSET, U12V and PTCT changed in the run-up; the other fields did not. Not seen: the run-down, a failure, every unit (A17, A65)."
       - "Seen with the run-down (2026-12-09, the owner's recording, 487 whole records over the day): TMP_ZU took 0, 3, 4, 5, 0 and no other value; at STOP it went to 0 in the first record after the key (14:40:02 TMP_ZU 5, f_STATOR 597; 14:40:10 TMP_ZU 0, f_STATOR 597) and f_STATOR read 597 in all 123 records after it, while the rotor ran down for many minutes. A coasting rotor and a standing one give the same record. FAILURE and OVLD were 0 in all 487. A record every 8 to 10 s, mostly 9 (8 s 99 times, 9 s 385 times, 10 s twice)."
       - "The NT 20's data output gives the speed only while its drive runs (TMP_ZU 3, 4, 5). From STOP on it sends its standstill record while the rotor still coasts for minutes, so INVALID there means \"not told by the unit\", not a fault. TURBO1:speed:get therefore is INVALID at TMP_ZU 0 and SPEED_REST stays empty (never 0). Not seen: what f_STATOR shows after a STOP during the run-up (from full speed, keeping its last value and showing 597 cannot be told apart). TURBO1:current:get is INVALID (no source)."
@@ -1230,7 +1230,8 @@ logging:
 #             how the records are processed (build.py, "faults").
 #   invalid_on_seen  record: {faults: [...], reason: "..."}: the faults on which it turns INVALID
 #             where its behaviour was seen to differ from what build.py decides from the database
-#             (it replaces that decision; the reason says what was seen).
+#             (it replaces that decision; the reason says what was seen). The registry carries
+#             the reason (key invalid_on_seen); the fault tests leave such a record out.
 #   invalid_at_rest  record: why it is INVALID in the running state (the emulation at rest, no
 #             fault): a value with no source, or one that is shown only in some states of its
 #             device. The tests accept it INVALID there (registry key invalid_at_rest).
@@ -1630,7 +1631,7 @@ databases:
       "nt20:OVLD:get": [silent, closed]
       "nt20:version:get": [silent, closed]
     invalid_on_seen:           # the rule would list it as INVALID with a closed port (I/O Intr): it is not
-      "int:raw": {faults: [], reason: "with the port closed StreamDevice reports some reads as empty input without an error (InTerminator empty), so the record is INVALID only now and then; seen in the turbo device case and the system test, T38. raw:get keeps the last input that brought bytes"}
+      "int:raw": {faults: [], reason: "with the port closed StreamDevice reports some reads as empty input without an error (InTerminator empty), so the record is INVALID now and then or for a while, not in a way a test can count on; seen in the turbo device case and the system test, T38. raw:get keeps the last input that brought bytes"}
     invalid_at_rest:           # INVALID in the running state with the pump standing: the tests accept it
       "int:current": "no source: CURRENT_FIELD is empty in st.cmd, its input links to the never-processed record int:nt20: (INVALID, LINK)"
       "speed:get": "TMP_ZU is 0 with the pump standing and while it coasts after STOP (seen 2026-12-09), and SPEED_REST is empty (st.cmd): INVALID, not 597 and not 0: the unit does not tell the speed then"

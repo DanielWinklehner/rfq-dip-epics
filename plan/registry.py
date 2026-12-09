@@ -129,6 +129,8 @@ def build(model):
                 item["internal"] = True
             if pv.get("invalid_at_rest"):
                 item["invalid_at_rest"] = pv["invalid_at_rest"]
+            if pv.get("invalid_on_seen"):
+                item["invalid_on_seen"] = pv["invalid_on_seen"]
             if pv.get("role"):
                 item["role"] = pv["role"]
                 scope = out_roles

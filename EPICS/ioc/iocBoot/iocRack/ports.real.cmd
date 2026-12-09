@@ -136,8 +136,11 @@ asynSetOption("AVR23",-1,"crtscts","N")
 # bit, no handshake (neither RTS/CTS nor XON/XOFF); the unit only sends, on pin 2 of its 25-pin
 # socket (the lead: socket pin 2 to the adapter's pin 2, pin 7 to pin 5, the adapter's pin 3 not
 # connected). The lines below set exactly that. The port holds no device yet: /dev/mist2/nt20-1
-# has no udev rule, and the adapter's socket is not final (the owner is asked first); until then
-# the IOC starts without it and the NT 20's PVs are INVALID.
+# has no udev rule. The adapter's socket is taken as fixed for now (the owner, 2026-12-09:
+# "Regarding the USB, assume fixed for now"): its /dev/serial/by-path/ name is read on the rack
+# server at its next start (ls -l /dev/serial/by-path/) and goes into this line then, as for the
+# TIC; no name is written before. Until then the IOC starts without it and the NT 20's PVs are
+# INVALID.
 drvAsynSerialPortConfigure("NT20_1","/dev/mist2/nt20-1")
 asynSetOption("NT20_1",-1,"baud","9600")
 asynSetOption("NT20_1",-1,"bits","8")
