@@ -216,10 +216,14 @@ class Stops(Base):
         self.p.run(self.e, 30.0)
         self.assertEqual(len(self.p.writes), 1, "a write after the stop")
 
-    def test_limit_not_reached_one_cycle_early(self):
+    def test_limit_not_reached_early(self):
         self.start()
-        self.p.run(self.e, 719.0)
+        while self.rec("step:get") < 2:
+            self.p.run(self.e, 0.2)
+        self.p.run(self.e, 719.5)
         self.assertEqual(self.state(), "running")
+        self.p.run(self.e, 0.8)
+        self.assertEqual(self.state(), "stopped")
 
     def test_a_kept_condition_lost_longer_than_the_grace(self):
         self.to_step(4)
@@ -254,6 +258,17 @@ class Stops(Base):
         self.assertIn("step 5 Cart turbopump on: request not accepted: TIC:turbo:start:set := 1 (reads stop", reason)
         self.assertIn("TIC:turbo:start:reason: Refused: backing not on", reason)
         self.assertEqual(self.p.written().count(("TIC:turbo:start:set", 1)), 1, "written a second time")
+        self.assertEqual(len(self.p.writes), 3, "a write at or after the stop")
+        self.p.run(self.e, 30.0)
+        self.assertEqual(len(self.p.writes), 3, "a write after the stop")
+
+    def test_a_request_read_with_an_alarm_is_not_accepted(self):
+        self.p.on_write["TIC:backing:start:set"] = lambda plant, v: plant.set("TIC:backing:start:set", v, severity=2)
+        self.start()
+        self.p.run(self.e, 3.0)
+        self.assertEqual(self.state(), "stopped")
+        self.assertIn("request not accepted: TIC:backing:start:set := 1 (reads run, severity 2)",
+                      self.rec("reason:get.VAL$"))
 
     def test_a_request_not_sent(self):
         self.p.set("TIC:backing:start:set", connected=False)
@@ -335,6 +350,8 @@ class StartRefused(Base):
         self.to_step(3)
         self.start()
         self.assertEqual(self.rec("step:get"), 4)
+        self.assertEqual(self.rec("start:set"), 0)
+        self.assertIn("start refused: already running", self.rec("reason:get.VAL$"))
         self.assertEqual(len(self.p.writes), 2)
 
     def test_a_start_after_a_stop_begins_at_step_1(self):
@@ -343,6 +360,15 @@ class StartRefused(Base):
         self.start()                       # the backing pump runs: refused, no resume, no skip
         self.assertEqual(self.state(), "aborted")
         self.assertIn("start refused: backing pump not off", self.rec("reason:get.VAL$"))
+        # back at rest by hand (the plant's state as before the first start): step 1 again
+        for pv, value in (("TIC:backing:start:get", 0), ("TIC:backing:start:set", 0), ("TIC:backing:state:get", 0),
+                          ("VALVE:s1:set", 0), ("VALVE:s1:position:get", "closed"),
+                          ("PRESSURE:foreline:getpressure", 769.0)):
+            self.p.set(pv, value)
+        writes = len(self.p.writes)
+        self.start()
+        self.assertEqual(self.rec("step:get"), 1, self.rec("reason:get.VAL$"))
+        self.assertEqual(self.p.writes[writes][1:], ("TIC:backing:start:set", 1))
 
 
 class Restart(Base):
