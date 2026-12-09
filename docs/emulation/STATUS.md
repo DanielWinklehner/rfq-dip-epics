@@ -2010,6 +2010,30 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-09: the NT 20's data output: pin 2 of its 25-pin socket reads -8.6 V and pin 3 reads 0 (the owner's meter), so the unit sends on pin 2
+
+Seen by the owner at the unit; nothing read by me.
+
+- **His questions before the measurement,** and my answers: for listening the USB adapter
+  needs two of its nine pins, pin 2 (its receive line) and pin 5 (signal ground); its pin 3
+  (transmit) stays unconnected, and the handshake pins are not used (the port `NT20_1` is set
+  to no hardware handshake). "stub cable has pin 5 on the shielding": the shield then is the
+  ground lead and goes to the socket's pin 7.
+- **What I asked him to measure:** at the NT 20's 25-pin socket, the unit on, nothing plugged
+  in, black on pin 7, red on pin 2 and then on pin 3; the pin with a steady negative voltage
+  is the one the unit sends on.
+- **Owner, before 11:55:** "2 reads as -8.6 V". **Right after:** "3 reads as 0".
+- **What follows, by the RS-232 standard:** an idle sending line is negative and an input
+  that nothing drives reads about 0 V, so the NT 20 sends on pin 2 of its socket and pin 3
+  is its input, as on a computer, although the socket is female. The lead
+  for the adapter: socket pin 2 to the adapter's pin 2, socket pin 7 to the adapter's pin 5
+  (the stub cable's shield). A computer-to-modem cable joins socket pin 3 to the adapter's
+  pin 2, which would explain the two empty recordings of 2026-12-08 if his 9-pin to 25-pin
+  cable is wired that way; how that cable is wired was not measured.
+- **Not said:** whether the readings were against pin 7 or the shell, and whether pin 2
+  twitches every 8 s (the manual's sending interval). The manual has no pin
+  table and a web search of today found none.
+
 ### 2026-12-09: the interlock system is IBA's now; the owner's decision: one "good to run" signal, read by OPTA-0, no separate interlock Opta for now
 
 Nothing seen on hardware in this entry beyond the reads of the entry below.
