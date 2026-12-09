@@ -26,20 +26,27 @@
 #   9  tabs as windows: a page opened in a window of its own shows the values
 #      Channel Access reads, its tab is marked and brings it to the front,
 #      "attach" and closing bring it back, the windows close with the main window
+#  10  the data logger (and any service with a role `alive`): its chip in the
+#      strip, its widget on the Infrastructure page, on no drawing; in the state
+#      Channel Access reads, and when no logger runs also alive, with a stand-in
+#      counting in its place for 90 s
 #  11  the foreline valve's position switches (T34): at rest it shows closed and
 #      agrees; with its switches forced (open pressed, then both) its position
 #      and the comparison with the request show it in the device window and the
 #      tag; the relay expansion lost shows in the device window and on the
 #      Infrastructure page; everything back after the release
-#  12  the vacuum start sequence (T39): its card on its page and its window; the
+#  12  the value axis of the graphs (T40): a gauge's pressure graph starts log;
+#      with the gauge's pressure forced through the decades on its simulator, a
+#      labelled tick at every decade; zoomed into less than a decade, labelled
+#      ticks inside it; a double click, every decade again; "lin" drops a zoom of
+#      the value axis and keeps one of the time axis; a reload keeps lin, its
+#      device window has it linear too, "log" there brings it back; the graph
+#      of a value that is 0 at rest says on "log" that such values are not drawn
+#  14  the vacuum start sequence (T39): its card on its page and its window; the
 #      cart at rest and the gauges forced, a start through the confirmation
 #      dialog (which lists what it switches), the requests one by one, the
 #      operator's prompt and done, a stop shown with its reason; the cart and
 #      the gauges as before
-#  10  the data logger (and any service with a role `alive`): its chip in the
-#      strip, its widget on the Infrastructure page, on no drawing; in the state
-#      Channel Access reads, and when no logger runs also alive, with a stand-in
-#      counting in its place for 90 s
 # Screenshots go to tools/screenshots/. Exit code 1 on any failure.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -63,6 +70,15 @@ stopped_ioc=ioc_hv
 loop=dis_loop
 loop_supplies="fil_heat fil_dis_old"
 loop_actuator=fil_heat
+# The value axis check (12): a gauge whose pressure is forced through the decades on its
+# simulator (the signal, the values in torr, 3 s each, then given back), and a read-back that
+# is 0 at rest and does not depend on the turbopump (the source's supply, off at rest).
+scale_device=tic
+scale_channel=gauge1
+scale_signal=g1.pressure
+scale_values="1e-3 1e-1 10 700"
+zero_device=au_src
+zero_role=vread
 # Records of the stopped IOC still expected unprocessed (INVALID, UDF) right
 # after its start: they may show INVALID then. Every record that is INVALID/UDF
 # at that moment is named in a note.
@@ -332,11 +348,31 @@ restore=()
 ca wait "$position" closed 10; result $?
 browser position "$pv_id" - found expansion=found:ok; result $?
 
-# ---- 12: the vacuum start sequence ---------------------------------------------------
+# ---- 12: the value axis of the graphs ------------------------------------------------
+step "12: lin and log on the graphs"
+gauge_pv=$(reg "d['$scale_device']['channels']['$scale_channel']['roles']['p']")
+gauge_sim=$(reg "d['$scale_device']['simulators'][0]")
+zero_pv=$(role $zero_device $zero_role)
+echo "  $gauge_pv driven on $gauge_sim $scale_signal: $scale_values; at rest 0: $zero_pv"
+rm -f "$work/scale-ready" "$work/scale-go"
+browser scale "$scale_device" "$gauge_pv" "$zero_device" "$zero_pv" & scale_run=$!
+for _ in $(seq 1 120); do [ -e "$work/scale-ready" ] && break; sleep 1; done
+released=("$gauge_sim $scale_signal")
+for value in $scale_values; do
+    ca set "$gauge_sim" "$scale_signal" "$value" >/dev/null; result $?
+    sleep 3
+done
+ca release "$gauge_sim" "$scale_signal" >/dev/null; result $?
+released=()
+sleep 4
+touch "$work/scale-go"
+wait $scale_run; result $?
+
+# ---- 14: the vacuum start sequence ---------------------------------------------------
 # The device of class sequence and its gauges' simulators from the registry and the
 # sequence's configuration (gui_check_ca.py sequence). The cart's pumps are brought to rest
 # for the start and run again at the end, as the emulation starts them.
-step "12: the vacuum start sequence"
+step "14: the vacuum start sequence"
 read -r seq_id fl_sim fl_sig fl_pv apg_sim apg_sig apg_pv < <(ca sequence)
 seq_state=$(role "$seq_id" state)
 seq_step=$(role "$seq_id" step)

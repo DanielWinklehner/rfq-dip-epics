@@ -51,6 +51,19 @@
 //                        window, in the drawing of the device's page where it is
 //                        drawn (always for the roles a tag reads: position, agree)
 //                        and, for a role of the device, on the Infrastructure page
+//   scale <gauge id> <gauge pv> <zero id> <zero pv>
+//                        the value axis of the graphs (T40): the gauge's pressure graph
+//                        on its page starts log; writes <work>/scale-ready and waits
+//                        for <work>/scale-go while the shell drives the gauge through
+//                        the decades; a labelled tick at every decade; a vertical drag
+//                        into less than a decade: labelled ticks inside it; a double
+//                        click: every decade again; a drag of the time axis and of the
+//                        value axis, then "lin": the value axis's zoom dropped, the time
+//                        axis's kept; a reload keeps lin, its device window has it linear
+//                        too, "log" there (by the keyboard) brings both back; the
+//                        graph of a value that is 0 at rest, on "log", says that values
+//                        of zero or below are not drawn, and no more on "lin"; the
+//                        browser's storage left as it was found
 // Prints PASS/FAIL lines; exit code 1 on any FAIL.
 import fs from "node:fs";
 import { chromium } from "playwright";
@@ -935,6 +948,187 @@ const phases = {
       check(ok([w, a, r]), `${id}: the card shows ${w} (${a}) after ${seconds} s, expected ${word} (${alarm}); reason: ${r}`);
       await shot(page, `sequence-${word.replace(/ /g, "-")}`);
     }
+    await page.close();
+  },
+
+  async scale() {
+    const [gaugeId, gaugePv, zeroId, zeroPv] = args;
+    const notDrawn = "values of zero or below are not drawn";
+    const stored = (page) =>
+      page.evaluate(() => {
+        try {
+          return Object.fromEntries(Object.keys(localStorage).map((key) => [key, localStorage.getItem(key)]));
+        } catch {
+          return null;
+        }
+      });
+    // The graph that draws a PV, as plotly has drawn it: the type of its value axis, its range
+    // (in decades on a log axis), its tick labels and its annotations.
+    const graphOf = (page, pv) => page.locator(`[data-trend~="${pv}"]`).filter({ visible: true }).first();
+    const drawn = (graph) =>
+      graph.evaluate((el) => {
+        const gd = el.querySelector(".js-plotly-plot");
+        const y = gd?._fullLayout?.yaxis;
+        return {
+          type: y?.type,
+          range: y?.range,
+          labels: [...el.querySelectorAll(".ytick text")].map((t) => t.textContent),
+          notes: [...el.querySelectorAll(".annotation-text")].map((t) => t.textContent).join(" | "),
+          pressed: el.querySelector('[data-scale-switch] [aria-pressed="true"]')?.textContent,
+        };
+      });
+    const waitType = (graph, type, seconds = 10) => until(() => drawn(graph), (d) => d.type === type, seconds);
+    const press = (graph, scale) =>
+      graph.getByRole("button", { name: scale === "log" ? "logarithmic value axis" : "linear value axis" }).click();
+
+    const tab = slug(devices[gaugeId].page);
+    const main = await openMain(tab);
+    await settle(main);
+    const found = await stored(main);
+    const graph = graphOf(main, gaugePv);
+    const [start] = await waitType(graph, "log");
+    check(start.type === "log" && start.pressed === "log", `${tab}: the graph of ${gaugePv} starts log (plotly: ${start.type}, the switch: ${start.pressed})`);
+
+    // The shell drives the gauge through the decades meanwhile.
+    fs.writeFileSync(`${work}/scale-ready`, "");
+    const [go] = await until(async () => fs.existsSync(`${work}/scale-go`), (ok) => ok, 180);
+    check(go, "the gauge was driven through the decades");
+    await main.waitForTimeout(2500);
+    const height = await graph.locator(".js-plotly-plot").evaluate((el) => el.getBoundingClientRect().height);
+    // Every decade in view while the labels fit (20 px each in the plot area, as trendScale.js
+    // counts), else every n-th: a constant step, in exponent form.
+    const room = Math.floor((height - 60) / 20);
+    const everyDecade = (d, what) => {
+      const exponents = d.labels.map((label) => Number(label.replace("\u2212", "-").split("e")[1]));
+      const steps = new Set(exponents.slice(1).map((e, i) => e - exponents[i]));
+      const inRange = Math.floor(d.range[1]) - Math.ceil(d.range[0]) + 1;
+      const [step] = steps;
+      check(
+        d.labels.every((label) => /^1\.0e[\u2212+-]\d+$/.test(label)) &&
+          steps.size === 1 &&
+          (inRange <= room ? step === 1 : step > 1 && d.labels.length <= room),
+        `${tab}, ${what}: a labelled tick at every ${inRange <= room ? "" : "n-th "}decade (${inRange} in the range, room for ${room}), in exponent form (${d.labels.join(" ")})`
+      );
+    };
+    const wide = await drawn(graph);
+    const decades = wide.range[1] - wide.range[0];
+    console.log(`note: ${tab}: ${decades.toFixed(1)} decades in ${height} px, tick labels ${wide.labels.join(" ")}`);
+    check(decades >= 6, `${tab}: the pressure graph spans ${decades.toFixed(1)} decades (at least 6)`);
+    everyDecade(wide, "the whole range");
+    await graph.screenshot({ path: `${shots}/scale-log-decades.png` });
+
+    // Zooms with the mouse, as the operator does: a vertical drag zooms the value axis only, a
+    // horizontal one the time axis only; a double click shows the whole range again.
+    const frame = () =>
+      graph.evaluate((el) => {
+        const gd = el.querySelector(".js-plotly-plot");
+        const r = gd.getBoundingClientRect();
+        const { xaxis: xa, yaxis: ya } = gd._fullLayout;
+        return { left: r.left + xa._offset, width: xa._length, top: r.top + ya._offset, height: ya._length, x: [...xa.range], y: [...ya.range], autorange: ya.autorange };
+      });
+    const drag = async ([x0, y0], [x1, y1]) => {
+      await main.mouse.move(x0, y0);
+      await main.mouse.down();
+      await main.mouse.move(x1, y1, { steps: 10 });
+      await main.mouse.up();
+      await main.waitForTimeout(1500); // plotly draws, the graph redraws with the ticks of the new range
+    };
+    const zoomValue = async (low, high) => {
+      const f = await frame();
+      const py = (v) => f.top + f.height * (1 - (v - f.y[0]) / (f.y[1] - f.y[0]));
+      const x = f.left + f.width / 2;
+      await drag([x, py(high)], [x, py(low)]);
+    };
+    const zoomTime = async () => {
+      const f = await frame();
+      const y = f.top + f.height / 2;
+      await drag([f.left + f.width * 0.3, y], [f.left + f.width * 0.7, y]);
+    };
+    const value = (label) => Number(label.replace("\u2212", "-"));
+    await graph.scrollIntoViewIfNeeded();
+    const middle = (wide.range[0] + wide.range[1]) / 2;
+    await zoomValue(middle - 0.4, middle + 0.4);
+    const zoomed = await drawn(graph);
+    const inside = zoomed.labels.map(value).filter((v) => Math.log10(v) >= zoomed.range[0] && Math.log10(v) <= zoomed.range[1]);
+    check(
+      zoomed.range[1] - zoomed.range[0] < 1 && inside.length >= 2,
+      `${tab}: the value axis zoomed into ${(zoomed.range[1] - zoomed.range[0]).toFixed(2)} decades (${zoomed.range.map((r) => (10 ** r).toExponential(2)).join(" to ")}): ${inside.length} labelled ticks inside (${zoomed.labels.join(" ")})`
+    );
+    await graph.screenshot({ path: `${shots}/scale-log-zoom.png` });
+    const f0 = await frame();
+    await main.mouse.dblclick(f0.left + f0.width / 2, f0.top + f0.height / 2);
+    await main.waitForTimeout(1500);
+    const whole = await drawn(graph);
+    check(whole.range[1] - whole.range[0] >= 6, `${tab}: a double click shows the whole range again (${(whole.range[1] - whole.range[0]).toFixed(1)} decades)`);
+    everyDecade(whole, "after the double click");
+
+    // A zoom of the time axis, then of the value axis; "lin" drops the value axis's zoom only.
+    await zoomTime();
+    const timeZoom = (await frame()).x;
+    await zoomValue(middle - 0.4, middle + 0.4);
+    const both = await frame();
+    check(
+      both.y[1] - both.y[0] < 1 && both.x.join() === timeZoom.join(),
+      `${tab}: the time axis zoomed (${timeZoom.join(" to ")}), then the value axis (${(both.y[1] - both.y[0]).toFixed(2)} decades)`
+    );
+    await press(graph, "linear");
+    const [lin] = await waitType(graph, "linear");
+    check(lin.type === "linear" && lin.pressed === "lin", `${tab}: "lin" makes it linear (plotly: ${lin.type})`);
+    await main.waitForTimeout(1500);
+    const unzoomed = await frame();
+    check(
+      unzoomed.autorange === true && unzoomed.y[1] > 10 ** both.y[1],
+      `${tab}: "lin" drops the zoom of the value axis: autorange ${unzoomed.autorange}, it shows ${unzoomed.y.map((v) => v.toPrecision(3)).join(" to ")}`
+    );
+    check(unzoomed.x.join() === timeZoom.join(), `${tab}: the time axis keeps its zoom (${unzoomed.x.join(" to ")})`);
+    await graph.screenshot({ path: `${shots}/scale-linear.png` });
+    await main.reload();
+    await main.waitForSelector("[data-banner]");
+    const [reloaded] = await waitType(graphOf(main, gaugePv), "linear", 20);
+    check(reloaded.type === "linear", `${tab}: after a reload still linear (plotly: ${reloaded.type})`);
+
+    const device = await openDevice(gaugeId);
+    await settle(device);
+    await device.getByRole("tab", { name: "Trend" }).click();
+    const inWindow = graphOf(device, gaugePv);
+    const [win] = await waitType(inWindow, "linear");
+    check(win.type === "linear", `device window ${gaugeId}: the same graph is linear too (plotly: ${win.type})`);
+    const logButton = inWindow.getByRole("button", { name: "logarithmic value axis" });
+    await logButton.focus();
+    await device.keyboard.press("Space");
+    const [back] = await waitType(inWindow, "log");
+    check(back.type === "log", `device window ${gaugeId}: "log" by the keyboard brings it back (plotly: ${back.type})`);
+    await shot(device, "scale-device-log", false);
+    const [mainBack] = await waitType(graphOf(main, gaugePv), "log");
+    check(mainBack.type === "log", `${tab}: the main window follows the device window to log (plotly: ${mainBack.type})`);
+    await device.close();
+    await main.close();
+
+    const zeroTab = slug(devices[zeroId].page);
+    const page = await openMain(zeroTab);
+    await settle(page);
+    const zero = graphOf(page, zeroPv);
+    const [plain] = await waitType(zero, "linear");
+    check(plain.type === "linear" && !plain.notes.includes(notDrawn), `${zeroTab}: the graph of ${zeroPv} starts linear, without the note`);
+    await press(zero, "log");
+    const [noted] = await until(() => drawn(zero), (d) => d.type === "log" && d.notes.includes(notDrawn), 15);
+    check(noted.type === "log" && noted.notes.includes(notDrawn), `${zeroTab}: on "log" it says "${noted.notes}"`);
+    await zero.screenshot({ path: `${shots}/scale-log-zero-note.png` });
+    await press(zero, "linear");
+    const [gone] = await until(() => drawn(zero), (d) => d.type === "linear" && !d.notes.includes(notDrawn), 10);
+    check(gone.type === "linear" && !gone.notes.includes(notDrawn), `${zeroTab}: on "lin" again the note is gone (notes: "${gone.notes}")`);
+
+    // The storage as it was found, so that a second run starts the same.
+    await page.evaluate((before) => {
+      try {
+        for (const key of Object.keys(localStorage)) if (!(key in before)) localStorage.removeItem(key);
+        for (const [key, value] of Object.entries(before)) localStorage.setItem(key, value);
+      } catch {
+        // no storage: nothing was stored
+      }
+    }, found ?? {});
+    const after = await stored(page);
+    check(JSON.stringify(after) === JSON.stringify(found), `the browser's storage as found (${JSON.stringify(found)})`);
     await page.close();
   },
 
