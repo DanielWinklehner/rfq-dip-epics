@@ -7116,7 +7116,7 @@
    }
   },
   "ilk_old": {
-   "name": "Interlock (IBA): one contact on the vacuum Opta",
+   "name": "Interlock (IBA)",
    "model": "A relay contact of IBA's interlock system on the vacuum Opta's own input I8 (device valves); no board of its own",
    "class": "interlock",
    "subsystem": "cooling",
