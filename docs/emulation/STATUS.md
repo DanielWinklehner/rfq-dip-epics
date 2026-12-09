@@ -1947,6 +1947,25 @@ system".
 - **My reading, not his words:** the Opta then only reports IBA's interlock to the IOC, which
   keeps the AU supplies and the REK off in software while `interlock_open` is 1 or INVALID.
   Asked of him: one signal or two, a contact or a voltage.
+- **The development session's check of the above** (its message of the same morning): right
+  by its reading of the README, `door_logic.hpp` and `interlockbox.db`, nothing to correct;
+  one signal on both inputs needs no change of the sketch.
+
+**Owner, after that:** "So we're requesting a relay from the interlock system, that is closed
+when good and we send the OPTA + to the relay and the return goes into I1. Same for I2".
+
+- **Decided by him, not built:** the lab asks IBA's interlock system for a relay contact that
+  is closed while the interlock is good. The Opta's supply plus goes to the contact and the
+  contact's other side to I1; the same for I2. So high = good on both inputs, which is what
+  the sketch reads (the convention of A48, now for IBA's contacts instead of door switches).
+- **What I added for him:** the contact has to be free of any voltage of IBA's system, since
+  the Opta's own 24 V goes through it; it carries about 2.7 mA at 24 V per input, which is
+  little for a power relay's contact, so IBA should know that number; whether "same for I2"
+  is a second contact or the one contact's return on both inputs is his and IBA's choice,
+  the IOC wants both inputs high either way.
+- **Not said yet:** what each of the two inputs stands for (the GUI still labels them as the
+  HV cage's lower and upper door), which Opta becomes the interlock's, and which supply
+  feeds it.
 
 ### 2026-12-09: the rack server is on and the rack IOC runs; the vacuum Opta, absent at the IOC's start, is read by itself 18.6 s after it answers a ping again
 
