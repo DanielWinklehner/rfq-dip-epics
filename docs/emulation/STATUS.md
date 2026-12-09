@@ -2036,6 +2036,37 @@ two pressures (25 c), the vacuum interlock's source (25 d). **Open from today's 
 cross's rate of rise when closed off, and the APG's readings after its vacuum adjustment, which
 no second gauge has checked.
 
+### 2026-12-09: the owner's plan for the turbopump and for the pump-down: next week
+
+Nothing seen on hardware in this entry.
+
+- **His time today, about 12:20:** 2 hours 40 minutes more at the lab. On his list: the ion
+  source body cleaned and attached, a BNC cable of the Faraday cup that came off, the
+  remaining solenoid valves wired and connected to their actuators, the cage walls, the door
+  switches, the isolating transformers tested with the inrush limiter. No nitrogen bottle
+  at the moment, so no venting with nitrogen.
+- **No pump-down before he is back:** a pump-down started today "would have to keep running
+  over the weekend"; he is back on Tuesday, 2026-12-15, and someone else is in on Monday. My
+  advice, which he did not contradict: not to start the first pump-down after the
+  reassembly unattended for five days (the big turbopump is manual, nothing closes a valve
+  or stops a pump by itself yet), and to use today for the valves and the cable.
+- **The NT 20's terminals, read by me in the manual's figures 5 and 6 for his question**
+  (GA 05.208/8, 01/97, and the same assignment in GA 05.208/11): top row 1 to 10, bottom row
+  11 to 20. Inputs: REMOTE 1 (-) and 2 (+), STOP 3 and 4, START 5 and 6, HEATING 7 and 8;
+  9 GND, 10 +15 V. Outputs: NORMAL 11 and 12, FAILURE 13 (normally open), 14 (common), 15
+  (normally closed), ACCEL 16 and 17, 18 to 20 optional. The figure's example for one
+  on/off contact: 1, 3 and 5 to 9; 2 to 10; 4 and 6 joined, the contact between 10 and that
+  pair. Closed runs, open brakes (STOP is low-active and wins); a contact closed at power-on
+  starts the pump. The contact then feeds two inputs, at most 20 mA at 15 V by the manual's
+  10 mA per input, which is the Opta relay's least load and not above it (P79).
+- **His question whether the status also comes over RS-232,** my answer: the record names
+  `FAILURE` and `OVLD` and nothing called NORMAL or ACCEL; what the numbers mean is not
+  known, only a record with the pump off was seen, and a record comes every 8 s against the
+  Opta's half second. So the contacts stay the status the control system relies on, as the
+  plan has it.
+- **Decided by him:** "Ok, Turbo is a project for next week then." The turbopump's run
+  contact and status contacts are not wired today.
+
 ### 2026-12-09: the NT 20 sends: seven records of 436 bytes in 60 s on the new lead; the record's layout (seen on hardware)
 
 Seen in the owner's paste from the rack server, about 12:13: `wc -c` and the first 960 bytes
