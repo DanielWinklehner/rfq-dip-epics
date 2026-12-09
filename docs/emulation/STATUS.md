@@ -3072,6 +3072,22 @@ port-agnostic and I was hoping we could do that again."**
   is only read (the INFICON's or the NT 20's) pulled and put back with the IOC running, his
   hand, and I watch whether the readings return and under which `ttyUSB` number the adapter
   came back. Proposed to him, not decided.
+- **Owner, 2026-12-09 evening (after 19:50): "What USB-RS-232 adapters would you recommend
+  buying?"** It bears on the development session's question 40 b; he has not said that he
+  takes b. My answer, from a web search of the makers' pages and data sheets that evening,
+  not from a test here: an adapter with FTDI's FT232R chip. FTDI supplies each chip with a
+  USB serial number of its own, and it is the chip of the INFICON's adapter, which is named
+  by its serial number here already, so the rule for it has the form of that line. Named:
+  FTDI's own cable US232R-100 (1 m; US232R-10 is 10 cm, US232R-500 is 5 m), bought from a
+  distributor, or StarTech's ICUSB2321F (1.8 m); and for a line that sparks have hit,
+  StarTech's ICUSB2321FIS, the same chip with 2500 Vrms of optical isolation between the USB
+  side and the RS-232 side. Not an adapter sold as "FTDI" without a maker's name: copies of
+  the chip are reported to carry one and the same serial number. To check on arrival, reading
+  only: each adapter shows a serial number in `udevadm info`, and no two the same. Not
+  known: that the isolation would have kept a USB device on the bus in the sparks he has
+  seen. By this repository's files the adapters without a serial number today are the TIC's,
+  the NT 20's, the nAIM's and, on the platform computer, the REK's; the port file has a
+  second NT 20.
 - **Owner, before 16:28:16, on the load: "Would it make sense to use percentage for the load
   (yes base on Izwk for now) instead of the raw numbers?"** So the field's source is `Izwk`
   for now, by his word. The percentage is his question, not yet his decision.
