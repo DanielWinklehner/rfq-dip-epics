@@ -4,7 +4,17 @@ dbLoadRecords("$(MIST2_DB)/turbo.db", "PORT=TURBO,DEVICE=TURBO")
 dbLoadRecords("$(MIST2_DB)/libcom1_device.db", "PORT=TURBO,DEVICE=TURBO")
 dbLoadRecords("$(MIST2_DB)/turbo_pump.db", "P=TURBO1,DEVICE=TURBO,PORT=TURBO,RELAY=r1,RUN=0,NORMAL=4,ACCEL=5,FAILURE=6")
 dbLoadRecords("$(MIST2_DB)/turbo_pump.db", "P=TURBO2,DEVICE=TURBO,PORT=TURBO,RELAY=r2,RUN=1,NORMAL=7,ACCEL=8,FAILURE=9")
+# The NT 20 monitor ports with the rack IOC's macros (iocBoot/iocRack/st.cmd; the test compares them)
 drvAsynIPPortConfigure("NT20_1", "$(SIM_HOST):5001")
-dbLoadRecords("$(MIST2_DB)/nt20_monitor.db", "P=TURBO1,PORT=NT20_1")
+dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO1,PORT=NT20_1,SPEED_FIELD=f_STATOR,SPEED_FACTOR=1,GATE_FIELD=TMP_ZU,SPEED_WHILE=A=3||A=4||A=5,SPEED_REST=,CURRENT_FIELD=,CURRENT_FACTOR=1")
 drvAsynIPPortConfigure("NT20_2", "$(SIM_HOST):5002")
-dbLoadRecords("$(MIST2_DB)/nt20_monitor.db", "P=TURBO2,PORT=NT20_2")
+dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO2,PORT=NT20_2,SPEED_FIELD=f_STATOR,SPEED_FACTOR=1,GATE_FIELD=TMP_ZU,SPEED_WHILE=A=3||A=4||A=5,SPEED_REST=,CURRENT_FIELD=,CURRENT_FACTOR=1")
+# Test only, on pump 1's port beside TURBO1 (every protocol on the port frames alike):
+#   TURBO3  no source: SPEED_FIELD and GATE_FIELD empty, the defaults otherwise
+#   TURBO4  as TURBO1 with SPEED_REST=0 (the one change once the run-down is known), and
+#           CURRENT_FIELD=Izwk with a factor (the mechanism of current:get)
+dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO3,PORT=NT20_1,SPEED_FIELD=,GATE_FIELD=")
+dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO4,PORT=NT20_1,SPEED_FIELD=f_STATOR,SPEED_FACTOR=1,GATE_FIELD=TMP_ZU,SPEED_WHILE=A=3||A=4||A=5,SPEED_REST=0,CURRENT_FIELD=Izwk,CURRENT_FACTOR=0.5")
+# Test only: TURBO5 on a third NT 20 simulator that prints "Izwx" in the place of "Izwk"
+drvAsynIPPortConfigure("NT20_3", "$(SIM_HOST):5003")
+dbLoadRecords("$(MIST2_DB)/nt20_monitor.db",   "P=TURBO5,PORT=NT20_3,SPEED_FIELD=f_STATOR,SPEED_FACTOR=1,GATE_FIELD=TMP_ZU,SPEED_WHILE=A=3||A=4||A=5,SPEED_REST=,CURRENT_FIELD=,CURRENT_FACTOR=1")
