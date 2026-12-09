@@ -1401,6 +1401,47 @@ round; reviewed, merged with the Faraday cup's change and today's bench texts, a
   back with its relays released, not a real reboot. On the rack server T37 needs a pull and
   an IOC restart (your step and word, after the pump-down).
 
+**T40: every graph has a switch between a linear and a logarithmic value axis** (2026-12-09;
+one engineer, two rounds; reviewed, checked and merged by me)
+
+- **Your note** (answer 95): "axes need a log option", "log-scale". The pressure graphs were
+  logarithmic already; what was missing was the choice, and the lab session read their ticks
+  two decades apart over a pump-down's seven decades. Which graph you meant is still question
+  38; this is my reading of your words.
+- **What is there now:** two small buttons "lin" and "log" in the title line of every graph, on
+  the pages, in the device windows and on the Trends page. A graph starts as before (torr,
+  mbar, Pa logarithmic, everything else linear). The choice is kept in the browser per kind of
+  graph (its role and unit), so "pressure (torr)" switched in one place is switched in every
+  place and after a reload; other windows of the same browser follow at once. Where the
+  browser's storage is blocked the choice lasts as long as the page.
+- **A logarithmic axis that can be read:** a labelled tick at every decade while the labels fit
+  in the graph's height, else at every second or third; dotted lines at 2 to 9 between the
+  decades over three decades or fewer. In the emulation the pressure graph over 9.5 decades
+  reads 1.0e-6 to 1.0e+3 at every decade (before: every second decade).
+- **Values of zero or below** cannot be drawn on a logarithmic axis: a graph on "log" that
+  holds one says so in a line of text, so that a supply that is off does not show an empty
+  graph without a reason.
+- **What my review found, and the second round fixed:** the ticks were worked out from all
+  values a graph holds. A zoom into part of a decade, or a line hidden by a click in the
+  legend, then left the axis without any labelled tick (the engineer reproduced both). Now
+  the ticks follow the range the axis shows, and a zoom is labelled as before T40. A zoom of
+  the value axis is dropped when the axis is switched; the time axis keeps its zoom.
+- **Nothing outside the GUI changed:** no record, no PV, no plan revision.
+- **Verified by me:** I read the changed code of both rounds. The GUI's unit tests: 28 passed
+  (7 before T40). Two lines changed by me on a copy of the sources were each caught by them
+  (the rule for fewer than two decades in view: 1 failed; the stored choice not read: 2
+  failed). The GUI check on the branch's tip, whose tree is the merged one apart from
+  documents: 377 passed, none failed (357 before T40; the 20 new lines are its step 12: the pressure graph
+  starts logarithmic, the gauge driven through the decades on its simulator, every decade
+  labelled, "lin", a reload, the device window, "log" by the keyboard, a zoom into less than
+  a decade with labelled ticks in it, a double click back, the zoom dropped on "lin" with the
+  time axis kept, the text for values of zero, the browser's storage left as found).
+- **Not verified:** I did not see the GUI check fail with a changed line myself (the engineer
+  reports one: the zoom's check failed with the old rule put back). A line hidden in the
+  legend is not in the GUI check; the engineer saw it in a local render. A browser whose
+  storage throws: unit tests only. Nothing of it on the lab computer: it needs a pull there,
+  no restart.
+
 ## Running
 
 State of 2026-12-09, late morning. **Nothing is running here.** In the lab (the lab session's
@@ -1480,8 +1521,9 @@ run-down is to be read at the shut-down.
 **and T39** (the automated start, on my assumptions: question 35). **Your note of about 14:40,
 "axes need a log option"** (answer 95): the pressure graphs have a logarithmic axis already,
 by their unit, so I asked the lab session what the page on the lab computer shows; a switch on
-every graph is being built as T40 (question 38), started after the lab session's reading: the
-pressure graph on the lab computer is logarithmic, its labelled ticks two decades apart.
+every graph was built as T40 and is merged (the Done block of that name; question 38), started
+after the lab session's reading: the pressure graph on the lab computer is logarithmic, its
+labelled ticks two decades apart. The lab computer shows it after a pull.
 
 **The lab computer has T37** (pulled by the lab session; seen there: plan revision 0.45, the
 strip shows "Interlock (IBA)" without connection beside "interlock" INVALID, as it must until
@@ -1635,7 +1677,7 @@ nothing of the simulator but a new module with its tests and a line of its READM
 | 32 | The state of the lab, the rack computer, the logger's home (2026-11-24) | "Nothing is running in the lab right now. We moved to a new location and everything was in storage for over a year. I expect to bring devices back online one by one. My plan, thus, is to copy the data from the rack computer then wipe it and do a fresh install of Ubuntu. Then install epics and the Matsusada driver, proto and db files according to your instructions as the first step. Where should the logger live? Main control computer? It has the most modern hardware, the largest disk and easiest to add more disks." | `LAB-SETUP.md` section 1 rewritten for it: what to save from Windows before the wipe (the lab IOC's folder, the list of adapters Windows remembers), a check of the CO-U32 from the installer stick before Windows is gone, Ubuntu 24.04. There is no lab IOC to protect or to ask for `dbl`. The logger: my answer is under question 11; it waits for the operating system of the main control computer |
 | 33 | The main lab computer (2026-11-24) | "The main lab computer already runs ubuntu, so I can test the CO-U32 there, right?" | Yes. `LAB-SETUP.md` section 1: the adapter check is done there with the rule file itself, before the rack computer's Windows is wiped. It also settles the logger's home (question 11): the main lab computer, if it stays on whenever the IOCs are on. In the plan since revision 0.21 |
 | 94 | An automated start of the vacuum system (2026-12-09, your words to the lab session, relayed by it and written in its section) | "I would like to have an automated start (except for the big TP, of course, there you can tell me to start it manually when it is time), but the roughing, the cart TP, the valve, the gauges, that should all be one sequence in the CS" | On 2026-11-25 you had said "Later we will implement spin-up and shut-down procedures" (answer 69, with your order: backing on, foreline valve open, little turbo on, big turbo on). **Nothing of it exists.** It is task T39 (`PLAN.md`); what I propose and what I need from you is question 35. Today the lab session sends the single requests by hand in your order, on your go, through the rack IOC |
-| 95 | The graphs' axes (2026-12-09, about 14:40, your words to the lab session for me, relayed by it and written in its section) | "Note to dev session: axes need a log option", and right after it: "log-scale" | Being built as T40: a switch on every graph. The pressures' graphs have a log axis already; which graph you meant is question 38 |
+| 95 | The graphs' axes (2026-12-09, about 14:40, your words to the lab session for me, relayed by it and written in its section) | "Note to dev session: axes need a log option", and right after it: "log-scale" | Built as T40 and merged: a switch "lin" and "log" on every graph, a tick at every decade on a log axis. Which graph you meant is still question 38 |
 | 96 | The NT 20's readout into the control system (2026-12-09, before 16:05, your words to the lab session, relayed by it and written in its section) | "I switched everything off except the lab computer. I downloaded the final log file for the NT-20 before I did that. Can you 1. Tell me how the ramp-down went and 2. Send info to the dev session so we can move the RS-232 readouts of the NT20 properly into the CS?" | Being built as T38 (the records' layout, the speed while the drive runs, all 20 numbers in the GUI). What the real unit needs from you: question 39 |
 | 97 | What the NT 20's front shows (2026-12-09, before 16:19, your words to the lab session, relayed by it and written in its section) | "The front panel shows the load as a stack of LEDs that it also uses to indicate ramp-up state. Once it has reached full speed (all LEDs are on), they slowly go out until only one remains (ideally) indicating there is not a high gas load. I think it is directly related to the current the drive pulls from mains." And, after the lab session showed you `Izwk`'s fall beside it: "In both our test runs, it went to the single LED after a short time" | The front shows no number, so it cannot settle the unit of `f_STATOR` (A65 stays assumed; question 33 b, c). The manual (GA 05.208/11, read by the lab session): the chain is the speed in the run-up and the motor current at speed; STOP switches the drive off and the pump runs down, as the records show |
 | 98 | The load on the turbopump's card (2026-12-09, before 16:25, your words to the lab session, relayed by it and written in its section; asked: shall `Izwk` be shown as "load", without a unit, beside the speed) | "I would like to have the load as a permanent field in the turbo box. No unit for now." | Being built with T38: `TURBO<n>:load:get` from `Izwk` (A66), a field "Load" on the card and in the window |
@@ -2224,7 +2266,7 @@ nothing of the simulator but a new module with its tests and a line of its READM
       it reads coarse over the seven decades of a pump-down. What you had picked on the
       Trends page it cannot see.
     - b. You want to switch any graph between linear and log yourself. **That is what T40
-      builds, started 2026-12-09 on this reading of your words:** a switch "lin" and
+      built (merged 2026-12-09), on this reading of your words:** a switch "lin" and
       "log" on each graph, its start by the unit as now, the choice remembered in the
       browser; on a log axis a labelled tick at every decade; values of zero or below
       cannot be drawn on a log axis, and the graph says so.
@@ -5071,6 +5113,7 @@ exit code: 1
   identity line seen over USB (answer 88), and over the network a ping and the probe's reading
   from the lab computer, no more (P84).
 - The interlock on OPTA-0's input I8 (T37): against the simulator only. On hardware `i8` was read as 1 with your wire on it (A63); a low, IBA's contact and the IOC with T37's database have not been seen.
+- The switch between linear and log on the graphs (T40): in the emulation's GUI check only; not seen on the lab computer, and not by a person in a browser.
 - Grafana by a person in a browser: I looked at screenshots of one dashboard.
 - The GUI over hours. The checks keep a window open for a minute at most. Each trend line
   keeps its last 3000 values, which is 5 minutes of a value that changes ten times a second.
@@ -5086,8 +5129,10 @@ exit code: 1
 - 2026-11-25: T32 two rounds: the first 136 minutes; the second 70 minutes after my review (the hold after an acknowledged command, a wording in the lab steps, a label in the GUI). Model reported both times: `claude-opus-5-5`.
 - 2026-12-08: T33 (the vacuum Opta's firmware) and T34 (its IOC side) started side by side, each in its own worktree. T33 one round, 24 minutes.
 - 2026-12-08: T36 (the vacuum Opta's link in the emulation, the times of a reconnect) by the engineer of T34, resumed with its context; one round, about 80 minutes, most of it waiting for full runs; three notes from me while it ran, with the bench's facts for its texts. Model reported: `claude-opus-5-5`.
-- 2026-12-09: T40 (a switch between a linear and a logarithmic axis on every graph) started as a third
-  engineer beside T38 and T39, a task in the GUI only; Opus 5.5.
+- 2026-12-09: T40 (a switch between a linear and a logarithmic axis on every graph) by a third engineer
+  beside T38 and T39, a task in the GUI only, two rounds: 48 minutes, then about 50 minutes after my
+  review (the ticks of a zoomed log axis), most of the second waiting for the shared lock. Model
+  reported both times: `claude-opus-5-5`.
 - 2026-12-09: T38 (the NT 20's records) and T39 (the automated start of the vacuum system) started
   side by side after T37's push, each by a new engineer with its brief in a worktree of its own;
   Opus 5.5. They share the one emulation through the lock.
@@ -5127,6 +5172,8 @@ exit code: 1
 
 | Decision | Reason |
 |---|---|
+| The choice between linear and log is kept per kind of graph (role and unit), in the browser (T40) | The owner switches "pressure" once and has it on every page and in every window. A choice per page would have to be made again in each device window; a choice in the IOC would be one more record for something that is only a view |
+| The ticks of a log axis are set by us, from the range the axis shows (T40) | The plotting library's own ticks label every second decade in a graph of this height; a fixed rule from the data's range left a zoomed axis without labels, which my review found |
 | The load (`TURBO<n>:load:get`) shows `Izwk` in every state of the unit, without the gate the speed has (T38) | `Izwk` moves with the drive off as well (7 at standstill), so it is the unit's number of the moment and misleads nobody; `f_STATOR` stands at 597 with the drive off, which is why the speed has the gate. The owner said nothing on it: question 33 a |
 | `TURBO<n>:current:get` leaves the turbopump's card and stays in its window (T38) | It has no source and is INVALID until a unit is known; a field that cannot be valid does not belong on the card. The record keeps its name |
 | `INTLK:good:get` and `interlock_open` are processed by OPTA-0's records after each poll, not scanned and not through a Channel Access link (T37) | The permit is then never a poll older than the board's reading; the valves' read-backs, which go through Channel Access, lag one poll |
