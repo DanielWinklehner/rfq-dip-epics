@@ -87,7 +87,8 @@ I agree with the recommendation in section 5. Three corrections to what the wire
   a placeholder for **PDF report** (WP8) and the RAS menu (theme, login).
 - **Status strip** below the app bar on every page: the emulator banner on the left; on the
   right one chip per IOC (mode and heartbeat) and the interlock summary (`interlock_open`,
-  door inputs).
+  and one line "Interlock (IBA)", good or not good, `INTLK:good:get`, since T37; the two door
+  inputs before).
 - Pages stay mounted when the operator switches (the `display: none` trick in the 2023
   `Main.js`), so trends keep their history.
 
@@ -143,7 +144,7 @@ the widget asks for.
 | **Turbo pump** | Turbo 1, Turbo 2 | run/stop, three relay lamps, state, speed, current, age of the RS-232 record | `TURBO<n>:start:set`, `:start:get`, `:accel:get`, `:atspeed:get`, `:failure:get`, `:state:get`, `:speed:get`, `:current:get`, `:age:get`; expert `:raw:get` |
 | **Mass flow controller** | MFC | set point, set point read-back, flow | `MFC:setSP`, `MFC:getSP`, `MFC:getFlow`; expert `MFC:setWink`, `MFC:getWink` |
 | **Reading** | thermocouples, sensor box temperatures and flows, Faraday cup current | one value with label and unit | `THM:t<n>:get` (expert `THM:j<n>:get`, `THM:f<n>:get`), `SENSOR:t<n>:gettemp`, `SENSOR:f<n>:getflow`, `FC:current:get` |
-| **Interlock** | old interlock box, later the new system | inputs and permit | `INTLK:i1:get_interlock`, `INTLK:i2:get_interlock`, `interlock_open`; later `ilk:*` |
+| **Interlock** | since T37 the contact of IBA's interlock system on the vacuum Opta's I8 (the old interlock box before) | one line "Interlock (IBA)", good or not good, and the permit | `INTLK:good:get`, `interlock_open` (before T37: `INTLK:i1:get_interlock`, `INTLK:i2:get_interlock`, `interlock_open`; later `ilk:*` was the concept) |
 | **IOC status** | rack IOC, HV IOC | mode, heartbeat; MAJOR after 5 s without a beat | names not defined yet (section 8) |
 | **Device info** (expert) | every device | identity, chain and unit, last good reply, every record with value, SEVR, STAT, time stamp | `<P>:id`, `:firmware`, `:channels` for libcom1 and Opta devices; `<record>.SEVR`, `<record>.STAT` |
 | **Command** | ALL HV OFF, later interlock reset and report trigger | one button | `AU:alloff:set` |
@@ -177,7 +178,7 @@ is the loop's while in PID is shown by the tag alone (its mode row), without cod
 | Plasma generator | TDK, REK, thermocouples t1 to t4; MFC as a copy (question 9); later the discharge loop |
 | Extraction | AU 1 source, AU 2 puller, AU 3 lens 1, AU 5 lens 2, AU 4 lens 3 (greyed, not polled); ALL HV OFF; interlock permit |
 | Vacuum and gas | nAIM, APG, diagnostic box gauge; Turbo 1 and 2; MFC; valve channels 1 to 8; roughing pump placeholder |
-| Cooling and interlocks | sensor box t1 to t7 and f1 to f5; interlock inputs and summary; later the new interlock with first fault |
+| Cooling and interlocks | sensor box t1 to t7 and f1 to f5; the interlock: one line "Interlock (IBA)" and the summary (T37; the two door inputs before); later the new interlock with first fault (the concept before the owner's decision of 2026-12-09) |
 | Diagnostics | Faraday cup current, cup actuator (valve 4), diagnostic box gauge |
 | Trends | any PV, picked from the registry; later the archiver |
 | Expert / infrastructure | IOC heartbeat and mode, identity of every Arduino or Opta device, raw channels, simulator faults; the services of the control system (devices whose subsystem has no page: the data logger), with their widget, and a chip of each in the status strip of every window (T16b) |
@@ -339,7 +340,8 @@ widget classes.
 11. Light or dark theme on the control room monitor?
 12. Expert views for everyone, or only after login (RAS has roles)?
 13. Is "doors closed, permit yes" in the status strip on every page what you want from the old
-    interlock box?
+    interlock box? (Since T37 the strip shows one line, "Interlock (IBA)", good or not good, and
+    the permit: the owner's decision of 2026-12-09.)
 
 ## 7. What the next engineers must know about RAS V8.1.0
 

@@ -98,6 +98,9 @@ No board and no Windows computer were available. The first run is on your bench 
 - **Inputs (D6)** are read as digital, in every pass of the loop, without latch and without hold
   time. A value in the `A` reply is at most one pass old, or, after failed reads of the
   expansion, at most 1 s (`EXPANSION_LOST_MS`) old; after that `e1` and `x`, `y` go to 0.
+  This holds for the interlock's input I8 as well (task T37): the firmware has no hold time, so
+  an opening of IBA's contact shorter than one poll of the IOC (0.5 s) can go unseen by the IOC
+  (the lost interlock box's sketch reported a low for at least 1 s; this one does not).
 - **Lamps (D7):** STATUS 1 to 4 light with relays `r1` to `r4`. The lamp of the RESET button is
   green while the expansion is in use (`e1` = 1) and red while it is not.
 - **Transport (D8):** USB serial. The two functions that read and write a line are the only part
@@ -127,7 +130,8 @@ any other wiring is a change of the IOC's database only.
 | Opta | relays 3, 4 | free | `r3`, `r4` |
 | Opta | I1, I2, I3 | turbopump 1 NORMAL, ACCEL, FAILURE contacts | `i1`, `i2`, `i3` |
 | Opta | I4, I5, I6 | turbopump 2, later | `i4` .. `i6` |
-| Opta | I7, I8 | free | `i7`, `i8` |
+| Opta | I7 | free | `i7` |
+| Opta | I8 | **the interlock contact of IBA's interlock system: closed while good, fed from this Opta's supply plus, high = good (DECIDED by you, 2026-12-09, "Yes, I8"; IBA's contact is not wired). Since 2026-12-09, 11:34 I8 is bridged to the supply plus by a wire (yours, to mimic a closed interlock, with the outputs of the HV supplies not cabled): while it is there, `interlock_open` says nothing about IBA's system; the wire has to give way to IBA's contact before an output of a supply is cabled.** The IOC reads it with `interlock_input.db` (task T37) | `i8` |
 | D1608E | relay 1 | **foreline valve (CONFIRMED by you, 2026-12-08)** | `s1` |
 | D1608E | relays 2 to 4 | MFC shutoff valve, vent valve, Faraday cup | `s2` .. `s4` |
 | D1608E | relays 5 to 8 | free, for the valves to come | `s5` .. `s8` |

@@ -91,9 +91,13 @@ the computer is wiped and gets a fresh Ubuntu, and the devices come back one by 
 - **One IOC per computer.** The new IOCs serve the same PV names as the lab's, and a serial
   line takes one master. If the mini PC still holds the lab's IOC, see that it does not
   start at boot.
-- **Outputs off** at all supplies. Doors open is fine: it keeps the permit away.
-- **The interlock box comes before any high voltage.** Without it `interlock_open` is INVALID
-  and no AU or REK output can be switched on.
+- **Outputs off** at all supplies. The interlock open is fine: it keeps the permit away (with
+  the wire that bridges the vacuum Opta's I8 since 2026-12-09 it reads closed).
+- **The vacuum Opta comes before any high voltage** (since T37 it reads the interlock: IBA's
+  contact on its input I8). Without its readings `interlock_open` is INVALID and no AU or REK
+  output can be switched on. While I8 is bridged to the Opta's supply plus by a wire (since
+  2026-12-09, 11:34), `interlock_open` reads 0 and says nothing about IBA's interlock system:
+  the wire has to give way to IBA's contact before an output of a supply is cabled.
 - **Current limits first.** `EPICS/ioc/iocBoot/iocRack/limits.defaults` and
   `iocHV/limits.defaults` hold the full scales (15, 7.5, 7.5, 7.5 mA, 24 A). At its first
   contact the IOC sends each Matsusada supply `REN` and this limit. Put your limits in before
@@ -101,7 +105,7 @@ the computer is wiped and gets a fresh Ubuntu, and the devices come back one by 
 - What an IOC start does by itself: it reads, it sends `REN` and the current limit to each
   Matsusada supply (AU and REK), and it takes over the state it finds. It switches nothing
   on. A Matsusada supply that is on is switched off while `interlock_open` is 1 or INVALID
-  (the interlock box not answering counts).
+  (the vacuum Opta not answering counts).
 - Both computers need the internet for step 2, and the same subnet afterwards.
 
 ## 2. Build, on each of the two IOC computers
@@ -192,14 +196,15 @@ real name before the device is used.
    after `GTL`. Their stored current limit was 0 (`CH1=0000H`): the IOC sends the limit of
    `limits.defaults` at its first contact.
 3. **The devices with a serial number** (Windows' list of 2026-11-24 with the lab's `st.cmd`,
-   `reference/lab-2026`): interlock box, valve box and MFC get their names
-   from `99-mist2-serial.rules`:
+   `reference/lab-2026`): valve box and MFC get their names
+   from `99-mist2-serial.rules` (the interlock box's line is still in it, marked as not used
+   since T37: the box was lost and the interlock is read on the vacuum Opta):
 
    ```bash
    sudo cp rfq-dip-epics/EPICS/ioc/host/99-mist2-serial.rules /etc/udev/rules.d/ && sudo udevadm control --reload
    ```
 
-   Plug them in, then `ls -l /dev/mist2/`: `interlock`, `valves`, `mfc` (and `vgc401`). The
+   Plug them in, then `ls -l /dev/mist2/`: `valves`, `mfc` (and `vgc401`). The
    homemade gauge controller is out of the system (owner, 2026-11-25): it has no line any more
    and is not connected. A missing
    one: `udevadm info -q property -n /dev/ttyACM0` (or `ttyUSB0`) shows the serial number
@@ -300,7 +305,7 @@ caget -a IOC-RACK:heartbeat interlock_open AU-20P7-3:status:read AU-20P7-3:volta
 | Device (port) | Line as configured | Read first | Known gap |
 |---|---|---|---|
 | AU 3, 4 on CO-U32 (`mat_co`); AU 1, 2 on USB-OPT (`mat_opt`) | 9600 8N1 | `AU-20P15-1:` (the source supply, the lab's name) and `AU-20P7-<n>:` (2, 3, 4) `status:read`, `:voltage:read`, `:current:limit` | A41 reply format; A24 behaviour in local control; the lab's `st.cmd` puts units 2, 3, 4 on one line and 1, 5 on the other (question 18) |
-| Interlock box, an Opta now (`AVR11`) | USB serial | `INTLK:id` (InterlockOpta), `interlock_open` | "The interlock box is an Opta", below |
+| The interlock (since T37): IBA's contact on the vacuum Opta's own input I8, read with the vacuum Opta (`VACOPTA`); no port of its own (the interlock box, `AVR11`, is out) | the vacuum Opta's | `INTLK:good:get`, `interlock_open` | decided, IBA's contact not wired; I8 bridged to the supply plus by a wire since 2026-12-09, 11:34: "The interlock: IBA's contact on the vacuum Opta's I8", below |
 | The vacuum Opta (`VACOPTA`): valves, the foreline valve's switches, turbopump 1's relay and contacts; in place of the valve box (`AVR12`) since T34 | Ethernet (`opta-0:5025`) since 2026-12-08; the USB serial lines are comments in the port file | `VALVE:id` (VacuumOpta), `VACOPTA:expansion:get`, `VALVE:s1:get` | the USB build on the board since 2026-12-08, its bench check passed by the owner's word; the network build on the board the same day (its identity seen over USB; a ping and the probe's reading over the network from the lab computer); the rack IOC reads the board over Ethernet since 2026-12-08 and switches relays through it; the foreline valve's relay and its two position switches are wired and seen working, the rest is not wired yet (the current state: `STATUS.md`, P84, P86, P89, P90, answer 89): "The vacuum Opta", below |
 | Flow meter Opta (`AVR23`, the lab's COM23) | 115200 8N1 | `FLOW:f1:getflow` to `FLOW:f5:getflow` (l/min) | which circuit each is (question 18 c); no identity records (protocol 1) |
 | nAIM (`AIM`) | 9600 8N1 | deferred (owner, 2026-11-25): not connected, its PVs INVALID | protocol from INFICON's description (A15, A40) |
@@ -366,7 +371,15 @@ The relays are SRD-05VDC-SL-C (5 V coil), and the relay board has its own supply
 feeds only the Arduino. The firmware before this one is `AVR/devices/SolenoidValveBox` at
 commit `3790bda` of `master`.
 
-**The interlock box is an Opta** (your third one; the old box was not found). The sketch is
+**The interlock box is an Opta: NOT NEEDED ANY MORE** (task T37; your decision of 2026-12-09:
+IBA has taken over the interlock system, and its one contact is read on the vacuum Opta's input
+I8, "The interlock: IBA's contact on the vacuum Opta's I8", below). The rack IOC no longer opens
+a port for an interlock box (`AVR11`) and no longer has the PVs `INTLK:id`,
+`INTLK:i1:get_interlock`, `INTLK:i2:get_interlock`; do not flash an Opta with this sketch for
+the IOC. The steps below are kept as they were, for the record and in case a separate interlock
+Opta comes back ("We may go more complex on the software interface in the future").
+
+(As it stood before T37:) your third Opta; the old box was not found. The sketch is
 `AVR/devices/InterlockOpta`, and its `README.md` has the wiring table, the limits from the data
 sheet and the full check list. The IOC needs no change: same port, same PVs. **The sketch is
 compiled and tested on a PC and has never run on an Opta**, so the bench comes first.
@@ -426,6 +439,59 @@ line in eight places of `EPICS/Db/matsusada_co_ctrl.proto` and of `rek.proto`.
 **The platform IOC reads `interlock_open` from the rack IOC.** On the platform computer
 `caget interlock_open` must answer. If not: `export EPICS_CA_ADDR_LIST=<rack IP>` before
 `run-ioc.sh` (Channel Access: UDP 5064 and 5065, TCP 5064).
+
+### The interlock: IBA's contact on the vacuum Opta's I8 (T37)
+
+Your decision of 2026-12-09 (answers 90 to 92, A63): IBA's interlock system is the protection;
+it gives one relay contact, closed while good, wired between the vacuum Opta's supply plus and
+the Opta's own input I8. High = good; a broken wire, an open contact or a missing supply read
+low = not good. **Decided, not wired: IBA's contact is not connected.** **Since 2026-12-09, 11:34
+I8 is bridged to the supply plus by a wire** (yours, to mimic a closed interlock; the outputs of
+the HV supplies are not cabled). While that wire is there, `interlock_open` reads 0 whatever
+IBA's system says: it says nothing about IBA's interlock system. **The wire has to give way to
+IBA's contact before an output of a supply is cabled.**
+
+The rack IOC reads the input with the board's array every 0.5 s (`interlock_input.db`):
+`INTLK:good:get` ("good" or "not good") and `interlock_open` (0 good, 1 open), the permit of the
+AU supplies and the REK as before. No firmware of its own and no port of its own: what holds for
+the vacuum Opta's link holds for the interlock. Not personnel protection: the IOC's switching
+off is software.
+
+**No hold time.** The interlock sketch held a low for at least 1 s; the vacuum Opta reports the
+level of the moment and the IOC reads it every 0.5 s, so an opening of the contact shorter than
+that can go unseen by the IOC. An opening longer than one poll is always seen (against the
+simulator). Whether IBA's contact stays open until a reset is your question 32 b.
+
+Reading only, nothing switched:
+
+1. **The probe** (as in "The vacuum Opta on Ethernet" above, IOC running or not): its line for
+   the input is
+
+   ```text
+      i8  1    Opta input I8
+   ```
+
+   1 with the contact closed (and with the wire there now), 0 with it open. With the board off
+   the probe gets no answer.
+2. **The IOC:**
+
+   ```bash
+   caget -a interlock_open INTLK:good:get
+   ```
+
+   | State | `interlock_open` | `INTLK:good:get` |
+   |---|---|---|
+   | contact closed (or the wire) | 0, no alarm | good, no alarm |
+   | contact open, a broken wire, no supply at the Opta | 1, MAJOR | not good, MAJOR |
+   | the board off, not answering, restarting | INVALID (the value says nothing) | INVALID |
+   | the IOC just started, before the board's first answer | INVALID (UDF) | INVALID (UDF) |
+
+   While it is INVALID the AU supplies and the REK are switched off and their requests
+   cleared; when the board answers again nothing is switched on by itself. A restart of the
+   vacuum Opta costs about 21 s without readings (P86), and so 21 s of an INVALID permit.
+   The relay expansion lost (`VACOPTA:expansion:get` "not found") does not touch the input:
+   it is on the Opta itself.
+3. **On the platform computer** `caget -a interlock_open` reads the same as on the rack server.
 
 ### The foreline gauge and the TIC
 
@@ -691,8 +757,11 @@ only on the owner's word, each time** (`CLAUDE.md`): a `caput` to `VALVE:s<n>:se
 
 ## 5. First high voltage
 
-Only when `caget -a interlock_open` shows 0 without alarm and the limits are yours. One supply
-at a time, wait 5 s after its first answer (P29):
+Only when `caget -a interlock_open` shows 0 without alarm and the limits are yours, and only
+with IBA's contact on the vacuum Opta's I8 in place of the wire that bridges it to the supply
+plus since 2026-12-09 (while the wire is there, the 0 says nothing about IBA's interlock system;
+"The interlock: IBA's contact on the vacuum Opta's I8", section 4). One supply at a time, wait 5 s
+after its first answer (P29):
 
 ```bash
 caput AU-20P7-3:voltage:setpoint 100
@@ -703,8 +772,9 @@ caput AU-20P7-3:SetToggleOutput 1
 ```
 
 Compare `AU-20P7-3:voltage:read` and `:current:read` with the front panel, then
-`caput AU-20P7-3:SetToggleOutput 0`. Open a door with an output on: the output must go off
-and stay off after the door closes. All four AU off at once: `caput AU:alloff:set 1`.
+`caput AU-20P7-3:SetToggleOutput 0`. Open the interlock with an output on (IBA's contact on
+the vacuum Opta's I8, once it is wired in place of the bridging wire): the output must go off
+and stay off after the interlock is good again. All four AU off at once: `caput AU:alloff:set 1`.
 
 ## 6. Loop service, GUI, logger
 

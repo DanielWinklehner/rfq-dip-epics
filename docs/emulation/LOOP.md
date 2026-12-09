@@ -130,8 +130,8 @@ written) for the same reasons. The service checks in this order and reports the 
 
 | Reason (`reason:get`) | Who | How | Time limit (test B) |
 |---|---|---|---|
-| interlock open / REK not on in remote / TDK output off (R4 a) | service | `permitN:get` = 1 | 1 s (interlock box polled at 10 Hz) / 2.5 s (output state polled every 1 s) |
-| permit N no data (R4 b) | service | `permitN:get` "no data" (INVALID): its PV INVALID (the interlock box silent), not connected (the rack IOC stopped or silent) or never connected (`iocHV` started while the rack IOC is down) | INVALID: 3 s (libcom1 timeout 1 s); connection closed: 2 s (one scan of `_c1`); peer silent: 13 s (`EPICS_CA_CONN_TMO` 5 s and an echo) |
+| interlock open / REK not on in remote / TDK output off (R4 a) | service | `permitN:get` = 1 | 1.5 s (the interlock's input on the vacuum Opta, polled every 0.5 s since T37; 1 s with the interlock box at 10 Hz before) / 2.5 s (output state polled every 1 s) |
+| permit N no data (R4 b) | service | `permitN:get` "no data" (INVALID): its PV INVALID (the vacuum Opta silent, which holds the interlock's input since T37), not connected (the rack IOC stopped or silent) or never connected (`iocHV` started while the rack IOC is down) | INVALID: 3 s (libcom1 timeout 1 s); connection closed: 2 s (one scan of `_c1`); peer silent: 13 s (`EPICS_CA_CONN_TMO` 5 s and an echo) |
 | measurement no data (R4 b) | service | `value:read` INVALID | 2 s (REK at 10 Hz, timeout 150 ms) |
 | actuator no data (refusal only) | service | `_act` INVALID before PID | 1 s |
 | measurement stale (R4 c) | service | `_hb` (the IOC's heartbeat) unchanged for longer than `stale:setpoint` | stale time + 1.5 s, not before stale time - 1.2 s |
@@ -142,7 +142,8 @@ written) for the same reasons. The service checks in this order and reports the 
 | IOC start (R4 g) | IOC | the request is not saved, `reason:get` starts at "IOC start" | - |
 | service start (R4 g) | service | at its first contact it clears request and acceptance | - |
 
-What the time limits come from: the poll periods in `tdk.db`, `rek.db`, `interlockbox.db`, the
+What the time limits come from: the poll periods in `tdk.db`, `rek.db`, `vacuum_opta.db` (the
+interlock's input, `interlock_input.db`, since T37; `interlockbox.db` before), the
 reply timeouts in the protocol files, the service's cycle (0.2 s) and the watchdog scan (0.1 s);
 `emulation/tests/test_09_loop.py` states each. When the platform IOC goes away (its container
 stopped, or the computer), the service's monitors stop: the heartbeat looks stale and the loop

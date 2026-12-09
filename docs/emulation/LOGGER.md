@@ -40,7 +40,7 @@ the logger.
 | Cold-junction temperatures of the thermocouple board | role `junction` | minutes | 4 | board temperature: long-term only |
 | Every written PV: set points, current limits, output requests, valves, pumps, gauge, MFC, loop settings and mode request, ALL HV OFF | written | events | 45 | each change is a set command in the event log |
 | Set point echoes (`vget`, `ilimit_get`, MFC `sp`) | roles | events | 11 | an echo changes only after a set |
-| States: output states, Matsusada status, TDK mode and fault, doors, valves, turbo relays and state, loop mode, reason, permits, limit flag, service alive, the interlock permit `interlock_open` | roles `state`, `open`, `service`; types `bi`, `mbbi`, `longin` | events | 46 | states change rarely; every change is an event |
+| States: output states, Matsusada status, TDK mode and fault, the interlock's input (`INTLK:good:get` since T37; the doors before), valves, turbo relays and state, loop mode, reason, permits, limit flag, service alive, the interlock permit `interlock_open` | roles `state`, `open`, `service`; types `bi`, `mbbi`, `longin` | events | 46 | states change rarely; every change is an event |
 | Identity texts (device name, firmware, channel list), IOC mode | types `stringin`, `lsi` | events | 23 | change at a firmware update or a restart |
 | IOC heartbeats, NT 20 record age | roles `heartbeat`, `age` | none | 4 | count every second; a stopped IOC shows as the disconnect of all its PVs, a stale NT 20 record as INVALID speed and current |
 | The logger's own state `LOGGER:*` | class `logger` | none | 8 | R8: its loss is seen in the rack IOC |
@@ -96,7 +96,7 @@ One time-ordered log (`events`, view `event_log` with PV names), kept for ever:
 | kind | When | old, new, detail |
 |---|---|---|
 | `set` | a written PV changed (set point, limit, request, setting) | old and new value (an enumeration as word and number) |
-| `state` | another events PV changed: interlock permit, output states, doors, valves, pumps, loop mode | old, new; a loop's mode carries the reason that belongs to this change of mode in `detail` (`LOOP-DIS:reason:get: interlock open (1)`) |
+| `state` | another events PV changed: interlock permit, output states, the interlock's input (the doors before T37), valves, pumps, loop mode | old, new; a loop's mode carries the reason that belongs to this change of mode in `detail` (`LOOP-DIS:reason:get: interlock open (1)`) |
 | `alarm` | the alarm severity of any logged PV changed | old and new severity, `detail` the status (COMM, LINK, UDF, HIHI ...) |
 | `connection` | a PV disconnected (`lost`) or returned (`back`) while the logger runs | |
 | `logger` | start (with how far the data was complete), stop, database lost, database back, rows lost (count in `value`), clocks apart (once per PV) | |
@@ -346,7 +346,7 @@ graphs.
 |---|---|---|
 | every PV subscribed | the database's PV list is the registry's (tiers too), every PV connected, `LOGGER:connected:get` = 180, `disconnected:get` = 0, the logger's own records not in the list | 30 s: the logger's start; CA connects in under a second, the state records are written every second |
 | set point | `MFC:setSP` written: its change row and a `set` event with old and new value | 3 s: one tick (1 s) and the write |
-| a loop in PID | the loop of the registry's `drives` brought to PID (supplies on, actuator inside the output limits), 4 s of writes, a door opened: no `set` event and no `changes` row of the actuator in PID, every write a raw row (equal to a second client's count, to the microsecond), a seconds row in every second of PID, a `set` event again after the hand-back, the reader's series without a gap; the mode event PID to MANUAL carries "interlock open", the reason that came after it | 30 s for the service and the supplies; 10 s for the permits (output states polled every 1 s); 1 s to PID and 1 s for the hand-back (LOOP.md section 4) |
+| a loop in PID | the loop of the registry's `drives` brought to PID (supplies on, actuator inside the output limits), 4 s of writes, the interlock opened (its input on the vacuum Opta forced to 0, since T37; a door before): no `set` event and no `changes` row of the actuator in PID, every write a raw row (equal to a second client's count, to the microsecond), a seconds row in every second of PID, a `set` event again after the hand-back, the reader's series without a gap; the mode event PID to MANUAL carries "interlock open", the reason that came after it | 30 s for the service and the supplies; 10 s for the permits (output states polled every 1 s); 1 s to PID and 1.5 s for the hand-back (LOOP.md section 4; 1 s with the interlock box before T37) |
 | 10 Hz PV | raw rows of `TDK:current:read` over a minute = the monitor updates a second client counted, time stamps equal to the microsecond | the minute, then close delay 2 s and the write |
 | changing PV | every second and the minute of that minute: mean, minimum, maximum against values computed from the raw rows (value held from before each interval, weighted by time) | |
 | constant PV | a raw PV that holds reads as its value in every second and minute, and has no interval rows meanwhile | 180 s to find one that held 125 s (the logger may have just started) |
