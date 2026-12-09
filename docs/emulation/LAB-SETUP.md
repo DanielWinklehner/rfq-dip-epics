@@ -623,7 +623,12 @@ only on the owner's word, each time** (`CLAUDE.md`): a `caput` to `VALVE:s<n>:se
    INVALID while `VALVE:id` reads `VacuumOpta`, the firmware's channel order is not the IOC's:
    stop and send back `caget -S VALVE:channels.VAL$`. **If** `VACOPTA:expansion:get` reads
    `not found` (MAJOR), the Opta does not see its expansion (A56): the valves cannot be switched
-   and their read-backs are INVALID; send it back.
+   and their read-backs are INVALID; send it back. **If the board does not answer at all** (no
+   power, no network), every line is INVALID and the values under it say nothing:
+   `VACOPTA:channels:check` then reads `not checked` (an IOC started from a pull before
+   2026-12-09 reads `as expected` under INVALID there: seen on hardware that morning; the
+   words were changed for it). When the board comes, the IOC finds it by itself within about
+   20 s, and the identity and the check follow within 10 s more.
 3. **The switches** (reading only), once the foreline valve's switches are wired to the
    expansion's inputs I1 (closed end) and I2 (open end), the contact that closes when pressed
    (the database's default; ASSUMED until the owner says which contact is wired):
