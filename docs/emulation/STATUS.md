@@ -2076,9 +2076,11 @@ repository.
   is 31, lines 2 to 10 are 42 each). 21 numbers in all. No empty line and no other byte
   between two records. The names are in mixed case (`Uzwk`, `Izwk`, `f_STATOR`).
 - **The second record is byte for byte the first** (offsets 0x1B4 to 0x367), and the third
-  begins the same for its first 88 bytes, where the paste ends. Records 3 to 7 I have not
-  seen in full, so which fields change is open; asked of him as a count of the distinct
-  lines of the whole capture.
+  begins the same for its first 88 bytes, where the paste ends.
+- **All seven records are the same** (his second paste, before 12:20: the capture's lines
+  with the carriage returns removed, sorted and counted): eleven distinct lines, each seven
+  times, the eleven of the record above. So in these 60 s with the pump off no number
+  changed, the `CRC` field included.
 - **What the names mean is not in the manual** ("More details on request"). Not known to me:
   the units, and whether the pump was running during the recording (asked). Two guesses of
   mine, marked as guesses: `f_STATOR` 597 would be near 600 Hz, which is 36 000 turns a
