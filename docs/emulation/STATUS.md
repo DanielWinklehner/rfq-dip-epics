@@ -1315,6 +1315,11 @@ started without the board"): **on the rack server this needs a pull and an IOC r
 take effect**, and the next restart you do anyway is soon enough. Questions 30 k, l and m
 wait for you.
 
+The same day, about 12:15: **the NT 20 sends its records on your new lead** (pin 2 of its socket
+to the adapter's pin 2, pin 7 to pin 5), and the lab session read their layout (A17; the pump
+was off). Task T38 replaces the invented format with it, after T37 is merged; which number is
+the speed is not known (question 33).
+
 State of 2026-12-08, late evening. **Nothing is running.** T36 is merged (the Done block of
 that name). In the lab the rack server and the vacuum Opta are off, or off the network, since
 about 22:25:45 (the lab session: its monitor lost every channel of the rack IOC then, and at
@@ -1837,6 +1842,21 @@ nothing of the simulator but a new module with its tests and a line of its READM
       proposed `ilk:*` PVs go?
     - g. The three Opta RS485 are free again, and the sketch `InterlockOpta` stays in the
       repository, unused ("We may go more complex on the software interface in the future").
+
+33. **The NT 20's records: which number is the speed (2026-12-09).** Your lead works: the
+    unit sends its records, and the lab session read their layout from your paste (A17): 21
+    numbers under the unit's own names, every 8 s or so. What the names mean is not in the
+    manual. With the pump off the record has `f_STATOR` = 597, `Uzwk` = 4, `Izwk` = 7,
+    `FAILURE` = 0, `OVLD` = 0. I will not guess which number is the speed or the current:
+    - a. Task T38 makes the IOC read all 21 numbers and show them under the unit's own names,
+      without units, and makes the simulator send records of that layout. `TURBO1:speed:get`
+      and `TURBO1:current:get` keep their names and show INVALID until we know which number
+      feeds them. Is that right for you, or do you want them gone from the GUI until then?
+    - b. When the pump runs next: one more recording of a minute, and what the NT 20's front
+      shows at that time (a frequency, the lamps). The numbers that changed against today's
+      record, beside the front's reading, tell which is which.
+    - c. If you can ask Leybold for the description of this data output ("more details on
+      request" in GA 05.208), that would settle the names and the units at once.
 
 ## Seen on hardware, lab session
 
@@ -4236,7 +4256,7 @@ A19 (the output gate is wanted, and it latches).
 | A64 | With the interlock signal on OPTA-0, the lost box's records `INTLK:*` leave the rack IOC and one new record shows the input; the GUI and the plan call it "Interlock (IBA)" with the words good and not good (T37) | Your words of 2026-12-09: "we don't need a separate readout for this", "the CS just needs to know that the interlock system thinks the source is good to run", "interlock broken/good". The record's name and the words are mine | Question 32 c. `interlock_open` is not touched by this: same name, same meaning |
 | A15 | nAIM answers `!C752` as in the Edwards manual | INFICON's description of the protocol | The gauge |
 | A16 | One Opta drives both NT 20, wired as "ON/OFF switch" (Fig. 6). Read by me on 2026-12-08 in GA 05.208/11 (10/2002), with the same terminal table in GA 05.208/8: terminals 1/2 REMOTE -/+, 3/4 STOP -/+, 5/6 START -/+, 7/8 HEATING -/+, 9 GND, 10 +15 V, 11/12 NORMAL, 13/14/15 FAILURE NO/C/NC, 16/17 ACCEL; in Fig. 6 the switch sits between 10 and 4, with 10, 6 and 2 linked and 9, 5, 3 and 1 linked. Since 2026-12-08 it is the vacuum Opta (answer 77), and the cable is proposed in question 31 A | Manual | You: the cable as you solder it (question 31) |
-| A17 | NT 20 RS-232 record format is unknown. Simulator and parser use an invented format | Manual: "more details on request" | A capture from a unit |
+| A17 | **The layout is seen on hardware (2026-12-09, lab session, your paste of a recording on the rack server with the pump off): a record is 436 bytes of text in 11 lines, each ended by CR LF, 21 numbers under the unit's own names (`CRC`, `PTCK1`, `PTCT`, `NKORR`, `EVZRG`, `PSTEU`, `PTCK2`, `Uzwk`, `Izwk`, `GATE_TIME`, `UOFFSET`, `PT_TEMP`, `U24V`, `U12V`, `USER`, `TMP_TYPE`, `f_STATOR`, `TMP_ZU`, `FAILURE`, `OVLD`) and the text `V2.6`; 9600 baud, 8 data bits, no parity, 1 stop bit, no handshake; seven records in 60 s. NOT KNOWN: what the names mean, their units, and which number is the speed and which the current: with the pump off `f_STATOR` reads 597, so it is not the speed of a turning pump as it stands. A record with the pump running has not been seen.** Until T38 the simulator and the parser use an invented format of one line | Manual: "more details on request". The lab session's entry of 2026-12-09 has one record retyped | T38 builds the parser and the simulator for the layout as seen. Which number is the speed: a recording with the pump running, beside what the unit's front shows (question 33) |
 | A20 | Emulation subnet `172.30.0.0/24` | Free choice | You, if it collides with a network of yours |
 | A21 | Linux device names in `ports.real.cmd` are placeholders (`/dev/mist2/<name>`) | Only `/dev/mist2/co-u32` has a udev rule, not tested (`EPICS/ioc/host/`). The others do not exist yet | Work package WP4 |
 | A22 | The platform IOC runs the same EPICS top as the rack IOC | Its `st.cmd` is unknown. Its operating system is a light Ubuntu variant (your answer 22), variant and version unknown, so the Python version there is unknown too | Lab files, and `lsb_release -a` on the mini PC |
