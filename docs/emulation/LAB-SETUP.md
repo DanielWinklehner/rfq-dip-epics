@@ -287,8 +287,8 @@ something and wait for the owner; the others only read. None needs `sudo`.
    The first prints the last record with its line ends (11 lines, `CRC      =18591    ;     V2.6`
    first). The age stays under about 11 s. With the pump standing or coasting `TMP_ZU` is 0,
    `f_STATOR` reads 597 and `speed:get` is INVALID, as built; while the drive runs,
-   `speed:get` equals `f_STATOR`. `load:get` equals `Izwk` in every state (7 standing, without a
-   unit; the owner's decision). If the numbers are INVALID while the age is low, the records do
+   `speed:get` equals `f_STATOR`. `load:get` is (`Izwk` - 7) / (193 - 7) * 100 % in every state
+   (the owner's decision): 0 % with the drive off, about 7 % at speed. If the numbers are INVALID while the age is low, the records do
    not match the layout seen: send me the first command's output. The GUI's window of
    turbopump 1 shows the 20 numbers in its expert view.
 

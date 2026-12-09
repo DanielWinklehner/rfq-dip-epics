@@ -219,7 +219,7 @@ vacuum Opta, the Opta Lite with the relay expansion D1608E that also replaces th
 | `TURBO1:nt20:version:get` | stringin | The text of line 1 (`V2.6`) (T38) |
 | `TURBO1:speed:get` | ai, Hz | `f_STATOR` while `TMP_ZU` is 3, 4 or 5; INVALID otherwise (T38) |
 | `TURBO1:current:get` | ai | No source: INVALID (T38); not on the card |
-| `TURBO1:load:get` | ai, no unit | The load: `Izwk` times 1 in every state, on the card as "Load" (the owner, 2026-12-09); its scale (factor, unit, precision) is on the load line in `st.cmd` |
+| `TURBO1:load:get` | ai, % | The load, (`Izwk` - 7) / (193 - 7) * 100 %, in every state, whole percent, not clipped; on the card as "Load" (the owner, 2026-12-09: "Percent, 7 taken off"; 7 is `Izwk` in all 296 records with the drive off, 193 the highest seen). Offset, factor, unit and precision are on the load line in `st.cmd` |
 | `TURBO:id`, `:firmware`, `:channels` | | The Opta itself. Gone since T34: the board is the vacuum Opta (`VALVE:id`, ...) |
 
 `TURBO2:*` is the same. The RS-232 parser is one protocol file and one database, loaded per

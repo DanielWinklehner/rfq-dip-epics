@@ -5394,8 +5394,9 @@
       "CURRENT_FIELD": "",
       "CURRENT_FACTOR": "1",
       "LOAD_FIELD": "Izwk",
-      "LOAD_FACTOR": "1",
-      "LOAD_EGU": "",
+      "LOAD_OFFSET": "7",
+      "LOAD_FACTOR": "100/(193-7)",
+      "LOAD_EGU": "%",
       "LOAD_PREC": "0"
      }
     }
@@ -5561,10 +5562,7 @@
      "desc": "Last input from TURBO1",
      "internal": true,
      "log": "none",
-     "sim": "nt20_1",
-     "fails_closed": [
-      "nt20_1"
-     ]
+     "sim": "nt20_1"
     },
     "TURBO1:int:frame": {
      "type": "stringin",
@@ -5762,7 +5760,13 @@
      "desc": "NT 20 CRC, meaning not known",
      "role": "nt20_CRC",
      "note": "the unit's field CRC, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 18591",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:nt20:PTCK1:get": {
      "type": "longin",
@@ -5770,7 +5774,13 @@
      "desc": "NT 20 PTCK1, meaning not known",
      "role": "nt20_PTCK1",
      "note": "the unit's field PTCK1, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 9",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:nt20:PTCT:get": {
      "type": "longin",
@@ -5778,7 +5788,13 @@
      "desc": "NT 20 PTCT, meaning not known",
      "role": "nt20_PTCT",
      "note": "the unit's field PTCT, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 9, for some minutes 8 in the run-up",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:nt20:NKORR:get": {
      "type": "longin",
@@ -5786,7 +5802,13 @@
      "desc": "NT 20 NKORR, meaning not known",
      "role": "nt20_NKORR",
      "note": "the unit's field NKORR, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 129",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:nt20:EVZRG:get": {
      "type": "longin",
@@ -5794,15 +5816,27 @@
      "desc": "NT 20 EVZRG, meaning not known",
      "role": "nt20_EVZRG",
      "note": "the unit's field EVZRG, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 0",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:nt20:PSTEU:get": {
      "type": "longin",
      "access": "r",
      "desc": "NT 20 PSTEU, meaning not known",
      "role": "nt20_PSTEU",
-     "note": "the unit's field PSTEU, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 127 in the morning's seven records, 128 in all 314 of the afternoon",
-     "log": "events"
+     "note": "the unit's field PSTEU, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 127 only in the seven records read by hand in the morning (about 12:13); 128 in the owner's recording from its first record (13:46:41) on, before the day's first start too",
+     "log": "events",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:nt20:PTCK2:get": {
      "type": "longin",
@@ -5810,7 +5844,13 @@
      "desc": "NT 20 PTCK2, meaning not known",
      "role": "nt20_PTCK2",
      "note": "the unit's field PTCK2, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 7",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:nt20:Uzwk:get": {
      "type": "longin",
@@ -5818,7 +5858,13 @@
      "desc": "NT 20 Uzwk, meaning not known",
      "role": "nt20_Uzwk",
      "note": "the unit's field Uzwk, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 4 at standstill, 38 rising to 179 in the run-up, 192 to 198 at speed; the intermediate circuit's voltage is a reading of the name, not a finding",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:nt20:Izwk:get": {
      "type": "longin",
@@ -5826,7 +5872,13 @@
      "desc": "NT 20 Izwk, meaning not known",
      "role": "nt20_Izwk",
      "note": "the unit's field Izwk, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 7 at standstill, 176 to 193 in the first part of the run-up, 136 to 144 after it, falling to 19 to 20 within about 100 s at speed; the intermediate circuit's current is a reading of the name, not a finding",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:nt20:GATE_TIME:get": {
      "type": "longin",
@@ -5834,15 +5886,27 @@
      "desc": "NT 20 GATE_TIME, meaning not known",
      "role": "nt20_GATE_TIME",
      "note": "the unit's field GATE_TIME, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 10500 at standstill, 6688 falling to about 2970 in the run-up, rising to about 5650 at speed",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:nt20:UOFFSET:get": {
      "type": "longin",
      "access": "r",
      "desc": "NT 20 UOFFSET, meaning not known",
      "role": "nt20_UOFFSET",
-     "note": "the unit's field UOFFSET, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 0 at standstill, 17 while running",
-     "log": "events"
+     "note": "the unit's field UOFFSET, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 0 before the day's first start, 17 from the first running record on, also at standstill after STOP",
+     "log": "events",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:nt20:PT_TEMP:get": {
      "type": "longin",
@@ -5850,7 +5914,13 @@
      "desc": "NT 20 PT_TEMP, meaning not known",
      "role": "nt20_PT_TEMP",
      "note": "the unit's field PT_TEMP, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 0",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:nt20:U24V:get": {
      "type": "longin",
@@ -5858,7 +5928,13 @@
      "desc": "NT 20 U24V, meaning not known",
      "role": "nt20_U24V",
      "note": "the unit's field U24V, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 152 to 155",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:nt20:U12V:get": {
      "type": "longin",
@@ -5866,7 +5942,13 @@
      "desc": "NT 20 U12V, meaning not known",
      "role": "nt20_U12V",
      "note": "the unit's field U12V, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 146 to 147, down to 136 in the run-up",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:nt20:USER:get": {
      "type": "longin",
@@ -5874,7 +5956,13 @@
      "desc": "NT 20 USER, meaning not known",
      "role": "nt20_USER",
      "note": "the unit's field USER, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 147 to 150",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:nt20:TMP_TYPE:get": {
      "type": "longin",
@@ -5882,7 +5970,13 @@
      "desc": "NT 20 TMP_TYPE, meaning not known",
      "role": "nt20_TMP_TYPE",
      "note": "the unit's field TMP_TYPE, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 9",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:nt20:f_STATOR:get": {
      "type": "longin",
@@ -5890,7 +5984,13 @@
      "desc": "NT 20 f_STATOR, meaning not known",
      "role": "nt20_f_STATOR",
      "note": "the unit's field f_STATOR, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: follows the pump only while TMP_ZU is not 0 (68 rising evenly by about 1.5 a second to 597 at speed) and reads 597 at TMP_ZU 0 (before the first start, and in all 123 records after a STOP from full speed, while the rotor coasted: keeping its last value and showing 597 cannot be told apart); the stator's frequency in Hz is the lead's assumption A65, the unit is not confirmed",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:nt20:TMP_ZU:get": {
      "type": "longin",
@@ -5898,7 +5998,13 @@
      "desc": "NT 20 TMP_ZU, meaning not known",
      "role": "nt20_TMP_ZU",
      "note": "the unit's field TMP_ZU, an integer without a unit; meaning NOT KNOWN; a state, seen 2026-12-09 (487 records over the day): 0, 3, 4, 5, 0 and no other value; 0 with the pump standing, 3 from its start, 4 from f_STATOR 482, 5 from f_STATOR 595 and at full speed, 0 again from the first record after STOP while the rotor still coasts (no state for braking or coasting); what the unit calls these states and what it shows after a failure is not known",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:nt20:FAILURE:get": {
      "type": "longin",
@@ -5906,7 +6012,13 @@
      "desc": "NT 20 FAILURE, meaning not known",
      "role": "nt20_FAILURE",
      "note": "the unit's field FAILURE, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 0",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:nt20:OVLD:get": {
      "type": "longin",
@@ -5914,7 +6026,13 @@
      "desc": "NT 20 OVLD, meaning not known",
      "role": "nt20_OVLD",
      "note": "the unit's field OVLD, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 0",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:nt20:version:get": {
      "type": "stringin",
@@ -5956,6 +6074,7 @@
      "access": "r",
      "desc": "Current field times its factor",
      "internal": true,
+     "invalid_at_rest": "no source: CURRENT_FIELD is empty in st.cmd, its input links to the never-processed record int:nt20: (INVALID, LINK)",
      "log": "none"
     },
     "TURBO1:int:load": {
@@ -6044,15 +6163,28 @@
      "invalid_at_rest": "TMP_ZU is 0 with the pump standing and while it coasts after STOP (seen 2026-12-09), and SPEED_REST is empty (st.cmd): INVALID, not 597 and not 0: the unit does not tell the speed then",
      "role": "speed",
      "note": "SPEED_FIELD (f_STATOR) times SPEED_FACTOR (1) while SPEED_WHILE holds for GATE_FIELD (TMP_ZU 3, 4 or 5), else SPEED_REST: empty, so INVALID at TMP_ZU 0, never 597 and never 0 (macros of the load line in st.cmd). The NT 20's data output gives the speed only while its drive runs (TMP_ZU 3, 4, 5). From STOP on it sends its standstill record while the rotor still coasts for minutes, so INVALID there means \"not told by the unit\", not a fault. Hz ASSUMED (A65)",
-     "log": "raw"
+     "log": "raw",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:load:get": {
      "type": "ai",
      "access": "r",
-     "desc": "load as NT 20 sends it (Izwk), no unit",
+     "egu": "%",
+     "desc": "Load from the NT 20, scaled (st.cmd)",
      "role": "load",
-     "note": "the load as the NT 20 sends it: LOAD_FIELD (Izwk) times LOAD_FACTOR (1), an integer WITHOUT a unit, in every state of the pump (no gate on TMP_ZU); INVALID only without a whole record for AGE_LIMIT or without LOAD_FIELD. The owner, 2026-12-09: 'I would like to have the load as a permanent field in the turbo box. No unit for now.' The front's green LOAD chain runs as Izwk does (the lab session's comparison, which the owner saw). Seen 2026-12-09: 7 standing; 176 to 193 and then 136 to 144 in the run-up; 141 falling to 20 within 106 s of reaching speed; 19 to 20 at speed (one LED lit, by his words). The PV's name is the lead's (ASSUMED). Its scale is open (the owner asks whether it should be a percentage): LOAD_FACTOR, LOAD_EGU and LOAD_PREC on the load line in st.cmd and in this plan's epics line of the device; percent would be LOAD_FACTOR 100/193 (193 the highest Izwk seen), LOAD_EGU %, no limit and no clipping. The raw Izwk stays as nt20:Izwk:get",
-     "log": "raw"
+     "note": "the load: (LOAD_FIELD - LOAD_OFFSET) * LOAD_FACTOR in LOAD_EGU, in every state of the pump (no gate on TMP_ZU); INVALID only without a whole record for AGE_LIMIT or without LOAD_FIELD. The owner, 2026-12-09: 'I would like to have the load as a permanent field in the turbo box', source 'Izwk for now', scale 'Percent, 7 taken off': load = (Izwk - 7) / (193 - 7) * 100 %, so LOAD_OFFSET 7 (Izwk in all 296 records seen with the drive off, 2026-12-09) and LOAD_FACTOR 100/(193-7) (193 the highest Izwk seen, in the run-up of 2026-12-09, one run); the two numbers are named in a comment above the load lines in st.cmd. Whole percent on the display (the lead's decision: one count of Izwk is about half a percent). NOT clipped (the lead's decision): above 193 more than 100 %, below 7 less than 0 %, so that a run that leaves the scale is seen. Expected with the run seen: 91 to 100 % and then 69 to 74 % in the run-up, 72 % on reaching speed, 7 % at speed (Izwk 20; 19 gives 6.5), 0 % with the drive off. The front's green LOAD chain runs as Izwk does (the lab session's comparison, which the owner saw). The raw Izwk stays as nt20:Izwk:get. The PV's name is the lead's (ASSUMED)",
+     "log": "raw",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     },
     "TURBO1:current:get": {
      "type": "ai",
@@ -6062,7 +6194,13 @@
      "invalid_at_rest": "no source: CURRENT_FIELD is empty in st.cmd (Izwk has no known unit)",
      "role": "current",
      "note": "no source (CURRENT_FIELD empty): INVALID always. Izwk has no known unit and is the load, not a current in A. Not on the pump's card since T38 (the lead's decision: a field that can never be valid does not belong there; for the owner); in the expert view",
-     "log": "raw"
+     "log": "raw",
+     "fails_with": [
+      "nt20_1"
+     ],
+     "fails_closed": [
+      "nt20_1"
+     ]
     }
    }
   },
@@ -6155,8 +6293,9 @@
       "CURRENT_FIELD": "",
       "CURRENT_FACTOR": "1",
       "LOAD_FIELD": "Izwk",
-      "LOAD_FACTOR": "1",
-      "LOAD_EGU": "",
+      "LOAD_OFFSET": "7",
+      "LOAD_FACTOR": "100/(193-7)",
+      "LOAD_EGU": "%",
       "LOAD_PREC": "0"
      }
     }
@@ -6322,10 +6461,7 @@
      "desc": "Last input from TURBO2",
      "internal": true,
      "log": "none",
-     "sim": "nt20_2",
-     "fails_closed": [
-      "nt20_2"
-     ]
+     "sim": "nt20_2"
     },
     "TURBO2:int:frame": {
      "type": "stringin",
@@ -6523,7 +6659,13 @@
      "desc": "NT 20 CRC, meaning not known",
      "role": "nt20_CRC",
      "note": "the unit's field CRC, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 18591",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:nt20:PTCK1:get": {
      "type": "longin",
@@ -6531,7 +6673,13 @@
      "desc": "NT 20 PTCK1, meaning not known",
      "role": "nt20_PTCK1",
      "note": "the unit's field PTCK1, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 9",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:nt20:PTCT:get": {
      "type": "longin",
@@ -6539,7 +6687,13 @@
      "desc": "NT 20 PTCT, meaning not known",
      "role": "nt20_PTCT",
      "note": "the unit's field PTCT, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 9, for some minutes 8 in the run-up",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:nt20:NKORR:get": {
      "type": "longin",
@@ -6547,7 +6701,13 @@
      "desc": "NT 20 NKORR, meaning not known",
      "role": "nt20_NKORR",
      "note": "the unit's field NKORR, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 129",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:nt20:EVZRG:get": {
      "type": "longin",
@@ -6555,15 +6715,27 @@
      "desc": "NT 20 EVZRG, meaning not known",
      "role": "nt20_EVZRG",
      "note": "the unit's field EVZRG, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 0",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:nt20:PSTEU:get": {
      "type": "longin",
      "access": "r",
      "desc": "NT 20 PSTEU, meaning not known",
      "role": "nt20_PSTEU",
-     "note": "the unit's field PSTEU, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 127 in the morning's seven records, 128 in all 314 of the afternoon",
-     "log": "events"
+     "note": "the unit's field PSTEU, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 127 only in the seven records read by hand in the morning (about 12:13); 128 in the owner's recording from its first record (13:46:41) on, before the day's first start too",
+     "log": "events",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:nt20:PTCK2:get": {
      "type": "longin",
@@ -6571,7 +6743,13 @@
      "desc": "NT 20 PTCK2, meaning not known",
      "role": "nt20_PTCK2",
      "note": "the unit's field PTCK2, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 7",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:nt20:Uzwk:get": {
      "type": "longin",
@@ -6579,7 +6757,13 @@
      "desc": "NT 20 Uzwk, meaning not known",
      "role": "nt20_Uzwk",
      "note": "the unit's field Uzwk, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 4 at standstill, 38 rising to 179 in the run-up, 192 to 198 at speed; the intermediate circuit's voltage is a reading of the name, not a finding",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:nt20:Izwk:get": {
      "type": "longin",
@@ -6587,7 +6771,13 @@
      "desc": "NT 20 Izwk, meaning not known",
      "role": "nt20_Izwk",
      "note": "the unit's field Izwk, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 7 at standstill, 176 to 193 in the first part of the run-up, 136 to 144 after it, falling to 19 to 20 within about 100 s at speed; the intermediate circuit's current is a reading of the name, not a finding",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:nt20:GATE_TIME:get": {
      "type": "longin",
@@ -6595,15 +6785,27 @@
      "desc": "NT 20 GATE_TIME, meaning not known",
      "role": "nt20_GATE_TIME",
      "note": "the unit's field GATE_TIME, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 10500 at standstill, 6688 falling to about 2970 in the run-up, rising to about 5650 at speed",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:nt20:UOFFSET:get": {
      "type": "longin",
      "access": "r",
      "desc": "NT 20 UOFFSET, meaning not known",
      "role": "nt20_UOFFSET",
-     "note": "the unit's field UOFFSET, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 0 at standstill, 17 while running",
-     "log": "events"
+     "note": "the unit's field UOFFSET, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 0 before the day's first start, 17 from the first running record on, also at standstill after STOP",
+     "log": "events",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:nt20:PT_TEMP:get": {
      "type": "longin",
@@ -6611,7 +6813,13 @@
      "desc": "NT 20 PT_TEMP, meaning not known",
      "role": "nt20_PT_TEMP",
      "note": "the unit's field PT_TEMP, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 0",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:nt20:U24V:get": {
      "type": "longin",
@@ -6619,7 +6827,13 @@
      "desc": "NT 20 U24V, meaning not known",
      "role": "nt20_U24V",
      "note": "the unit's field U24V, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 152 to 155",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:nt20:U12V:get": {
      "type": "longin",
@@ -6627,7 +6841,13 @@
      "desc": "NT 20 U12V, meaning not known",
      "role": "nt20_U12V",
      "note": "the unit's field U12V, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 146 to 147, down to 136 in the run-up",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:nt20:USER:get": {
      "type": "longin",
@@ -6635,7 +6855,13 @@
      "desc": "NT 20 USER, meaning not known",
      "role": "nt20_USER",
      "note": "the unit's field USER, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 147 to 150",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:nt20:TMP_TYPE:get": {
      "type": "longin",
@@ -6643,7 +6869,13 @@
      "desc": "NT 20 TMP_TYPE, meaning not known",
      "role": "nt20_TMP_TYPE",
      "note": "the unit's field TMP_TYPE, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 9",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:nt20:f_STATOR:get": {
      "type": "longin",
@@ -6651,7 +6883,13 @@
      "desc": "NT 20 f_STATOR, meaning not known",
      "role": "nt20_f_STATOR",
      "note": "the unit's field f_STATOR, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: follows the pump only while TMP_ZU is not 0 (68 rising evenly by about 1.5 a second to 597 at speed) and reads 597 at TMP_ZU 0 (before the first start, and in all 123 records after a STOP from full speed, while the rotor coasted: keeping its last value and showing 597 cannot be told apart); the stator's frequency in Hz is the lead's assumption A65, the unit is not confirmed",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:nt20:TMP_ZU:get": {
      "type": "longin",
@@ -6659,7 +6897,13 @@
      "desc": "NT 20 TMP_ZU, meaning not known",
      "role": "nt20_TMP_ZU",
      "note": "the unit's field TMP_ZU, an integer without a unit; meaning NOT KNOWN; a state, seen 2026-12-09 (487 records over the day): 0, 3, 4, 5, 0 and no other value; 0 with the pump standing, 3 from its start, 4 from f_STATOR 482, 5 from f_STATOR 595 and at full speed, 0 again from the first record after STOP while the rotor still coasts (no state for braking or coasting); what the unit calls these states and what it shows after a failure is not known",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:nt20:FAILURE:get": {
      "type": "longin",
@@ -6667,7 +6911,13 @@
      "desc": "NT 20 FAILURE, meaning not known",
      "role": "nt20_FAILURE",
      "note": "the unit's field FAILURE, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 0",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:nt20:OVLD:get": {
      "type": "longin",
@@ -6675,7 +6925,13 @@
      "desc": "NT 20 OVLD, meaning not known",
      "role": "nt20_OVLD",
      "note": "the unit's field OVLD, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 0",
-     "log": "events"
+     "log": "events",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:nt20:version:get": {
      "type": "stringin",
@@ -6717,6 +6973,7 @@
      "access": "r",
      "desc": "Current field times its factor",
      "internal": true,
+     "invalid_at_rest": "no source: CURRENT_FIELD is empty in st.cmd, its input links to the never-processed record int:nt20: (INVALID, LINK)",
      "log": "none"
     },
     "TURBO2:int:load": {
@@ -6805,15 +7062,28 @@
      "invalid_at_rest": "TMP_ZU is 0 with the pump standing and while it coasts after STOP (seen 2026-12-09), and SPEED_REST is empty (st.cmd): INVALID, not 597 and not 0: the unit does not tell the speed then",
      "role": "speed",
      "note": "SPEED_FIELD (f_STATOR) times SPEED_FACTOR (1) while SPEED_WHILE holds for GATE_FIELD (TMP_ZU 3, 4 or 5), else SPEED_REST: empty, so INVALID at TMP_ZU 0, never 597 and never 0 (macros of the load line in st.cmd). The NT 20's data output gives the speed only while its drive runs (TMP_ZU 3, 4, 5). From STOP on it sends its standstill record while the rotor still coasts for minutes, so INVALID there means \"not told by the unit\", not a fault. Hz ASSUMED (A65)",
-     "log": "raw"
+     "log": "raw",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:load:get": {
      "type": "ai",
      "access": "r",
-     "desc": "load as NT 20 sends it (Izwk), no unit",
+     "egu": "%",
+     "desc": "Load from the NT 20, scaled (st.cmd)",
      "role": "load",
-     "note": "the load as the NT 20 sends it: LOAD_FIELD (Izwk) times LOAD_FACTOR (1), an integer WITHOUT a unit, in every state of the pump (no gate on TMP_ZU); INVALID only without a whole record for AGE_LIMIT or without LOAD_FIELD. The owner, 2026-12-09: 'I would like to have the load as a permanent field in the turbo box. No unit for now.' The front's green LOAD chain runs as Izwk does (the lab session's comparison, which the owner saw). Seen 2026-12-09: 7 standing; 176 to 193 and then 136 to 144 in the run-up; 141 falling to 20 within 106 s of reaching speed; 19 to 20 at speed (one LED lit, by his words). The PV's name is the lead's (ASSUMED). Its scale is open (the owner asks whether it should be a percentage): LOAD_FACTOR, LOAD_EGU and LOAD_PREC on the load line in st.cmd and in this plan's epics line of the device; percent would be LOAD_FACTOR 100/193 (193 the highest Izwk seen), LOAD_EGU %, no limit and no clipping. The raw Izwk stays as nt20:Izwk:get",
-     "log": "raw"
+     "note": "the load: (LOAD_FIELD - LOAD_OFFSET) * LOAD_FACTOR in LOAD_EGU, in every state of the pump (no gate on TMP_ZU); INVALID only without a whole record for AGE_LIMIT or without LOAD_FIELD. The owner, 2026-12-09: 'I would like to have the load as a permanent field in the turbo box', source 'Izwk for now', scale 'Percent, 7 taken off': load = (Izwk - 7) / (193 - 7) * 100 %, so LOAD_OFFSET 7 (Izwk in all 296 records seen with the drive off, 2026-12-09) and LOAD_FACTOR 100/(193-7) (193 the highest Izwk seen, in the run-up of 2026-12-09, one run); the two numbers are named in a comment above the load lines in st.cmd. Whole percent on the display (the lead's decision: one count of Izwk is about half a percent). NOT clipped (the lead's decision): above 193 more than 100 %, below 7 less than 0 %, so that a run that leaves the scale is seen. Expected with the run seen: 91 to 100 % and then 69 to 74 % in the run-up, 72 % on reaching speed, 7 % at speed (Izwk 20; 19 gives 6.5), 0 % with the drive off. The front's green LOAD chain runs as Izwk does (the lab session's comparison, which the owner saw). The raw Izwk stays as nt20:Izwk:get. The PV's name is the lead's (ASSUMED)",
+     "log": "raw",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     },
     "TURBO2:current:get": {
      "type": "ai",
@@ -6823,7 +7093,13 @@
      "invalid_at_rest": "no source: CURRENT_FIELD is empty in st.cmd (Izwk has no known unit)",
      "role": "current",
      "note": "no source (CURRENT_FIELD empty): INVALID always. Izwk has no known unit and is the load, not a current in A. Not on the pump's card since T38 (the lead's decision: a field that can never be valid does not belong there; for the owner); in the expert view",
-     "log": "raw"
+     "log": "raw",
+     "fails_with": [
+      "nt20_2"
+     ],
+     "fails_closed": [
+      "nt20_2"
+     ]
     }
    }
   },

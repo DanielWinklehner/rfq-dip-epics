@@ -64,7 +64,9 @@ def read(path):
         result[name] = {
             "connected": True,
             "text": pv.get(as_string=True, use_monitor=False, timeout=2),
-            "number": number if isinstance(number, (int, float)) else None,
+            # NaN is no JSON number (the browser side reads this file): None, and "nan" says so
+            "number": number if isinstance(number, (int, float)) and not math.isnan(number) else None,
+            "nan": isinstance(number, float) and math.isnan(number),
             "array": [float(x) for x in (number if hasattr(number, "__len__") else [number])] if array else None,
             "long": infos[name]["type"] in ("lsi", "lso"),
             "severity": pv.severity,
@@ -234,6 +236,10 @@ def matches(shown, a, b):
         return True
     if gui_text == "INVALID":
         return 3 in (a["severity"], b["severity"])
+    if a.get("nan") and b.get("nan"):
+        # a value that is NaN (an NT 20 speed without a source in the state, T38): the GUI's
+        # expert table shows what the PV server sends for it, None
+        return gui_text.split(" ")[0] in ("None", "NaN", "nan")
     if a["array"] is not None:
         try:
             g = [float(x) for x in gui_text.split(",")]

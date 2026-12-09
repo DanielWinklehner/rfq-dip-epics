@@ -335,16 +335,17 @@ step "12: the turbopump's load at rest and running"
 read -r ld_id < <(reg "next(i for i in d if 'load' in d[i]['roles'] and not d[i]['flags'].get('not_installed'))")
 load_pv=$(role "$ld_id" load)
 run_pv=$(role "$ld_id" run_cmd)
+egu=$(reg "d['$ld_id']['pvs']['$load_pv'].get('egu', '')")
 load=$(ca get "$load_pv")
 echo "  $ld_id: $load_pv = $load at rest"
-browser position "$ld_id" - load-rest "load=$load:ok"; result $?
+browser position "$ld_id" - load-rest "load=$load${egu:+ $egu}:ok"; result $?
 restore=("$run_pv 0")
 ca put "$run_pv" 1; result $?
 ca wait "$(role "$ld_id" state)" normal 120; result $?
-ca wait "$load_pv" 20 120; result $?   # the emulation's load at speed (rack.yaml)
+ca wait "$load_pv" 7 120; result $?    # the emulation's Izwk at speed, 20 (rack.yaml): (20-7)/186 = 7 %
 load=$(ca get "$load_pv")
 echo "  $ld_id: $load_pv = $load running at speed"
-browser position "$ld_id" - load-run "load=$load:ok"; result $?
+browser position "$ld_id" - load-run "load=$load${egu:+ $egu}:ok"; result $?
 ca put "$run_pv" 0; result $?
 restore=()
 ca wait "$(role "$ld_id" run_state)" stop 15; result $?
