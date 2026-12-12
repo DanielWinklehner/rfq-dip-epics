@@ -2900,6 +2900,9 @@ computer, following each pull.
    before 16:17, its commit 0a35116, plan 0.48; tested in the emulation only): item 9. New
    with it: question 42 (a: the plug test on hardware; b: 30 s between two closings of a
    silent NT 20 port, its assumption; c: a sign of its own for "port away", not built).
+   **T43 is merged the same day** (its message of before 18:14, its commit 022afbd; no PV,
+   no database and no plan change): the plug test's text written again by who reads what,
+   and a script for the readings on the rack server: item 9.
 8. **The big turbopump's contacts on the Opta:** his "project for next week".
 9. **The test of a USB dropout** (his remark on sparks; the development session's question
    40 and P94; proposed to him, not decided, and by the development session's message of
@@ -2925,14 +2928,38 @@ computer, following each pull.
      as I had proposed). The USB plug at the computer's side, out for 60 s, back into the
      same socket. Nothing pumping and nothing under voltage; the IOC with T41's database.
      **Each pull and each return is his hand and his word each time.**
-   - **Who reads what:** from the lab computer I read `camonitor` (for the TIC
-     `TIC:gauge1:getpressure TIC:turbo:state:get`, for the NT 20 `TURBO1:age:get
-     TURBO1:nt20:CRC:get TURBO1:int:reopens`) and note the seconds. The document's other
-     readings are on the rack server (`ls -l /dev/serial/by-path/`, `pgrep -a mist2`, the two
-     lines on `/proc`, the IOC's log): they are his pastes, since I have no access there.
-     Expected by the document: the TIC valid again within about 21 s of the plug's return,
-     the NT 20 within about 40 s. A device not back after two minutes is the result; no
-     restart of the IOC without his word.
+   - **Who reads what (the text of T43, merged 2026-12-12 after my note that I have no
+     access to the rack server; pulled here at 18:14:23):** from the lab computer I read
+     Channel Access only, one `camonitor` per adapter through the pvserver container, kept
+     to the end, each into a file in the lab's folder: for the TIC `TIC:gauge1:getpressure
+     TIC:turbo:state:get`, for the NT 20, with `-t sc`, `TURBO1:age:get TURBO1:nt20:CRC:get
+     TURBO1:int:reopens TURBO1:int:port.CNCT`. On the rack server he starts
+     `EPICS/ioc/host/plug-watch.sh` in a second `tmux` window before the first pull, with the
+     two names the IOC opens, and stops it with Ctrl-C two minutes after the last return; it
+     prints a summary of 25 lines or fewer, which he pastes. The seconds from a return to
+     the first valid reading are the first valid time stamp in my `camonitor` minus the
+     "back" time of his paste; both are taken as the rack server's clock in UTC (the
+     development session's A69, not seen with two computers). A check from the two: the
+     watch's "went" time against the TIC's first INVALID stamp, within a second or two. Two
+     values do not date their own change: the NT 20's numbers keep the stamp of their last
+     record when they turn INVALID, and `CNCT` has no stamp (only the time in brackets, the
+     lab computer's). Expected by the document: the TIC valid again within about 21 s of the
+     plug's return, the NT 20 within about 40 s. A device not back after two minutes is the
+     result; no restart of the IOC without his word.
+   - **The script, read by me, not run:** by the commands it calls (`readlink`, `ls`, `read`
+     from `/proc`, `date`, `sleep`, `getconf`, `echo`) it opens no device and writes no
+     file; its output goes to the terminal. It has never run on the rack server (the
+     development session's A70).
+   - **`camonitor -t sc` on the lab computer, tried 2026-12-12, 18:14:33, reading only, no
+     IOC running:** the help text of the `camonitor` in the pvserver container (EPICS 7.0.9)
+     names the keys `s` (the server's time stamps) and `c` (the client's, in brackets). The
+     command with `-t sc` started without a message and waited for its channel until I
+     ended it after 4 s. That alone shows little: with `-t zz`, which is no key, it did the
+     same. Its output with a value is not seen here. **Seen with it:** ending `docker exec`
+     from outside (by `timeout`) left both `camonitor` processes running in the container; I
+     found them there and stopped them by their numbers (18:14:52, none left). So after the
+     test each `camonitor` is to be looked for in the container and stopped there. Whether
+     Ctrl-C in a terminal ends it I have not tried.
    - **When:** not asked of him before he is back, and best after the new adapters are in
      (item 12), so that the test is of the adapters that stay (the development session's
      advice, which I follow). With them the names would be by serial number and no longer
