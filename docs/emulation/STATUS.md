@@ -1513,7 +1513,78 @@ return after my review; reviewed, checked and merged by me; plan 0.46)
 - **Left for a small follow-up, seen by me on the screenshots:** the page "Vacuum and gas"
   has a graph "current (A)" that can never show a value, and none for the load; and the TIC
   cart's note still says that its requests "have not met the real TIC", which they did on
-  2026-12-09. Both are lines of the plan; I change them with T39's merge.
+  2026-12-09. Both are lines of the plan. **Changed with T39's merge (plan 0.47):** the load
+  is drawn in place of the current, and the note says what was seen on 2026-12-09.
+
+**T39: the start of the vacuum system as one sequence in the control system** (built 2026-12-09,
+merged and pushed 2026-12-12; one engineer, three rounds; reviewed, checked and merged by me;
+plan 0.47; your answer 94)
+
+- **What it is:** a list of nine steps in a file (`sequences/config/mist2.yaml`), run by a small
+  service (`sequences/mist2seq`, Python, beside the rack IOC like the loop service), with its
+  records in the rack IOC (`SEQ-VACSTART:*`, a new database `sequence.db`) and a card "Vacuum
+  start" on the page "Vacuum and gas", a tag on the Overview and a window. The design is in
+  `docs/emulation/SEQUENCE.md`. No PV renamed or removed.
+- **The steps, in your order** (every pressure and every time limit ASSUMED: A67, question 35):
+  backing pump on; foreline below 0.1 torr; foreline valve open; foreline and cross below
+  5 torr; the cart's turbopump on, until at speed; cross below 6e-3 torr; the prompt "Start big
+  turbopump at its controller", ended by your Done; cross below 1e-4 torr; the AIM on.
+- **What it writes:** four requests to real equipment (`TIC:backing:start:set`,
+  `VALVE:s1:set`, `TIC:turbo:start:set` and, after your Done, `TIC:gauge2:on:set`), each once,
+  through the same records as the GUI's buttons, so every refusal of the IOC stays in force.
+  No step writes the big turbopump's start; a unit test checks the file for it.
+- **A start** is taken only from rest (both cart pumps off, the AIM off, the foreline valve
+  closed and agreeing, the vent valve's request closed, the relay expansion found, every PV it
+  names connected and valid). Otherwise it is refused and the reason names the first thing
+  that fails. No resume and no skipping (question 35 c, my assumption).
+- **What stops it:** a step's time limit, a condition of an earlier step lost for longer than
+  5 s, a request the IOC refuses (with the IOC's words), its own records lost, your Abort.
+  **It then switches nothing:** what runs keeps running, the state reads "stopped" (an alarm)
+  or "aborted" with the step and the reason (question 35 b, my assumption).
+- **Clear** (the third round, from what I found at the merge): a stopped sequence stayed
+  "stopped", an alarm, until the next start that was accepted, and so kept the tab of its page
+  in alarm for as long as nobody started it again. Now a request "Clear"
+  (`SEQ-VACSTART:clear:set`, a button without a dialog) puts an ended run away: idle, no
+  alarm, the steps pending. It is taken only from done, stopped or aborted, switches nothing
+  and writes to no device. Until Clear the alarm stays, on purpose: a stop is something you
+  should have seen.
+- **Without its service the records do not lie:** "no service" (an alarm) within 3 s, every
+  request cleared; a service that comes back marks a run "stopped" and does not go on.
+- **Not protection.** It presses the operator's buttons in order. Nothing in it replaces the
+  interlock or your eyes on the cart.
+- **One press of Start covers all four requests.** There is no mode that asks before each
+  one: after the press only Abort stands between the sequence and its next request.
+  `LAB-SETUP.md` says so for the first run ("the owner's word for this press covers all four
+  requests"). Whether you want a mode that asks each time is question 35 e.
+- **What my reviews found:** a changed line that left a request unsent passed every test (a
+  test was added, and I saw it catch the change); the first run was described as "one step at
+  a time", which it is not (from my brief's wording; corrected); and the alarm that stayed
+  (Clear).
+- **Verified by me, on the work branch with T38 and T39 merged (2026-12-12; a first run on
+  2026-12-09 was lost with a restart of the computer):** I read the engine, the file of steps,
+  the database, the GUI's card and the tests. The plan check without a warning and the
+  registry as committed. The sequence's unit tests: 40. Two lines of the Clear changed by me
+  in a scratch copy were each caught (taken in every state: 1 test failed; the steps left as
+  they were: 4 failed). The check of the file of steps (exit 0, nine steps listed). All ten
+  device cases, the new one `sequence` with 5 passed. The simulators' tests (217), the scan's
+  (73), the GUI's unit tests (32). The GUI check: 438 passed, none failed (405 before; the
+  sequence's step is 15). Both IOCs start with the real port file.
+- **The system tests: failed in my first run, passed in the second, on the same tree.** First
+  run: 45 failed, 257 passed. One test failed (a write to the spare valve request
+  `VALVE:s6:set` ended in a communication alarm right after the vacuum Opta's simulator was
+  freed from a silence), and 44 others followed from it. Second run: 303 passed, 2 deselected
+  (292 before; the new ones are the sequence's). Nothing T39 changed touches that test, the
+  valve records or the vacuum Opta's port. **The cause is not known: P97, task T42.** I merged
+  on the second run and say so here.
+- **Not verified:** the sequence has never run on hardware, and its service has never been
+  installed on the rack server (the systemd unit is untried). The IOC's three refusals have
+  not been seen on hardware. How many events one run writes into the data logger is worked
+  out, not counted.
+- **With the merge, two lines of the plan, mine:** the turbopump's load is drawn as a graph in
+  place of its current (which has no source), and the TIC station's note says what was seen
+  on 2026-12-09 in place of "have not met the real TIC".
+- **Found by the engineer, open (P96, task T42):** in one of its three runs the GUI check
+  failed once, in the step of T40 (lin and log), on a reload that did not come within 30 s.
 
 ## Running
 
@@ -1666,10 +1737,25 @@ again, were your window's connection; the lab session lost nothing and sent noth
 percent with the 7 taken off. On the rack server it needs a pull, the adapter's name in the
 port file and the rack IOC's start, on 2026-12-15, your steps (question 39). On the lab
 computer a pull shows the new card; its values stay without connection until then.
-**T39** (the start sequence) came back twice and is with its engineer a third time: a
-stopped sequence stayed "stopped", an alarm, until the next successful start, and kept
-its page's tab in alarm; it gets a request "Clear". **T41** (after a USB dropout the IOC
-finds every serial device again, P94) is started on T38's tree.
+**T41** (after a USB dropout the IOC finds every serial device again, P94) is started on
+T38's tree.
+
+**2026-12-12: T39 is merged and pushed** (the Done block of that name; plan 0.47): the start
+of the vacuum system as one sequence, with a request "Clear" that puts a stopped run away.
+**It has never run on hardware, and nothing of it is installed in the lab.** On the lab
+computer a pull shows its card, without connection. On the rack server it needs a pull, the
+IOC's start (the same one as T37's and T38's) and its service installed (`LAB-SETUP.md`,
+"The vacuum start sequence (T39)"); its first run is one press of Start for four requests
+to real equipment, on your word. Before that: questions 35 a to c (the pressures, a stop, a
+system partly running) and 35 e (a mode that asks before each request).
+**The development PC was restarted between the evening of 2026-12-09 and 2026-12-12:** my
+run on the merged tree and T41's engineer were stopped by it and the scratch folders were
+emptied. Nothing committed was lost. The run was done again on 2026-12-12; T41's engineer
+was resumed and measures again what it had only in a lost file.
+**Two checks failed once each without a fault being found** (P96 the GUI check's reload,
+P97 a valve request in the system tests): task **T42** finds the causes.
+**The new USB adapters** (answer 102): two of five read on the development PC, both FT232R
+with different serial numbers; which serves which line is yours to say (question 40).
 
 State of 2026-12-08, late evening. **Nothing is running.** T36 is merged (the Done block of
 that name). In the lab the rack server and the vacuum Opta are off, or off the network, since
@@ -1790,7 +1876,7 @@ nothing of the simulator but a new module with its tests and a line of its READM
 | 31 | The monitors, the push, the first day with hardware (2026-11-24) | "Leave them and commit/push everything. I'll be at the lab in about three hours and will install the new control system/check everything with real hardware. Send me concise instructions for the setup." | Answers question 16: the monitors stay unchecked (P51 is a known behaviour). `emulated-iocs` pushed to `origin` under its own name; no pull request, which you did not ask for. Instructions: `LAB-SETUP.md`, with `EPICS/ioc/host/build-epics.sh` |
 | 32 | The state of the lab, the rack computer, the logger's home (2026-11-24) | "Nothing is running in the lab right now. We moved to a new location and everything was in storage for over a year. I expect to bring devices back online one by one. My plan, thus, is to copy the data from the rack computer then wipe it and do a fresh install of Ubuntu. Then install epics and the Matsusada driver, proto and db files according to your instructions as the first step. Where should the logger live? Main control computer? It has the most modern hardware, the largest disk and easiest to add more disks." | `LAB-SETUP.md` section 1 rewritten for it: what to save from Windows before the wipe (the lab IOC's folder, the list of adapters Windows remembers), a check of the CO-U32 from the installer stick before Windows is gone, Ubuntu 24.04. There is no lab IOC to protect or to ask for `dbl`. The logger: my answer is under question 11; it waits for the operating system of the main control computer |
 | 33 | The main lab computer (2026-11-24) | "The main lab computer already runs ubuntu, so I can test the CO-U32 there, right?" | Yes. `LAB-SETUP.md` section 1: the adapter check is done there with the rule file itself, before the rack computer's Windows is wiped. It also settles the logger's home (question 11): the main lab computer, if it stays on whenever the IOCs are on. In the plan since revision 0.21 |
-| 94 | An automated start of the vacuum system (2026-12-09, your words to the lab session, relayed by it and written in its section) | "I would like to have an automated start (except for the big TP, of course, there you can tell me to start it manually when it is time), but the roughing, the cart TP, the valve, the gauges, that should all be one sequence in the CS" | On 2026-11-25 you had said "Later we will implement spin-up and shut-down procedures" (answer 69, with your order: backing on, foreline valve open, little turbo on, big turbo on). **Nothing of it exists.** It is task T39 (`PLAN.md`); what I propose and what I need from you is question 35. Today the lab session sends the single requests by hand in your order, on your go, through the rack IOC |
+| 94 | An automated start of the vacuum system (2026-12-09, your words to the lab session, relayed by it and written in its section) | "I would like to have an automated start (except for the big TP, of course, there you can tell me to start it manually when it is time), but the roughing, the cart TP, the valve, the gauges, that should all be one sequence in the CS" | On 2026-11-25 you had said "Later we will implement spin-up and shut-down procedures" (answer 69, with your order: backing on, foreline valve open, little turbo on, big turbo on). **Built as T39 and merged 2026-12-12, in the emulation only: it has never run on hardware.** The big turbopump is a prompt, ended by your Done. The pressures and time limits are my assumptions (A67); what I need from you is question 35. Until its first run on your word the lab session sends the single requests by hand in your order, on your go, through the rack IOC |
 | 95 | The graphs' axes (2026-12-09, about 14:40, your words to the lab session for me, relayed by it and written in its section) | "Note to dev session: axes need a log option", and right after it: "log-scale" | Built as T40 and merged: a switch "lin" and "log" on every graph, a tick at every decade on a log axis. Which graph you meant is still question 38 |
 | 96 | The NT 20's readout into the control system (2026-12-09, before 16:05, your words to the lab session, relayed by it and written in its section) | "I switched everything off except the lab computer. I downloaded the final log file for the NT-20 before I did that. Can you 1. Tell me how the ramp-down went and 2. Send info to the dev session so we can move the RS-232 readouts of the NT20 properly into the CS?" | Built as T38 and merged 2026-12-09 (the records' layout, the speed while the drive runs, all 20 numbers in the GUI). Never read from the real unit by the IOC yet. What the real unit needs from you: question 39 |
 | 97 | What the NT 20's front shows (2026-12-09, before 16:19, your words to the lab session, relayed by it and written in its section) | "The front panel shows the load as a stack of LEDs that it also uses to indicate ramp-up state. Once it has reached full speed (all LEDs are on), they slowly go out until only one remains (ideally) indicating there is not a high gas load. I think it is directly related to the current the drive pulls from mains." And, after the lab session showed you `Izwk`'s fall beside it: "In both our test runs, it went to the single LED after a short time" | The front shows no number, so it cannot settle the unit of `f_STATOR` (A65 stays assumed; question 33 b, c). The manual (GA 05.208/11, read by the lab session): the chain is the speed in the run-up and the motor current at speed; STOP switches the drive off and the pump runs down, as the records show |
@@ -2286,12 +2372,12 @@ nothing of the simulator but a new module with its tests and a line of its READM
       are the relay's state. Is a switch planned (the expansion has free inputs, as for the
       foreline valve)?
 
-35. **The automated start of the vacuum system (2026-12-09, answer 94).** What I build
-    as task T39, and what I need from you. **Started the same afternoon on my assumptions
-    for a to c** (brief `briefs/T39-vacuum-start-sequence.md`): every pressure and every
+35. **The automated start of the vacuum system (2026-12-09, answer 94).** What I built
+    as task T39, and what I need from you. **Built on my assumptions for a to c and merged
+    2026-12-12** (the Done block "T39"; `SEQUENCE.md`; A67): every pressure and every
     time limit is a value in a file, and an answer of yours changes a value or a rule, not
     the design. The AIM comes after the big turbopump (P92: before it the TIC dropped the
-    gauge twice). Nothing of it has run on hardware.
+    gauge twice). **Nothing of it has run on hardware.** New since it is built: e, below.
     - **How I would build it.** A sequence is a list of steps in a configuration file; each
       step sends one request (the same record the GUI's button writes) and then waits for a
       condition with a time limit. A small service runs it, like the loop service, with its
@@ -2347,6 +2433,17 @@ nothing of the simulator but a new module with its tests and a line of its READM
       pulse of the foreline valve of half a second on your word, then "No more pulses";
       the backing pump stopped 11 min 30 s after the cart's turbopump. That would be the
       first draft, with the big turbopump and the pulse as steps of yours.
+    - e. **A mode that asks before each request, for the first run on hardware? Not
+      built.** As built, one press of Start (its dialog lists what will be switched)
+      covers four requests to real equipment: the backing pump, the foreline valve, the
+      cart's turbopump and, after your Done for the big turbopump, the AIM. Each goes out
+      when the condition before it holds; between them stands only Abort. So your word
+      for the press is your word for all four. If you would rather give the first run
+      request by request, I add a switch "ask before each request": the sequence then
+      waits for your Done before every request, as it does for the big turbopump. It is
+      a small addition. **My recommendation: have it built before the first run.** The
+      single requests have met the real TIC and the valve on 2026-12-09; what is new is
+      the sequence deciding when, and that is what you would watch step by step.
 
 36. **A request of the cart that the TIC has overtaken (2026-12-09, P92).** After the TIC
     dropped the AIM, the GUI's switch still showed "on" (the request) beside the state
@@ -5416,6 +5513,7 @@ exit code: 1
 - The interlock on OPTA-0's input I8 (T37): against the simulator only. On hardware `i8` was read as 1 with your wire on it (A63); a low, IBA's contact and the IOC with T37's database have not been seen.
 - The switch between linear and log on the graphs (T40): its working in the emulation's GUI check only. On the lab computer the lab session saw the buttons and where each graph starts (2026-12-09), without data and without a click; no person has used it in a browser.
 - The NT 20's records in the rack IOC (T38): against the simulator only, which sends the record seen on hardware byte for byte. The IOC has never read the real unit; the load's percent is worked out from one run's records.
+- The start sequence (T39): in the emulation only, with the pressures forced step by step. It has never run on hardware; its service has never been installed on the rack server; its pressures and time limits are from one run by hand (A67).
 - Grafana by a person in a browser: I looked at screenshots of one dashboard.
 - The GUI over hours. The checks keep a window open for a minute at most. Each trend line
   keeps its last 3000 values, which is 5 minutes of a value that changes ten times a second.
@@ -5442,10 +5540,13 @@ exit code: 1
   ran (the run-down, the texts, the load, its scale, the offset, percent, the tabs), and most of the
   time was full runs and waiting for the lock. Model reported: `claude-opus-5-5`. **T39:** a first
   round of about three and three quarter hours, a second of 26 minutes after my review (one test,
-  the merge of T40, the first run's wording), a third under way (a request to clear a stopped
-  sequence). Model reported both times: `claude-opus-5-5`.
+  the merge of T40, the first run's wording), a third of about two hours and ten minutes for the
+  request "Clear" (three GUI checks and the waits for the lock in it). Model reported each time:
+  `claude-opus-5-5`.
 - 2026-12-09, 22:04: T41 (after a USB dropout the IOC finds every serial device again) started by a
   new engineer with its brief, in a worktree of its own on T38's merged tree; Opus 5.5 selected.
+  Stopped by the restart of the computer with four commits and a clean tree; resumed by me on
+  2026-12-12 at about 11:20 with the word that only what runs on the final tree counts.
 - 2026-12-09: T37 (the interlock signal through the vacuum Opta) by a new engineer with the brief (the
   engineer of T34 and T36 could not be resumed), one round, about 109 minutes, most of it waiting for
   full runs. Model reported: `claude-opus-5-5`. It could not edit under `AVR/` and said so; I made
@@ -5482,6 +5583,11 @@ exit code: 1
 
 | Decision | Reason |
 |---|---|
+| T39 merged and pushed on a second run of the system tests that passed, after a first that failed (2026-12-12) | The failure was one case of a test that T39 does not touch, in a part of the IOC it does not touch, and it did not repeat; holding T39 back would not find it. It is written down as P97 with what was seen, and T42 looks for the cause. If T42 finds that T39 has a part in it, this row is wrong and I say so |
+| A stopped sequence stays "stopped", an alarm, until the operator presses Clear; Clear switches nothing and is taken only from done, stopped or aborted (T39) | Before, the alarm stayed until the next start that was accepted: the tab of the page was in alarm for days, which hides the next real fault there. The other way, the alarm going by itself after a time, would let a stop pass unseen. Found at the merge: T38's check of the tabs at rest would have failed after the sequence's step |
+| The sequence service is its own process beside the rack IOC, and the IOC holds only its records (T39) | Like the loop service: the steps are a file that can be read and changed without building an IOC, and the engine is tested without EPICS. The records work out "no service" by themselves, so a dead service cannot show a running sequence |
+| The sequence writes the operator's request records and nothing else, never a request twice, and nothing after a stop (T39) | Every refusal of the IOC stays in force and there is one place where a rule lives. A sequence that switched back by itself could do more harm than a pause (question 35 b) |
+| The turbopump's load is drawn as a graph, its current is not (plan 0.47, with T39's merge) | The current has no source in the NT 20's record and its graph could never show a value; the load is the number you watch in a run-up |
 | A record that is INVALID with nothing at fault (the plan's `invalid_at_rest`, with its reason) counts for no alarm in the GUI and shows "no value" in grey; the IOC keeps it INVALID (T38) | The NT 20 does not tell the speed while its drive is off, and the current has no source. INVALID is the true state in the IOC, and the logger and every other client see it. But in the GUI every reading of a device counted for its alarm, so the tabs were in alarm for good, which hides the next real fault. A dead link still shows through the record's age and its 20 numbers, checked |
 | The GUI check has the tabs' state at rest written down (T38) | It took what to expect from the records themselves, so tabs that were wrongly in alarm passed. Found by my review, not by the check |
 | The load's two numbers stand as numbers on the IOC's load lines, not as named variables (T38) | The plan's check compares the macros of `st.cmd` with the plan's as text; a variable would need the check changed. The comment above the lines names them (ZERO 7, FULL 193) and where they come from |
@@ -5644,6 +5750,7 @@ A19 (the output gate is wanted, and it latches).
 | A64 | **Built so with T37 (2026-12-09): `INTLK:good:get`, "good" and "not good", the label "Interlock (IBA)". Still yours to confirm or change (question 32 c).** Was: With the interlock signal on OPTA-0, the lost box's records `INTLK:*` leave the rack IOC and one new record shows the input; the GUI and the plan call it "Interlock (IBA)" with the words good and not good (T37) | Your words of 2026-12-09: "we don't need a separate readout for this", "the CS just needs to know that the interlock system thinks the source is good to run", "interlock broken/good". The record's name and the words are mine | Question 32 c. `interlock_open` is not touched by this: same name, same meaning |
 | A65 | **The gate fits everything seen, 2026-12-09 (the stop, the lab session's reading): `TMP_ZU` over the day 0, 3, 4, 5, 0, and 5 to 0 within one record at STOP. `TMP_ZU` 0 means that the drive is off, not that the rotor stands. The unit (Hz) is still assumed.** **`f_STATOR` is the stator's frequency in Hz**, so `TURBO<n>:speed:get` (its unit is Hz already) takes it with the factor 1, and only while `TMP_ZU` is 3, 4 or 5; the three values mean "the pump runs". Built so by T38, as configuration values of the IOC's load line | The lab session's table of 2026-12-09: the number rose evenly through the run-up and stands at 597 at speed, and the simulator's configuration gives the pump 600 Hz (a TURBOVAC 1000 C at 36,000 rpm; the pump's type is your "I think"). No document I have gives the unit, and the states are read from one run | Leybold's description of the data output (question 33 c). Not the NT 20's front: it shows a chain of LEDs and no number (answer 97). The run-down's records are read and do not touch the unit |
 | A66 | **The scale is yours since 2026-12-09 17:50 (answer 101): percent, 7 taken off. The reference 193 is the highest `Izwk` of one run's acceleration.** **Confirmed by you for now, 2026-12-09 (answer 100): "yes base on Izwk for now". Still an assumption: that `Izwk` is the number behind the front's chain, and the record's name.** **The load is the record's field `Izwk`**, shown as it comes, without a unit, in a new record `TURBO<n>:load:get` (the name is mine). Built so by T38, the field as a configuration value of the IOC's load line | Your words (answer 98) to the question whether `Izwk` shall be shown as "load"; the lab session's comparison of `Izwk` with your description of the front's chain of LEDs (141 falling to 20 within 106 s of reaching speed, one LED with 19 to 20), which you saw and did not contradict. That `Izwk` is the number behind the chain is not shown by any document | Leybold's description of the data output (question 33 c) |
+| A67 | **The start sequence's values (T39), all in `sequences/config/mist2.yaml`.** The pressures: foreline below 0.1 torr before the foreline valve opens; foreline and cross below 5 torr before the cart's turbopump starts; cross below 6e-3 torr before the prompt for the big turbopump; cross below 1e-4 torr before the AIM (the APG's floor is 7.5e-5). The time limits of the nine steps: 10 s, 12 min, 10 s, 8 min, 7 min, 30 min, 30 min, 10 min, 30 s. A request must read back within 2 s; a condition of an earlier step may fail for 5 s; the service counts as gone after 3 s. The rules: a start only from rest, refused otherwise; a stop switches nothing; the AIM after the big turbopump (P92) | The pressures are the lab session's choice from your run of 2026-11-25, which you left unchanged on 2026-12-09 ("Go"); the limits are about three times what was seen that day; the three times and the rules are mine | You: question 35 a to c. Then the first run on hardware |
 | A15 | nAIM answers `!C752` as in the Edwards manual | INFICON's description of the protocol | The gauge |
 | A16 | One Opta drives both NT 20, wired as "ON/OFF switch" (Fig. 6). Read by me on 2026-12-08 in GA 05.208/11 (10/2002), with the same terminal table in GA 05.208/8: terminals 1/2 REMOTE -/+, 3/4 STOP -/+, 5/6 START -/+, 7/8 HEATING -/+, 9 GND, 10 +15 V, 11/12 NORMAL, 13/14/15 FAILURE NO/C/NC, 16/17 ACCEL; in Fig. 6 the switch sits between 10 and 4, with 10, 6 and 2 linked and 9, 5, 3 and 1 linked. Since 2026-12-08 it is the vacuum Opta (answer 77), and the cable is proposed in question 31 A | Manual | You: the cable as you solder it (question 31) |
 | A17 | **At the stop (2026-12-09): `TMP_ZU` 0 at once, `f_STATOR` 597 through the whole run-down, so the record shows no run-down. Three records at rest seen (corrected 2026-12-09 17:49, the lab session's count): the morning's hand reading (`UOFFSET` 0, `PSTEU` 127), the recording before the day's first start (0 and 128) and after a run (17 and 128); `Izwk` is 7 in all 296 records with the drive off. A record every 8 to 10 s, mostly 9 (487 records).** **With the pump running (2026-12-09, afternoon; the owner's recording, the lab session's entry): `TMP_ZU` is a state (0 standing, 3, 4, 5 running) and `f_STATOR` follows the run-up (68 to 597) while `TMP_ZU` is not 0; at standstill it keeps its last value. Units, the other fields' meaning, the run-down and a failure: not known. See A65 and question 33.** **The layout is seen on hardware (2026-12-09, lab session, your paste of a recording on the rack server with the pump off): a record is 436 bytes of text in 11 lines, each ended by CR LF, 20 numbers under the unit's own names (I wrote 21 until the afternoon of 2026-12-09: a miscount, the names listed here are 20) (`CRC`, `PTCK1`, `PTCT`, `NKORR`, `EVZRG`, `PSTEU`, `PTCK2`, `Uzwk`, `Izwk`, `GATE_TIME`, `UOFFSET`, `PT_TEMP`, `U24V`, `U12V`, `USER`, `TMP_TYPE`, `f_STATOR`, `TMP_ZU`, `FAILURE`, `OVLD`) and the text `V2.6`; 9600 baud, 8 data bits, no parity, 1 stop bit, no handshake; seven records in 60 s. NOT KNOWN: what the names mean, their units, and which number is the speed and which the current: with the pump off `f_STATOR` reads 597, so it is not the speed of a turning pump as it stands. All seven records of the 60 s were the same, the `CRC` field too. A record with the pump running has not been seen.** Until T38 the simulator and the parser use an invented format of one line | Manual: "more details on request". The lab session's entry of 2026-12-09 has one record retyped | T38 builds the parser and the simulator for the layout as seen. Which number is the speed: a recording with the pump running, beside what the unit's front shows (question 33) |
@@ -5754,6 +5861,8 @@ loop, see "Done").
 | P84 | The TCP side of the vacuum Opta's firmware (T35): the network build is on the board since 2026-12-08 and gives its identity over USB (`FW=Dec  8 2026 tcp`, answer 88). **Seen over the network, from the lab computer (lab session, 2026-12-08, its section of that day): a ping, and the probe's reading (`I`, `A`, `ge1`) as expected, `e1` = 1; your paste of the probe's output from the lab computer in the development session shows the same: the identity with ` tcp`, `build: USB and TCP`, 36 values 0 and `e1` = 1, 0.111 s for `I`, 0.002 s for `A` and for `ge1`, `result: as expected`. Seen since, the same evening, through the rack IOC (P86): the way from the rack server, a set over TCP (relay `s5`), and a restart of the board with a client connected (the IOC had valid readings again after 21.0 s). Not seen: two clients at once, a pulled cable, and the watch over USB of the bench test's steps 5 to 11 (whether a pass of the loop ever stands still).** NOT KNOWN from the source: how long the precompiled network calls take, whether a client counts as gone when the cable is pulled, whether the listening socket survives it, whether sockets are freed over many connections, how much loop time the core's reader threads take (each client has one, and it does not sleep while it waits). Seen in the source: the core never notices a peer that closes, so a closed client keeps its place until it is replaced or a write to it fails | The bench test of the README's section "Ethernet", 13 steps, nothing wired to the relays; each is the owner's step. The first of them on 2026-12-08 (answer 87): `I` ending in ` tcp`, a ping, the probe from the lab computer (reading; the lab session may run the last two) |
 | P85 | Line endings: the repository has no `.gitattributes`. 44 tracked files are stored with Windows line endings or mixed ones (the old Arduino sketches under `AVR/` and `EPICS/Db/IOC.temperature.db`; `git ls-files --eol`, counted 2026-12-08), the other text files with Unix ones. Git for Windows writes the Unix ones out with Windows endings by default, so a clone checked out there shows nearly every file as changed to a git on Linux looking at the same folder. Happened on your laptop on 2026-12-08 ("It was the line endings. I had used Git for windows to check it out and just tried it in Ubuntu which didn't work. It's up to date now."). Nothing was lost and nothing in the repository changed | A rule for each clone: use the git it was checked out with. Or one line in a new `.gitattributes` (`* -text`) so that every git writes the files as stored; every Windows clone then needs one fresh checkout. Not done: your word first, and not on a day you flash from that clone |
 | P86 | **Closed in part 2026-12-08, seen on hardware (answer 89): the rack IOC reads the board over Ethernet: identity, firmware, channel order, expansion found, requests equal to read-backs, no alarm; with no switch wired the foreline valve reads `moving` and `disagrees` (MAJOR), as it must (lab session, 20:57). A set through the IOC, on your word to the lab session (20:58): the free relay `s5` on and off by `caput VALVE:s5:set`, the read-back followed 0.74 s and 0.57 s after the request (the poll is every 0.5 s), the expansion stayed `found`; the relay itself by your words to the lab session: "Yes, it clicked twice and the lamp lit". A restart of the Opta with the IOC connected (you pressed RESET at 21:02; the lab session's `camonitor`): `VACOPTA:expansion:get` INVALID from 21:02:26.09 to 21:02:47.09, that is 21.0 s, then valid again by itself without alarm; the read-backs half a second later, the identity at its next read (it is read every 10 s). It fits what asyn's source says: one attempt at once, which fails while the Opta starts, the next 20 s later. All requests were 0, so this run does not show what a request does after a restart. The board moved into the rack, power and network off for about 20 minutes (lab session's log): readings INVALID from 21:06:37.59, valid again at 21:26:23.09 by themselves, the IOC not restarted; the time from power-on to valid is not known. Then the foreline valve's relay through the IOC on your word ("Test switching on the foreline valve"): `caput VALVE:s1:set 1` at 21:27:27.88, read-back 1 after 0.71 s, the agreement `travelling` at once and `disagrees` (MAJOR) 5.0 s later, which is `TRAVEL`, with both switch inputs low (not wired); your word after it: "Works"; off again on your word at 21:28:45.42, read-back after 0.68 s. The switches wired (your words at 21:54: "Switches are wired, Opta is back on"; the board away from 21:30:15 to 21:54:11, found again by the IOC a second time without a restart): with the valve closed the IOC reads closed-end switch pressed, open-end not, position `closed`, agreement `agrees`, no alarm (A62). The valve opened and closed with compressed air on (21:56, on your word): `open` 0.36 s after the request, `agrees`; **after closing the closed-end switch stays low, and it had gone low already when the air came on (P89).** Open: P89; what "Works" covers (the relay, or the valve itself: what is wired to relay 1 is not told); a restart with a relay on (the requests must keep their values, the read-backs show 0, nothing is sent by itself); a pulled cable alone.** Was: The rack IOC has never met the vacuum Opta: T34 ran against the simulator only. After a pull of T34 the rack IOC no longer opens the valve box; until the Opta hangs on the rack server every `VALVE:*` and `TURBO1:*` PV is INVALID there (the last commit with the valve box in the IOC: `e17e7cc`). The board's USB serial number is not known, so it has no udev line yet. Since 2026-12-08 the port file opens the board over Ethernet (answer 87): the board needs the network build and the rack server a hosts line for `opta-0` | The first start: `LAB-SETUP.md` section 4, "The vacuum Opta": the way to the board (the hosts line is the owner's command; name, ping and probe are reading), then reading only. The lab session; every relay on the owner's word |
+| P97 | **One system test failed once in two runs on the merged tree (2026-12-12), and 44 others followed from it. Cause NOT KNOWN.** `test_04_ack`, the case `VALVE:s6:set` (a spare relay of the vacuum Opta): the simulator was made silent, the write ended in alarm as it must, the simulator was freed, the other PVs read valid again, and then the test's write that puts the request back ended INVALID with status COMM. The cases s1 to s5 had passed just before. The request stayed in alarm, so the cases s7 and s8 and all 42 cases of `test_05_faults` refused to begin; their message named no PV ("the other PVs before the fault: []"), because it lists only PVs that turned INVALID within the last second. The second run on the same tree passed (303). The computer was not busy (28 cores, load below 1). T39's merge changed neither the valve records nor the port nor these tests; the same case passed on 2026-12-09 with T38 and in T39's own runs. **My guess, not shown:** a request sent while the simulator was silent runs into its timeout up to a second after the simulator is freed; the port closes on a read timeout (`disconnectOnReadTimeout`) and is open again a moment later; a write in that moment ends in COMM. **If that is it, it is not only the test's:** on hardware a request written within a second after the board answers again would end in alarm though the board is there, and a step of the start sequence would stop on it | Task T42: the case in a loop with the IOC's log until it fails, the cause named from what is seen, then mended where it belongs; and `test_05`'s message names a PV that is INVALID and stays so |
+| P96 | **The GUI check failed once in three runs of T39's engineer (2026-12-09), in T40's step 12 (lin and log): "FAIL scale: page.waitForSelector: Timeout 30000ms exceeded", on a reload of the page.** The same run logged that another page did not render within 30 s and was loaded again; the two runs around it passed (410, 410), and so did mine on the merged tree (438). The check's three reloads have no second try, which its `open()` has. Nothing wrong in the GUI was seen. A check that fails without a fault costs a run each time and teaches to ignore a failure | Task T42: the reloads get the second try of `open()` |
 | P95 | **After a summary of the lab session's conversation, the owner's window showed its old lines again, and they read as a start of the AIM under way (2026-12-09, 17:53).** He stopped the session. By the lab session's record nothing went to any device after the backing pump's stop at 14:51:58 (its account of 17:58; not seen by me). Why the window repeated lines of 14:14 to 14:17: the owner, before 19:50, to the lab session: "Must have been a sync problem. Bad internet connection or some such." (the text reappeared in his window). What was feared did not happen as far as that record goes: a session that takes a word of the owner from before a summary for a present one. The rules do not name that case, and on that evening the owner could not tell from the window what the session was doing | Question 41: a rule for the first lines after a summary, and whether a click in the GUI needs his word. The cause was the window's connection by the owner's words, so 41 a and b are a precaution only; whether he still wants them is his to say |
 | P94 | **After a USB dropout (a spark, a pulled plug): does the running IOC find a serial device again by itself? Not tested; read from the source of asyn's serial driver in the IOC image (asyn 4-46, `drvAsynSerialPort.c`), 2026-12-09.** A failed write, or a read that ends with an error, closes the port, and asyn opens the name again every 20 s; the name points to the new device node as soon as udev has made it. So a device the IOC asks (INFICON, TIC, MFC, the Matsusada lines, the Arduino boards) should be back within about 20 s of its return, which fits what was seen on 2026-11-25 (P76). But a read that returns nothing is taken as "no data yet" and closes nothing, and a tty whose USB device is gone gives exactly that, as far as I know the kernel (not checked here). The NT 20's two ports are only listened to, nothing is ever written: such a port would stay on the dead node and its numbers would stay INVALID (by the age limit) until the IOC is restarted | Task T41: a test in a device case with a pseudo-terminal that goes away and comes back, for a port that is asked and one that is only listened to; if the reading holds, the IOC re-opens a listening port by itself after silence. Then the lab session's test on hardware, your hand (question 40) |
 | P93 | **A write leaves no trace of who wrote it, and in the lab none of when either.** Seen 2026-12-09 (lab session): the Faraday cup's relay switched on and off at 14:25:50 and its source was in no log; it is known only because you said so ("Yes, that was me": your click in the GUI on the lab computer). Channel Access does not say who wrote a value (`LOGGER.md`); the data logger records every change of a request with its time and the old and new value (a `set` event), but it is not installed in the lab yet; the GUI's pvServer logs connections, not writes; the IOCs log nothing | Question 37: the data logger in the lab (when and what, not who); the EPICS module caPutLog in both IOCs (the writing computer and user of every write; through the GUI that is always the pvServer); a line per write in the pvServer's log (the browser's address). Nothing built |

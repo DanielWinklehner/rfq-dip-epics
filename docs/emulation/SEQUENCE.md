@@ -198,8 +198,8 @@ sources.
 
 By the plan's rules (`LOGGER.md`): `state:get` (role `state`), `step:get` (longin), `step:name`,
 `wait:get`, `reason:get`, `switches:get` (stringin, lsi), every slot's name and state and
-`service:get` are events (on change, kept for ever); the three requests are set commands (a
-start, an abort, a done each a `set` event, and its clearing a second one); `elapsed:get` and
+`service:get` are events (on change, kept for ever); the four requests are set commands (a
+start, an abort, a done, a clear each a `set` event, and its clearing a second one); `elapsed:get` and
 `limit:get` are raw values (`elapsed` changes once a second while a step runs). Internal records
 are not logged. One whole run of the vacuum start (worked out from the records and the
 service's code, not counted in a logger's database): about 60 events (`state:get` 5:
