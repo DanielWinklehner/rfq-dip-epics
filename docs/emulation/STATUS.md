@@ -2469,7 +2469,16 @@ nothing of the simulator but a new module with its tests and a line of its READM
       Not known: whether isolation would have kept a device on the bus in the sparks
       you have seen. You then asked about one cable (StarTech 1P6FFC-USB-SERIAL): by
       its data sheet the same chip, so it fits; its serial number is checked on arrival.
-      Nothing is bought and b is not decided.
+      Nothing was bought then, and b was not decided.
+      **2026-12-12: you have new FTDI adapters and plugged one into the development PC.
+      Seen by me there through Windows, reading only: the product text "FT232R USB UART",
+      chip revision 0600, and a serial number of its own, eight characters, as the last
+      part of its instance ID** (the string Linux shows as `ATTRS{serial}`, by the rule
+      file's header). It is the only FTDI device this Windows has ever listed. Not seen:
+      a second adapter, so not yet that no two are the same; and the adapter on Linux
+      or with a device on it. The number is not written here: it goes into the rule file
+      with the line the adapter will serve, once you say which. For which lines you
+      bought them you have not said.
     - c. **A step before the IOC's start that tells the unnamed ports apart by what the
       devices say** (the NT 20 sends its record unasked, the TIC answers its identity,
       a Matsusada supply its own). No new hardware, but it sends a query to whatever hangs
