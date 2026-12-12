@@ -2999,6 +2999,8 @@ computer, following each pull.
    before 16:17, its commit 0a35116, plan 0.48; tested in the emulation only): item 9. New
    with it: question 42 (a: the plug test on hardware; b: 30 s between two closings of a
    silent NT 20 port, its assumption; c: a sign of its own for "port away", not built).
+   **And question 43** (T42, item 13: the vacuum Opta's port refuses a request for about
+   10 ms after a missed reply; keep it, drop the closing, or a second try; not answered).
    **T43 is merged the same day** (its message of before 18:14, its commit 022afbd; no PV,
    no database and no plan change): the plug test's text written again by who reads what,
    and a script for the readings on the rack server: item 9.
@@ -3128,6 +3130,22 @@ computer, following each pull.
    reconnects. Not reviewed by the development session yet and not merged. If it holds, a
    request of an operator in those 10 ms would end in alarm the same way on hardware, and it
    would not have reached the board.
+   **T42 is merged (its message of before 19:54, its commit 3d6150c; pulled here at
+   19:54:19; plan still 0.48, no PV new or renamed): P97 is closed in the emulation, and the
+   cause is the one named.** By its message, seen there in the rack IOC's trace: a request to
+   the silent board runs into its 1 s reply timeout, the port closes on it, asyn opens it
+   again 10 ms later and refuses every request in between ("port VACOPTA not connected",
+   INVALID with COMM, nothing sent); the test wrote 1 to 6 ms after the close. Mended in the
+   test; the IOC is unchanged (read by me: one new comment in `EPICS/Db/libcom1.proto`, and
+   the closing on a missed reply is set in the rack IOC's `ports.real.cmd`). **What stays
+   for the real system is his to decide, question 43, not answered:** a request written
+   within about 10 ms after the vacuum Opta missed a reply, plus the time to connect on the
+   lab's network (not measured), is refused, alarmed and not sent; nothing switches, and the
+   request is written again. The development session recommends keeping it. Not seen on the
+   board (its A71). **So the thing to watch for, reading only: a request to the vacuum Opta
+   that ends in COMM while the board answers. Then note the request's stamp and `VACOPTA`'s
+   values around it; it would be the first sight of it on hardware.** The rack server needs
+   nothing new for T42.
 
 Everything that switches needs his word each time; today's words were for each single step or
 for the sequence as written out.
