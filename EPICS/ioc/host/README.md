@@ -57,6 +57,23 @@ opened. `python3 EPICS/ioc/host/edwards_tic_probe_test.py` runs it against a fak
 a pseudo-terminal, once answering (exit 0 expected) and once silent (exit 1 expected), and exits
 with 0 when both happen. What the output means: `docs/emulation/TIC.md`.
 
+**A USB plug pulled and put back (task T43).** `plug-watch.sh <device> [<device> ...]` is the
+rack server's side of the plug test (`docs/emulation/LAB-SETUP.md`, "A USB plug pulled and put
+back (T41)"): started before the first pull, stopped with Ctrl-C after the last return. The
+devices are the names the IOC opens, as in `ports.real.cmd`. It prints a line with the time
+(UTC, milliseconds, the form `camonitor` prints) when a name goes away and when it is back and
+on which node; the names are looked at every 0.2 s. Every 30 s (`-t` changes it) a line with the
+IOC's CPU ticks in that time and its open descriptors; the IOC is the one process named
+`mist2`, or the one given with `-p`. On Ctrl-C a summary of 25 lines or fewer, for one paste:
+per name the node at the start, when it went and came back, how long it was away, the node
+after; the IOC's process number and descriptors at the start and at the end; its CPU ticks per
+30 s with every name there and with a name away. It only reads (names, `/proc`, the clock):
+it opens no device and writes no file; keep its output with `| tee -i <file>` (`-i`, so that
+the Ctrl-C does not stop `tee` before the summary). POSIX `sh` (dash), coreutils and `/proc`;
+no root rights. Its test runs by dash in the device case `emulation/devtest/usb_dropout`
+(`test_plug_watch.py`), where pseudo-terminals go away and come back; not run on the rack
+server yet.
+
 ## Install (once, with root rights)
 
 ```bash
