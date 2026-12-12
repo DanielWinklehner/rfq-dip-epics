@@ -133,8 +133,9 @@ def run_fault(sim, mode, live, unit=None, mine=None, keep_valid=()):
     S.wait_for(lambda: S.not_invalid(mine), RECOVER_LIMIT,
                lambda: "%s before the fault: %s" % (sim, S.bad(mine, lambda s: s != S.INVALID)))
     S.wait_for(lambda: quiet(others, QUIET), RECOVER_LIMIT, interval=0.5, what=
-               lambda: "the other PVs before the fault: %s" % [
-                   n for n in others if S.watched(n).invalid_since(time.monotonic() - QUIET)])
+               lambda: "the other PVs before the fault: INVALID now: %s; INVALID in the last %g s: %s"
+               % (S.describe_invalid(others), QUIET,
+                  [n for n in others if S.watched(n).invalid_since(time.monotonic() - QUIET)]))
     stamps = {n: S.read(n)["timestamp"] for n in watch_update}
     lim = limit(sim, mode)
     with S.fault(sim, mode, unit) as f:

@@ -44,7 +44,8 @@ def unacknowledged(name, acked):
     assert sim, "%s names no simulator (sim)" % name
     others = [n for n in device_pvs(device) if n not in (name, rb)]
     S.wait_for(lambda: baseline_ok(device_pvs(device)), RECOVER_LIMIT,
-               lambda: "%s before the test: %s" % (device, S.describe(device_pvs(device))))
+               lambda: "%s before the test: INVALID now: %s" % (
+                   device, S.describe_invalid(device_pvs(device))))
     try:
         with OutputOn(name):
             before = S.get(rb) if rb else None
@@ -58,7 +59,23 @@ def unacknowledged(name, acked):
                     S.wait_for(lambda: S.sevr(rb) == S.INVALID, ECHO_LIMIT,
                                lambda: "echo INVALID after a set to a silent supply: %s"
                                % S.describe([rb, name]))
-            # cleared: the device answers again; read the read-back fresh (it may be passive)
+            # cleared. The device has answered again only when one of its polls came back valid
+            # after the clear (T42, P97): on the vacuum Opta's port (disconnectOnReadTimeout) the
+            # reply timeout of the set above closes the connection, and asyn connects again 10 ms
+            # later (its reconnect timer); a write in those 10 ms is refused by asyn ("port
+            # VACOPTA not connected"), is not sent, and ends INVALID/COMM. The restoring write in
+            # `finally` came 2 to 3 ms after the clear (measured) and hit it. The other PVs need
+            # not show it: the board's poll waits in asyn's queue through the reconnect and never
+            # turns INVALID. An operator's write in that window ends the same way (T42 report).
+            t_clear = time.time()
+            polled = answering(scanned(others), sim, unit)
+            if not polled:          # a turbopump's relay: the board's poll is the valves' device
+                polled = answering(scanned([n for d in reg.devices_behind(sim, unit)
+                                            for n in device_pvs(d)]), sim, unit)
+            assert polled, "no polled PV of %s fails with %s" % (device, sim)
+            S.wait_for(lambda: any(fresh_valid(n, t_clear) for n in polled), RECOVER_LIMIT,
+                       lambda: "%s answers a poll after the fault: %s" % (device, S.describe(polled)))
+            # read the read-back fresh (it may be passive)
             S.wait_for(lambda: baseline_ok(scanned(others)), RECOVER_LIMIT,
                        lambda: "%s recovers: %s" % (device, S.describe(scanned(others))))
             if rb and spec.get("role") == "ilimit":
@@ -82,7 +99,14 @@ def unacknowledged(name, acked):
     if rb and reg.pvs[rb].get("role") not in MEASURED:
         S.wait_fresh(rb, t_restore, lambda v: abs(v - write_target(name)) <= tolerance(name),
                      ECHO_LIMIT, "read-back of the restored %s" % name)
-    assert S.sevr(name) == S.NO_ALARM, "after the fault: %s" % S.describe([name])
+    if S.sevr(name) != S.NO_ALARM:
+        # A set record is passive: it keeps the alarm of its last write until the next one, and
+        # every later case that waits for this device to settle would fail on it without a fault
+        # of its own (P97: one case made 44 fail). Written once more, so that the next cases find
+        # the device as it is; this case fails all the same.
+        found = S.describe([name])
+        S.put(name, write_target(name))
+        pytest.fail("after the fault: %s (written once more: %s)" % (found, S.describe([name])))
     # the restoring write is followed by its echo and switching records (forward links that run
     # after the caput has returned): the whole device is back before the next test faults it
     S.wait_for(lambda: baseline_ok(device_pvs(device)), RECOVER_LIMIT,
@@ -90,6 +114,18 @@ def unacknowledged(name, acked):
 
 
 _scan = {}
+
+
+def answering(names, sim, unit):
+    """The PVs of a list that the simulator's silence fails (the registry's fault list): a valid
+    value of one of them, processed after a moment, is a reply of the device after that moment."""
+    refs = {sim, "%s:%s" % (sim, unit)} if unit is not None else {sim}
+    return [n for n in names if refs & set(reg.pvs[n].get("fails_with", []))]
+
+
+def fresh_valid(name, since):
+    d = S.read(name)
+    return d["timestamp"] > since and d["severity"] != S.INVALID
 
 
 def scanned(names):
