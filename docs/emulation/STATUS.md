@@ -3058,7 +3058,14 @@ computer, following each pull.
      from outside (by `timeout`) left both `camonitor` processes running in the container; I
      found them there and stopped them by their numbers (18:14:52, none left). So after the
      test each `camonitor` is to be looked for in the container and stopped there. Whether
-     Ctrl-C in a terminal ends it I have not tried.
+     Ctrl-C in a terminal ends it I have not tried. **Since the development session's commit
+     35046ac of the same evening** (it saw the same in the image on its PC, by its message)
+     `LAB-SETUP.md` gives the form `docker exec mist2ras-pvserver-1 timeout 3600 ...camonitor
+     <PVs>` for a `camonitor` that is to run for a while, the plug test's two lines among
+     them, and two commands to find one left over in the container and stop it by its
+     number. The one that lists, run here at 18:18, reading only: it ended without a line,
+     so none is left. A `camonitor` under `timeout 3600` ends by itself after an hour: for a
+     longer watch the number is to be raised. Not tried here: the form with `timeout`.
    - **When:** not asked of him before he is back, and best after the new adapters are in
      (item 12), so that the test is of the adapters that stay (the development session's
      advice, which I follow). With them the names would be by serial number and no longer
