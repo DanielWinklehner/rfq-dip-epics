@@ -1,0 +1,298 @@
+# Simulators of everything that is cabled to the rack computer (container sim-rack).
+#
+# One entry per serial line, bus or Ethernet device. The asyn port that connects to it is in
+# EPICS/ioc/iocBoot/iocRack/ports.sim.cmd. Control port = port + 1000.
+# Port numbers follow the lab's old COM numbers where one exists (COM6 -> 5006).
+#
+# Values marked ASSUMED are not from a document. They are listed in docs/emulation/STATUS.md.
+
+# --- Matsusada AU supplies, optical chain behind the USB-OPT adapter (asyn port mat_opt) ---------
+# Four supplies (owner, 2026-11-21): 1 ion source and 2 puller here, 3 lens 1 and 4 lens 2 on mat_co.
+- name: mat_opt
+  type: matsusada_co
+  port: 5008
+  baud: 9600
+  turnaround_ms: 5            # ASSUMED: not in the CO manual, to be measured on the adapter
+  options:
+    # ASSUMED: a unit in local control (front panel) still answers queries; STS reports LO then
+    queries_without_remote: true
+    units:
+      - {address: 1, vfs: 20000, ifs: 0.015, load_ohm: 4.0e+6}                  # ion source, AU20P15
+      - {address: 2, vfs: 20000, ifs: 0.0075, polarity: "-", load_ohm: 4.0e+6}  # puller, AU20N7.5
+
+# --- Matsusada AU supplies, optical chain behind the CO-U32 adapter (asyn port mat_co) ----------
+- name: mat_co
+  type: matsusada_co
+  port: 5009
+  baud: 9600
+  turnaround_ms: 5            # ASSUMED
+  options:
+    queries_without_remote: true   # ASSUMED, as above
+    units:
+      - {address: 3, vfs: 20000, ifs: 0.0075, load_ohm: 4.0e+6}                 # lens 1, AU20P7.5
+      - {address: 4, vfs: 20000, ifs: 0.0075, polarity: "-", load_ohm: 4.0e+6}  # lens 2, AU20N7.5
+
+# --- Edwards nAIM ion gauge, RS-232 (asyn port AIM) ---------------------------------------------
+# Deferred by the owner (2026-11-25), flagged not installed in the plan: the rack IOC still loads
+# aim.db, and this simulator keeps its PVs valid in the emulation. Nothing drives its pressure.
+- name: aim
+  type: edwards_naim
+  port: 5003
+  baud: 9600
+  turnaround_ms: 10           # ASSUMED
+  options:
+    units: torr               # ASSUMED: the unit configured in the gauge (the lab's database says torr)
+    pressure: 2.0e-6
+
+# --- The vacuum Opta: Opta Lite with the relay expansion D1608E, libcom1 on USB serial (asyn port
+# VACOPTA), task T34. In place of the valve box (Arduino Mega, AVR12) and the turbopump Opta
+# (TURBO, never built). Firmware AVR/devices/VacuumOpta (T33); its channel map, in query-all order:
+#   s1..s8  the expansion's relays 1 to 8: s1 foreline valve, s2 MFC shutoff, s3 vent valve,
+#           s4 Faraday cup actuator (relay off = cup in, relay on = cup out: the owner's hoses,
+#           2026-12-09; the plant reads it inverted, plant.yaml), s5 to s8 free (as on the valve
+#           box). 1 = relay on.
+#   r1..r4  the Opta's relays: r1 run turbopump 1, r2 run turbopump 2 (not installed), r3, r4 free
+#   i1..i8  the Opta's inputs: i1, i2, i3 turbopump 1 NORMAL, ACCEL, FAILURE; i4, i5, i6 turbopump 2
+#           (driven by nt20_1 and nt20_2 below); i7 free; i8 the interlock contact of IBA's
+#           interlock system (T37, owner 2026-12-09: closed while good, fed from the Opta's supply
+#           plus, high = good; decided, not wired): 1 at rest, the contact closed. The system tests
+#           open the interlock by forcing it to 0 on the control port. The interlock box's
+#           simulator (interlockbox, asyn port AVR11) left this file with T37; the device case
+#           libcom1_devices still runs it against interlockbox.db.
+#   x1..x8  the expansion's inputs I1 to I8: x1 the foreline valve's closed-end switch, x2 its
+#           open-end switch (the lab session's proposal of 2026-12-08, not wired yet); the rest free
+#   y1..y8  the expansion's inputs I9 to I16, free
+#   e1      1 while the expansion is found and answers
+# e1 set to 0 on the control port (the expansion lost): s, x and y read 0, a set of s is answered
+# ERR7 (this simulator's choice of error), the eight relays are released and stay so when e1 comes
+# back. Fault "trip": the board restarts, every relay is released (the firmware's rule).
+# The two switches follow the foreline valve's relay s1: the valve opens while s1 is on (the plant
+# model: foreline_open = s1). travel: ASSUMED 1 s from one end to the other, either way (the real
+# valve's time is not known). active 1: each switch reads high while pressed (A55, ASSUMED). Force a
+# switch on the control port to make it stick, both pressed or neither ({"cmd": "set", "signal":
+# "x1", "value": 1}), and release it to let it follow again.
+# NOT KNOWN: the firmware's output buffer (37 channels need 520 bytes at least), its reply time.
+- name: vacuum_opta
+  type: libcom1
+  port: 5036
+  baud: 115200
+  bits_per_char: 10           # USB serial of the Opta: changes nothing on the wire, sets the delay
+  turnaround_ms: 1            # ASSUMED
+  in_terminator: "\n"
+  out_terminator: "\r\n"      # Serial.println
+  options:
+    identity: VacuumOpta
+    firmware: "placeholder"   # the sketch reports __DATE__
+    number_format: g          # Opta (ARM): snprintf %g
+    out_buffer: 520           # ASSUMED: the least for 37 channels (min_out_buffer_size)
+    in_buffer: 128
+    trip_releases_relays: true
+    channels:
+      - {id: s1, behaviour: relay, gate: e1}
+      - {id: s2, behaviour: relay, gate: e1}
+      - {id: s3, behaviour: relay, gate: e1}
+      - {id: s4, behaviour: relay, gate: e1}
+      - {id: s5, behaviour: relay, gate: e1}
+      - {id: s6, behaviour: relay, gate: e1}
+      - {id: s7, behaviour: relay, gate: e1}
+      - {id: s8, behaviour: relay, gate: e1}
+      - {id: r1, behaviour: relay}
+      - {id: r2, behaviour: relay}
+      - {id: r3, behaviour: relay}
+      - {id: r4, behaviour: relay}
+      - {id: i1, access: r}
+      - {id: i2, access: r}
+      - {id: i3, access: r}
+      - {id: i4, access: r}
+      - {id: i5, access: r}
+      - {id: i6, access: r}
+      - {id: i7, access: r}
+      - {id: i8, access: r, behaviour: constant, value: 1}     # the interlock contact, closed = good
+      - {id: x1, behaviour: switch, follows: s1, at: 0, travel: 1.0, active: 1, gate: e1}   # foreline valve closed
+      - {id: x2, behaviour: switch, follows: s1, at: 1, travel: 1.0, active: 1, gate: e1}   # foreline valve open
+      - {id: x3, access: r, gate: e1}
+      - {id: x4, access: r, gate: e1}
+      - {id: x5, access: r, gate: e1}
+      - {id: x6, access: r, gate: e1}
+      - {id: x7, access: r, gate: e1}
+      - {id: x8, access: r, gate: e1}
+      - {id: y1, access: r, gate: e1}
+      - {id: y2, access: r, gate: e1}
+      - {id: y3, access: r, gate: e1}
+      - {id: y4, access: r, gate: e1}
+      - {id: y5, access: r, gate: e1}
+      - {id: y6, access: r, gate: e1}
+      - {id: y7, access: r, gate: e1}
+      - {id: y8, access: r, gate: e1}
+      - {id: e1, access: r, behaviour: constant, value: 1}
+
+# --- MKS GV50A mass flow controller, RS-485 (asyn port MFC) -------------------------------------
+- name: mfc
+  type: mks_rs485
+  port: 5013
+  baud: 9600
+  turnaround_ms: 5            # ASSUMED, not in the MKS supplement
+  options:
+    units:
+      # 5 sccm full scale, calibrated for hydrogen (owner, 2026-11-21)
+      - {address: 254, full_scale: 5.0, flow_units: SCCM, gas: H2, tau_s: 1.0}
+
+# --- Faraday cup readout, Arduino Opta on USB serial, libcom1 protocol 1 (asyn port AVR16) -------
+# The lab's IOC.faraday.db and st.cmd (reference/lab-2026): COM16, 115200 8N1, two values i1, i2.
+# Protocol 1: the library on the rack computer had no protocol 2 (reference/lab-2026/README.md).
+# NOT KNOWN: the sketch, the channel identifiers, what i1 and i2 are and their unit. ASSUMED here:
+# channels i1, i2 (the record names); i1 is the cup current in A, driven by the plant model
+# (plant.yaml); i2 is a constant 0.
+- name: faradaycup
+  type: libcom1
+  port: 5016
+  baud: 115200
+  bits_per_char: 10           # 8N1 as ports.real.cmd opens the port; an Opta's USB serial ignores it
+  turnaround_ms: 1            # ASSUMED
+  in_terminator: "\n"
+  out_terminator: "\r\n"      # Serial.println, as in the lab's sketches (ASSUMED for this one)
+  options:
+    protocol: 1
+    number_format: g          # %g, Arduino Opta (ARM)
+    out_buffer: 128           # ASSUMED, as the flow meter sketch
+    in_buffer: 128
+    channels:
+      - {id: i1, access: rw, behaviour: analog, value: 1.0e-6, noise: 2.0e-9}   # ASSUMED: cup current, A
+      - {id: i2, access: rw, behaviour: constant, value: 0.0}                   # ASSUMED: meaning unknown
+
+# --- Cooling water flow meters, Arduino Opta on USB serial, libcom1 protocol 1 (asyn port AVR23) -
+# reference/lab-2026/AVR/devices/FlowMeters/FlowMeters.ino and the lab's st.cmd: COM23, 115200 8N1,
+# five channels f1..f5 in l/min (pulses of 0.5 s times 0.095238), each with a dummy setter (rw).
+# Which circuit each meter is: not known. The values are a free choice within 0.25 to 2 l/min
+# per branch (plan/controls.yaml), in steps of one pulse per 0.5 s.
+- name: flowmeters
+  type: libcom1
+  port: 5023
+  baud: 115200
+  bits_per_char: 10           # 8N1 as ports.real.cmd opens the port; an Opta's USB serial ignores it
+  turnaround_ms: 1            # ASSUMED
+  in_terminator: "\n"          # Serial.readBytesUntil('\n')
+  out_terminator: "\r\n"      # Serial.println
+  options:
+    protocol: 1
+    number_format: g          # %g, Arduino Opta (ARM)
+    out_buffer: 128           # IOHandler<128>, SerialDevice<128, 5>
+    in_buffer: 128            # serial_in_buffer[128], readBytesUntil(..., 127)
+    channels:
+      - {id: f1, access: rw, behaviour: analog, value: 1.0, noise: 0.05, lo: 0, step: 0.095238}
+      - {id: f2, access: rw, behaviour: analog, value: 1.0, noise: 0.05, lo: 0, step: 0.095238}
+      - {id: f3, access: rw, behaviour: analog, value: 1.0, noise: 0.05, lo: 0, step: 0.095238}
+      - {id: f4, access: rw, behaviour: analog, value: 1.0, noise: 0.05, lo: 0, step: 0.095238}
+      - {id: f5, access: rw, behaviour: analog, value: 1.0, noise: 0.05, lo: 0, step: 0.095238}
+
+# --- Leybold NT 20, RS-232 data output, talk only (asyn ports NT20_1, NT20_2) -------------------
+# The record's layout is seen on hardware (lab session, 2026-12-09): 11 lines of text, 436 bytes,
+# 20 numbers under the unit's own names; see the simulator's module and EPICS/Db/nt20_monitor.proto.
+# At rest the simulator sends the record seen with the pump off. Its model drives TMP_ZU (0
+# standing, 3 from the start, 4 from 482 Hz, 5 from 595 Hz, as seen) and f_STATOR (the model's
+# speed in Hz while TMP_ZU is not 0, else the last value; 597 at the start, as seen). A running
+# simulated pump still sends the standstill's Uzwk (4) and Izwk (7) and every other field as at
+# rest: their meaning is not known, so they are not modelled (a test sets them on the control port).
+# Run-up and run-down are shorter than a real pump's, so that a desk session does not wait: the
+# real run-up took 5 min 51 s from the first running record to 595 (2026-12-09).
+- name: nt20_1
+  type: nt20_monitor
+  port: 5032
+  baud: 9600                  # seen: 9600 8N1, no handshake
+  options: &pump
+    period_s: 8.0             # the manual; seen: a record every 8 to 10 s, mostly 9
+    rated_speed_hz: 600.0     # TURBOVAC 1000 C (owner: "I think"): 36,000 rpm, GA 05.118/14.02
+    ramp_up_s: 60.0           # ASSUMED
+    run_down_s: 120.0         # ASSUMED
+    brake_s: 30.0             # ASSUMED
+    rundown_state: 0          # seen 2026-12-09: TMP_ZU 0 from the first record after STOP while the rotor coasts
+    # Izwk, the load (owner, 2026-12-09): the numbers seen in the one run; which goes with which
+    # state, the straight fall at speed and its time here are the EMULATION'S CHOICE
+    load_rest: 7              # seen standing and from the next record after STOP
+    load_start: 185           # seen 176 to 193 early in the run-up (here: TMP_ZU 3)
+    load_accel: 140           # seen 136 to 144 later in the run-up (here: TMP_ZU 4)
+    load_speed: 20            # seen 19 to 20 at speed
+    load_settle_s: 30.0       # seen 106 s from 141 to 20; shorter here, as the ramp is
+    opta_host: 127.0.0.1      # vacuum_opta runs in the same process
+    opta_port: 6036           # its control port
+    run_signal: r1            # the Opta's relay 1
+    normal_signal: i1         # the Opta's inputs I1 to I3
+    accel_signal: i2
+    failure_signal: i3
+- name: nt20_2
+  type: nt20_monitor
+  port: 5033
+  baud: 9600
+  options:
+    <<: *pump
+    run_signal: r2            # the Opta's relay 2
+    normal_signal: i4         # the Opta's inputs I4 to I6
+    accel_signal: i5
+    failure_signal: i6
+
+# --- INFICON VGC401, the foreline gauge's controller, RS-232 (asyn port VGC), task T30 ----------
+# Read only. On the roughing line, the turbopump's foreline (owner, 2026-11-25); the plant model's
+# foreline pressure drives it (config/plant.yaml). Seen on the lab's controller (2026-11-25, lab
+# session): 9600 baud, gauge head PCG, unit Torr, firmware 302-519-D, a reply after 91 to 112 ms.
+# The lower end of the range is seen on the lab's controller (2026-11-25): "Underrange" with the
+# value standing at 3.76e-4 torr (5e-4 mbar). ASSUMED: the upper end, 1500 mbar (INFICON's data
+# sheet of the PCG550, as remembered, not read), and that the controller reports overrange with
+# the end of the range as its value (the manual gives neither).
+- name: vgc401
+  type: inficon_vgc401
+  port: 5034
+  baud: 9600
+  turnaround_ms: 95           # seen on the lab's controller: 91 to 112 ms per reply (2026-11-25)
+  options:
+    gauge: PCG                # seen: TID answers PCG
+    unit: 1                   # seen: Torr (UNI answers 1)
+    firmware: "302-519-D"     # seen: PNR
+    pressure: 0.03            # torr, without the plant model
+    range_torr: [3.75e-4, 1125.0]   # seen on the lab's controller, 2026-11-25 (the lower end, 5e-4 mbar); the upper end ASSUMED (1500 mbar)
+    continuous: true          # sends by itself after power-on until the first character (p. 55)
+
+# --- Edwards TIC station, RS-232 (asyn port TIC), tasks T29, T31, T32 ---------------------------
+# As the lab's station reports itself (2026-11-25, lab session): a TIC Turbo and Instrument
+# Controller (TIC100) with an EXT75DX turbopump and a mains backing pump. Both pumps run at the
+# start, so that every PV has a value while nothing is at fault (the real cart's state is
+# whatever the owner set at its panel). Since T32 the IOC starts and stops both pumps and switches
+# the AIM ("!C904", "!C910", "!C914"); what the simulator does after each command is what the lab's
+# controller was seen to do (edwards_tic.py), with these named values:
+#   turbo_runup, turbo_rundown_backing_off, turbo_rundown_backing_on: the defaults, the speed
+#   curves seen on 2026-11-25 (the last point of the run-down with the backing pump on, 0 % after
+#   600 s, is ASSUMED: it was still Braking at 0.7 % after 5 minutes).
+#   ASSUMED, not seen: turbo_delay_s (the old state after a command: seen more than 51 ms, less than
+#   5 s), turbo_running_pct and turbo_stopped_pct (between seen samples), start_without_backing and
+#   start_while_braking (not tried on the controller; the IOC refuses the first itself).
+# The gauges (owner, 2026-11-25; task T31): socket 1 the APG100-XM, socket 2 a regular AIM, both
+# on the six-way cross; socket 3 empty (plan: device tic, channel gauge3 not installed). The plant
+# model drives both (config/plant.yaml): the APG with the true cross pressure (the simulator
+# clamps it to the gauge's ends), the AIM with its reading; without the plant they read the
+# values below.
+#   APG: seen on the lab's TIC to report exactly 1.0000e-02 Pa at high vacuum and exactly
+#   1.0000e+05 Pa at atmosphere, always in the state On (floor_pa, top_pa).
+#   AIM: seen at atmosphere in the state 5 "Off". The lab's TIC did not switch it on by itself when
+#   the APG passed 1e-2 torr: the owner switched it at the panel (seen), so here it has no slave
+#   link ("?S914 4" answers "not linked", as the turbopump's object did on the lab's TIC) and is
+#   switched by "!C914" or the panel (signal g2.panel). It starts On, so that every PV is valid
+#   while nothing is at fault. After a switch-on it reports one standing value for standing_s
+#   (146 s, seen), after strike_s in the state Striking (0.5 s, ASSUMED: none seen at a 1 s scan).
+- name: tic
+  type: edwards_tic
+  port: 5035
+  baud: 9600
+  turnaround_ms: 20           # seen: commands answered after 19 ms; queries 23 to 50 ms
+  options:
+    variant: TIC
+    gauges:
+      - {pressure: 4.3e-6, floor_pa: 1.0e-2, top_pa: 1.0e+5}          # APG100-XM: true pressure, it reports its floor
+      - {pressure: 2.0e-6, standing_s: 146.0, strike_s: 0.5}           # AIM, at the base reading, On, no slave link
+      - null                                                           # socket 3: empty
+    turbo_type: 3             # EXT75DX Pump, as the lab's cart reports (2026-11-25)
+    backing_type: 8           # Mains Backing Pump (D397-30-880 1.7.11)
+    backing_state: 4          # On State (1.7.6)
+    turbo_delay_s: 1.0        # ASSUMED: the turbopump's old state after its command
+    turbo_running_pct: 50.5   # ASSUMED: seen 50.1 % Accelerating, 54.3 % Running
+    turbo_stopped_pct: 0.2    # ASSUMED: seen 0.3 % Braking, 0.1 % Stopped
+    start_without_backing: accept     # ASSUMED (not tried); the IOC refuses such a start
+    start_while_braking: accelerate   # ASSUMED (not tried)
