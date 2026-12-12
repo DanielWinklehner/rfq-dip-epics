@@ -84,6 +84,54 @@ The port files contain port configuration and nothing else. Unit numbers, full s
 prefixes are in `st.cmd`. The existing `EPICS/st.cmd` stays untouched as the historical record.
 Linux device names in `ports.real.cmd` are placeholders until the udev rules exist.
 
+### The serial ports after a USB dropout (T41)
+
+A spark can make a USB adapter drop off the bus and come back under another kernel number. The
+names the IOCs open (`/dev/mist2/...` by serial number or socket, `/dev/serial/by-path/...`)
+follow the adapter to its new node. What matters is whether the running IOC opens the name
+again. Measured in the device case `emulation/devtest/usb_dropout` (a pseudo-terminal behind
+the name whose master is closed and made anew, so the IOC's open slave is hung up as the
+kernel hangs up a tty whose USB device has gone; that a real adapter behaves alike is ASSUMED
+until the lab's test, `LAB-SETUP.md`, "A USB plug pulled and put back"):
+
+- **A port the IOC asks** on a period: the first write to the dead node fails (EIO), asyn
+  closes the port and opens the name again by autoConnect, at once and then every 20 s while
+  it is missing. The TIC was valid again 0.8 to 16.4 s after its device came back (four
+  measurements, 2026-12-12; the 20 s between openings bound it at about 21 s),
+  with no restart and nothing in the databases for it. On a re-opening StreamDevice runs the
+  `@init` handlers again: they only read (MFC, TDK, from the protocol files).
+- **A port the IOC only listens to** (the NT 20s): before T41 it never came back (150 s
+  waited, 5 s and 60 s away): nothing is written, so asyn never sees the error; its poll reads
+  0 bytes from the dead slave once a second, which is "no data yet" to asyn. Since T41
+  `nt20_monitor.db` closes the port through an asyn record (`$(P):int:port`, CNCT 0) when no
+  input came for `AGE_LIMIT` + 1 s, and again every `REOPEN_PERIOD` s (30, ASSUMED) while the
+  silence lasts; asyn opens the name again at once, and every 20 s while it is missing. The
+  first whole record came 17.6 s (5 s away) and 26.1 s (60 s away) after the device's
+  return. A record cut by the closing is
+  not taken. A silent device or one never there costs nothing measurable: 100 closings left no
+  descriptor, no log line and no CPU behind. At the IOC's start the asyn record logs one line
+  (`$(P):int:port: queueRequest failed`) for a port whose device is not there.
+
+Every serial port of the two IOCs (`ports.real.cmd`; the network ports are not this table: a
+failed write, a read error, or a read timeout with `disconnectOnReadTimeout` closes a TCP port,
+and asyn connects again at once and every 20 s):
+
+| IOC | Port | Device | How the IOC uses it | After a dropout |
+|---|---|---|---|---|
+| rack | `mat_opt` | Matsusada AU 1, 2 (USB-OPT, by socket) | asks, every 0.1 to 5 s | back by itself (as the TIC), read, not tested; no `@init` |
+| rack | `mat_co` | Matsusada AU 3, 4 (CO-U32, by socket) | asks, every 0.1 to 5 s | the same |
+| rack | `AIM` | Edwards nAIM | asks every 1 s | the same |
+| rack | `MFC` | MKS GV50A | asks every 0.5 s and 2 s | the same; `@init` reads the set point and the wink state again (reads only) |
+| rack | `AVR16` | Faraday cup Opta (USB) | asks every 0.5 s | the same; a board that restarts when its port is opened is not this task |
+| rack | `AVR23` | Flow meter Opta (USB) | asks every 0.5 s | the same |
+| rack | `VGC` | INFICON VGC401 | asks every 1 s and 2 s | the same; seen on 2026-11-25 coming back after a plug was pulled (P76; which side, not known) |
+| rack | `TIC` | Edwards TIC | asks every 1, 2 and 10 s | **tested**: back 0.8 to 16.4 s after the device's return (at most about 21 s); nothing sent on re-opening |
+| rack | `NT20_1`, `NT20_2` | Leybold NT 20 data output | only listens | **tested**: back by T41's closing, 17.6 to 26.1 s after the device's return; before T41 never |
+| rack | `VACOPTA` | vacuum Opta, USB build (not active: Ethernet is) | asks every 0.5 s | the same as the asked ports, read, not tested |
+| HV | `REK` | Matsusada REK150-24 | asks, every 0.1 to 5 s | the same as the asked ports, read, not tested; no `@init` |
+| HV | `TDK` | TDK-Lambda GENESYS | asks every 0.1 s and 1 s | the same; `@init` reads the set points and the output state again |
+| HV | `thermo` | Thermocouple board | asks every 0.5 s | the same |
+
 ### Simulators (`emulation/sim/mist2sim`, Python, standard library only)
 
 - **Core**, shared by all: TCP server per bus, one transaction at a time. Each reply is held

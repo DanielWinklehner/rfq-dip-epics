@@ -121,6 +121,7 @@ DB_HEAD = """\
 #   P               PV prefix of the pump (TURBO1, TURBO2)
 #   PORT            asyn port (9600 8N1, the IOC never writes to it)
 #   AGE_LIMIT       seconds after which values are stale, default 20 (a record every 8 to 10 s)
+#   REOPEN_PERIOD   seconds between two closings of a silent port, default 30 (ASSUMED, T41)
 #   SPEED_FIELD     the field that $(P):speed:get shows (f_STATOR); empty: no source, INVALID
 #   SPEED_FACTOR    its factor to Hz (1: ASSUMED, the field's unit is Hz, A65)
 #   GATE_FIELD      the state field (TMP_ZU); empty: speed INVALID
@@ -159,6 +160,19 @@ DB_HEAD = """\
 # counts the seconds since the last whole record: above AGE_LIMIT ($(P):int:old) the 20 numbers,
 # the version, speed:get and current:get turn INVALID (disabled, DISS INVALID), until the next
 # whole record.
+#
+# A silent port is closed and opened again (T41): the IOC never writes to this port, so asyn
+# never learns that its device has gone. After a USB dropout the slave stays on the dead device
+# node, every read returns nothing and closes nothing, and the device that came back under the
+# same name (/dev/mist2/...) is never read (measured in emulation/devtest/usb_dropout, a
+# pseudo-terminal whose master is closed; a USB adapter that is pulled is ASSUMED to behave
+# alike). So when age:get passes AGE_LIMIT ($(P):int:reopen, at AGE_LIMIT + 1 s and then every
+# REOPEN_PERIOD s while no input comes) the port is closed through the asyn record
+# $(P):int:port (CNCT 0); asyn opens the name again at once by autoConnect, and every 20 s while
+# it is missing. Both readers (int:raw, int:frame) read again after the opening. A record cut by
+# a closing is a short input and is not taken (the rule of the damaged record). Silence for days
+# (the unit off at the mains, a port without a device) is a closing every REOPEN_PERIOD s and
+# no log line; $(P):int:reopens counts the closings.
 #
 # $(P):speed:get: SPEED_FIELD times SPEED_FACTOR while SPEED_WHILE holds for GATE_FIELD, else
 # SPEED_REST, INVALID when that is empty. An empty field name links to $(P):int:nt20: (no field),
@@ -311,7 +325,39 @@ record(calc, "$(P):int:stale") {
     field(INPA, "$(P):age:get NPP")
     field(B, "$(AGE_LIMIT=20)")
     field(CALC, "A>B")
+    field(FLNK, "$(P):int:reopen")
+}
+
+# --- a silent port is closed and opened again (T41) ---
+
+# At an age of AGE_LIMIT + 1 s, and again every REOPEN_PERIOD s while the silence lasts
+record(calcout, "$(P):int:reopen") {
+    field(DESC, "Silent: close the port, asyn reopens")
+    field(INPA, "$(P):age:get NPP")
+    field(B, "$(AGE_LIMIT=20)")
+    field(C, "$(REOPEN_PERIOD=30)")
+    field(CALC, "A>B&&(A-B-1)%C=0")
+    field(OOPT, "When Non-zero")
+    field(OUT, "$(P):int:reopens.PROC")
     field(FLNK, "$(P):int:takenage")
+}
+
+# Counts the closings (for the tests) and writes 0 to the asyn record's CNCT: asyn closes the
+# port; with autoConnect it opens the name again at once, and every 20 s while that fails
+record(calcout, "$(P):int:reopens") {
+    field(DESC, "Closings of the silent port, counted")
+    field(INPA, "$(P):int:reopens.VAL NPP")
+    field(CALC, "A+1")
+    field(DOPT, "Use OCAL")
+    field(OCAL, "0")
+    field(OUT, "$(P):int:port.CNCT NPP")
+}
+
+# The port, only to close it: never processed, so it reads and writes nothing
+record(asyn, "$(P):int:port") {
+    field(DESC, "Port $(PORT), closed when silent")
+    field(PORT, "$(PORT)")
+    field(ADDR, "0")
 }
 
 record(calc, "$(P):int:takenage") {

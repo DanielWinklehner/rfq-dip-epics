@@ -910,6 +910,92 @@ the cart who can stop a pump by hand. Pull first (`git pull --rebase origin emul
    of 2026-12-09 (section 4, "The TIC cart's pumps and the AIM from the IOC", step 9). There is
    no shut-down sequence.
 
+### A USB plug pulled and put back (T41)
+
+**What it shows:** whether the running rack IOC reads a serial device again by itself after its
+USB adapter dropped off the bus and came back, as a spark can make it (`STATUS.md`, P94). In the
+emulation (`emulation/devtest/usb_dropout`, a pseudo-terminal in place of the adapter) the TIC,
+which the IOC asks every second, was valid again 0.8 to 16.4 s after its return; the NT 20, which
+the IOC only listens to, came back 17.6 to 26.1 s after its return since T41 (the database closes
+and opens a silent port), and never before. That a pulled USB adapter behaves as the
+pseudo-terminal did is the assumption this test checks.
+
+**Rules for this test.** Nothing pumping and nothing under voltage (the TIC's pumps stopped, the
+NT 20's pump standing). **Each pull and each return of a plug is the owner's step and needs his
+word each time.** The lab session only reads: `ls`, `caget`, `camonitor`, the IOC's log, `/proc`.
+The IOC must be the one with T41's database (a pull and a restart before, the restart on the
+owner's word as always). Pull the **USB plug** of the adapter (the computer's side), not the
+RS-232 side: that is the case a spark makes. Put it back into the **same socket** (the names
+are by socket). Two adapters, one after the other: the TIC's (a port the IOC asks) and the
+NT 20's (a port it only listens to). Nothing is written into the repository but the summary in
+`STATUS.md`; the log stays in the lab's folder outside it.
+
+For each of the two adapters:
+
+1. **Before** (reading only). The name the IOC opens is the one in its line of
+   `EPICS/ioc/iocBoot/iocRack/ports.real.cmd` (`TIC`, `NT20_1`); note where it points
+   (`../../ttyUSB<n>`):
+
+   ```bash
+   ls -l /dev/serial/by-path/
+   ```
+
+   The IOC's process number, its CPU ticks and its open descriptors (`PID` from the first
+   command into the next two):
+
+   ```bash
+   pgrep -a mist2
+   ```
+
+   ```bash
+   awk '{print $14+$15}' /proc/PID/stat
+   ```
+
+   ```bash
+   ls /proc/PID/fd | wc -l
+   ```
+
+   Then the same `awk` line 30 s later: the ticks of 30 s with the device there (100 ticks are
+   one second of CPU).
+2. **Watch**, in a window of its own, for the TIC:
+
+   ```bash
+   camonitor TIC:gauge1:getpressure TIC:turbo:state:get
+   ```
+
+   for the NT 20:
+
+   ```bash
+   camonitor TURBO1:age:get TURBO1:nt20:CRC:get TURBO1:int:reopens
+   ```
+
+   and keep the IOC's own window in view (its log).
+3. **[owner's word] The owner pulls the USB plug.** Note the time. With the plug out: the
+   `ls -l` of step 1 (the name should be gone), and the `awk` line at the start and 30 s later
+   (the CPU while the device is away). Leave it out for 60 s. Expected: the TIC's values turn
+   INVALID within a second or two, and the IOC logs a few lines (`Can't open`, `not
+   connected`); `TURBO1:age:get` rises second by second and is never reset, the NT 20's numbers
+   turn INVALID at 20 s, `TURBO1:int:reopens` counts up by one at 21 s and then every 30 s.
+4. **[owner's word] The owner puts the plug back** into the same socket. Note the time.
+   Then the `ls -l` of step 1: the name is back, possibly on another `ttyUSB<n>` (note it).
+   Note the seconds from the plug's return to the first valid reading: for the TIC the first
+   value without INVALID in `camonitor`, for the NT 20 the first `TURBO1:age:get` back near 0
+   and a valid `TURBO1:nt20:CRC:get`. Expected: the TIC within about 21 s, the NT 20 within
+   about 40 s (asyn's next opening, every 20 s, and the next record, every 8 to 10 s).
+5. **After:** the descriptor count of step 1 again (the same as before), and the IOC's log
+   lines from the pull to a minute after the return, counted (copied into the lab's folder,
+   not into the repository).
+6. **If a device is not back after two minutes:** do not restart the IOC without the owner's
+   word. Note what `ls -l` shows, `caget TURBO1:age:get TURBO1:int:reopens` or the TIC's
+   values, and the IOC's last log lines, and report them; that is the result.
+
+**What I need back, in `STATUS.md` with the date and "seen on hardware":** per adapter the
+`ttyUSB` number before and after, the seconds from the plug's return to the first valid
+reading (or that it did not come), the IOC's log lines while the plug was out and after (the
+number, and the text of the kinds that came), `TURBO1:age:get` and `TURBO1:int:reopens` over
+the time, the IOC's CPU ticks over 30 s with the device there and away, and the descriptor
+count before and after.
+
 ## 5. First high voltage
 
 Only when `caget -a interlock_open` shows 0 without alarm and the limits are yours, and only

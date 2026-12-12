@@ -26,13 +26,16 @@ services:
   # The IOC runs in a loop, so that a test can restart it: a new content of the file
   # build/ioc-restart of the case (written by the test container) stops the IOC process and
   # starts it again in the same container (its /tmp is kept). An IOC that exits by itself ends
-  # the container, as before.
+  # the container, as before. A case may have ioc-pre.sh: run once in this container before the
+  # IOC's first start (for what must live beside the IOC process, such as a pseudo-terminal of
+  # the case usb_dropout); when it fails, the container ends.
   ioc:
     image: mist2-ioc:dev
     init: true
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
+        if [ -f /case/ioc-pre.sh ]; then sh /case/ioc-pre.sh || exit 1; fi
         trigger=/case/build/ioc-restart
         trap 'kill $$pid 2>/dev/null; exit 0' TERM INT
         while true; do
