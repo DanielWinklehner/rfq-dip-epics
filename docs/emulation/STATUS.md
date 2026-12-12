@@ -1585,6 +1585,16 @@ plan 0.47; your answer 94)
   on 2026-12-09 in place of "have not met the real TIC".
 - **Found by the engineer, open (P96, task T42):** in one of its three runs the GUI check
   failed once, in the step of T40 (lin and log), on a reload that did not come within 30 s.
+- **Seen on the lab computer** (the lab session, after its pull of 2026-12-12 13:18, reading
+  only, no click; the rack server and the vacuum Opta were off): the GUI serves plan revision
+  0.47; the page "Vacuum and gas" has the card "Vacuum start" with START, ABORT and CLEAR,
+  its fields and a list "Steps", everything "no connection"; the graphs are "speed (Hz)",
+  "load (%)", "flow (sccm)", "pressure (torr)" and "speed (%)", so the load's graph is
+  there and the current's is gone. **Noted by it, small:** without a connection the list
+  shows 12 rows, the places the database has, though the sequence uses 9; the card cannot
+  know which are unused before it has read them. What the list shows with a connection is
+  seen in the emulation only (nine steps). Not changed; it goes with the next change to
+  the card (question 35 e, if you want that mode).
 
 ## Running
 
