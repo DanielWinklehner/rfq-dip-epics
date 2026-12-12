@@ -69,10 +69,12 @@ def unacknowledged(name, acked):
             # turns INVALID. An operator's write in that window ends the same way (T42 report).
             t_clear = time.time()
             polled = answering(scanned(others), sim, unit)
-            if polled:
-                S.wait_for(lambda: any(fresh_valid(n, t_clear) for n in polled), RECOVER_LIMIT,
-                           lambda: "%s answers a poll after the fault: %s" % (
-                               device, S.describe(polled)))
+            if not polled:          # a turbopump's relay: the board's poll is the valves' device
+                polled = answering(scanned([n for d in reg.devices_behind(sim, unit)
+                                            for n in device_pvs(d)]), sim, unit)
+            assert polled, "no polled PV of %s fails with %s" % (device, sim)
+            S.wait_for(lambda: any(fresh_valid(n, t_clear) for n in polled), RECOVER_LIMIT,
+                       lambda: "%s answers a poll after the fault: %s" % (device, S.describe(polled)))
             # read the read-back fresh (it may be passive)
             S.wait_for(lambda: baseline_ok(scanned(others)), RECOVER_LIMIT,
                        lambda: "%s recovers: %s" % (device, S.describe(scanned(others))))
