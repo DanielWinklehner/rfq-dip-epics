@@ -1753,7 +1753,9 @@ run on the merged tree and T41's engineer were stopped by it and the scratch fol
 emptied. Nothing committed was lost. The run was done again on 2026-12-12; T41's engineer
 was resumed and measures again what it had only in a lost file.
 **Two checks failed once each without a fault being found** (P96 the GUI check's reload,
-P97 a valve request in the system tests): task **T42** finds the causes.
+P97 a valve request in the system tests): task **T42** finds the causes; started 13:20.
+The push of T39 (77 MB, most of it screenshots) ran into GitHub's timeout once (HTTP 408)
+and went through on the second try, sent as one request of known length, in five minutes.
 **The new USB adapters** (answer 102): two of five read on the development PC, both FT232R
 with different serial numbers; which serves which line is yours to say (question 40).
 
@@ -5547,6 +5549,9 @@ exit code: 1
   new engineer with its brief, in a worktree of its own on T38's merged tree; Opus 5.5 selected.
   Stopped by the restart of the computer with four commits and a clean tree; resumed by me on
   2026-12-12 at about 11:20 with the word that only what runs on the final tree counts.
+- 2026-12-12, about 13:20: T42 (two checks that failed once each without a fault being found, P96
+  and P97) started by a new engineer with its brief, in a worktree of its own on the tree with T39;
+  Opus 5.5 selected.
 - 2026-12-09: T37 (the interlock signal through the vacuum Opta) by a new engineer with the brief (the
   engineer of T34 and T36 could not be resumed), one round, about 109 minutes, most of it waiting for
   full runs. Model reported: `claude-opus-5-5`. It could not edit under `AVR/` and said so; I made
