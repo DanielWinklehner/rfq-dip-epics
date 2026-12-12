@@ -922,79 +922,107 @@ pseudo-terminal did is the assumption this test checks.
 
 **Rules for this test.** Nothing pumping and nothing under voltage (the TIC's pumps stopped, the
 NT 20's pump standing). **Each pull and each return of a plug is the owner's step and needs his
-word each time.** The lab session only reads: `ls`, `caget`, `camonitor`, the IOC's log, `/proc`.
-The IOC must be the one with T41's database (a pull and a restart before, the restart on the
-owner's word as always). Pull the **USB plug** of the adapter (the computer's side), not the
-RS-232 side: that is the case a spark makes. Put it back into the **same socket** (the names
-are by socket). Two adapters, one after the other: the TIC's (a port the IOC asks) and the
-NT 20's (a port it only listens to). Nothing is written into the repository but the summary in
-`STATUS.md`; the log stays in the lab's folder outside it.
+word each time.** Everybody else only reads. The IOC must be the one with T41's database (a
+pull and a restart before, the restart on the owner's word as always). Pull the **USB plug** of
+the adapter (the computer's side), not the RS-232 side: that is the case a spark makes. Put it
+back into the **same socket** (the names are by socket). Two adapters, one after the other: the
+TIC's (a port the IOC asks) and the NT 20's (a port it only listens to). Nothing is written
+into the repository but the summary in `STATUS.md`; the logs stay in the lab's folder outside
+it.
 
-For each of the two adapters:
+**Who reads what.** The lab session works on the lab computer and has no access to the rack
+server: it reads Channel Access only, `camonitor` and `caget`. What is read on the rack server
+(the device names, the IOC's process, its CPU and descriptors, the IOC's own window) is the
+owner's, and it is one command before the first pull and one paste after the last return:
+`EPICS/ioc/host/plug-watch.sh` (since T43; `EPICS/ioc/host/README.md`).
 
-1. **Before** (reading only). The name the IOC opens is the one in its line of
-   `EPICS/ioc/iocBoot/iocRack/ports.real.cmd` (`TIC`, `NT20_1`); note where it points
-   (`../../ttyUSB<n>`):
+**Whose clock.** `camonitor` prints with each value the time stamp the IOC gave it when it
+processed the record: the rack server's clock, not the lab computer's. Seen in the emulation
+(2026-12-12, `emulation/devtest/usb_dropout/measure_cnct.py`): with `-t sc` camonitor prints the
+IOC's stamp and, in brackets, the time it received the value, and a value processed before
+camonitor connected shows its own older stamp. The watch prints the rack server's clock as
+well, and both print UTC (camonitor in the pvServer container prints UTC, seen 2026-11-25). So
+**the seconds from a return to the first valid reading are the first valid time stamp in
+`camonitor` minus the watch's "back" time**, and the lab computer's clock does not enter. Not
+seen: two computers with different clocks (in the emulation all containers read one clock).
+Two values do not date their own change (seen in the emulation): the NT 20's numbers keep the
+stamp of their last record when they turn INVALID (the time of that is the stamp of
+`TURBO1:int:reopens` counting up, or of `TURBO1:age:get` reaching 21), and
+`TURBO1:int:port.CNCT` has no stamp (`<undefined>`): only the time in brackets, the lab
+computer's, dates it.
 
-   ```bash
-   ls -l /dev/serial/by-path/
-   ```
-
-   The IOC's process number, its CPU ticks and its open descriptors (`PID` from the first
-   command into the next two):
-
-   ```bash
-   pgrep -a mist2
-   ```
-
-   ```bash
-   awk '{print $14+$15}' /proc/PID/stat
-   ```
-
-   ```bash
-   ls /proc/PID/fd | wc -l
-   ```
-
-   Then the same `awk` line 30 s later: the ticks of 30 s with the device there (100 ticks are
-   one second of CPU).
-2. **Watch**, in a window of its own, for the TIC:
-
-   ```bash
-   camonitor TIC:gauge1:getpressure TIC:turbo:state:get
-   ```
-
-   for the NT 20:
+1. **Before, the owner, on the rack server** (reading only). Pull first (`git pull`; a pull
+   alone changes nothing that runs). In the IOC's `tmux` session open a second window
+   (Ctrl-b c; Ctrl-b 0 is the IOC's window again, Ctrl-b 1 this one) and start the watch, as the
+   user that runs the IOC, with the two names the IOC opens (the lines `TIC` and `NT20_1` of
+   `EPICS/ioc/iocBoot/iocRack/ports.real.cmd`) and a file in your lab folder outside the
+   repository:
 
    ```bash
-   camonitor TURBO1:age:get TURBO1:nt20:CRC:get TURBO1:int:reopens
+   rfq-dip-epics/EPICS/ioc/host/plug-watch.sh <the TIC's device> <the NT 20's device> | tee -i <your lab folder>/plug-watch.txt
    ```
 
-   and keep the IOC's own window in view (its log).
-3. **[owner's word] The owner pulls the USB plug.** Note the time. With the plug out: the
-   `ls -l` of step 1 (the name should be gone), and the `awk` line at the start and 30 s later
-   (the CPU while the device is away). Leave it out for 60 s. Expected: the TIC's values turn
-   INVALID within a second or two, and the IOC logs a few lines (`Can't open`, `not
-   connected`); `TURBO1:age:get` rises second by second and is never reset, the NT 20's numbers
-   turn INVALID at 20 s, `TURBO1:int:reopens` counts up by one at 21 s and then every 30 s.
-4. **[owner's word] The owner puts the plug back** into the same socket. Note the time.
-   Then the `ls -l` of step 1: the name is back, possibly on another `ttyUSB<n>` (note it).
-   Note the seconds from the plug's return to the first valid reading: for the TIC the first
-   value without INVALID in `camonitor`, for the NT 20 the first `TURBO1:age:get` back near 0
-   and a valid `TURBO1:nt20:CRC:get`. Expected: the TIC within about 21 s, the NT 20 within
-   about 40 s (asyn's next opening, every 20 s, and the next record, every 8 to 10 s).
-5. **After:** the descriptor count of step 1 again (the same as before), and the IOC's log
-   lines from the pull to a minute after the return, counted (copied into the lab's folder,
-   not into the repository).
-6. **If a device is not back after two minutes:** do not restart the IOC without the owner's
-   word. Note what `ls -l` shows, `caget TURBO1:age:get TURBO1:int:reopens` or the TIC's
-   values, and the IOC's last log lines, and report them; that is the result.
+   It prints the node each name points to (`/dev/ttyUSB<n>`), the IOC's process number and
+   open descriptors, then every 30 s the IOC's CPU ticks of those 30 s (100 ticks are one
+   second of CPU), and a line with the time whenever a name goes away or is back. Leave it
+   running to the end.
+2. **Before, the lab session, on the lab computer:** one `camonitor` per adapter, each in a
+   window of its own and kept to the end, each into a file in the lab's folder outside the
+   repository. For the TIC:
+
+   ```bash
+   docker exec mist2ras-pvserver-1 /epics/base/bin/linux-x86_64/camonitor TIC:gauge1:getpressure TIC:turbo:state:get
+   ```
+
+   for the NT 20 (`-t sc`: the time in brackets dates `TURBO1:int:port.CNCT`, the asyn port's
+   state, "Disconnect" when the database closes it and "Connect" when asyn has opened the name
+   again):
+
+   ```bash
+   docker exec mist2ras-pvserver-1 /epics/base/bin/linux-x86_64/camonitor -t sc TURBO1:age:get TURBO1:nt20:CRC:get TURBO1:int:reopens TURBO1:int:port.CNCT
+   ```
+
+3. **[owner's word] The owner pulls the TIC's USB plug** and leaves it out for 60 s. The watch
+   prints the time the name went. Expected in `camonitor`: the TIC's values turn INVALID within
+   a second or two, with a new stamp (in the emulation 0.6 s; up to 6 s when requests were
+   queued, T41). The IOC's window shows a few lines (`Can't open`, `not connected`).
+4. **[owner's word] The owner puts the plug back** into the same socket. The watch prints the
+   time the name is back and its node, possibly another `ttyUSB<n>`. The lab session notes the
+   first time stamp without INVALID in `camonitor`. Expected: within about 21 s.
+5. **Two minutes later, the NT 20's adapter**, steps 3 and 4 again with its plug. Expected while
+   it is out: `TURBO1:age:get` rises second by second and is never reset (HIGH MAJOR from 20),
+   the NT 20's numbers turn INVALID at about 20 s (in the emulation at 21 s, with the first
+   closing), `TURBO1:int:reopens` counts up by one at 21 s and then every 30 s, and
+   `TURBO1:int:port.CNCT` reads "Disconnect" from the first closing on (with the device there a
+   closing is "Disconnect" and "Connect" within a second; away it stays "Disconnect"). After the
+   return: "Connect" when asyn opens the name again (every 20 s), then `TURBO1:age:get` back
+   near 0 and a valid `TURBO1:nt20:CRC:get`; the lab session notes that time stamp. Expected:
+   within about 40 s (asyn's next opening and the next record, every 8 to 10 s).
+6. **After, the owner:** two minutes after the last return, Ctrl-C in the watch's window. It
+   prints a summary of 25 lines or fewer (per name the node before and after, when it went,
+   when it came back, how long it was away; the IOC's process number and descriptors at the
+   start and at the end; the CPU ticks per 30 s with both there and with one away): **paste it
+   to the lab session.** The lines of the IOC's own window since the first pull follow at
+   leisure, into the lab folder:
+
+   ```bash
+   tmux capture-pane -p -S - -t ioc:0 > <your lab folder>/ioc-window.txt
+   ```
+
+7. **The lab session** works out, per adapter, the seconds from the watch's "back" time to the
+   first valid time stamp in its `camonitor`, and writes the result into `STATUS.md`.
+8. **If a device is not back after two minutes:** do not restart the IOC without the owner's
+   word. The lab session reads `caget TURBO1:age:get TURBO1:int:reopens TURBO1:int:port.CNCT`
+   or the TIC's values (with the `docker exec` above), the owner looks at the watch's window
+   (is the name there, on which node) and the IOC's last lines; report them, that is the result.
 
 **What I need back, in `STATUS.md` with the date and "seen on hardware":** per adapter the
 `ttyUSB` number before and after, the seconds from the plug's return to the first valid
 reading (or that it did not come), the IOC's log lines while the plug was out and after (the
-number, and the text of the kinds that came), `TURBO1:age:get` and `TURBO1:int:reopens` over
-the time, the IOC's CPU ticks over 30 s with the device there and away, and the descriptor
-count before and after.
+number, and the text of the kinds that came), `TURBO1:age:get`, `TURBO1:int:reopens` and
+`TURBO1:int:port.CNCT` over the time, the IOC's CPU ticks over 30 s with the device there and
+away, and the descriptor count before and after. The watch's summary holds the first, the CPU
+and the descriptors; `camonitor` the times of the values; the IOC's window the log lines.
 
 ## 5. First high voltage
 
