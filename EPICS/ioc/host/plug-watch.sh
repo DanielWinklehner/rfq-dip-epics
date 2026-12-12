@@ -77,7 +77,7 @@ find_ioc() {   # IOC: the pid, or empty; IOC_NOTE: why empty
     fi
     found=
     for c in /proc/[0-9]*/comm; do
-        read -r name < "$c" 2>/dev/null || continue
+        read -r name 2>/dev/null < "$c" || continue
         if [ "$name" = mist2 ]; then
             p=${c#/proc/}
             found="$found ${p%/comm}"
@@ -97,7 +97,7 @@ ticks_from() {   # the fields of /proc/PID/stat after the name: 14 utime, 15 sti
 read_ioc() {   # TICKS and FDS of $IOC; empty when it is gone or not readable
     TICKS= FDS=
     [ -n "$IOC" ] || return
-    read -r line < "/proc/$IOC/stat" 2>/dev/null || return
+    read -r line 2>/dev/null < "/proc/$IOC/stat" || return
     ticks_from "${line##*) }"
     if list=$(ls -A "/proc/$IOC/fd" 2>/dev/null); then
         set -- $list
