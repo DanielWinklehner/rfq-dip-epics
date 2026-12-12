@@ -2650,9 +2650,11 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
   (air, from the one valve pulse at 14:43:52). The roughing line at atmosphere. Both pumps of
   the cart off, the AIM off. The big turbopump stopped by his hand at 14:40; how long its
   rotor turned is in no record.
-- **The lab computer is on:** the GUI's containers run and serve plan revision 0.46 since
-  the pull of 22:04 (0.45 until then; `http://localhost:3000/`), without any connection. This
-  checkout is at the branch's head.
+- **The lab computer is on:** the GUI's containers run and serve plan revision 0.47 since
+  the pull of 2026-12-12, 13:18:48 by its clock (0.46 from the pull of 2026-12-09, 22:04;
+  `http://localhost:3000/`), without any connection. This checkout is at the branch's head.
+- **Still off on 2026-12-12, 13:20:02, read only:** the rack server (10.77.0.6) does not
+  answer a ping (0 of 2) and the vacuum Opta (10.77.0.20) does not (0 of 1).
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
@@ -2669,6 +2671,9 @@ computer, following each pull.
    and his word.** One start brings T37 (the interlock through the vacuum Opta) and T38 (the
    NT 20's records, merged 2026-12-09, item 2). After it, reading only: `caget -a interlock_open INTLK:good:get` (expected 0
    and good with his wire on I8) and `VACOPTA:channels:check` ("as expected").
+   **Since 2026-12-12 the same start also brings the records of T39's start sequence**
+   (`SEQ-VACSTART:*`, item 11). They do nothing by themselves: the sequence runs only with
+   its service, which is a separate installation on the rack server (sudo, his).
 2. **The NT 20 in the control system (T38, question 39):** he wants it ("so we can move the
    RS-232 readouts of the NT20 properly into the CS"), with the load as a permanent field in
    the turbopump's box, without a unit. The adapter's socket: "assume fixed for now", and he
@@ -2712,8 +2717,13 @@ computer, following each pull.
    **Its tasks, by its message of 22:05:** T37, T38 and T40 are merged; T40 (lin and log on
    every graph) is on the lab computer since the pull of 17:52, T38 since the pull of 22:04.
    T39, the start sequence, is still being built and has never run on hardware: its first
-   run is single steps on his word. T41 (the IOC finds a serial device again after a USB
-   dropout) is started, in the emulation.
+   run is single steps on his word. **That last half-sentence is wrong, corrected
+   2026-12-12** (the development session's message of about 13:20: the wording was its
+   brief's, and the sequence was not built so). T39 is merged since 2026-12-12 and one press
+   of Start covers four requests to real equipment: item 11. New with it: question 35 e
+   (whether he wants a mode that asks before each request, before the first run). T41 (the
+   IOC finds a serial device again after a USB dropout) and T42 (item 13) run in the
+   emulation.
 8. **The big turbopump's contacts on the Opta:** his "project for next week".
 9. **The test of a USB dropout** (his remark on sparks; the development session's question
    40 and P94; proposed to him, not decided, and by the development session's message of
@@ -2731,6 +2741,51 @@ computer, following each pull.
    whole percent and not held between 0 and 100, so that an `Izwk` above 193 reads more than
    100 %: these two are the development session's decisions, put to him in its question
    33 a. The 193 is from one run-up and is a configuration value.
+11. **The start sequence (T39), merged 2026-12-12** (the development session's message of
+   about 13:20, its commit 1639e9a, plan 0.47). **It has never run on hardware and nothing
+   of it is installed in the lab.**
+   - **One press of Start is four requests to real equipment** (read by me in
+     `LAB-SETUP.md`, "The vacuum start sequence (T39)", and said by the development
+     session): the backing pump's start (`TIC:backing:start:set`), the foreline valve's
+     opening (`VALVE:s1:set`), the cart turbopump's start (`TIC:turbo:start:set`) and, after
+     the operator's Done for the big turbopump, the AIM's switch-on (`TIC:gauge2:on:set`).
+     Each goes out by itself when the condition before it holds; only Abort stands between.
+     There is no mode that asks before each request. **So his word for the press is his word
+     for all four, and nobody presses Start on hardware without it.** A lab session does not
+     press it at all without his word for that press, written out with the four requests.
+   - **A stopped or aborted run stays so, as an alarm, until Clear is pressed** (a button
+     without a dialog; by the document it switches nothing). A click on it is a click in the
+     GUI and waits for his word like every other (my rule of 2026-12-09; question 41 c is
+     open).
+   - **On the rack server** it needs the pull, the rack IOC's start (the one of item 1) and
+     the service's installation; the three steps of the procedure (install, a start refused,
+     the run) are in `LAB-SETUP.md`, and steps 2 and 3 each need his word.
+   - **Seen on the lab computer after the pull of 13:18:48, reading only, no click** (my
+     browser pane, 13:19; the GUI's server gives plan revision 0.47): the page "Vacuum and
+     gas" has a card "Vacuum start", "no connection", with the buttons START, ABORT and CLEAR,
+     the fields sequence service, state, step, waits for, time and reason, each "no
+     connection", and a list "Steps" of 12 rows, each "no connection". The records have 12
+     places and the sequence uses 9 of them (`SEQUENCE.md`, `LAB-SETUP.md`); what the list
+     shows with a connection is not seen. Among the page's graphs there is "load (%)" beside
+     "speed (Hz)", "flow (sccm)", "pressure (torr)" and "speed (%)", each with lin and log and
+     "no valid value yet".
+12. **New adapters (his answer 102, to the development session, 2026-12-12): "I ordered 5 of
+   these and will decide later which goes where. Either at the lab, or when I can label them
+   tonight."** By the development session's message: FTDI adapters; two of them read on the
+   development PC through Windows, both FT232R, each with a serial number of its own, the
+   two different. Not seen by me, and which product they are is not in what reached me. The
+   numbers are not in the repository; each goes into `EPICS/ioc/host/99-mist2-serial.rules`
+   with its line's name once he says which adapter serves which line. With an adapter on the
+   rack server the check is reading only, his paste (I have no access there): `udevadm info`
+   of its device shows the serial number. **They are RS-232: for the TIC's line and the
+   NT 20's. The REK's line is RS-485** (the entry on the adapters below, corrected).
+13. **To watch for (the development session's P97, its task T42):** in its emulation one
+   write to the spare valve request `VALVE:s6:set` ended in a communication alarm right
+   after the vacuum Opta's simulator answered again after a silence; a second run of the
+   same tests passed. The cause is not known. Its guess, not shown: a write within about a
+   second after the board answers again can land while the port is closed for a moment. **If
+   a request ends in alarm on hardware right after the vacuum Opta came back, write down the
+   times** (the request's, the alarm's, and when the board's readings turned valid again).
 
 Everything that switches needs his word each time; today's words were for each single step or
 for the sequence as written out.
@@ -3333,6 +3388,14 @@ port-agnostic and I was hoping we could do that again."**
   later"), `AIM:*` of the rack IOC has no device, and the AIM of today hangs on the TIC.
   Whether the nAIM's adapter is plugged in on the rack server I have not seen. So three lines
   in use hang on adapters without a serial number: the TIC's, the NT 20's and the REK's.
+  **Corrected 2026-12-12 (the development session's message of about 13:20; read by me in
+  `EPICS/ioc/iocBoot/iocHV/ports.real.cmd`, "Matsusada REK150-24, filament discharge,
+  RS-485", and in the plan's device list, "RS-485 to USB adapter"; the line itself is seen by
+  neither of us): the REK's line is RS-485, and a USB to RS-232 adapter does not fit it.** In
+  use today on RS-232 and on an adapter without a serial number are two lines: the TIC's and
+  the NT 20's. The REK would need a USB to RS-485 adapter that reports a serial number; none
+  is named or asked for yet. My counts to the owner (that evening with the nAIM and the REK,
+  after 22:05 still with the REK) were too high.
 - **Owner, later that evening: "Does this one work: StarTech 2m USB Seriell Kabel, USB-A auf
   DB9, FTDI (1P6FFC-USB-SERIAL)".** My answer: yes. Read by me in StarTech's data sheet for
   this product ID: "Chipset ID: FTDI - FT232R", a DB/DE-9 male connector, straight through,
