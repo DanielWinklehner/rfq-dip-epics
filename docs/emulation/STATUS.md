@@ -2745,9 +2745,10 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
   (air, from the one valve pulse at 14:43:52). The roughing line at atmosphere. Both pumps of
   the cart off, the AIM off. The big turbopump stopped by his hand at 14:40; how long its
   rotor turned is in no record.
-- **The lab computer is on:** the GUI's containers run and serve plan revision 0.47 since
-  the pull of 2026-12-12, 13:18:48 by its clock (0.46 from the pull of 2026-12-09, 22:04;
-  `http://localhost:3000/`), without any connection. This checkout is at the branch's head.
+- **The lab computer is on:** the GUI's containers run and serve plan revision 0.48 since
+  the pull of 2026-12-12, 16:17:26 by its clock (0.47 from the pull of 13:18:48 that day,
+  0.46 from the pull of 2026-12-09, 22:04; `http://localhost:3000/`), without any connection.
+  This checkout is at the branch's head.
 - **Still off on 2026-12-12, 13:20:02, read only:** the rack server (10.77.0.6) does not
   answer a ping (0 of 2) and the vacuum Opta (10.77.0.20) does not (0 of 1).
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
@@ -2769,6 +2770,12 @@ computer, following each pull.
    **Since 2026-12-12 the same start also brings the records of T39's start sequence**
    (`SEQ-VACSTART:*`, item 11). They do nothing by themselves: the sequence runs only with
    its service, which is a separate installation on the rack server (sudo, his).
+   **And T41's database** (merged 2026-12-12, item 9): a silent NT 20 port is closed and
+   opened again by the IOC; nothing is sent to a device. By the development session's
+   message of before 16:17, not seen by me: at its start the rack IOC logs one new line for
+   each NT 20 port without its device ("int:port: queueRequest failed"), which is expected
+   and no fault. The port file has two NT 20 ports: the second has no unit, and the first
+   has no device either until the adapter's name stands in it (item 2).
 2. **The NT 20 in the control system (T38, question 39):** he wants it ("so we can move the
    RS-232 readouts of the NT20 properly into the CS"), with the load as a permanent field in
    the turbopump's box, without a unit. The adapter's socket: "assume fixed for now", and he
@@ -2818,7 +2825,10 @@ computer, following each pull.
    of Start covers four requests to real equipment: item 11. New with it: question 35 e
    (whether he wants a mode that asks before each request, before the first run). T41 (the
    IOC finds a serial device again after a USB dropout) and T42 (item 13) run in the
-   emulation.
+   emulation. **T41 is merged since 2026-12-12** (the development session's message of
+   before 16:17, its commit 0a35116, plan 0.48; tested in the emulation only): item 9. New
+   with it: question 42 (a: the plug test on hardware; b: 30 s between two closings of a
+   silent NT 20 port, its assumption; c: a sign of its own for "port away", not built).
 8. **The big turbopump's contacts on the Opta:** his "project for next week".
 9. **The test of a USB dropout** (his remark on sparks; the development session's question
    40 and P94; proposed to him, not decided, and by the development session's message of
@@ -2830,6 +2840,32 @@ computer, following each pull.
    pastes, since I have no access there: the IOC log's lines at the pull and at the return,
    `ls -l /dev/mist2/ /dev/serial/by-path/` after it (which `ttyUSB` number, where the name
    points), and the IOC's CPU load in `top` while the adapter is out.
+   **Since 2026-12-12 the test is written out in `LAB-SETUP.md`, "A USB plug pulled and put
+   back (T41)", and that text goes before my lines above** (read by me there and in
+   `EPICS/Db/nt20_monitor.db`; the development session's question 42 a, not answered):
+   - **What T41 changed:** when no input came from an NT 20 port for 21 s the database closes
+     the port and asyn opens its name again, then every 30 s while it stays silent (records
+     `TURBO<n>:int:reopen`, `:int:reopens`, `:int:port`; no public PV new, renamed or
+     removed). In the emulation, with a pseudo-terminal in place of the adapter, the NT 20
+     came back 17.6 to 26.1 s after its return and never before T41; the TIC, which the IOC
+     asks, came back by itself. **That a pulled USB adapter behaves the same is assumed
+     (A68) and is what the test is for.**
+   - **Which adapters:** the TIC's and the NT 20's, one after the other (not the INFICON's,
+     as I had proposed). The USB plug at the computer's side, out for 60 s, back into the
+     same socket. Nothing pumping and nothing under voltage; the IOC with T41's database.
+     **Each pull and each return is his hand and his word each time.**
+   - **Who reads what:** from the lab computer I read `camonitor` (for the TIC
+     `TIC:gauge1:getpressure TIC:turbo:state:get`, for the NT 20 `TURBO1:age:get
+     TURBO1:nt20:CRC:get TURBO1:int:reopens`) and note the seconds. The document's other
+     readings are on the rack server (`ls -l /dev/serial/by-path/`, `pgrep -a mist2`, the two
+     lines on `/proc`, the IOC's log): they are his pastes, since I have no access there.
+     Expected by the document: the TIC valid again within about 21 s of the plug's return,
+     the NT 20 within about 40 s. A device not back after two minutes is the result; no
+     restart of the IOC without his word.
+   - **When:** not asked of him before he is back, and best after the new adapters are in
+     (item 12), so that the test is of the adapters that stay (the development session's
+     advice, which I follow). With them the names would be by serial number and no longer
+     by socket, once their rule lines are written.
 10. **The load in the turbopump's box:** from `Izwk`, permanent, and in percent with the 7
    of the drive at rest taken off: (`Izwk` - 7) / (193 - 7) (his word, 2026-12-09, before
    17:50:03: "Percent, 7 taken off"; before that "No unit for now"). Built so by T38, in
@@ -2881,6 +2917,13 @@ computer, following each pull.
    second after the board answers again can land while the port is closed for a moment. **If
    a request ends in alarm on hardware right after the vacuum Opta came back, write down the
    times** (the request's, the alarm's, and when the board's readings turned valid again).
+   **Seen again there the same afternoon, on the tree with T41** (its message of before
+   16:17: a valve request left in alarm after its test, the cases after it following; a
+   second run passed). T42's engineer names a cause: a write within 10 ms after a reply
+   timeout on the vacuum Opta's TCP port is refused, alarmed and not sent, while asyn
+   reconnects. Not reviewed by the development session yet and not merged. If it holds, a
+   request of an operator in those 10 ms would end in alarm the same way on hardware, and it
+   would not have reached the board.
 
 Everything that switches needs his word each time; today's words were for each single step or
 for the sequence as written out.
