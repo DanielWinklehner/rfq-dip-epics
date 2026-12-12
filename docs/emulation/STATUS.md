@@ -1638,7 +1638,8 @@ computer and resumed; reviewed, checked and merged by me; plan 0.48; the open po
   has the lab session read five things on the rack server (the device names, the IOC's
   process number, its CPU ticks, its descriptors, its log). The lab session has no access
   there; from the lab computer it reads `caget` and `camonitor` only. As written, those
-  readings would be your pastes in the right minute. Task T43 changes that (question 42 a).
+  readings would be your pastes in the right minute. Changed by T43 the same day (the Done
+  block of that name, question 42 a).
 - **On the lab computer** (the lab session's message of 2026-12-12, 16:18): pulled at
   16:17:26 by its clock, the GUI's server gives plan 0.48. No connection there, as before.
 - **Verified by me:** I read the database's change, the test case, its helper in outline, the
@@ -1663,6 +1664,59 @@ computer and resumed; reviewed, checked and merged by me; plan 0.48; the open po
 - **Left out on purpose:** a PV of its own "port away" for the operator (the age and the
   alarm show it; a new PV on your word), and names that do not depend on the socket (question
   40; your five adapters with serial numbers are that for the lines they will serve).
+
+**T43: the plug test's readings on the rack server in one command** (2026-12-12; one engineer,
+one round, 34 minutes; reviewed, checked and merged by me; no PV, no database, no plan change)
+
+- **Why:** T41's text for the plug test had the lab session read five things on the rack server
+  per adapter, at set moments. The lab session has no access there (its message of 2026-12-12);
+  they would have been your pastes, with the plug in your hand.
+- **`EPICS/ioc/host/plug-watch.sh`** (POSIX sh; it only reads: the names, `/proc`, the clock; it
+  opens no device and writes no file). You start it on the rack server before the first pull with
+  the names the IOC opens, and stop it with Ctrl-C after the last return. While it runs it prints
+  a line when a name goes away and when it is back and on which node (looked at every 0.2 s), and
+  every 30 s the IOC's CPU ticks and open descriptors. On Ctrl-C a summary of 25 lines or fewer
+  for one paste: per name the node before and after, when it went and came back; the IOC's process
+  number at the start and at the end (a restart is said); its descriptors; its CPU with every name
+  there and with one away. Times in UTC, as `camonitor` prints them on the lab computer.
+- **The test's text** (`LAB-SETUP.md`, the same title) is written again by who reads what: the lab
+  session `camonitor` and `caget` from the lab computer, you the watch on the rack server and the
+  IOC's window. The seconds from a plug's return to the first valid reading are then the first
+  valid time stamp in `camonitor` minus the watch's "back" time; both are the rack server's clock
+  if the IOC's time stamps are (A69), so nobody has to read a clock in the right second.
+- **Seen in the emulation by the engineer, and by me in one run of its measurement** (2026-12-12,
+  `emulation/devtest/usb_dropout/measure_cnct.py`; in my run "Disconnect" 15.9 s after the device
+  went and again 30 s later, "Connect" 0.9 s after its return): the asyn record's field
+  `TURBO1:int:port.CNCT` shows the NT 20 port's state over Channel Access, so the lab session can
+  read it. It does not change when the device goes; it reads "Disconnect" at each closing by the
+  database; with the device there "Connect" follows some 10 ms later; with the device away it
+  stays "Disconnect" until asyn has opened the name again after the return. It carries no time
+  stamp (the record is never processed): only the reader's own clock dates it (`camonitor -t sc`).
+  The other values carry the IOC's time of processing; the NT 20's numbers keep the stamp of their
+  last record when they turn INVALID.
+- **Its test** (`emulation/devtest/usb_dropout/test_plug_watch.py`, three tests, about 13 s): the
+  script run by dash in the IOC's container, a device away for 3 s and back, one never there, INT
+  as Ctrl-C sends it; the summary checked against the test bed's own times (within one second; the
+  engineer saw 0.18 s and 0.01 s), the nodes, the process, the descriptors. For it the test bed's
+  bridge can start and stop one program in the IOC's container (test only).
+- **Verified by me:** I read the script, the tests, the bridge's change, the section and the
+  README's paragraph. The script by dash in the IOC image against names I removed and made again:
+  the times, the nodes and the summary were right (away 2.4 s where I had it away 2.4 s), the
+  usage line with code 2, and two processes named `mist2` said in one line. The device case twice
+  under the lock, with nothing else of the emulation running: 9 passed and 9 passed (487 s and 494
+  s; 478 s and 470 s with the six tests of T41 alone), the script's times 0.19 s and 0.00 to 0.01
+  s after the test bed's own. Two mutations of mine on scratch copies, each caught by one failing
+  test: the time a name went replaced by the time of the start (4.2 s off, the limit is 1 s), and
+  an interval with a name away counted as one with every name there. The plan check on the merged
+  tree without a warning. `dash -n` without a message. The section's facts against the documents:
+  the `tmux` session's name, UTC in the pvServer container (seen 2026-11-25), the 6 s of T41's
+  test. `camonitor -t sc` is known to the pvServer image on this computer. No device path, address
+  or serial number in the changes (searched).
+- **Not verified:** anything on the rack server: its `date` with `%N`, `sleep 0.2`, `readlink -f`
+  (A70), that the IOC's process is named `mist2` there, that its descriptors can be read by the
+  user who starts the watch (the text says: as the user that runs the IOC). `camonitor -t sc` on
+  the lab computer itself. Two computers with different clocks. The summary's length with five or
+  more names (with two it is 14 lines at most).
 
 ## Running
 
@@ -1846,6 +1900,7 @@ server in one command that you start before and stop after, with a summary for o
 and the test's text written again by who reads what. The lab session cannot read on the rack
 server; the text of T41 assumed it could. **T42 is still with its engineer** (its own
 acceptance runs); its cause of P97 I have seen in its trace of the rack IOC (the P97 row).
+**Evening: T43 is merged and pushed** (the Done block of that name).
 
 State of 2026-12-08, late evening. **Nothing is running.** T36 is merged (the Done block of
 that name). In the lab the rack server and the vacuum Opta are off, or off the network, since
@@ -2726,10 +2781,10 @@ nothing of the simulator but a new module with its tests and a line of its READM
       T41's database, nothing pumping and nothing under voltage. Each pull and each
       return is your hand and your word; the lab session reads and notes the seconds.
       **What is read on the rack server is yours too, since the lab session has no access
-      there** (its message of 2026-12-12): task T43 brings that down to one command you
-      start before the first pull and stop after the last return, and one paste of its
-      summary. Until T43 is merged the text in `LAB-SETUP.md` still asks for five readings
-      per adapter at set moments.
+      there** (its message of 2026-12-12): since T43 (merged 2026-12-12) that is one command
+      you start before the first pull and stop with Ctrl-C after the last return
+      (`EPICS/ioc/host/plug-watch.sh`), one paste of its summary, and the lines of the
+      IOC's window at leisure. The script has not run on the rack server (A70).
       Expected: the TIC valid again within about 21 s, the NT 20 within about 40 s.
       With the new adapters it is best done after they are in, so that the test is of
       the adapters that stay.
@@ -5773,6 +5828,7 @@ exit code: 1
 - 2026-12-12, 16:20: T43 (the plug test's readings on the rack server in one command, and the
   test's text by who reads what) started by a new engineer with its brief, in a worktree of its
   own on the tree with T41; Opus 5.5 selected.
+  Handed back after 34 minutes (five commits). Model reported: `claude-opus-5-5`.
 - 2026-12-12, about 13:20: T42 (two checks that failed once each without a fault being found, P96
   and P97) started by a new engineer with its brief, in a worktree of its own on the tree with T39;
   Opus 5.5 selected.
@@ -5812,6 +5868,9 @@ exit code: 1
 
 | Decision | Reason |
 |---|---|
+| The plug test's readings on the rack server by one script that only reads, not by pastes at set moments (T43) | The lab session cannot read there, and a test whose result depends on the owner pasting five things per adapter in the right minute, with the plug in his hand, gives numbers nobody can trust. The script takes the times itself, on the clock the IOC's time stamps carry |
+| The watch prints UTC (T43) | `camonitor` on the lab computer prints UTC (seen 2026-11-25); two time zones side by side invite an error of an hour |
+| The test bed's bridge can start one program in the IOC's container (T43) | The test container cannot start one there otherwise, and the script must be tested where dash and `/proc` are those of the IOC's image. Test only; nothing of it reaches an IOC |
 | A silent NT 20 port is closed by the database through an asyn record, and asyn's own reconnect opens it again; nothing in asyn or StreamDevice is changed (T41) | The IOC never writes to that port, so asyn never learns that the device has gone: measured, it never came back. Closing it makes asyn open the name again, which is all that is missing. A change in the driver's source would have to be carried through every update of asyn. The cost, a closing every 30 s of a unit that is off, was measured as nothing |
 | T41 merged and pushed on a second run of the system tests that passed, after a first that failed (2026-12-12) | The same as for T39, the same day: the failure is P97's (a valve request left in alarm after its case, 46 cases following), in a path T41 does not touch (the valve records, the vacuum Opta's port, these tests). T42's engineer names a cause that is the test's timing against asyn's reconnect, and asyn's source agrees; its mend is not merged yet. Holding T41 back for it would tie two unrelated changes together. Said plainly in the Done block |
 | No PV of its own for "port away" (T41) | The age of the last record and the INVALID numbers show a dead line already. A new public PV is yours to ask for (question 42 c) |
@@ -5986,6 +6045,8 @@ A19 (the output gate is wanted, and it latches).
 | A66 | **The scale is yours since 2026-12-09 17:50 (answer 101): percent, 7 taken off. The reference 193 is the highest `Izwk` of one run's acceleration.** **Confirmed by you for now, 2026-12-09 (answer 100): "yes base on Izwk for now". Still an assumption: that `Izwk` is the number behind the front's chain, and the record's name.** **The load is the record's field `Izwk`**, shown as it comes, without a unit, in a new record `TURBO<n>:load:get` (the name is mine). Built so by T38, the field as a configuration value of the IOC's load line | Your words (answer 98) to the question whether `Izwk` shall be shown as "load"; the lab session's comparison of `Izwk` with your description of the front's chain of LEDs (141 falling to 20 within 106 s of reaching speed, one LED with 19 to 20), which you saw and did not contradict. That `Izwk` is the number behind the chain is not shown by any document | Leybold's description of the data output (question 33 c) |
 | A67 | **The start sequence's values (T39), all in `sequences/config/mist2.yaml`.** The pressures: foreline below 0.1 torr before the foreline valve opens; foreline and cross below 5 torr before the cart's turbopump starts; cross below 6e-3 torr before the prompt for the big turbopump; cross below 1e-4 torr before the AIM (the APG's floor is 7.5e-5). The time limits of the nine steps: 10 s, 12 min, 10 s, 8 min, 7 min, 30 min, 30 min, 10 min, 30 s. A request must read back within 2 s; a condition of an earlier step may fail for 5 s; the service counts as gone after 3 s. The rules: a start only from rest, refused otherwise; a stop switches nothing; the AIM after the big turbopump (P92) | The pressures are the lab session's choice from your run of 2026-11-25, which you left unchanged on 2026-12-09 ("Go"); the limits are about three times what was seen that day; the three times and the rules are mine | You: question 35 a to c. Then the first run on hardware |
 | A68 | **A USB serial adapter that drops off the bus leaves the IOC's open port as the test bed's pseudo-terminal does when its other end is closed** (T41): a read returns nothing at once and no error, a write fails, the old name is gone, and the adapter comes back under the same name on a new device node. On that the measurement and the remedy stand. Also ASSUMED: 30 s between two closings of a silent NT 20 port (`REOPEN_PERIOD`), and that the NT 20's record has no pause of a second inside it (as in T38) | The probe of T41's test bed in the IOC image (run 2026-12-09; its output was lost with the restart, the result stands in the test's header); the period is mine | The plug test in the lab (question 42 a); you, for the period (42 b) |
+| A69 | **The time stamps the rack IOC gives its records are the rack server's clock** (T43): no time provider is configured in `iocBoot`, so it is the operating system's clock by EPICS's default. On it rests that the plug test's seconds are "the first valid time stamp in `camonitor` minus the watch's back time" without the lab computer's clock. Also: both print UTC (the watch by `date -u`; `camonitor` in the pvServer container, seen 2026-11-25) | Seen in the emulation only that the stamps are set in the IOC at processing (all containers there read one clock) | The plug test: the watch's "went" time against the TIC's first INVALID stamp must agree within a second or two |
+| A70 | **The rack server's tools do what the IOC image's do for `plug-watch.sh`** (T43): `date` with `%N`, `sleep` with a fraction, `readlink -f`, `/proc/<pid>/fd` readable by the user who runs the IOC, the IOC's process named `mist2`. The image is Ubuntu 24.04 with dash and GNU coreutils; which implementation of these tools the rack server has was not looked at | Tested by dash in the IOC image only | The watch's first start on the rack server shows it within a second: a time that ends in `%N`, an error of `sleep`, or "no process named mist2". It only reads, so a start to try it costs nothing; say what it printed |
 | A15 | nAIM answers `!C752` as in the Edwards manual | INFICON's description of the protocol | The gauge |
 | A16 | One Opta drives both NT 20, wired as "ON/OFF switch" (Fig. 6). Read by me on 2026-12-08 in GA 05.208/11 (10/2002), with the same terminal table in GA 05.208/8: terminals 1/2 REMOTE -/+, 3/4 STOP -/+, 5/6 START -/+, 7/8 HEATING -/+, 9 GND, 10 +15 V, 11/12 NORMAL, 13/14/15 FAILURE NO/C/NC, 16/17 ACCEL; in Fig. 6 the switch sits between 10 and 4, with 10, 6 and 2 linked and 9, 5, 3 and 1 linked. Since 2026-12-08 it is the vacuum Opta (answer 77), and the cable is proposed in question 31 A | Manual | You: the cable as you solder it (question 31) |
 | A17 | **At the stop (2026-12-09): `TMP_ZU` 0 at once, `f_STATOR` 597 through the whole run-down, so the record shows no run-down. Three records at rest seen (corrected 2026-12-09 17:49, the lab session's count): the morning's hand reading (`UOFFSET` 0, `PSTEU` 127), the recording before the day's first start (0 and 128) and after a run (17 and 128); `Izwk` is 7 in all 296 records with the drive off. A record every 8 to 10 s, mostly 9 (487 records).** **With the pump running (2026-12-09, afternoon; the owner's recording, the lab session's entry): `TMP_ZU` is a state (0 standing, 3, 4, 5 running) and `f_STATOR` follows the run-up (68 to 597) while `TMP_ZU` is not 0; at standstill it keeps its last value. Units, the other fields' meaning, the run-down and a failure: not known. See A65 and question 33.** **The layout is seen on hardware (2026-12-09, lab session, your paste of a recording on the rack server with the pump off): a record is 436 bytes of text in 11 lines, each ended by CR LF, 20 numbers under the unit's own names (I wrote 21 until the afternoon of 2026-12-09: a miscount, the names listed here are 20) (`CRC`, `PTCK1`, `PTCT`, `NKORR`, `EVZRG`, `PSTEU`, `PTCK2`, `Uzwk`, `Izwk`, `GATE_TIME`, `UOFFSET`, `PT_TEMP`, `U24V`, `U12V`, `USER`, `TMP_TYPE`, `f_STATOR`, `TMP_ZU`, `FAILURE`, `OVLD`) and the text `V2.6`; 9600 baud, 8 data bits, no parity, 1 stop bit, no handshake; seven records in 60 s. NOT KNOWN: what the names mean, their units, and which number is the speed and which the current: with the pump off `f_STATOR` reads 597, so it is not the speed of a turning pump as it stands. All seven records of the 60 s were the same, the `CRC` field too. A record with the pump running has not been seen.** Until T38 the simulator and the parser use an invented format of one line | Manual: "more details on request". The lab session's entry of 2026-12-09 has one record retyped | T38 builds the parser and the simulator for the layout as seen. Which number is the speed: a recording with the pump running, beside what the unit's front shows (question 33) |
