@@ -666,6 +666,30 @@ that path in the image built here):
 docker exec mist2ras-pvserver-1 /epics/base/bin/linux-x86_64/camonitor TIC:backing:start:set TIC:backing:start:get TIC:backing:state:get TIC:backing:start:reason TIC:turbo:start:set TIC:turbo:start:get TIC:turbo:state:get TIC:turbo:speed:get TIC:turbo:atspeed:get TIC:turbo:start:reason TIC:gauge1:getpressure TIC:gauge2:on:set TIC:gauge2:on:get TIC:gauge2:state:get TIC:gauge2:getpressure TIC:gauge2:on:reason VALVE:s1:get
 ```
 
+**A `camonitor` started this way outlives its `docker exec`** when that is ended from outside
+(seen on the lab computer, lab session, 2026-12-12, and in the same image on the development
+PC: ended by `timeout` with TERM or INT, with and without `-t`, the `camonitor` was still
+running in the container each time). Ctrl-C typed in a terminal with `docker exec -it` was not
+tried. So a `camonitor` that is to run for a while is started under `timeout <seconds>` **in
+the container**, which ends it at the latest then, whatever became of the `docker exec` (seen
+on the development PC: gone after its seconds, also when the `docker exec` had been ended
+before):
+
+```bash
+docker exec mist2ras-pvserver-1 timeout 3600 /epics/base/bin/linux-x86_64/camonitor <PVs>
+```
+
+One that is left over is found in the container's `/proc` (the image has no `ps` and no
+`pkill`) and stopped by its number; stop only those you started:
+
+```bash
+docker exec mist2ras-pvserver-1 sh -c 'for p in /proc/[0-9]*; do [ "$(cat $p/comm 2>/dev/null)" = camonitor ] && echo "${p#/proc/} $(tr "\0" " " < $p/cmdline)"; done; true'
+```
+
+```bash
+docker exec mist2ras-pvserver-1 sh -c 'kill <number>'
+```
+
 1. **The AIM's slave setup, IOC stopped** (on the rack server, the rack IOC stopped, the
    adapter's name from `ports.real.cmd`): queries only, the probe refuses anything else.
 
@@ -968,10 +992,13 @@ computer's, dates it.
    running to the end.
 2. **Before, the lab session, on the lab computer:** one `camonitor` per adapter, each in a
    window of its own and kept to the end, each into a file in the lab's folder outside the
-   repository. For the TIC:
+   repository. Each under `timeout 3600` in the container, so that none outlives the test by
+   more than the hour (a `camonitor` outlives its `docker exec`: the note in "The TIC cart's
+   pumps and the AIM from the IOC: the first start (T32)" above); after the test look for one
+   left over there and stop it. For the TIC:
 
    ```bash
-   docker exec mist2ras-pvserver-1 /epics/base/bin/linux-x86_64/camonitor TIC:gauge1:getpressure TIC:turbo:state:get
+   docker exec mist2ras-pvserver-1 timeout 3600 /epics/base/bin/linux-x86_64/camonitor TIC:gauge1:getpressure TIC:turbo:state:get
    ```
 
    for the NT 20 (`-t sc`: the time in brackets dates `TURBO1:int:port.CNCT`, the asyn port's
@@ -979,7 +1006,7 @@ computer's, dates it.
    again):
 
    ```bash
-   docker exec mist2ras-pvserver-1 /epics/base/bin/linux-x86_64/camonitor -t sc TURBO1:age:get TURBO1:nt20:CRC:get TURBO1:int:reopens TURBO1:int:port.CNCT
+   docker exec mist2ras-pvserver-1 timeout 3600 /epics/base/bin/linux-x86_64/camonitor -t sc TURBO1:age:get TURBO1:nt20:CRC:get TURBO1:int:reopens TURBO1:int:port.CNCT
    ```
 
 3. **[owner's word] The owner pulls the TIC's USB plug** and leaves it out for 60 s. The watch

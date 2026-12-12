@@ -1712,6 +1712,16 @@ one round, 34 minutes; reviewed, checked and merged by me; no PV, no database, n
   the `tmux` session's name, UTC in the pvServer container (seen 2026-11-25), the 6 s of T41's
   test. `camonitor -t sc` is known to the pvServer image on this computer. No device path, address
   or serial number in the changes (searched).
+- **Seen on the lab computer** (the lab session's message of 2026-12-12, 18:16; reading only, no
+  IOC running): T43 pulled at 18:14:23. `camonitor -t sc` is not refused there (EPICS 7.0.9, its
+  help text names the keys); its output with a value was not seen, there is no channel. **And a
+  `camonitor` started by the document's `docker exec` line was still running in the container
+  after its `docker exec` had been ended from outside**; the lab session stopped its two there
+  by their numbers. Reproduced by me in the same image on this computer (ended by TERM, by INT,
+  with `-t`: still running each time; started under `timeout` in the container: gone after its
+  seconds, also when the `docker exec` had been ended first). `LAB-SETUP.md` says so now where
+  the lab computer's `camonitor` is introduced, and the plug test's two lines run under
+  `timeout 3600` in the container. Not tried: Ctrl-C in a terminal with `docker exec -it`.
 - **Not verified:** anything on the rack server: its `date` with `%N`, `sleep 0.2`, `readlink -f`
   (A70), that the IOC's process is named `mist2` there, that its descriptors can be read by the
   user who starts the watch (the text says: as the user that runs the IOC). `camonitor -t sc` on
