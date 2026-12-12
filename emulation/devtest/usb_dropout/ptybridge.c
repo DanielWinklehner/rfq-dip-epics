@@ -20,6 +20,13 @@
  *         waitbyte  answers when the next byte from the simulator has been passed on
  *         ioc       the IOC process (comm "mist2" in this container): pid, CPU ticks
  *                   (utime+stime from /proc/<pid>/stat), ticks per second, open descriptors
+ *         run ARG...  starts one program in this container (ARGs split at spaces; T43: the
+ *                   plug watch run by dash), its output into /tmp/run.out, its signals as a
+ *                   program started from a terminal has them (INT and TERM not ignored).
+ *                   Answers "ok run <pid>", or "error ..." while the last one still runs
+ *         kill SIG  sends the signal (a number) to it: "ok kill"
+ *         wait      "running", or "exit <code>" / "signal <number>" once it has ended
+ *         output    its output so far, line by line, then a line "."
  *   ptybridge --probe
  *       E2: what a read, a write, a poll, a tcsetattr and a new open return on a slave whose
  *       master has been closed. Printed, one line each.
@@ -37,6 +44,7 @@
 #include <string.h>
 #include <sys/socket.h>
 #include <sys/time.h>
+#include <sys/wait.h>
 #include <termios.h>
 #include <time.h>
 #include <unistd.h>
@@ -250,6 +258,62 @@ static void ioc_info(char *out, size_t n)
     snprintf(out, n, "pid=%ld ticks=%lu hz=%ld fds=%d", pid, ut + st, sysconf(_SC_CLK_TCK), fds);
 }
 
+/* ---------------------------------------------------------------- one program (T43) */
+
+static pid_t run_pid;
+static int run_status, run_ended;
+#define RUN_OUT "/tmp/run.out"
+
+static void run_start(char *args, char *out, size_t n)
+{
+    char *argv[32];
+    int argc = 0;
+    if (run_pid && !run_ended) { snprintf(out, n, "error the last program still runs"); return; }
+    for (char *a = strtok(args, " "); a && argc < 31; a = strtok(NULL, " ")) argv[argc++] = a;
+    argv[argc] = NULL;
+    if (argc == 0) { snprintf(out, n, "error run what"); return; }
+    pid_t pid = fork();
+    if (pid < 0) { snprintf(out, n, "error fork"); return; }
+    if (pid == 0) {
+        sigset_t none;
+        sigemptyset(&none);
+        sigprocmask(SIG_SETMASK, &none, NULL);
+        signal(SIGINT, SIG_DFL);              /* ioc-pre.sh started this bridge with "&": a */
+        signal(SIGQUIT, SIG_DFL);             /* shell ignores INT and QUIT in such a job, and */
+        signal(SIGPIPE, SIG_DFL);             /* a shell started with INT ignored cannot trap it */
+        int in = open("/dev/null", O_RDONLY);
+        int o = open(RUN_OUT, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        if (in < 0 || o < 0) _exit(126);
+        dup2(in, 0); dup2(o, 1); dup2(o, 2);
+        execvp(argv[0], argv);
+        _exit(127);
+    }
+    run_pid = pid;
+    run_ended = 0;
+    snprintf(out, n, "ok run %ld", (long)pid);
+}
+
+static void run_wait(char *out, size_t n)
+{
+    if (!run_pid) { snprintf(out, n, "error nothing started"); return; }
+    if (!run_ended && waitpid(run_pid, &run_status, WNOHANG) == run_pid) run_ended = 1;
+    if (!run_ended) snprintf(out, n, "running");
+    else if (WIFEXITED(run_status)) snprintf(out, n, "exit %d", WEXITSTATUS(run_status));
+    else snprintf(out, n, "signal %d", WTERMSIG(run_status));
+}
+
+static void run_output(void)
+{
+    char buf[1024];
+    FILE *f = fopen(RUN_OUT, "r");
+    while (f && fgets(buf, sizeof buf, f)) {
+        buf[strcspn(buf, "\n")] = 0;
+        reply(buf);
+    }
+    if (f) fclose(f);
+    reply(".");
+}
+
 static void command(char *line)
 {
     char out[512];
@@ -276,6 +340,17 @@ static void command(char *line)
     } else if (strcmp(line, "ioc") == 0) {
         ioc_info(out, sizeof out);
         reply(out);
+    } else if (strncmp(line, "run ", 4) == 0) {
+        run_start(line + 4, out, sizeof out);
+        reply(out);
+    } else if (strncmp(line, "kill ", 5) == 0) {
+        if (run_pid && !run_ended && kill(run_pid, atoi(line + 5)) == 0) reply("ok kill");
+        else reply("error kill");
+    } else if (strcmp(line, "wait") == 0) {
+        run_wait(out, sizeof out);
+        reply(out);
+    } else if (strcmp(line, "output") == 0) {
+        run_output();
     } else {
         reply("error unknown command");
     }
