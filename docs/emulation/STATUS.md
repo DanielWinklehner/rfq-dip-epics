@@ -2474,11 +2474,13 @@ nothing of the simulator but a new module with its tests and a line of its READM
       Seen by me there through Windows, reading only: the product text "FT232R USB UART",
       chip revision 0600, and a serial number of its own, eight characters, as the last
       part of its instance ID** (the string Linux shows as `ATTRS{serial}`, by the rule
-      file's header). It is the only FTDI device this Windows has ever listed. Not seen:
-      a second adapter, so not yet that no two are the same; and the adapter on Linux
-      or with a device on it. The number is not written here: it goes into the rule file
-      with the line the adapter will serve, once you say which. For which lines you
-      bought them you have not said.
+      file's header). **A second one, plugged in beside it at 11:39: the same product
+      text and revision, and a different serial number; Windows lists both at once, as
+      COM3 and COM4.** They are the only FTDI devices this Windows has ever listed. Not
+      seen: any further adapter; and an adapter on Linux or with a device on it. The
+      numbers are not written here: each goes into the rule file with the line its
+      adapter will serve, once you say which. For which lines you bought them you have
+      not said.
     - c. **A step before the IOC's start that tells the unnamed ports apart by what the
       devices say** (the NT 20 sends its record unasked, the TIC answers its identity,
       a Matsusada supply its own). No new hardware, but it sends a query to whatever hangs
