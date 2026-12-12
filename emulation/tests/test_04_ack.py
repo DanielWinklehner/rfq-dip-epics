@@ -58,7 +58,21 @@ def unacknowledged(name, acked):
                     S.wait_for(lambda: S.sevr(rb) == S.INVALID, ECHO_LIMIT,
                                lambda: "echo INVALID after a set to a silent supply: %s"
                                % S.describe([rb, name]))
-            # cleared: the device answers again; read the read-back fresh (it may be passive)
+            # cleared. The device has answered again only when one of its polls came back valid
+            # after the clear (T42, P97): on the vacuum Opta's port (disconnectOnReadTimeout) the
+            # reply timeout of the set above closes the connection, and asyn connects again 10 ms
+            # later (its reconnect timer); a write in those 10 ms is refused by asyn ("port
+            # VACOPTA not connected"), is not sent, and ends INVALID/COMM. The restoring write in
+            # `finally` came 2 to 3 ms after the clear (measured) and hit it. The other PVs need
+            # not show it: the board's poll waits in asyn's queue through the reconnect and never
+            # turns INVALID. An operator's write in that window ends the same way (T42 report).
+            t_clear = time.time()
+            polled = answering(scanned(others), sim, unit)
+            if polled:
+                S.wait_for(lambda: any(fresh_valid(n, t_clear) for n in polled), RECOVER_LIMIT,
+                           lambda: "%s answers a poll after the fault: %s" % (
+                               device, S.describe(polled)))
+            # read the read-back fresh (it may be passive)
             S.wait_for(lambda: baseline_ok(scanned(others)), RECOVER_LIMIT,
                        lambda: "%s recovers: %s" % (device, S.describe(scanned(others))))
             if rb and spec.get("role") == "ilimit":
@@ -90,6 +104,18 @@ def unacknowledged(name, acked):
 
 
 _scan = {}
+
+
+def answering(names, sim, unit):
+    """The PVs of a list that the simulator's silence fails (the registry's fault list): a valid
+    value of one of them, processed after a moment, is a reply of the device after that moment."""
+    refs = {sim, "%s:%s" % (sim, unit)} if unit is not None else {sim}
+    return [n for n in names if refs & set(reg.pvs[n].get("fails_with", []))]
+
+
+def fresh_valid(name, since):
+    d = S.read(name)
+    return d["timestamp"] > since and d["severity"] != S.INVALID
 
 
 def scanned(names):
