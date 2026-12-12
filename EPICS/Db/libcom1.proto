@@ -87,7 +87,10 @@ com1_setLink {
 }
 
 # Acknowledged sets: the device answers "ok", or "ERR<n>" which puts the record into alarm
-# (INVALID/CALC). No answer at all gives INVALID/TIMEOUT.
+# (INVALID/CALC). No answer at all gives INVALID/TIMEOUT; on a port that closes on a read
+# timeout (the vacuum Opta's, disconnectOnReadTimeout) it gives INVALID/COMM, and asyn refuses
+# every request for the 10 ms until it has opened the port again (seen in the emulation,
+# 2026-12-12, T42: a write in that moment is not sent and ends INVALID/COMM).
 # Need libcom1 protocol 2 firmware: older firmware answers ERR0 and does not execute the set.
 # Do not use them on a port where the device streams, see "Streaming" below.
 com1_setLink_flt_ack {
