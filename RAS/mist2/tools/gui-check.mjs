@@ -171,6 +171,21 @@ const open = async (path, viewport) => {
     }
   }
 };
+
+// Reloads a page with the same second try as open(): a reload too can find the development server
+// busy re-bundling.
+const reload = async (page) => {
+  for (let attempt = 1; ; attempt += 1) {
+    await page.reload();
+    try {
+      await page.waitForSelector("[data-banner]");
+      return page;
+    } catch (error) {
+      if (attempt === 2) throw error;
+      console.log(`note: ${page.url().replace(base, "")} did not render within 30 s after a reload, loading it again`);
+    }
+  }
+};
 const openMain = (tab) => open(`/?tab=${tab}`);
 const openDevice = (id) => open(`/device/${id}`, { width: 480, height: 760 });
 
@@ -438,7 +453,7 @@ const phases = {
     const [second] = await Promise.all([context.waitForEvent("page"), clickTag("gauge_foreline")]);
     await second.waitForLoadState();
     check(context.pages().length === before + 1, "another device opens a window of its own beside it");
-    await main.reload();
+    await reload(main);
     await main.waitForTimeout(1500);
     check(first.isClosed() && second.isClosed(), "a reload of the main window closes the device windows");
     await main.close();
@@ -850,7 +865,7 @@ const phases = {
     await shot(main, "windows-all-out", false);
 
     // A reload of the main window closes every window it opened.
-    await main.reload();
+    await reload(main);
     await main.waitForTimeout(1500);
     check([...out, deviceWindow].every((p) => p.isClosed()), "a reload of the main window closes the page and device windows");
     check(!(await isOut(tab)), "after the reload every page is in the main window");
@@ -1149,8 +1164,7 @@ const phases = {
     );
     check(unzoomed.x.join() === timeZoom.join(), `${tab}: the time axis keeps its zoom (${unzoomed.x.join(" to ")})`);
     await graph.screenshot({ path: `${shots}/scale-linear.png` });
-    await main.reload();
-    await main.waitForSelector("[data-banner]");
+    await reload(main);
     const [reloaded] = await waitType(graphOf(main, gaugePv), "linear", 20);
     check(reloaded.type === "linear", `${tab}: after a reload still linear (plotly: ${reloaded.type})`);
 
