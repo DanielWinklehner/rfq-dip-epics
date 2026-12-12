@@ -90,7 +90,8 @@ until the lab's test, `LAB-SETUP.md`, "A USB plug pulled and put back"):
 
 - **A port the IOC asks** on a period: the first write to the dead node fails (EIO), asyn
   closes the port and opens the name again by autoConnect, at once and then every 20 s while
-  it is missing. The TIC was valid again 1 to 21 s after its device came back (seven measurements),
+  it is missing. The TIC was valid again 0.8 to 16.4 s after its device came back (four
+  measurements, 2026-12-12; the 20 s between openings bound it at about 21 s),
   with no restart and nothing in the databases for it. On a re-opening StreamDevice runs the
   `@init` handlers again: they only read (MFC, TDK, from the protocol files).
 - **A port the IOC only listens to** (the NT 20s): before T41 it never came back (150 s
@@ -99,7 +100,8 @@ until the lab's test, `LAB-SETUP.md`, "A USB plug pulled and put back"):
   `nt20_monitor.db` closes the port through an asyn record (`$(P):int:port`, CNCT 0) when no
   input came for `AGE_LIMIT` + 1 s, and again every `REOPEN_PERIOD` s (30, ASSUMED) while the
   silence lasts; asyn opens the name again at once, and every 20 s while it is missing. The
-  first whole record came 17 to 27 s after the device's return. A record cut by the closing is
+  first whole record came 17.6 s (5 s away) and 26.1 s (60 s away) after the device's
+  return. A record cut by the closing is
   not taken. A silent device or one never there costs nothing measurable: 100 closings left no
   descriptor, no log line and no CPU behind. At the IOC's start the asyn record logs one line
   (`$(P):int:port: queueRequest failed`) for a port whose device is not there.
@@ -117,8 +119,8 @@ and asyn connects again at once and every 20 s):
 | rack | `AVR16` | Faraday cup Opta (USB) | asks every 0.5 s | the same; a board that restarts when its port is opened is not this task |
 | rack | `AVR23` | Flow meter Opta (USB) | asks every 0.5 s | the same |
 | rack | `VGC` | INFICON VGC401 | asks every 1 s and 2 s | the same; seen on 2026-11-25 coming back after a plug was pulled (P76; which side, not known) |
-| rack | `TIC` | Edwards TIC | asks every 1, 2 and 10 s | **tested**: back 1 to 21 s after the device's return; nothing sent on re-opening |
-| rack | `NT20_1`, `NT20_2` | Leybold NT 20 data output | only listens | **tested**: back by T41's closing, 17 to 27 s after the device's return; before T41 never |
+| rack | `TIC` | Edwards TIC | asks every 1, 2 and 10 s | **tested**: back 0.8 to 16.4 s after the device's return (at most about 21 s); nothing sent on re-opening |
+| rack | `NT20_1`, `NT20_2` | Leybold NT 20 data output | only listens | **tested**: back by T41's closing, 17.6 to 26.1 s after the device's return; before T41 never |
 | rack | `VACOPTA` | vacuum Opta, USB build (not active: Ethernet is) | asks every 0.5 s | the same as the asked ports, read, not tested |
 | HV | `REK` | Matsusada REK150-24 | asks, every 0.1 to 5 s | the same as the asked ports, read, not tested; no `@init` |
 | HV | `TDK` | TDK-Lambda GENESYS | asks every 0.1 s and 1 s | the same; `@init` reads the set points and the output state again |

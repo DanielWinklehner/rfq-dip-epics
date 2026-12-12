@@ -18,31 +18,33 @@ after the master is closed, the slave that the IOC holds is hung up by the kerne
 ASSUMED, until the lab's test (docs/emulation/LAB-SETUP.md, "A USB plug pulled and put back"):
 a tty whose USB serial adapter has gone behaves alike (the kernel hangs up both the same way).
 
-E3, the IOC as it was before T41 (measure_dropout.py, 2026-12-09; one run each; CPU as a share
-of one core; the log lines while away / after the return until the first valid reading):
+E3, the IOC as it was before T41 (measure_dropout.py on this case with the starting commit's
+nt20_monitor.db, 2026-12-12; one run each; CPU as a share of one core; the log lines while away
+/ after the return until the first valid reading). A run on 2026-12-09, before a restart of the
+computer, gave the same picture; its output is lost.
 
     device, away  first valid reading after return  log lines  CPU there / away   fds before/after
-    TIC, 5 s      1.6 s                             9 / 4      0.0013 / 0.0000     11 / 11
-    TIC, 60 s     1.0 s                             12 / 3     0.0017 / 0.0007     11 / 11
-    NT 20, 5 s    never (150 s)                     0 / 0      0.0013 / 0.0000     11 / 11
-    NT 20, 60 s   never (150 s)                     0 / 0      0.0017 / 0.0017     11 / 11
+    TIC, 5 s      1.6 s                             9 / 2      0.0023 / 0.0000     11 / 11
+    TIC, 60 s     0.8 s                             12 / 3     0.0020 / 0.0010     11 / 11
+    NT 20, 5 s    never (150 s)                     0 / 0      0.0020 / 0.0020     11 / 11
+    NT 20, 60 s   never (150 s)                     0 / 0      0.0020 / 0.0020     11 / 11
 
 The TIC comes back by itself: the first write to the dead slave fails (EIO), asyn closes the
 port and opens the name again by autoConnect, at once and then every 20 s while it is missing.
-(Why it took only 1 to 2 s in some runs, sooner than the 20 s timer, is not explained.) The
+(Why it took only 0.8 to 1.8 s in some runs, sooner than the 20 s timer, is not explained.) The
 NT 20 never comes back: nothing is written, so asyn never closes the dead slave, and the IOC's
 poll reads 0 bytes from it once a second (no busy thread: CPU the same). The log says nothing.
 
-With the remedy of T41 (the same measurement, one run each, 2026-12-09):
+With the remedy of T41 (the same measurement on this tree, one run each, 2026-12-12):
 
-    TIC, 5 s      16.6 s                            12 / 3     0.0023 / 0.0000     11 / 11
-    TIC, 60 s     1.2 s                             12 / 5     0.0030 / 0.0010     11 / 11
-    NT 20, 5 s    17.6 s                            0 / 0      0.0023 / 0.0020     11 / 11
-    NT 20, 60 s   26.1 s                            1 / 1      0.0027 / 0.0030     11 / 11
+    TIC, 5 s      16.4 s                            12 / 3     0.0023 / 0.0000     11 / 11
+    TIC, 60 s     1.8 s                             13 / 3     0.0020 / 0.0007     11 / 11
+    NT 20, 5 s    17.6 s                            0 / 0      0.0013 / 0.0040     11 / 11
+    NT 20, 60 s   26.1 s                            1 / 1      0.0020 / 0.0017     11 / 11
 
-The TIC's time depends on where its return falls in asyn's 20 s between openings (1 to 21 s
-over all runs). The NT 20 after 5 s away: the closing at an age of 21 s, then the next record;
-after 60 s away: asyn's next opening (every 20 s) and the next record. The NT 20's two log
+The TIC's time depends on where its return falls in asyn's 20 s between openings (0.8 to
+16.4 s in these runs; at most about 21 s). The NT 20 after 5 s away: the closing at an age of
+21 s, then the next record; after 60 s away: asyn's next opening (every 20 s) and the next record. The NT 20's two log
 lines: "autoConnect could not connect" once while it is away, "port is now connected" after.
 """
 import os
@@ -52,7 +54,6 @@ import epics
 import pytest
 
 from mist2sim.control import ControlClient
-
 
 from dropout import INVALID, bridge, cpu_over, ioc, log_lines, read, wait_for
 

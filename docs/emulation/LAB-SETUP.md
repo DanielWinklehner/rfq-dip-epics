@@ -852,8 +852,8 @@ only on the owner's word, each time** (`CLAUDE.md`): a `caput` to `VALVE:s<n>:se
 **What it shows:** whether the running rack IOC reads a serial device again by itself after its
 USB adapter dropped off the bus and came back, as a spark can make it (`STATUS.md`, P94). In the
 emulation (`emulation/devtest/usb_dropout`, a pseudo-terminal in place of the adapter) the TIC,
-which the IOC asks every second, was valid again 1 to 21 s after its return; the NT 20, which
-the IOC only listens to, came back 17 to 27 s after its return since T41 (the database closes
+which the IOC asks every second, was valid again 0.8 to 16.4 s after its return; the NT 20, which
+the IOC only listens to, came back 17.6 to 26.1 s after its return since T41 (the database closes
 and opens a silent port), and never before. That a pulled USB adapter behaves as the
 pseudo-terminal did is the assumption this test checks.
 
