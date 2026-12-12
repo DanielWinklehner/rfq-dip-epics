@@ -44,7 +44,8 @@ def unacknowledged(name, acked):
     assert sim, "%s names no simulator (sim)" % name
     others = [n for n in device_pvs(device) if n not in (name, rb)]
     S.wait_for(lambda: baseline_ok(device_pvs(device)), RECOVER_LIMIT,
-               lambda: "%s before the test: %s" % (device, S.describe(device_pvs(device))))
+               lambda: "%s before the test: INVALID now: %s" % (
+                   device, S.describe_invalid(device_pvs(device))))
     try:
         with OutputOn(name):
             before = S.get(rb) if rb else None
@@ -96,7 +97,14 @@ def unacknowledged(name, acked):
     if rb and reg.pvs[rb].get("role") not in MEASURED:
         S.wait_fresh(rb, t_restore, lambda v: abs(v - write_target(name)) <= tolerance(name),
                      ECHO_LIMIT, "read-back of the restored %s" % name)
-    assert S.sevr(name) == S.NO_ALARM, "after the fault: %s" % S.describe([name])
+    if S.sevr(name) != S.NO_ALARM:
+        # A set record is passive: it keeps the alarm of its last write until the next one, and
+        # every later case that waits for this device to settle would fail on it without a fault
+        # of its own (P97: one case made 44 fail). Written once more, so that the next cases find
+        # the device as it is; this case fails all the same.
+        found = S.describe([name])
+        S.put(name, write_target(name))
+        pytest.fail("after the fault: %s (written once more: %s)" % (found, S.describe([name])))
     # the restoring write is followed by its echo and switching records (forward links that run
     # after the caput has returned): the whole device is back before the next test faults it
     S.wait_for(lambda: baseline_ok(device_pvs(device)), RECOVER_LIMIT,

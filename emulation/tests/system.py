@@ -273,6 +273,43 @@ def describe(names):
     return ", ".join(out)
 
 
+def invalid_since(name):
+    """(monotonic time, exact) at which the PV's monitor posted the INVALID it shows now: the first
+    event of the run of INVALID events at the end of its history. exact is False when the history
+    (2000 events) begins inside that run. None if the monitor does not show INVALID."""
+    w = _watched.get(name)
+    if w is None:
+        return None
+    with w.lock:
+        events = list(w.events)
+    start = None
+    for t, s in reversed(events):
+        if s != INVALID:
+            return (start, True) if start is not None else None
+        start = t
+    return (start, len(events) < w.events.maxlen) if start is not None else None
+
+
+def describe_invalid(names):
+    """Every PV of names that is INVALID now, with value, status and since when: a failure message
+    that names what holds a precondition up, not only what changed in the last second. A PV is
+    chosen by its monitor (no Channel Access traffic) or, without one, by a fresh read."""
+    now = time.monotonic()
+    out = []
+    for n in names:
+        if n in _watched:
+            if _watched[n].severity() != INVALID:
+                continue
+        elif sevr(n) != INVALID:
+            continue
+        text = describe([n])
+        since = invalid_since(n)
+        if since is not None:
+            text += " since %.1f s%s" % (now - since[0], "" if since[1] else " at least")
+        out.append(text)
+    return ", ".join(out) if out else "none"
+
+
 def wait_for(cond, timeout, what, interval=0.1):
     """Wait until cond() returns a true value; returns the seconds it took. On timeout the test
     fails with `what` (a string, or a callable that describes the state at that moment)."""
