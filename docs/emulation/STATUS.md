@@ -3368,6 +3368,37 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     torr/s), 5.55e-2 at 23:03:30 (2.5e-4 torr/s), 5.81e-2 at 23:03:40. The rate still
     grows, slowly now; it has not settled. The gauge is a Pirani: what it shows depends on
     the gas, and what the gas is nobody knows.
+- **Owner, 2026-12-15, before 23:07:23: "I'm shutting down the rack".** Nothing was pumping
+  or under voltage through the control system. **The last reading through the rack IOC, at
+  23:07:23:** the backing pump Off, the cart's turbopump Stopped at 0 %, the AIM off, the
+  foreline valve closed and agreeing, the Faraday cup in, **every relay of the vacuum board
+  and of its expansion 0 already** (so its power-off changes nothing at the valves), the
+  big turbopump's request at stop, its contacts open, FAILURE "ok", its record the one of
+  standstill (`TMP_ZU` 0, `f_STATOR` 597, `Izwk` 7, `Uzwk` 4) with **`UOFFSET` 18** (17
+  after the run of 2026-12-09, 0 again after that power-off: to be read at the next
+  start); the interlock good, the vacuum Opta "as expected"; the roughing line 771 torr,
+  the cross 0.114 torr.
+  - **The rack going off, seen from the lab computer:** the cross's last value 0.122 torr
+    at 23:07:54; the IOC's connection closed at 23:07:56.8 (the log's 39 lines "***
+    disconnected"); the rack server answered a ping at 23:08:01 and not at 23:08:20.
+  - **The cross's rise to the end:** 6.9e-2 torr at 23:04:24, 0.114 at 23:07:22, 0.122 at
+    23:07:54: about 2.5e-4 torr/s over these three and a half minutes, no longer growing.
+  - **My log** (`camonitor`, 39 channels, 23:20:19 minus an hour to the disconnect, 3466
+    lines) stopped by me at 23:08:33, none left running in the GUI's data container; it
+    is in today's folder outside the repository.
+- **As left on 2026-12-15, 23:08, for the next lab session:** the rack off by his hand
+  (whether the TIC's cart and the NT 20 are off with it he has not said); the lab computer
+  on, its GUI served and without a connection; the cross closed off by the foreline valve
+  with the ion source on it, the roughing line at atmosphere. **At the next start, reading
+  first:** the rack IOC's own start (the first start after a boot restarts the valve box
+  and releases its relays; all are open now), `UOFFSET`, the adapters' names by socket
+  against `ports.real.cmd`. **Open, in the order they came up tonight:** the big
+  turbopump's wiring to the vacuum Opta (REMOTE not active: 2 against 1; then the proof
+  of a start and a stop through relay 1, never seen; FAILURE not exercised; P79);
+  `TURBO1:state:get` with a pump started at its controller; his rule for the AIM-type
+  gauges below 1e-3 (not built; my own rule holds meanwhile); the sequence's service
+  (his word: "Not tonight"); the ion source on the vacuum system in the plan and the
+  documents (the development session's, after his word on what was added).
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
