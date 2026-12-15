@@ -3153,8 +3153,9 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
   - No request was refused and no state failed to come. The three refusals of the IOC are
     still not seen on hardware.
   - **The start sequence's limits against this run** (it did not run; its service is not
-    installed): every wait ended inside its limit, and the wait for 5 torr took 191 s
-    against 151 s on 2026-12-09.
+    installed): every wait ended inside its limit, and the wait for 5 torr took 202 s from
+    the valve's request (191 s by my watch, started 11 s after it) against 151 s on
+    2026-12-09.
   - The log of this run (`camonitor` of 39 channels from 22:20:19) is in the lab's folder of
     today, outside the repository.
 - **The big turbopump, 2026-12-15: the first start through the IOC did not start it; it runs,
@@ -3344,7 +3345,8 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     0.8 to 1 torr. So "much faster" than that day is not in my numbers; he may compare with
     what he saw on the gauge.
   - **What tonight's pump-down has against 2026-12-09, which fits more volume or more gas:**
-    the foreline and the cross below 5 torr 3 min 11 s after the valve (2 min 31 s then);
+    the foreline and the cross below 5 torr 3 min 22 s after the valve (2 min 31 s then;
+    "3 min 11 s" in my message to him was my watch's 191 s, corrected to him);
     the cross below 6e-3 torr 13 min 35 s after the cart turbopump's start (9 min 55 s
     then). The foreline alone, before the valve: below 0.1 torr in 3 min 17 s (4 min then).
 - **Owner, 2026-12-15, before 23:03:41, to "was the ion source added since 9 December?":
@@ -3354,9 +3356,10 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     else came with it he has not said, and I have not asked. For the development session:
     tonight's times and pressures are those of the cross with the source on it and are not
     to be laid beside 2026-12-09's as the same volume; the start sequence's limits
-    (`sequences/config/mist2.yaml`, taken from 2026-12-09) all held tonight, the nearest
-    the wait for 5 torr (191 s of 540 s by my watch; the sequence's own limit not read
-    again).
+    (`sequences/config/mist2.yaml`, taken from 2026-12-09) all held tonight, by hand: the
+    foreline below 0.1 torr after 197 s of its 720 s, both below 5 torr after 202 s of
+    480 s, the cart's turbopump at speed after 122 s of 420 s, the cross below 6e-3 torr
+    693 s after "at speed" of 1800 s.
   - **His word of earlier tonight ("still on the exact setup we had when I was at the lab
     last time") was about the control system**: computers, wiring to the boards and
     programs as on 2026-12-09, before he wired the big turbopump to the vacuum Opta.
