@@ -3216,6 +3216,31 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
 - **As it stands at 22:48:45:** the backing pump On, the foreline valve open, the cart's
   turbopump Running, the big turbopump at 597 with relay 1 open, the AIM On at 1.5e-5 torr,
   the INFICON 5.7e-4 torr. Nothing stops a pump or closes a valve by itself.
+- **Owner, 2026-12-15, before 22:51:44, to "Is the yellow REMOTE lamp on the NT 20's front
+  lit, or not lit?": "Not lit"** (with the pump at full speed, started by its key, relay 1
+  open). The manual (GA 05.208) on that lamp: it lights when the converter is controlled
+  through the remote inputs, and the keys are then ignored. **So the unit's remote inputs
+  are not active**, which agrees with what was seen (the key started it; relay 1 had no
+  effect). By the manual's section 2.7 a start by remote control needs three high levels,
+  each between a "+" and a "-" terminal: REMOTE (2 against 1), STOP (4 against 3) and START
+  (6 against 5). With the wiring as proposed, 2 is on +15 V all the time, whatever relay 1
+  does, and the lamp would be lit. So the high level between 2 and 1 is missing: the wire
+  from 10 (+15 V) to 2, or the link from 9 (GND) to 1 (the proposal's link 9 to 5 to 3 to
+  1), or the terminals are others than the proposal's. Which of these, not known; nobody
+  looked at the lamp during the two tries with relay 1 closed. **To be looked at with the
+  pump at standstill, his hand:** 15 V between 2 and 1; then 4 against 3 and 6 against 5
+  with relay 1 closed. The contact's least load (P79) stays open beside it.
+- **Read at 22:51:44, before the shut-down:** the AIM On at 1.34e-5 torr, its lowest of the
+  run, after 6 min 42 s on; the APG at its floor; the INFICON 3.76e-4 torr with a MINOR
+  alarm (the same value as at 22:42:12); the big turbopump at 597 with `TMP_ZU` 5, `Izwk`
+  20 and the load 7 % (`Izwk` 19 to 20 at speed on 2026-12-09); the cart's turbopump
+  Running at 100 %, the backing pump On, the foreline valve open and agreeing, the
+  interlock good, the vacuum Opta "as expected".
+- **Owner, before 22:51:44: "Anyway, let's begin the shutdown procedure".** No shut-down
+  sequence exists; the order of 2026-12-09 written out for his word: the AIM off by me; the
+  big turbopump stopped at its controller by him (the IOC cannot: its request is at stop);
+  the foreline valve closed and then the cart's turbopump stopped by me; the backing pump's
+  stop on his call.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
