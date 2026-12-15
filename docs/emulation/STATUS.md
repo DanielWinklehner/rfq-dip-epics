@@ -2928,6 +2928,29 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
   `VALVE:s1:position:get`, `TURBO1:age:get`, each "Channel connect timed out", 20:02:29). So
   the computer and the board have power and the IOC is not running, as far as Channel
   Access tells; who switched them on and when is not said to me. I cannot log in there.
+- **Owner, 2026-12-15, before 20:03:20: "IOC should be running now".** Read from the lab
+  computer, reading only, 20:03:20 to 20:03:58 (the IOC's stamps print in UTC, an hour
+  behind the lab computer's clock): **the rack IOC answers, and it is the version from
+  before T37**, so the rack server's clone was not pulled before this start, or the IOC was
+  not started from the pulled tree (which of the two is not said to me).
+  - What tells the version: `INTLK:id` is there (INVALID with COMM) and `interlock_open`
+    reads 1, INVALID with LINK, as before T37; and not found, each "Channel connect timed
+    out": `INTLK:good:get` (T37), `TURBO1:nt20:version:get` and `TURBO1:load:get` (T38),
+    `SEQ-VACSTART:state:get` and `:service:get` (T39), `TURBO1:int:reopens` (T41).
+  - The start: the oldest stamp read is 19:03:06 UTC (`VALVE:s1:set`, 0), so the IOC
+    started at about 20:03:06 by the lab computer's clock.
+  - The vacuum Opta answers the IOC: `VACOPTA:channels:check` "as expected". The foreline
+    valve: request 0, position closed.
+  - The INFICON answers: `PRESSURE:foreline:getpressure` 772, valid.
+  - **The TIC does not answer:** `TIC:gauge1:getpressure`, `TIC:gauge2:on:get`,
+    `TIC:backing:state:get` and `TIC:turbo:state:get` are INVALID with LINK ("No valid
+    reply"). Whether the cart is off or its adapter is not at the socket the port file
+    names is not known; so the state of the cart's pumps cannot be read here.
+  - The NT 20: `TURBO1:age:get` 45 and rising (HIGH MAJOR), `TURBO1:speed:get` INVALID; the
+    old database on a port without a device, as before.
+  - **So nothing of T37, T38, T39 and T41 is seen on hardware yet.** Still owed, in this
+    order: the adapter's name from the rack server (his paste), that name into the port
+    file (mine), the pull there, and one more start of the rack IOC on his word.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
