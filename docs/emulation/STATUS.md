@@ -2951,6 +2951,25 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
   - **So nothing of T37, T38, T39 and T41 is seen on hardware yet.** Still owed, in this
     order: the adapter's name from the rack server (his paste), that name into the port
     file (mine), the pull there, and one more start of the rack IOC on his word.
+- **Owner, 2026-12-15, before 20:05:40: "Right now, we're still on the exact setup we had
+  when I was at the lab last time. I just want the FC out".** So no adapter was changed and
+  no plug moved, by his word, and the pull on the rack server is not wanted now. **Seen on
+  hardware, on that word, one request of mine: `VALVE:s4:set` 1 (the expansion's relay 4
+  on, which is cup out as he plumbed it on 2026-12-09).**
+  - Before, 20:06:02, reading only: `VALVE:s4:set` 0, `VALVE:s4:get` 0, no alarm on either;
+    `VACOPTA:channels:check` "as expected"; relays 1 to 3 read 0, the foreline valve closed.
+  - The request, sent from the lab computer at 20:06:09 by its clock: `VALVE:s4:set` 1 with
+    the IOC's stamp 19:06:10.687 UTC; `VALVE:s4:get` 1 at the next reading (stamp
+    19:06:12.628 UTC), no alarm on either. Relays 1 to 3 still 0, the foreline valve closed,
+    the board "as expected".
+  - **Not seen by me: that the cup moved.** The IOC reads the relay back from the board and
+    nothing of the cup itself; that is his eye, and it needs the compressed air.
+  - **The relay is left on.** The cup stays out while it is on, and drives in when the relay
+    is released: by `VALVE:s4:set` 0, by the board losing power or restarting, and at the
+    rack IOC's first start after a boot of the board (`LAB-SETUP.md`).
+  - Seen in passing: a value stamped 19:06:12.628 UTC by the IOC was read here at
+    20:06:11.3 by the lab computer's clock, so the rack server's clock is ahead of the lab
+    computer's by more than a second (it bears on the development session's A69).
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
