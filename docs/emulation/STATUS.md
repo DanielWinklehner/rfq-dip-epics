@@ -3271,6 +3271,50 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     requests of the pump-down were (0.07 to 0.12 s).
   - **Open at 22:54:55:** the backing pump On (its stop on his call), the cart's turbopump
     Braking, the big turbopump's rotor coasting for a time nobody reads.
+- **The backing pump's stop, the last step. Owner, 2026-12-15, before 22:57:58, to "Shall I
+  stop the backing pump now, or wait?": "I think when the little turbo is at 10% that may be
+  a good point to stop the backing pump?"** Taken by me as his call with its condition, and
+  told to him so; the condition was passed already. **Seen on hardware, the request sent by
+  me:**
+  - **The cart's turbopump's braking with the backing pump on** (the log, the IOC's stamps
+    plus an hour): 97.9 % at 22:54:10, 68.5 % at 22:54:30, 47.1 % at 22:54:50, 32.2 % at
+    22:55:10, 23 % at 22:55:30, 16.8 % at 22:55:50, 12.7 % at 22:56:10, **9.8 % at
+    22:56:30**, 7.7 % at 22:56:50, 6.1 % at 22:57:10, 4.7 % at 22:57:34, 3.1 % at 22:58:19.
+    So below 10 % 2 min 23 s after its stop request. On 2026-12-09 it read Braking at 0.9 %
+    11 min 30 s after its stop; no speeds between are written down for that day. The
+    INFICON 19.8 torr at 22:55:40 and 22.8 torr at 22:58:19.
+  - **`TIC:backing:start:set` stop at 21:58:20.114** (sent with the cart's turbopump Braking
+    at 3.1 %, the foreline valve closed and agreeing): "Acknowledged", no refusal;
+    `TIC:backing:state:get` Off at 21:58:20.773 (0.66 s). The roughing line filled through
+    the cart: the INFICON 25.2 torr at 21:58:20.6, 80 at 21:58:22.5, 348 at 21:58:31.5, 663
+    at 21:58:43.6, 770 at 21:58:55.6, then 771. `TIC:turbo:state:get` Stopped at
+    21:59:30.707, 5 min 23 s after its stop request and 1 min 11 s after the backing pump's
+    (0.2 % then, 0 % at 22:59:52).
+  - **The cross behind the closed foreline valve, by the APG:** at its floor (7.50062e-05
+    torr) until 22:57:55; its first value above it 7.6e-4 torr at 22:57:56 (the gauge's
+    next value, as it seems: no value between the two was ever read), 3 min 51 s after the
+    valve closed and about 4 min 10 s after the big turbopump's STOP. Then 1.41e-3 at
+    22:58:16, 2.46e-3 at 22:58:36, 3.85e-3 at 22:58:56, 5.34e-3 at 22:59:16, 7.78e-3 at
+    22:59:37, 9.70e-3 torr at 22:59:52: rising by 5e-5 to 1.3e-4 torr a second, faster with
+    time, and with no step at 22:58:20, when the roughing line went to atmosphere. On
+    2026-12-09 it stood at its floor for the 3 min 26 s from the valve's closing to the
+    pulse, and crept by about 2e-4 torr a second from 0.79 torr after it. Where the gas
+    comes from (the coasting big turbopump giving back what it compressed, the walls after
+    13 minutes of pumping, the valve's seat) these numbers do not say.
+  - **The stamp again, seen, no conclusion:** this request's stamp is 0.22 s before the lab
+    computer's time of sending (22:58:20.330).
+- **As left at 22:59:53, everything off through the rack IOC:** the backing pump Off, the
+  cart's turbopump Stopped, the AIM off, the foreline valve closed and agreeing, the big
+  turbopump's request at stop with `TMP_ZU` 0 and FAILURE "ok" (its rotor not read by
+  anything), the Faraday cup in, the interlock good, the vacuum Opta "as expected". The
+  roughing line at 771 torr, the cross at 9.7e-3 torr and rising. **Every request of the
+  night was acknowledged; none of the IOC's three refusals was seen.** The `camonitor` log
+  runs on, outside the repository, until it is stopped or its eight hours end.
+- **Open after tonight, for the owner's hand and for the development session:** the NT 20's
+  remote inputs (no high level between 2 and 1: the IOC neither starts nor stops the big
+  turbopump as wired); `TURBO1:state:get` for a pump started at its controller ("stopped"
+  at full speed); his rule for the AIM-type gauges (below 1e-3, not built); the sequence's
+  service not installed; the FAILURE contact not exercised.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
