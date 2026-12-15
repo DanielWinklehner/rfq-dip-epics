@@ -3241,6 +3241,36 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
   big turbopump stopped at its controller by him (the IOC cannot: its request is at stop);
   the foreline valve closed and then the cart's turbopump stopped by me; the backing pump's
   stop on his call.
+- **The shut-down, 2026-12-15. Owner, before 22:53:09, to that order: "Go".** Written out to
+  him with it: his stop of the big turbopump is taken from the NT 20's record or from his
+  word; the cart's turbopump's stop only after the valve reads closed; no pulse of the
+  foreline valve unless he asks. **Seen on hardware; the three requests sent by me, the big
+  turbopump's stop his, at its controller.** Stamps are the IOC's (UTC, an hour behind):
+
+  | Stamp | Request or event | Seen |
+  |---|---|---|
+  | 21:53:10.130 | `TIC:gauge2:on:set` off | "Acknowledged"; state Off and `TIC:gauge2:on:get` off at 21:53:10.476 (0.35 s), the pressure INVALID. The AIM's last value 1.276e-5 torr at 21:53:09.475, its lowest of the run, after 8 min 7 s on |
+  | between 21:53:44.789 and 21:53:48.141 | **the big turbopump stopped at its controller** (his hand; he did not write it) | the last record of the running drive at 21:53:44.789 (`Uzwk` 194); **`TURBO1:atspeed:get` no at 21:53:48.141 (NORMAL open)**; the record of standstill at 21:53:53.565 (`TMP_ZU` 0, `Izwk` 7, `Uzwk` 7, then 5 and 4), the speed INVALID as built; FAILURE "ok" |
+  | 21:54:04.787 | `VALVE:s1:set` 0, sent with `TMP_ZU` 0 and FAILURE "ok" | "travelling"; position closed and "agrees" at 21:54:05.140 (0.35 s), read-back 0 at 21:54:05.641 |
+  | 21:54:07.230 | `TIC:turbo:start:set` stop, sent after the valve read closed and agreeing | "Acknowledged"; Braking and `TIC:turbo:start:get` stop at 21:54:08.709 (1.48 s); `TIC:turbo:atspeed:get` no at 21:54:12.721 |
+
+  - **The NORMAL contact opens at STOP, within seconds, with the rotor at full speed**
+    (ACCEL stays open, FAILURE "ok"). So from STOP on the three contacts and the record
+    say the same as at rest, and `TURBO1:state:get` read "stopped" before the stop, over it
+    and after it: nothing in the control system shows the coasting rotor (as on 2026-12-09
+    for the record; new today for the contacts).
+  - **After the cart's turbopump's stop, with the backing pump on and the valve closed:**
+    its speed 97.9 % at 22:54:10, 71.3 % at 22:54:30, 55 % at 22:54:43, 43.7 % at 22:54:55
+    by my readings. The INFICON off its standing value (3.76e-4 torr, MINOR) at once: 1.44
+    torr at 21:54:09.6, 3.44 at 21:54:10.6, 5.9 at 21:54:19.6, then 7.64, 10.5 and 15.2 torr
+    at the three readings above. The APG at its floor throughout.
+  - **A stamp for the development session, seen, no conclusion:** the off request's stamp
+    of `TIC:gauge2:on:set` (21:53:10.130) is 0.32 s before the lab computer's time of
+    sending (22:53:10.447, read before the `caput`), while the valve's and the turbopump's
+    requests a minute later are stamped 0.07 s and 0.08 s after theirs, as the three
+    requests of the pump-down were (0.07 to 0.12 s).
+  - **Open at 22:54:55:** the backing pump On (its stop on his call), the cart's turbopump
+    Braking, the big turbopump's rotor coasting for a time nobody reads.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
