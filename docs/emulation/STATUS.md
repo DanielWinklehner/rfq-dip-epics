@@ -3033,6 +3033,29 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     "Interlock (IBA)" (beside "interlock INVALID"), the field Load of turbopump 1, and the
     whole card "Vacuum start". They connect only after the pull on the rack server and a
     start of the rack IOC, his steps and his word.
+- **Owner, 2026-12-15, to "Do you want to update the rack IOC now so the new cards
+  connect?": "Yes, update it".** His paste of `ls -l /dev/mist2/ /dev/serial/by-path/` from
+  the rack server followed before 21:57:36 (the paste itself stays out of the repository).
+  - **What it shows, against his paste of 2026-12-09:** the same names, every one created at
+    18:41 today (the rack server's boot). `/dev/mist2/` holds `co-u32`, `usb-opt` and
+    `vgc401`, as then. The TIC's name by socket is there, and the NT 20's adapter has the
+    same name by socket as on 2026-12-09.
+  - **The two numbers have changed places:** the TIC's adapter is `ttyUSB1` today and was
+    `ttyUSB2` on 2026-12-09; the NT 20's is `ttyUSB2` today and was `ttyUSB1`. The names by
+    socket did not move. It is the shuffle he spoke of, seen after a boot, and the reason
+    the IOC opens no device by such a number. (The TIC answers the IOC through its name by
+    socket, read at 21:40.)
+  - **My one line, on that reading and his "assume fixed for now":** in
+    `EPICS/ioc/iocBoot/iocRack/ports.real.cmd` the port `NT20_1` now opens
+    `/dev/serial/by-path/pci-0000:01:00.0-usb-0:3.4.4:1.0-port0` in place of the
+    placeholder `/dev/mist2/nt20-1`. **That this socket holds the NT 20's adapter rests on
+    his words that the setup is as it was** and on the name being the one his recording of
+    2026-12-09 read; the IOC's first records will show it. Not yet pulled on the rack
+    server, the IOC not yet started with it.
+  - **For the development session:** the texts that still say the port holds no device are
+    yours to bring up to date (`plan/controls.yaml`, turbo1's note; `LAB-SETUP.md`, "Open
+    points, not facts yet" of the NT 20's section and its step 4). I changed the port file
+    and this section only.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
