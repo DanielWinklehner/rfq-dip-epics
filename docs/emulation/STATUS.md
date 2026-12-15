@@ -3004,7 +3004,7 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     reads released; a restart or a loss of power of the board would do that, and I did not
     see it happen and he has not said it. So the cup is in again, as plumbed. I send the
     request again only on his word.
-  - **Owner, to "Shall I send the Faraday cup out again?", before 21:33: "Leave it in".**
+  - **Owner, to "Shall I send the Faraday cup out again?", before 21:33:14: "Leave it in".**
     Nothing sent. The request `VALVE:s4:set` still reads 1 beside the read-back 0; the IOC
     sends nothing by itself, and I leave the request as it is unless he says otherwise.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
