@@ -2989,6 +2989,21 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     `TURBO1:atspeed:get` no, `TURBO1:accel:get` no, `TURBO1:failure:get` ok,
     `TURBO1:state:get` stopped; `VALVE:s4:get` 1 (the cup's relay still on); the board "as
     expected". I send no request to `TURBO1:start:set` without his word.
+- **Owner, 2026-12-15, before 21:31:24: "It's wired, read the contacts".** Seen on
+  hardware, reading only, twice 5 s apart (21:31:24 and 21:31:29): `TURBO1:start:get` stop
+  (relay 1 open), `TURBO1:atspeed:get` no, `TURBO1:accel:get` no, `TURBO1:failure:get` ok,
+  `TURBO1:state:get` stopped, none in alarm; in the board's array r1 to r4 read 0 and I1 to
+  I7 read 0, I8 reads 1 (his wire), the board "as expected".
+  - **That is what the lab document expects with the pump off, and it proves nothing of the
+    wiring:** at rest all three contacts are open (the manual's table 3), so three lows are
+    read with the wires right, wrong or absent. What was wired is his word alone; which
+    terminals, and whether through the 25-pin plug, he has not said.
+  - **The Faraday cup's relay is off again: `VALVE:s4:get` 0 at 21:31:38, with
+    `VALVE:s4:set` still 1** (my request of 20:06, its stamp unchanged) and no alarm on
+    either. It read 1 at 20:51:11. Between those two readings every relay of the expansion
+    reads released; a restart or a loss of power of the board would do that, and I did not
+    see it happen and he has not said it. So the cup is in again, as plumbed. I send the
+    request again only on his word.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
