@@ -3383,8 +3383,8 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     disconnected"); the rack server answered a ping at 23:08:01 and not at 23:08:20.
   - **The cross's rise to the end:** 6.9e-2 torr at 23:04:24, 0.114 at 23:07:22, 0.122 at
     23:07:54: about 2.5e-4 torr/s over these three and a half minutes, no longer growing.
-  - **My log** (`camonitor`, 39 channels, 23:20:19 minus an hour to the disconnect, 3466
-    lines) stopped by me at 23:08:33, none left running in the GUI's data container; it
+  - **My log** (`camonitor`, 39 channels, from 22:20:19 to the disconnect, 3466 lines)
+    stopped by me at 23:08:33, none left running in the GUI's data container; it
     is in today's folder outside the repository.
 - **As left on 2026-12-15, 23:08, for the next lab session:** the rack off by his hand
   (whether the TIC's cart and the NT 20 are off with it he has not said); the lab computer
