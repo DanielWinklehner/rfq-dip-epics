@@ -3399,6 +3399,24 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
   gauges below 1e-3 (not built; my own rule holds meanwhile); the sequence's service
   (his word: "Not tonight"); the ion source on the vacuum system in the plan and the
   documents (the development session's, after his word on what was added).
+- **Owner, 2026-12-16, before 00:57:49: "Found the TP remote issue: I wired REMOTE+ to 7
+  instead of 2".** The rack was off then (no answer to a ping); nothing read.
+  - **What 7 is, by the manual (GA 05.208, the key to Fig. 5):** HEATING "-"; 8 is HEATING
+    "+" (the flange heater on and off, high = on). So the wire that should put +15 V (10)
+    on REMOTE "+" (2) put it on HEATING "-", and 2 stayed open.
+  - **This explains all that was seen on 2026-12-15:** REMOTE never active, so the lamp not
+    lit, the key working, and relay 1 without effect both times (STOP and START are read
+    only with REMOTE active). The inputs count a level between their "+" and "-" terminal;
+    with 8 not wired (the proposal leaves 7 and 8 free) nothing lay across the heating
+    input. My reading; what he has on 8, if anything, he has not said.
+  - **So the least load of relay 1's contact (P79) is not what failed last night, and is
+    still not tested:** the contact has never yet had the STOP input's current to carry.
+  - **Not said: whether the wire is on 2 now.** Told to him what changes once it is, as on
+    2026-12-15 with the wiring: the REMOTE lamp lit as soon as the unit is on, the keys
+    ignored, the pump runs only while relay 1 is closed and brakes when it opens (a restart
+    of the vacuum Opta's board included), and a relay closed at the unit's switch-on starts
+    the pump. **The first check needs no pump:** the lamp lit with the unit on and relay 1
+    open. The first start and stop through the IOC stay his word, at the next pump-down.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
