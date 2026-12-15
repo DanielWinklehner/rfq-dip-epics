@@ -3157,6 +3157,65 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     against 151 s on 2026-12-09.
   - The log of this run (`camonitor` of 39 channels from 22:20:19) is in the lab's folder of
     today, outside the repository.
+- **The big turbopump, 2026-12-15: the first start through the IOC did not start it; it runs,
+  started at its controller. Seen on hardware; no request to it was sent by me.**
+  - **His word:** to "How do you want to start the big turbopump once the cross is below
+    6e-3 torr: through the IOC, or at its controller?", before 22:33:28: "Through the IOC".
+    The cross was below 6e-3 torr at 22:42:12 (5.97e-3, 13 min 35 s after the cart
+    turbopump's start; 9 min 55 s on 2026-12-09). The INFICON read 3.76e-4 with a MINOR
+    alarm then.
+  - **Before my request, the request was there already:** at 22:42:27 my check before
+    sending found `TURBO1:start:set` run and the state "inconsistent" (MAJOR), and sent
+    nothing. **Owner, 22:48: "I tried to start through the GUI twice, nothing happened
+    excvept that the the readout switched to "Inconsistent" and finally, I manually switched
+    it on on the controller".** From my log (the IOC's stamps, UTC, an hour behind):
+
+    | Stamp | What | Seen |
+    |---|---|---|
+    | 21:42:24.793 | `TURBO1:start:set` run (his, in the GUI) | `TURBO1:start:get` run at 21:42:25.141 (relay 1 closed); state "inconsistent" at 21:42:26.140; no contact changed, the record stayed at `TMP_ZU` 0 |
+    | 21:42:37.028 | `TURBO1:start:set` stop | relay open, state stopped |
+    | 21:42:40.648 | `TURBO1:start:set` run | relay closed at 21:42:41.141, "inconsistent"; nothing else for 20 s |
+    | 21:43:00.509 | `TURBO1:start:set` stop | relay open, stopped |
+    | 21:43:08.141 | `TURBO1:accel:get` accelerating (I2 high), **the request at stop and relay 1 open** | started at its controller, his word; state "inconsistent" (stop with ACCEL) |
+    | 21:43:18.088 | `TMP_ZU` 3 | the first record of a running drive read through the IOC |
+    | 21:47:06.641 | `TURBO1:atspeed:get` at speed (I1 high), `TURBO1:accel:get` no (I2 low) | `f_STATOR` 457 at 22:47:00 and 472 at 22:47:07 by my readings (80 % of 597 is 478); the state reads "stopped" from here on |
+    | 21:47:14.873 | `TMP_ZU` 4 | `f_STATOR` 486 at my next reading |
+    | 21:48:24.953 | `TMP_ZU` 5, `f_STATOR` 595 | 5 min 17 s after ACCEL closed (2026-12-09: 5 min 51 s from START to 595) |
+
+  - **So relay 1 closed on each request, twice, for 12 s and for 20 s, and the unit did not
+    start; and it started and runs by its key with relay 1 open.** With the wiring as
+    proposed (STOP + through relay 1, REMOTE + high) an open relay is STOP and the keys are
+    ignored. Both are not so. **My reading, not a finding:** the unit's remote inputs are
+    not active, that is, REMOTE + (2) is not on +15 V or REMOTE - (1) not on GND; the yellow
+    REMOTE lamp on its front would tell, his eye. Other causes not ruled out: a link missing
+    at the strip (10 to 6, 9 to 5 to 3 to 1), the wires of relay 1 on other terminals, or a
+    contact that did not carry the current (150 mW against the relay's 300 mW, P79). Told
+    to him, with this: **not to touch that wiring while the pump runs**, because the moment
+    REMOTE becomes active with relay 1 open the unit sees STOP and brakes.
+  - **Two contacts are proven by this run:** ACCEL on I2 (closed from 21:43:08 to 21:47:06)
+    and NORMAL on I1 (closed from 21:47:06). FAILURE on I3 read "ok" throughout and is not
+    exercised.
+  - **What the control system shows of a pump started at its controller, for the
+    development session:** with the request at stop, `TURBO1:state:get` reads
+    "inconsistent" (MAJOR) during the run-up and **"stopped" at full speed** (stop with
+    NORMAL closed is taken as a run-down). Speed and load are right beside it. **The IOC
+    cannot stop this pump as it is wired tonight:** its request is stop already; the stop is
+    at the controller.
+  - **T38 with the drive running, seen for the first time:** `TURBO1:speed:get` follows
+    `f_STATOR` (103 at 22:43:49, 595 at 22:48:25, 597 at 22:48:45). `TURBO1:load:get`: 92 to
+    96 % in the first part of the run-up (`Izwk` 178 to 185, the highest in the log 190),
+    73 to 69 % from `f_STATOR` 457 on (`Izwk` 143 to 135), 69 % on reaching 595, and 46 %
+    twenty seconds later (`Izwk` 92), falling. The APG at its floor, 7.50062e-05 torr, from
+    my reading of 22:44:21 on (1.65e-3 torr at 22:43:49).
+- **The AIM is on since 22:45:02, switched through the IOC, not by me** (his, in the GUI,
+  is my reading; he has not said it): `TIC:gauge2:on:set` on at 21:45:02.274 UTC,
+  "Acknowledged", Striking at 21:45:02.473, On at 21:45:03.481 with 1.26e-4 torr and a
+  moving value from the first second (1.06e-4, 9.0e-5, 8.1e-5, 7.4e-5 in the next four
+  seconds); 1.54e-5 torr at 22:48:45, On for 3 min 43 s then. The APG was at its floor,
+  below his new limit of 1e-3 torr. No "New Gauge Id" this time.
+- **As it stands at 22:48:45:** the backing pump On, the foreline valve open, the cart's
+  turbopump Running, the big turbopump at 597 with relay 1 open, the AIM On at 1.5e-5 torr,
+  the INFICON 5.7e-4 torr. Nothing stops a pump or closes a valve by itself.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
