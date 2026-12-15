@@ -135,13 +135,13 @@ asynSetOption("AVR23",-1,"crtscts","N")
 # session, a recording with stty on the rack server): 9600 baud, 8 data bits, no parity, 1 stop
 # bit, no handshake (neither RTS/CTS nor XON/XOFF); the unit only sends, on pin 2 of its 25-pin
 # socket (the lead: socket pin 2 to the adapter's pin 2, pin 7 to pin 5, the adapter's pin 3 not
-# connected). The lines below set exactly that. The port holds no device yet: /dev/mist2/nt20-1
-# has no udev rule. The adapter's socket is taken as fixed for now (the owner, 2026-12-09:
-# "Regarding the USB, assume fixed for now"): its /dev/serial/by-path/ name is read on the rack
-# server at its next start (ls -l /dev/serial/by-path/) and goes into this line then, as for the
-# TIC; no name is written before. Until then the IOC starts without it and the NT 20's PVs are
-# INVALID.
-drvAsynSerialPortConfigure("NT20_1","/dev/mist2/nt20-1")
+# connected). The lines below set exactly that. The adapter reports no serial number and is
+# named by its socket on the rack server, as the TIC's: the socket is taken as fixed for now (the
+# owner, 2026-12-09: "Regarding the USB, assume fixed for now"). The name below was read on the
+# rack server on 2026-12-15 (ls -l /dev/serial/by-path/, the owner's paste, after its boot of that
+# day; lab session). The adapter moved to another socket or hub port loses the name. Not seen
+# when this line was written: the IOC reading the unit through it.
+drvAsynSerialPortConfigure("NT20_1","/dev/serial/by-path/pci-0000:01:00.0-usb-0:3.4.4:1.0-port0")
 asynSetOption("NT20_1",-1,"baud","9600")
 asynSetOption("NT20_1",-1,"bits","8")
 asynSetOption("NT20_1",-1,"parity","none")
