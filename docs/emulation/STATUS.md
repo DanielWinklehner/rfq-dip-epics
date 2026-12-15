@@ -3417,6 +3417,13 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     of the vacuum Opta's board included), and a relay closed at the unit's switch-on starts
     the pump. **The first check needs no pump:** the lamp lit with the unit on and relay 1
     open. The first start and stop through the IOC stay his word, at the next pump-down.
+  - **Owner, 2026-12-16, to "Is the wire on terminal 2 now, or not yet?": "(From photos I
+    took, we'll try again tomorrow)".** So he found it on his photographs, away from the
+    unit, and the wire is still on 7 (my reading). Which day "tomorrow" is he did not say
+    (written after midnight). **For the lab session of that day:** the wire from 7 to 2 is
+    his hand; then the lamp with the unit on and relay 1 open; then, at a pump-down and on
+    his word each time, the first start and the first stop of the big turbopump through
+    `TURBO1:start:set`, with the contacts and the record watched as on 2026-12-15.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
