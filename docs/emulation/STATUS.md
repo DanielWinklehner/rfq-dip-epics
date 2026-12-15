@@ -3122,6 +3122,13 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     the GUI as well. I send no request to switch an AIM on while the APG reads 1e-3 torr or
     more, on whatever word; told to him.
   - **On the rack server** it will need one more pull and a start of the rack IOC.
+- **Owner, 2026-12-15, the same evening: "DO we already have a startup procedure in the GUI
+  or was that all you last time?"** My answer: on 2026-12-09 every request was sent by me on
+  his word, one at a time; since then there is the card "Vacuum start" (T39), whose records
+  are in the rack IOC since tonight's start, whose service is not installed on the rack
+  server ("sequence service not alive"), and which has never run on hardware. **To "Do you
+  want to install the sequence's service on the rack server now?": "Not tonight".** So the
+  service stays uninstalled and the card stays in MAJOR; question 35 e is not answered.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
