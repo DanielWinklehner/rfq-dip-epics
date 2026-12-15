@@ -3093,6 +3093,35 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     connection at 21:40 are connected.
   - **Not seen:** the IOC's log of this start (the `NT20_1` line, the line for the second
     NT 20 port); a record with the drive running through the IOC; a load other than 0 %.
+- **Owner, 2026-12-15, before 22:14:38, a new rule, for the development session: "Also,
+  can we make a new rule to only start the AIM-type ion gauges below 1e-3, I think last
+  time the pressure was too high and it went out for a bit".** It replaces his rule of
+  2026-11-25 ("The AIMs may not be turned on until the APG shows 1e-2 Torr or lower"). The
+  unit he did not say: torr is my reading, as his first rule and as the gauges read here.
+  **Not built: it is a change of a rule with its tests and texts, the development
+  session's; I changed nothing.**
+  - **Where the rule is today** (read by me): `EPICS/Db/tic_control.db`, the macro `PMAX`,
+    default 1e-2, which the rack IOC's load line in `st.cmd` does not set; the refusal's
+    words follow the macro ("Refused: APG > $(PMAX) torr"); a request at exactly the limit is
+    let through (refused when the APG reads more), where his words now are "below". The
+    limit is named in `emulation/tests/test_12_tic.py`, the device case `tic_control`,
+    `RAS/mist2/tools/gui_check_ca.py`, `TIC.md`, `SEQUENCE.md`, `LAB-SETUP.md` and the plan.
+    "AIM-type ion gauges" is more than the one on the TIC's socket 2: the nAIM's records
+    (`AIM:*`, deferred) would want the same rule when they get a device.
+  - **What was seen on 2026-12-09, against his "too high":** switched on at 9.8e-3 torr on
+    the APG (13:58:05, through the IOC) it showed one standing value for 250 s and dropped
+    out; Striking at 4.5e-3 torr (14:10:00, not through the IOC) it was off after 18 s; at
+    the APG's floor, 7.50062e-05 torr, with the big turbopump running (14:16:09) it held.
+    Both failures were above 1e-3 torr and the one success below it. **Nothing is seen
+    between 4.5e-3 and 7.5e-5 torr**, so 1e-3 fits what was seen and is not shown by it.
+    The APG does read through that range (6.4e-4 and 7.7e-4 torr are in the records of
+    2026-12-08), so a limit of 1e-3 torr can be met.
+  - **The start sequence is stricter already:** its step before "AIM on" waits for the APG
+    below 1e-4 torr (`sequences/config/mist2.yaml`); its comment still names the 1e-2.
+  - **Until it is built** the IOC lets the AIM's request through at 1e-2 torr and below, in
+    the GUI as well. I send no request to switch an AIM on while the APG reads 1e-3 torr or
+    more, on whatever word; told to him.
+  - **On the rack server** it will need one more pull and a start of the rack IOC.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
