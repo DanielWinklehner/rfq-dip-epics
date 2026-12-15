@@ -3129,6 +3129,34 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
   server ("sequence service not alive"), and which has never run on hardware. **To "Do you
   want to install the sequence's service on the rack server now?": "Not tonight".** So the
   service stays uninstalled and the card stays in MAJOR; question 35 e is not answered.
+- **Owner, 2026-12-15, before 22:19:34: "Let's do a pump-down. Is the latest GUI
+  served?"** The GUI: yes (the checkout at the branch's head, the served registry equal to
+  the checkout's file, plan 0.48, the page answers). I wrote the steps out for him, as on
+  2026-12-09 with the big turbopump through the IOC as a separate word and the AIM only
+  below 1e-3 torr, and asked for his word. **Owner, before 22:21:39: "Go, steps 1 to 5"**
+  (backing pump on; wait for the foreline below 0.1 torr; foreline valve open; wait for the
+  foreline and the cross below 5 torr; cart turbopump on). **Seen on hardware, each request
+  sent by me on that word, from the lab computer through the rack IOC (the tree with T37,
+  T38, T41); times are the lab computer's clock:**
+
+  | Time | What | Seen |
+  |---|---|---|
+  | 22:21:39 | before: both cart pumps off, the AIM off, the foreline valve closed and agreeing | the INFICON 771 torr, the APG 750.062 torr |
+  | 22:21:39.4 | **`TIC:backing:start:set` 1** | "Acknowledged"; `TIC:backing:state:get` On at 22:21:41; the INFICON 216 torr at 22:21:43 |
+  | 22:24:56 | the foreline below 0.1 torr (0.0997), 3 min 17 s after the request | on 2026-12-09: 4 min |
+  | 22:25:04.2 | **`VALVE:s1:set` 1** (the INFICON 0.0967, the backing pump On) | position open at 22:25:05, "agrees"; the INFICON back up to 322 torr at 22:25:06 |
+  | 22:25:45 to 22:27:23 | the INFICON reads 7.56 torr at four readings 30 s apart while the APG falls from 750 to 13.8 torr | a standing value on the INFICON; it moved again at 22:27:53 (6.66) |
+  | 22:28:26 | both below 5 torr (the INFICON 4.21, the APG 4.88), 3 min 22 s after the valve | on 2026-12-09: 2 min 31 s |
+  | 22:28:37.5 | **`TIC:turbo:start:set` 1** (the INFICON 3.64, the APG 4.21) | "Acknowledged", Accelerating at 22:28:38, Running at 22:29:33 with 53.2 % |
+  | 22:30:39 | the cart's turbopump at speed (95.2 %), 2 min 2 s after the request | the INFICON 2.76e-3 torr, the APG 1.63e-2 torr |
+
+  - No request was refused and no state failed to come. The three refusals of the IOC are
+    still not seen on hardware.
+  - **The start sequence's limits against this run** (it did not run; its service is not
+    installed): every wait ended inside its limit, and the wait for 5 torr took 191 s
+    against 151 s on 2026-12-09.
+  - The log of this run (`camonitor` of 39 channels from 22:20:19) is in the lab's folder of
+    today, outside the repository.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
