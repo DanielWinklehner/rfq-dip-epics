@@ -2970,6 +2970,25 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
   - Seen in passing: a value stamped 19:06:12.628 UTC by the IOC was read here at
     20:06:11.3 by the lab computer's clock, so the rack server's clock is ahead of the lab
     computer's by more than a second (it bears on the development session's A69).
+- **Owner, 2026-12-15, before 20:49:52: "now, show me the wiring for the TP control, i
+  finally have the screw terminals".** So the NT 20's plug-in terminal strips are there now
+  (they were missing, answer 83). What I gave him, from this repository and the manual and
+  from nothing new: the table of question 31 A terminal by terminal, as a picture as well
+  (drawn by me, in the lab's folder outside the repository). Nothing is wired yet by any
+  word of his.
+  - Links at the strip: 10 to 6; 9 to 5 to 3 to 1; 11 to 14 to 16.
+  - To the Opta: 10 (+15 V) to one terminal of relay 1, and 2 (REMOTE +) joined to it at
+    the Opta; 4 (STOP +) to the other terminal of relay 1; 16 (the contacts' common) to the
+    supply's plus; 12 (NORMAL) to I1, 17 (ACCEL) to I2, 13 (FAILURE, normally open) to I3.
+  - What I told him with it: the run contact carries at most 150 mW, half the Opta relay's
+    least load (P79, question 30 e, open); with REMOTE + high the unit's keys are ignored,
+    so the pump runs only while relay 1 is closed, and a restart of the board brakes it; a
+    contact closed when the unit is switched on starts the pump; the manual gives no least
+    load for the status contacts.
+  - **The board at 20:51:11, reading only:** `TURBO1:start:get` stop (relay 1 open),
+    `TURBO1:atspeed:get` no, `TURBO1:accel:get` no, `TURBO1:failure:get` ok,
+    `TURBO1:state:get` stopped; `VALVE:s4:get` 1 (the cup's relay still on); the board "as
+    expected". I send no request to `TURBO1:start:set` without his word.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
