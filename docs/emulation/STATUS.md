@@ -3347,6 +3347,24 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     the foreline and the cross below 5 torr 3 min 11 s after the valve (2 min 31 s then);
     the cross below 6e-3 torr 13 min 35 s after the cart turbopump's start (9 min 55 s
     then). The foreline alone, before the valve: below 0.1 torr in 3 min 17 s (4 min then).
+- **Owner, 2026-12-15, before 23:03:41, to "was the ion source added since 9 December?":
+  "We added it today. I meant the control system setup was the same."** So:
+  - **The vacuum system is not the one of 2026-12-09: an ion source ("the ion source", his
+    words) is on it since today, 2026-12-15.** Where it sits, what closes it off and what
+    else came with it he has not said, and I have not asked. For the development session:
+    tonight's times and pressures are those of the cross with the source on it and are not
+    to be laid beside 2026-12-09's as the same volume; the start sequence's limits
+    (`sequences/config/mist2.yaml`, taken from 2026-12-09) all held tonight, the nearest
+    the wait for 5 torr (191 s of 540 s by my watch; the sequence's own limit not read
+    again).
+  - **His word of earlier tonight ("still on the exact setup we had when I was at the lab
+    last time") was about the control system**: computers, wiring to the boards and
+    programs as on 2026-12-09, before he wired the big turbopump to the vacuum Opta.
+  - **The rise since, from the log (the APG; the foreline valve closed and agreeing, the
+    roughing line at 771 torr):** 2.67e-2 torr at 23:01:29, 4.02e-2 at 23:02:29 (2.3e-4
+    torr/s), 5.55e-2 at 23:03:30 (2.5e-4 torr/s), 5.81e-2 at 23:03:40. The rate still
+    grows, slowly now; it has not settled. The gauge is a Pirani: what it shows depends on
+    the gas, and what the gas is nobody knows.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
