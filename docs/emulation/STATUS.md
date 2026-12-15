@@ -3056,6 +3056,43 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     yours to bring up to date (`plan/controls.yaml`, turbo1's note; `LAB-SETUP.md`, "Open
     points, not facts yet" of the NT 20's section and its step 4). I changed the port file
     and this section only.
+- **Owner, 2026-12-15, before 22:03:49: "It's restarted"** (the pull on the rack server
+  and the rack IOC's restart, his steps; what he ran and what the IOC's log showed he has
+  not pasted). **Seen on hardware, reading only from the lab computer, 22:03:49 to 22:04:31:
+  the rack IOC runs the tree with T37, T38, T39's records and T41**, started at about
+  22:03:36 by the lab computer's clock (the oldest stamps read, 21:03:36 UTC).
+  - **T37, the interlock through the vacuum Opta, seen for the first time:**
+    `interlock_open` 0 without alarm and `INTLK:good:get` good, with his wire on I8 (the
+    board's array reads I8 1); `INTLK:id` is gone ("not found");
+    `VACOPTA:channels:check` "as expected". While the wire is there this says nothing about
+    IBA's system (the firmware's README).
+  - **T38, the NT 20's record through the IOC, seen for the first time, and with it the
+    adapter's name in the port file:** `TURBO1:nt20:version:get` V2.6, `CRC` 18591, `TMP_ZU`
+    0, `f_STATOR` 597, `Izwk` 7, `TURBO1:load:get` 0, `TURBO1:speed:get` INVALID with LINK
+    (as built with the drive off). Whole records came: the fields' stamps 21:03:46.688 and
+    21:04:04.195 UTC, `TURBO1:age:get` 7 at 21:03:52.887 and 0 at 21:04:29.887. The raw
+    record (`TURBO1:raw:get`) has the 11 lines seen on 2026-12-09. So the socket named in
+    the port file is the NT 20's.
+  - **Two numbers in that record against 2026-12-09:** `UOFFSET` is 0 (it was 17 from the
+    first running record on that day, also after STOP): it is back at 0 after the unit's
+    power was off, which was not known. `PSTEU` 128 and `Uzwk` 4, as at rest then.
+  - **T41:** `TURBO1:int:port.CNCT` "Connect"; `TURBO1:int:reopens` 0 (never processed:
+    UDF). `TURBO2:age:get` rises (17 at 21:03:52.887): its port has no device.
+  - **T39's records, without its service:** `SEQ-VACSTART:state:get` idle,
+    `SEQ-VACSTART:steps:get` 0, `SEQ-VACSTART:service:get` 0 with LOW MAJOR. The service is
+    not installed on the rack server.
+  - **Nothing switched with the restart:** `TURBO1:start:set` stop (taken over, stamp of the
+    start), relay 1 open, the three contacts low, state stopped; the foreline valve's
+    request 0 and position closed; the board's relays all 0. `VALVE:s4:set` reads 0 now
+    (taken over from the read-back at the start; it stood at 1 before). The TIC as before
+    (APG 750.062, both pumps off, the AIM off), the INFICON 771.
+  - **The GUI, my browser pane at 22:04, the page "Vacuum and gas", read by URL, no
+    click:** "interlock closed" and "Interlock (IBA) good"; turbopump 1: state stopped,
+    speed "no value", Load "0 %"; the card "Vacuum start" in MAJOR with "sequence service
+    not alive", state idle, step "0 of 0", no step listed. The three things that had no
+    connection at 21:40 are connected.
+  - **Not seen:** the IOC's log of this start (the `NT20_1` line, the line for the second
+    NT 20 port); a record with the drive running through the IOC; a load other than 0 %.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
