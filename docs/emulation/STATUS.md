@@ -3007,6 +3007,32 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
   - **Owner, to "Shall I send the Faraday cup out again?", before 21:33:14: "Leave it in".**
     Nothing sent. The request `VALVE:s4:set` still reads 1 beside the read-back 0; the IOC
     sends nothing by itself, and I leave the request as it is unless he says otherwise.
+- **Owner, 2026-12-15, before 21:40:05: "The TIC should be online too now".** Seen on
+  hardware, reading only, 21:40:05 and 21:40:12: the TIC answers the rack IOC.
+  `TIC:gauge1:getpressure` 750.062 (the APG, valid); `TIC:gauge2:on:get` off and
+  `TIC:gauge2:getpressure` INVALID with LINK (the AIM is off); `TIC:backing:state:get` Off,
+  `TIC:backing:start:get` stop; `TIC:turbo:state:get` Stopped, `TIC:turbo:start:get` stop,
+  `TIC:turbo:atspeed:get` no. The states that are read once carry stamps of 20:34:18 to
+  20:34:22 UTC, so the TIC answered from about 21:34:18 by the lab computer's clock on.
+  Beside it: the INFICON 772, turbopump 1 stopped, the foreline valve closed.
+- **Owner, 21:40, while I read: "let's fire up the latest GUI".** Nothing had to be started:
+  the GUI's containers on the lab computer run (created 2026-11-25, up 7 days), the
+  frontend serves this checkout's source, which is at the branch's head (9ff6445, plan
+  0.48), and no file that the images are built from has changed since they were built (my
+  `git log` of `docker`, `compose.dev.yaml`, `package.json`, `nginx`, the submodule). No
+  container restarted.
+  - **The GUI with a running IOC, seen in my browser pane at 21:40:55, the page "Vacuum and
+    gas", read by URL, no click:** "Rack IOC: real" with a heartbeat count; the platform IOC
+    "no connection"; the data logger "not alive". Live: the APG 7.50e+2 torr, the foreline
+    gauge 7.72e+2 torr (both drawn in the pressure graph), the foreline valve closed,
+    position closed, "agrees"; the vent valve and the MFC's shutoff valve closed; the
+    Faraday cup "in"; the cart's turbopump Stopped, 0.0 %, the backing pump Off, both "No
+    request since start"; the AIM Off, its pressure INVALID; turbopump 1 stopped, speed "no
+    value"; the mass flow controller INVALID.
+  - **"no connection" there because the rack IOC is the version from before T37:** the lamp
+    "Interlock (IBA)" (beside "interlock INVALID"), the field Load of turbopump 1, and the
+    whole card "Vacuum start". They connect only after the pull on the rack server and a
+    start of the rack IOC, his steps and his word.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
