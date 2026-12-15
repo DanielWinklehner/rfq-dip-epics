@@ -3315,6 +3315,38 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
   turbopump as wired); `TURBO1:state:get` for a pump started at its controller ("stopped"
   at full speed); his rule for the AIM-type gauges (below 1e-3, not built); the sequence's
   service not installed; the FAILURE contact not exercised.
+- **Owner, 2026-12-15, before 23:00:59, two messages: "The 6-way pressure is going up much
+  faster even with the foreline valve closed." and "that must be the ion source that we
+  added to the vacuum system\".** So an ion source is on the vacuum system; when it was
+  added he has not said (earlier tonight, before the Faraday cup's switching: "we're still
+  on the exact setup we had when I was at the lab last time"). Asked of him once.
+  - **The rise, from the log (the APG, one value each 30 s; the foreline valve closed and
+    agreeing, the roughing line at 771 torr from 22:58:55 on, the big turbopump's rotor
+    coasting or standing, not read):**
+
+    | Time | APG, torr | Rate since the value before, torr/s |
+    |---|---|---|
+    | 22:57:56 | 7.60e-4 | (its first value above the floor) |
+    | 22:58:26 | 1.89e-3 | 3.8e-5 |
+    | 22:58:57 | 3.96e-3 | 6.7e-5 |
+    | 22:59:27 | 6.81e-3 | 9.5e-5 |
+    | 22:59:58 | 1.05e-2 | 1.2e-4 |
+    | 23:00:28 | 1.49e-2 | 1.5e-4 |
+    | 23:00:59 | 2.06e-2 | 1.9e-4 |
+
+  - **The rate itself grew, five times in three minutes.** A leak of constant size or the
+    walls alone give a rate that stays or falls. **My reading, not a finding:** part of it
+    is the big turbopump running down, holding back less and less; the rate to judge the
+    source by is the one after the rotor stands.
+  - **Against 2026-12-09 there is no like for like:** that day the APG stood at its floor
+    for the 3 min 26 s between the valve's closing and the pulse (today it left the floor
+    after 3 min 51 s), and after the pulse it rose by 1.9e-4 torr/s, falling to 6e-5, at
+    0.8 to 1 torr. So "much faster" than that day is not in my numbers; he may compare with
+    what he saw on the gauge.
+  - **What tonight's pump-down has against 2026-12-09, which fits more volume or more gas:**
+    the foreline and the cross below 5 torr 3 min 11 s after the valve (2 min 31 s then);
+    the cross below 6e-3 torr 13 min 35 s after the cart turbopump's start (9 min 55 s
+    then). The foreline alone, before the valve: below 0.1 torr in 3 min 17 s (4 min then).
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
