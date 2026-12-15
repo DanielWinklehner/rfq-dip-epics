@@ -2921,6 +2921,13 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
   This checkout is at the branch's head.
 - **Still off on 2026-12-12, 13:20:02, read only:** the rack server (10.77.0.6) does not
   answer a ping (0 of 2) and the vacuum Opta (10.77.0.20) does not (0 of 1).
+- **On again on 2026-12-15, read only at 20:02:16 after the owner's question "can you
+  reach the rack computer?":** the rack server answers a ping (3 of 3, 0.3 ms) and its ssh
+  port is open; the vacuum Opta answers a ping (2 of 2). **The rack IOC does not answer:**
+  no channel is found from the lab computer (`interlock_open`, `TIC:gauge1:getpressure`,
+  `VALVE:s1:position:get`, `TURBO1:age:get`, each "Channel connect timed out", 20:02:29). So
+  the computer and the board have power and the IOC is not running, as far as Channel
+  Access tells; who switched them on and when is not said to me. I cannot log in there.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
