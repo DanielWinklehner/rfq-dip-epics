@@ -3552,6 +3552,13 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     was away is sent when it returns should be looked at in the GUI's data server.
   - **Since 14:23:46 a watch of mine** (reading only, every few seconds) reports a closed
     valve, a lost expansion, a stopped pump or a silent IOC. It acts on nothing.
+  - **Six hours later, seen on hardware: it did not happen again.** The watch ended by its own
+    time at 20:24 without a finding, and the log has no lost connection, no alarm and no
+    change of a state between 14:10:34 and 20:24:04: valve open and agreeing, the cart's
+    pumps running (100 %), the big turbopump normal at 597 with a load of 5.9 to 7.5 %. The
+    AIM went from 1.92e-6 torr at 14:30 to 1.01e-6 at 16:30, 7.1e-7 at 18:30 and **5.7e-7
+    torr at 20:24**, the lowest so far. The cause of the closing is as open as before. Watch
+    and log go on overnight.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
