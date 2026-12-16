@@ -3433,6 +3433,21 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     found), so relay 1 and the contacts are not read. Since the version the rack server
     pulled on 2026-12-15 only this document has changed: no pull is needed before the
     IOC's start.
+  - **Owner, before 13:04:36: "It's started"** (the rack IOC; the records of the start are
+    stamped 13:04:26 to 13:04:28). **Seen on hardware at 13:04:36, at rest, with the NT
+    20's REMOTE active:** `TURBO1:start:set` and `TURBO1:start:get` stop, relay 1 and every
+    other relay 0, ACCEL and NORMAL open, FAILURE "ok", `TURBO1:state:get` stopped; the
+    record fresh, `TMP_ZU` 0, `f_STATOR` 597, `Izwk` 7, the load 0 %. So the active REMOTE
+    input with relay 1 open does not start the pump, through the IOC's start included.
+    This proves nothing yet of STOP and START.
+  - **`UOFFSET` is 0 again** after the rack's power-off (18 at 23:07 on 2026-12-15): the
+    second time a run leaves 17 or 18 and a power-off takes it back to 0.
+  - The rest: the vacuum Opta "as expected", the expansion found, the interlock good; both
+    cart pumps off, the AIM off, the foreline valve closed and agreeing, the Faraday cup
+    in; the roughing line 768 torr. **The cross 1.87 torr, 13 h 57 min after its last value
+    of the night (0.122 torr at 23:07:54): on average 3.5e-5 torr/s,** a seventh of the
+    2.5e-4 torr/s of the night's last minutes. The ion source is on it, the foreline valve
+    closed all the time as far as known (the rack was off).
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
