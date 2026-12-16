@@ -3448,6 +3448,24 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     of the night (0.122 torr at 23:07:54): on average 3.5e-5 torr/s,** a seventh of the
     2.5e-4 torr/s of the night's last minutes. The ion source is on it, the foreline valve
     closed all the time as far as known (the rack was off).
+- **The second pump-down with the ion source, 2026-12-16. Owner, before 13:05:37, to steps 1
+  to 5 as on 2026-12-15 (backing pump on, foreline valve open, cart turbopump on, each when
+  the condition before it holds): "Go".** Seen on hardware, each request sent by me through
+  the rack IOC; the lab computer's clock:
+
+  | Time | What | Seen |
+  |---|---|---|
+  | 13:05:37.4 | **`TIC:backing:start:set` 1** (the INFICON 767, the APG 1.865 torr) | "Acknowledged"; On at 13:05:38 |
+  | 13:09:10 | the foreline below 0.1 torr (0.0997), 3 min 33 s after the request | 3 min 17 s on 2026-12-15 |
+  | 13:09:10.2 | **`VALVE:s1:set` 1** | "travelling"; relay and read-back 1, the position stays closed; **"disagrees" MAJOR at 13:09:15.28, 5.00 s after the request**; the foreline went on falling and the cross did not move: the valve stayed shut. Held there, the cart's turbopump not started; told to him that the request stands and the valve opens when the air comes |
+  | 13:10:49.8 | **the valve opens by itself, 1 min 40 s after the request; owner: "Air is on now"** | open and agreeing, the alarm gone; the INFICON 1.42 and the APG 1.83 torr at 13:10:51 |
+  | 13:11:04.7 | **`TIC:turbo:start:set` 1** (the INFICON 1.31, the APG 1.67 torr) | "Acknowledged"; Accelerating at 13:11:06.2, Running at 13:11:52 |
+  | 13:12:58 | the cart's turbopump at speed (96.2 %), 1 min 54 s after the request | the INFICON 1.9e-3, the APG 1.26e-2 torr |
+
+  - **So the compressed air was off at the start, and the IOC's alarm told it as on the
+    earlier day with the air off.** No reading in the control system tells the air itself.
+    The start sequence (T39) would have ended at this step: its limit for the valve is
+    10 s.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
