@@ -3466,6 +3466,30 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     earlier day with the air off.** No reading in the control system tells the air itself.
     The start sequence (T39) would have ended at this step: its limit for the valve is
     10 s.
+- **The big turbopump's start through the IOC with REMOTE active, 2026-12-16: the relay
+  closed, the unit did not start. Seen on hardware.** The cross was below 6e-3 torr at
+  13:15:56 (5.94e-3), 4 min 51 s after the cart turbopump's start (13 min 35 s on
+  2026-12-15). **Owner, before 13:16:23, to "Shall I start the big turbopump through the
+  IOC now (`TURBO1:start:set` 1), or wait?": "Go, start it".** Written out to him with it:
+  no ACCEL within 20 seconds, or a failure, and I open the relay again.
+  - **`TURBO1:start:set` run at 13:16:23.518**, relay 1 read back closed at 13:16:23.829,
+    "inconsistent" at 13:16:24.829. ACCEL and NORMAL stayed open and FAILURE "ok" at each
+    of my 16 readings to 13:16:43; `TMP_ZU` stayed 0. **`TURBO1:start:set` stop at
+    13:16:43.197**, the relay open at 13:16:43.330, stopped. One attempt, no second.
+  - **What is known of the remote wiring now:** REMOTE is active (the front panel), so
+    +15 V from 10 reaches 2, and 1 is on GND. By the manual a start needs besides it STOP
+    high (4 against 3) and START high (6 against 5). So one of these is missing with
+    relay 1 closed. **Not known which:** the wire from relay 1 not on 4; the link 10 to 6
+    or the links to 5 and 3 missing; the relay's contact not carrying the STOP input's
+    current (P79).
+  - **A suspicion, told to him:** 7 in place of 2 is what counting the eight input
+    terminals from the wrong end gives; the same slip puts the STOP + wire on 5 in place
+    of 4. 5 is on GND by the link, so a closed relay 1 would then short the unit's +15 V.
+    **So I close relay 1 no more until he has looked at that wire.** The record after the
+    attempt (13:16:59) shows `U12V` 147, `U24V` 153 and `USER` 147, the values of a unit at
+    rest.
+  - **As it stands at 13:17:** the backing pump On, the cart's turbopump at 100 %, the
+    foreline valve open, the cross 5.2e-3 torr and falling, relay 1 open, the AIM off.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
