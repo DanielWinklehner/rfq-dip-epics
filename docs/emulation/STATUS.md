@@ -3424,6 +3424,15 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     his hand; then the lamp with the unit on and relay 1 open; then, at a pump-down and on
     his word each time, the first start and the first stop of the big turbopump through
     `TURBO1:start:set`, with the contacts and the record watched as on 2026-12-15.
+- **Owner, 2026-12-16, before 13:02:45: "I switched the wire from 7 to 2", and before
+  13:03:21: "front panel says "remote" now".** So the NT 20's REMOTE input is active since
+  then: the wire from 10 to 2 and the link to 1 carry it (his eye, not read by anything
+  here). Nothing is said by it of STOP (4 through relay 1) and START (6 linked to 10).
+  - **Read from the lab computer at 13:02:45 to 13:03:21:** the rack server and the vacuum
+    Opta answer a ping; the rack IOC is not running (its port 5064 closed, no record
+    found), so relay 1 and the contacts are not read. Since the version the rack server
+    pulled on 2026-12-15 only this document has changed: no pull is needed before the
+    IOC's start.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
