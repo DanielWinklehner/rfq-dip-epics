@@ -3517,6 +3517,41 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
   - **As it stands at 13:27:29:** the backing pump On, the cart's turbopump Running, the
     foreline valve open, the big turbopump at 595, the INFICON 3.76e-4 torr (MINOR, its
     standing value), the AIM off.
+- **The AIM on, by the owner, 2026-12-16, before 14:22:56: "already switched it on".** Seen on
+  hardware: `TIC:gauge2:on:set` on at 13:09:38.478 UTC (14:09:38), "Acknowledged", On at
+  13:09:38.938; 1.69e-5 torr a second later, 5.2e-6 after 12 s, 2.33e-6 at 14:12:46,
+  **2.02e-6 torr at 14:22:56**, still falling, no dropout in 13 minutes. The APG at its
+  floor, so inside his rule (below 1e-3). On 2026-12-15 the lowest value was 1.28e-5.
+- **The foreline valve closed by itself while the big turbopump ran, 2026-12-16, between
+  13:47:27 and 14:09:38. Seen on hardware; not noticed by me until 14:23.**
+  - **What the log has (stamps UTC, an hour behind):** at 12:47:27 the lab computer lost
+    the rack IOC ("No route to host"), all 40 channels at once; they came back at
+    13:09:38 to 13:09:39, 22 minutes later. The rack IOC itself ran through (its requests
+    keep their stamps of 12:05 to 12:22), and the lab computer's own network port did not
+    go down (its count of carrier changes is the one of its start).
+  - **The first values after it:** `VALVE:s1:set` still 1, with its stamp of 12:09:10, so
+    nobody had asked for a closing; **`VALVE:s1:get` 0, the position closed, "disagrees"
+    MAJOR**; `TURBO1:start:get` run, NORMAL closed, speed 597, the load 15.6 % (`Izwk` 36
+    against 20 before); the cart's pumps running; the cross at the APG's floor. The
+    expansion read "found" when I next looked (14:22).
+  - **The owner's hand, my reading:** `VALVE:s1:set` 0 at 13:10:07.877 and 1 at
+    13:10:08.786; open and agreeing at 13:10:09.330. The INFICON went from 3.76e-4 to
+    9.3e-3 torr at 13:10:10.167 and was back at 5.4e-4 at 13:10:28; `Izwk` from 37 to 20
+    within about 80 s.
+  - **It is the picture of a lost relay expansion (README of the vacuum Opta, D5):** the
+    expansion's relays off and off they stay until the IOC sets them again, the Opta's own
+    relay 1 untouched. The whole board restarting would have opened relay 1 and stopped
+    the pump. **The Faraday cup's relay, on the expansion too, went off the same way on
+    2026-12-15 between 20:51:11 and 21:31:38.** So twice in two days. **The cause is not
+    known,** nor whether the 22 minutes without the network belong to it; asked of him.
+    How long the valve was closed is not known either: at most the 22 minutes.
+  - **For the development session:** nothing tells afterwards that the expansion was lost
+    (no count, no latched alarm); the big turbopump goes on against a closed foreline
+    valve without any reaction of the control system; and the AIM's request is stamped in
+    the second in which the connection came back: whether a click made while the rack IOC
+    was away is sent when it returns should be looked at in the GUI's data server.
+  - **Since 14:23:46 a watch of mine** (reading only, every few seconds) reports a closed
+    valve, a lost expansion, a stopped pump or a silent IOC. It acts on nothing.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
