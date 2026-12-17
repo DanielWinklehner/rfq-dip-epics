@@ -3568,6 +3568,20 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     - One single reading of 3.07e-7 at 01:29:23.993 between two of 3.96e-7 is taken for a
       faulty reading, not a pressure. At 00:45:48 a small burst, 4.18e-7 to 4.67e-7 torr in
       4 s, gone after about 25 s; nothing else in the log moved with it.
+- **The foreline valve closed a second time without a request, 2026-12-17, 13:55:08, and not
+  in the way of 2026-12-16. Seen on hardware.**
+  - **This time its relay stayed on:** `VALVE:s1:set` 1 with its stamp of 2026-12-16,
+    **`VALVE:s1:get` 1**, the expansion "found", the rack IOC and the network there throughout.
+    The position went to moving at 12:55:08.829 UTC and to closed at 12:55:10.329;
+    "disagrees" MAJOR. (On 2026-12-16 `VALVE:s1:get` was 0.)
+  - **The Faraday cup was being switched at that moment:** out at 13:54:00, in at 13:54:22,
+    out at 13:55:07.329, 1.5 s before the valve moved, then eight changes more
+    until 13:55:19.329, since when it is out. The requests (`VALVE:s4:set`) are not mine.
+  - **My reading, not proven: the compressed air was off or too low.** The relay on and the
+    valve closed is what was seen on 2026-12-16 at 13:09 with the air off; the cup's moves
+    would have used up what was left in the line. To be checked at the air supply.
+  - **At 13:55:54:** the valve closed, the cart's pumps running, the big turbopump normal at
+    597 with a load of 5.9 %, the AIM 3.3e-7 torr, no rise so far.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
