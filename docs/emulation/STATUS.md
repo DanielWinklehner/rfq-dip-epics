@@ -3586,6 +3586,25 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     at 13:10:49 when the air came on: fits the reading above, and who or what brought the air
     back is not known to me. In the 85 s nothing else moved: load 5.9 to 6.5 %, the AIM
     between 3.30e-7 and 3.35e-7 torr.
+- **And a third time, 2026-12-17, 14:00:27.329, again within seconds of the Faraday cup being
+  switched. Seen on hardware.** The relay on throughout (`VALVE:s1:get` 1), the expansion
+  "found". The cup went in at 14:00:25.329, out at 26.329, in at 27.829, out at 32.329; the
+  valve read closed at 14:00:27.329 and open at 14:01:02.329, after 35.0 s, without a request.
+  - **Both closings of the day beside the cup:** closed 1.5 s and 2.0 s after the first move of
+    a quick series; open 74.5 s after the last move of nine, 30 s after the last move of four.
+    The two single moves 22 s apart (13:54:00, 13:54:22) did not close the valve.
+  - **My reading, not proven: the cup and the foreline valve hang on one air line that does not
+    feed several quick moves** (low pressure, a throttle or a small line); the valve's spring
+    closes it until the pressure is back. To be looked at: the gauge of the air supply while
+    the cup is moved. This replaces "the air was off" above as the likelier reading.
+  - **Found in the log of 2026-12-15, missed then:** the valve read closed for 3.0 s, 22:32:59.641
+    to 22:33:02.640, its relay on, **the cup not moved for 5 min 46 s**; the INFICON lost its
+    reading for those seconds. So the air is short at times without the cup too.
+  - **Not explained by this:** the closing of 2026-12-16 (13:47 to 14:09), when the relay itself
+    was off.
+  - **For the development session:** a valve that falls closed with its relay on shows as
+    "disagrees" while it lasts and leaves nothing behind; three such closings in three days
+    were found in my logs only.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
