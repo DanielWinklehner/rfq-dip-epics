@@ -3582,6 +3582,10 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     would have used up what was left in the line. To be checked at the air supply.
   - **At 13:55:54:** the valve closed, the cart's pumps running, the big turbopump normal at
     597 with a load of 5.9 %, the AIM 3.3e-7 torr, no rise so far.
+  - **It opened again at 13:56:33.829 without a new request,** after 85.0 s, as on 2026-12-16
+    at 13:10:49 when the air came on: fits the reading above, and who or what brought the air
+    back is not known to me. In the 85 s nothing else moved: load 5.9 to 6.5 %, the AIM
+    between 3.30e-7 and 3.35e-7 torr.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
