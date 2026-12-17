@@ -3559,6 +3559,15 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     AIM went from 1.92e-6 torr at 14:30 to 1.01e-6 at 16:30, 7.1e-7 at 18:30 and **5.7e-7
     torr at 20:24**, the lowest so far. The cause of the closing is as open as before. Watch
     and log go on overnight.
+  - **The night to 2026-12-17, seen on hardware: again nothing.** Log from 20:25:05 to
+    10:25:04 and the watch beside it: no lost connection, no alarm, no change of a state; the
+    expansion "found" throughout, the cart's turbopump 100 %, the big turbopump normal at 597,
+    load 5.9 to 7.0 %. So 20 hours without a second closing since 14:10 of 2026-12-16.
+    - **The AIM levelled at 3.30e-7 torr** (median of ten minutes, 06:20 to 06:30) and stood at
+      3.4e-7 at 10:25; why it rose by 2 % again is not known.
+    - One single reading of 3.07e-7 at 01:29:23.993 between two of 3.96e-7 is taken for a
+      faulty reading, not a pressure. At 00:45:48 a small burst, 4.18e-7 to 4.67e-7 torr in
+      4 s, gone after about 25 s; nothing else in the log moved with it.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
