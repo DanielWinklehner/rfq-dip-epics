@@ -3605,6 +3605,15 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
   - **For the development session:** a valve that falls closed with its relay on shows as
     "disagrees" while it lasts and leaves nothing behind; three such closings in three days
     were found in my logs only.
+  - **To 2026-12-18, 00:25, seen on hardware: no further closing.** The log (to 00:25:31) and
+    the watch have nothing after 14:01:02: no alarm, no lost connection, no change of a state;
+    the cup's relay on (out) since 14:00:32, not switched again. The big turbopump normal at
+    597, load 5.4 to 7.0 %; the cart's turbopump 100 %.
+  - **The AIM fell again, from 3.3e-7 torr at 14:00 to 2.1e-7 at 00:25,** after it had stood at
+    3.3e-7 to 3.4e-7 from 06:00 to 14:00 with the cup in. The fall begins in the hour in which
+    the cup went out; whether the cup is the cause is not known. Two small bursts, like the
+    one of the night before, each gone within about 40 s and with nothing else moving:
+    14:06:46 (3.3e-7 to 3.7e-7) and 21:08:29 (2.4e-7 to 2.9e-7).
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
