@@ -3614,6 +3614,13 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     the cup went out; whether the cup is the cause is not known. Two small bursts, like the
     one of the night before, each gone within about 40 s and with nothing else moving:
     14:06:46 (3.3e-7 to 3.7e-7) and 21:08:29 (2.4e-7 to 2.9e-7).
+  - **To 2026-12-18, 14:26, seen on hardware: again no closing,** so 48 h 16 min
+    since 14:10:09 of 2026-12-16 with the valve open but for the 85 s and the 35 s above. The big turbopump has read NORMAL
+    at every reading of mine since 13:26:10 of 2026-12-16, 49 hours. Log (to 14:26:13) and
+    watch without a finding; the cup out, not switched. Load 5.4 to 7.0 %.
+    **The AIM levelled at about 1.8e-7 to 1.9e-7 torr** from 05:00 on (lowest median of ten
+    minutes 1.78e-7 at 08:40) and read 1.88e-7 at 14:26. One more small burst, 08:02:46
+    (1.9e-7 to 2.2e-7), gone within about 40 s.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
