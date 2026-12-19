@@ -1,0 +1,109 @@
+# R2 b of task T33: a conversation as the IOC holds it with VacuumOpta (T34's databases: the
+# identity at the start, "A" every 500 ms, acknowledged sets with %d from bo records and %f from
+# ao records), with the faults of D5 in between. replay_device.cpp runs it through the PC build
+# and compares every reply. Format: see replay_device.cpp. The Opta was powered on at 0 ms with
+# one D1608E, all relays off.
+#
+# identity and first poll
+100 I
+= oID=VacuumOpta;FW=Dec  8 2026;PROTO=2;CH=s1,s2,s3,s4,s5,s6,s7,s8,r1,r2,r3,r4,i1,i2,i3,i4,i5,i6,i7,i8,x1,x2,x3,x4,x5,x6,x7,x8,y1,y2,y3,y4,y5,y6,y7,y8,e1
+500 A
+= o0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:1
+# the foreline valve's closed switch (x1) and the turbopump's FAILURE contact read high (i3)
+! inputs 04 0001
+1000 A
+= o0:0:0:0:0:0:0:0:0:0:0:0:0:0:1:0:0:0:0:0:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:1
+# foreline valve (s1) open: the closed switch drops, the open switch (x2) closes
+1100 Ss11
+= ok
+! inputs 04 0002
+1500 A
+= o1:0:0:0:0:0:0:0:0:0:0:0:0:0:1:0:0:0:0:0:0:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:1
+# turbopump run (r1) from a bo record; vent valve (s3) from an ao record
+1600 Sr11
+= ok
+1700 Ss31.000000
+= ok
+1800 Ss30.000000
+= ok
+! inputs 01 0002
+2000 A
+= o1:0:0:0:0:0:0:0:1:0:0:0:1:0:0:0:0:0:0:0:0:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:1
+2100 gs1
+= o1
+2110 gr1
+= o1
+2120 gx2
+= o1
+2130 ge1
+= o1
+# read-only channels and unknown ones
+2200 Si11
+= ERR7
+2210 Se10
+= ERR7
+2220 Ss91
+= ERR4
+2230 Ss1x
+= ERR5
+# a set the expansion does not acknowledge: refused, the old state kept
+! fail-writes 1
+2300 Ss41
+= ERR7
+2500 A
+= o1:0:0:0:0:0:0:0:1:0:0:0:1:0:0:0:0:0:0:0:0:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:1
+# the plug between the modules is pulled after the pass at 2500 ms: 1 s after the last answer
+# e1 = 0, s1..s8 and x, y read 0; the turbopump's relay on the Opta stays on
+! unplug
+3000 A
+= o1:0:0:0:0:0:0:0:1:0:0:0:1:0:0:0:0:0:0:0:0:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:1
+3500 A
+= o0:0:0:0:0:0:0:0:1:0:0:0:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0
+4000 A
+= o0:0:0:0:0:0:0:0:1:0:0:0:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0
+4100 Ss11
+= ERR7
+4200 ss11
+= ERR7
+4500 A
+= o0:0:0:0:0:0:0:0:1:0:0:0:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0
+# plugged in again after the pass at 4500 ms, which looked for it in vain: the next look, 1 s
+# after that one, finds it; every relay of it off until set again
+! plug
+5000 A
+= o0:0:0:0:0:0:0:0:1:0:0:0:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0
+5500 A
+= o0:0:0:0:0:0:0:0:1:0:0:0:1:0:0:0:0:0:0:0:0:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:1
+6000 Ss11
+= ok
+6500 A
+= o1:0:0:0:0:0:0:0:1:0:0:0:1:0:0:0:0:0:0:0:0:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:1
+# the module loses its power for a moment: it asks for an address, gets it in the next pass,
+# its relays stay off
+! module-restart
+7000 A
+= o0:0:0:0:0:0:0:0:1:0:0:0:1:0:0:0:0:0:0:0:0:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:1
+7500 A
+= o0:0:0:0:0:0:0:0:1:0:0:0:1:0:0:0:0:0:0:0:0:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:1
+# the Opta restarts (watchdog or reset button): everything off, the identity again
+8000 Ss21
+= ok
+! opta-restart 20000
+20100 I
+= oID=VacuumOpta;FW=Dec  8 2026;PROTO=2;CH=s1,s2,s3,s4,s5,s6,s7,s8,r1,r2,r3,r4,i1,i2,i3,i4,i5,i6,i7,i8,x1,x2,x3,x4,x5,x6,x7,x8,y1,y2,y3,y4,y5,y6,y7,y8,e1
+20500 A
+= o0:0:0:0:0:0:0:0:0:0:0:0:1:0:0:0:0:0:0:0:0:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:1
+# the IOC goes away for ten minutes (no timeout as built, D2): nothing changes
+21000 Sr11
+= ok
+21100 Ss11
+= ok
+621100 A
+= o1:0:0:0:0:0:0:0:1:0:0:0:1:0:0:0:0:0:0:0:0:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:1
+# garbage and an overlong line
+621200 hello
+= ERR0
+621300 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+= ERR0
+621400 A
+= o1:0:0:0:0:0:0:0:1:0:0:0:1:0:0:0:0:0:0:0:0:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:1
