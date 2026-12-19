@@ -3621,6 +3621,15 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     **The AIM levelled at about 1.8e-7 to 1.9e-7 torr** from 05:00 on (lowest median of ten
     minutes 1.78e-7 at 08:40) and read 1.88e-7 at 14:26. One more small burst, 08:02:46
     (1.9e-7 to 2.2e-7), gone within about 40 s.
+  - **To 2026-12-19, 14:27, seen on hardware: a third day without a closing.** Log (to
+    14:26:50) and watch without a finding: no alarm, no lost connection, no change of a
+    state, the cup out and not switched. The big turbopump normal at 597, load 5.4 to 7.0 %.
+    **The AIM fell on, from 1.87e-7 to 1.16e-7 torr,** and has stood at 1.17e-7 since about
+    12:00. Three more bursts, each about 3.5e-8 torr high and gone within a minute, with
+    nothing else moving: 2026-12-18 18:51:03, 2026-12-19 01:58:57 and 10:35:48. With the four
+    before them that is seven in 58 hours, 7 to 13 hours apart; what they are is not known.
+  - Log and watch now run for seven days (daily files; the watch reports a valve closed for
+    more than 3 minutes, a relay off, a stopped pump or a silent IOC, and acts on nothing).
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
