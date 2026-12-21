@@ -3654,13 +3654,13 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     the closed valve and came back to 23 within 34 s of its opening; beyond that nothing has
     been seen. **Nothing switched by me: the owner has not been heard in this session since 2026-12-16,** the
     notices to his phone were not sent (Remote Control off), no other session is reachable.
-  - **At 16:59:13, 2 h 56 min in, seen on hardware: the load has reached 16.7 %, `Izwk` 38,
-    one above the 36 to 37 seen behind the closed valve on 2026-12-16.** Still closed, relay
-    on, the request unchanged, the expansion "found". From the log, a quarter of an hour
-    each, lowest to highest: `Izwk` 22 to 25 from 14:45, 28 to 30 from 15:45, 35 to 38 from 16:45 (the load 8.1 to 9.7,
-    11.3 to 12.4, 15.1 to 16.7 %). **It rises faster:** about 3 points of load in the first of
-    these hours, about 4 in the second. The AIM with it: 1.18e-7, 1.43e-7, 1.90e-7 torr
-    (medians of the same quarters), 2.00e-7 at 17:00.
+  - **At 16:59:13, 2 h 56 min in, seen on hardware: the load has reached 16.7 %, `Izwk` 38, one
+    above the 36 to 37 seen behind the closed valve on 2026-12-16.** Still closed, relay on, the
+    request unchanged, the expansion "found". From the log, a quarter of an hour each, lowest to
+    highest: `Izwk` 22 to 25 from 14:45, 28 to 30 from 15:45, 35 to 38 from 16:45 (the load 8.1 to
+    9.7, 11.3 to 12.4, 15.1 to 16.7 %). **It rises faster:** about 3 points of load in the first of
+    these hours, about 4 in the second. The AIM with it: 1.18e-7, 1.43e-7, 1.90e-7 torr (medians of
+    the same quarters), 2.00e-7 at 17:00.
   - The pump's own record at 17:00:06 shows no fault: NORMAL, `f_STATOR` 597, `TMP_ZU` 5,
     OVLD 0, FAILURE 0, none of them changed since 14:27; `Uzwk` 194 (192 to 195 all
     afternoon). The cart's turbopump 100 %, the backing pump On, the APG at its floor,
