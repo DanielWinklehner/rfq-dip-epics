@@ -3735,6 +3735,24 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     owner's word, and the same holds for me. The owner not heard. The watch now reports a reopening,
     a change of the pump's state, speed or flags, the AIM no longer On, the APG above 1e-2 torr, a
     load above 45 %, or three hours more.
+  - **At 22:57:39, 8 h 55 min in, seen on hardware: the load has passed 45 %, `Izwk` 91; the APG
+    reads 7.2e-3 torr; the AIM is still On and its value stands at 1.18e-2 torr.** Still closed,
+    relay on, the request unchanged, the expansion "found". From the log: the APG passed 1e-3 torr
+    at 21:47:17 and the AIM at 21:50:16; the AIM passed 1e-2 torr at 22:44:54 and has shown 0.011776
+    torr without a change since 22:50:36, which I read as the top of its range (not proven). **The
+    rise has slowed:** the APG 1.7e-3 torr at 22:00, 3.2e-3 at 22:30, 5.7e-3 at 22:50, 7.3e-3 at
+    22:58:15, a doubling in 25 to 30 minutes now. The load: `Izwk` 80 to 82 in the quarter from
+    21:45, 88 to 91 from 22:45 (39.2 to 40.3, 43.5 to 45.2 %), about 5 points an hour.
+  - **The TIC will not drop the AIM by itself on the APG's reading:** `TIC:gauge2:slave:get` reads
+    "not linked" (22:58:15). Whether the gauge goes out by itself at this pressure has not been seen
+    today; the request and the state are On as since 2026-12-16.
+  - The pump's own record at 22:57:44 still shows no fault: NORMAL, `f_STATOR` 597, `TMP_ZU` 5, OVLD
+    0, FAILURE 0, none of them changed since 14:27; `Uzwk` 199. The cart's turbopump 100 %, the
+    backing pump On, the Faraday cup's relay on, `interlock_open` 0. No line in the log of the GUI's
+    data server in the three hours before.
+  - **Nothing switched by me.** The owner not heard. The watch now reports a reopening, a change of
+    the pump's state, speed or flags, the AIM no longer On, the APG above 1e-1 torr, a load above 55
+    %, or three hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
