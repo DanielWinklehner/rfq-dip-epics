@@ -3646,6 +3646,14 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     four days and 1 minute. The AIM fell to 8.7e-8 torr (median of 03:00 to 04:00 of
     2026-12-21) and **has risen since, to 1.10e-7 at 14:00,** through the ten hours before the
     valve moved; why is not known. Two more bursts: 2026-12-19 22:56:42 and 2026-12-20 15:15:27.
+  - **At 14:45:42, 43 minutes in, seen on hardware: the load of the big turbopump is rising.**
+    Still closed, relay on, nobody at the GUI. `Izwk` 18 to 20 before the closing, 19 to 21 at
+    14:15, 20 to 22 at 14:30, **22 to 24 at 14:45** (the load 6.5 to 9.1 %), about half a point
+    of load in ten minutes; the AIM from 1.10e-7 to 1.17e-7 torr. NORMAL closed, 597, FAILURE
+    and OVLD 0, `TMP_ZU` 5. On 2026-12-16 the same pump stood at `Izwk` 36 to 37 (16 %) behind
+    the closed valve and came back to 23 within 34 s of its opening; beyond that nothing has
+    been seen. **Nothing switched by me: the owner has not been heard in this session since 2026-12-16,** the
+    notices to his phone were not sent (Remote Control off), no other session is reachable.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
