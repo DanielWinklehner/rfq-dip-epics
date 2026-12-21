@@ -3686,6 +3686,23 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
   - **Nothing switched by me.** The owner not heard, no other session reachable. The watch now
     reports a reopening, a change of the pump's state, speed or flags, the AIM off or above 1e-5
     torr, the APG above 1.5e-4 torr, a load above 35 %, or three hours more.
+  - **At 20:22:24, 6 h 20 min in, seen on hardware: the AIM has passed 1e-5 torr, ten times its
+    value of an hour before, and the load 30 %, `Izwk` 63.** Still closed, relay on, the request
+    unchanged, the expansion "found". The AIM from the log: 9.6e-7 torr at 19:20, 1.25e-6 at 19:30,
+    2.08e-6 at 19:45, 3.77e-6 at 20:00, 7.24e-6 at 20:15, 1.01e-5 at 20:22:31. **It doubles in about
+    a quarter of an hour** (a factor 1.8 from 19:45 to 20:00, 1.9 from 20:00 to 20:15). Carried on
+    at that rate, which is my arithmetic and not a thing seen, it would pass 1e-4 torr about 21:20
+    and 1e-3 torr about 22:15. The load: `Izwk` 52 to 55 in the quarter from 19:15, 62 to 63 from
+    20:15 (24.2 to 25.8, 29.6 to 30.1 %), about 5 points an hour now, 3.5 before.
+  - The pump's own record at 20:22:31 still shows no fault: NORMAL, `f_STATOR` 597, `TMP_ZU` 5, OVLD
+    0, FAILURE 0, none of them changed since 14:27; `Uzwk` 197 (196 to 198 since 20:00). The AIM's
+    state On. The cart's turbopump 100 %, the backing pump On, the APG at its floor (7.5e-5 torr),
+    the Faraday cup's relay on, `interlock_open` 0. No line in the log of the GUI's data server in
+    the three hours before.
+  - **Nothing switched by me.** The owner not heard; a fifth notice to his phone not sent (Remote
+    Control off); no other session reachable at 20:24. The watch now reports a reopening, a change
+    of the pump's state, speed or flags, the AIM off or above 1e-4 torr, the APG above 1.5e-4 torr,
+    a load above 40 %, or three hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
