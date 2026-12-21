@@ -3630,6 +3630,22 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     before them that is seven in 58 hours, 7 to 13 hours apart; what they are is not known.
   - Log and watch now run for seven days (daily files; the watch reports a valve closed for
     more than 3 minutes, a relay off, a stopped pump or a silent IOC, and acts on nothing).
+- **The foreline valve closed without a request and stays closed, 2026-12-21, from 14:02:25.
+  Seen on hardware.**
+  - **Slowly this time:** the position went to moving at 13:02:25.834 UTC and read closed only
+    at 13:03:02.829, 37.0 s later (1.5 s on 2026-12-17). Its relay on (`VALVE:s1:get` 1), the
+    request unchanged since 2026-12-16, the expansion "found", the rack IOC and the network
+    there. **The Faraday cup not switched** (its request still the one of 2026-12-17 14:00:31)
+    and no client at the GUI's data server in the three hours before.
+  - **My reading, not proven: the compressed air went away slowly** (the supply switched off or
+    run empty), no longer a matter of the cup alone. To be checked at the air supply.
+  - **At 14:05:54, 3.5 minutes in:** still closed; the backing pump On, the cart's turbopump
+    100 %, **the big turbopump normal at 597 against the closed valve,** load 5.9 to 6.5 % as
+    before, the AIM 1.10e-7 torr without a rise. Nothing was switched by me.
+  - **The two days before, from the logs:** no closing between 2026-12-17 14:01:02 and now,
+    four days and 1 minute. The AIM fell to 8.7e-8 torr (median of 03:00 to 04:00 of
+    2026-12-21) and **has risen since, to 1.10e-7 at 14:00,** through the ten hours before the
+    valve moved; why is not known. Two more bursts: 2026-12-19 22:56:42 and 2026-12-20 15:15:27.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
