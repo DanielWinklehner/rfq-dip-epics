@@ -3718,6 +3718,23 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
   - **Nothing switched by me.** The owner not heard. The watch now reports a reopening, a change of
     the pump's state, speed or flags, the AIM off or above 1e-3 torr, the APG above 1.5e-4 torr, a
     load above 45 %, or three hours more.
+  - **At 21:38:12, 7 h 36 min in, seen on hardware: the APG has left its floor and reads 7.4e-4
+    torr; the AIM beside it 4.9e-4 torr; the load 38.2 %, `Izwk` 78.** Both gauges sit on the
+    six-way cross, so the second gauge now shows the rise too (7.6e-4 torr at 21:38:25). Still
+    closed, relay on, the request unchanged, the expansion "found". The AIM from the log: 1.21e-4
+    torr at 21:15, 2.22e-4 at 21:25, 3.95e-4 at 21:35, 4.92e-4 at 21:38:24, **still doubling in
+    about 12 minutes.** Carried on at that rate, my arithmetic and not a thing seen, it would pass
+    1e-3 torr about 21:50 and 1e-2 torr before 22:30. The load: `Izwk` 73 to 76 in the quarter from
+    21:15, 76 to 78 from 21:30 (35.5 to 37.1, 37.1 to 38.2 %), about 7 points an hour now.
+  - The pump's own record at 21:38:16 still shows no fault: NORMAL, `f_STATOR` 597, `TMP_ZU` 5, OVLD
+    0, FAILURE 0, none of them changed since 14:27; `Uzwk` 198. The AIM's state On, its request as
+    of 2026-12-16. The cart's turbopump 100 %, the backing pump On, the Faraday cup's relay on,
+    `interlock_open` 0.
+  - **Nothing switched by me, the AIM included:** the plan's note to the TIC station says that the
+    IOC does not switch the AIM off on a rising pressure because an automatic action needs the
+    owner's word, and the same holds for me. The owner not heard. The watch now reports a reopening,
+    a change of the pump's state, speed or flags, the AIM no longer On, the APG above 1e-2 torr, a
+    load above 45 %, or three hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
