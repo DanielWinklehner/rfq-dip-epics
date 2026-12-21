@@ -3700,7 +3700,7 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     the Faraday cup's relay on, `interlock_open` 0. No line in the log of the GUI's data server in
     the three hours before.
   - **Nothing switched by me.** The owner not heard; a fifth notice to his phone not sent (Remote
-    Control off); no other session reachable at 20:24. The watch now reports a reopening, a change
+    Control off); no other session reachable at 20:23. The watch now reports a reopening, a change
     of the pump's state, speed or flags, the AIM off or above 1e-4 torr, the APG above 1.5e-4 torr,
     a load above 40 %, or three hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
