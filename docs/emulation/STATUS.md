@@ -3911,6 +3911,28 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     Control off). The watch now reports a reopening, a change of the pump's contacts, state number
     or flags, a speed below 510, the AIM no longer On, the APG above 1.25 torr, a load above 60 %,
     or three hours more.
+  - **From 14:36:06 to 17:26:11, 27 h 24 min in, seen on hardware: the speed goes on down,
+    `f_STATOR` 534 to 513.** 532 at 14:36:23, then 55 minutes without a step, 531 at 15:31:00, 528
+    at 15:41:06, 524 at 16:02:18, 521 at 16:18:34, 520 at 16:35:32, 519 at 16:52:21, 517 at
+    16:59:48, 516 at 17:10:59, 515 at 17:16:35, 513 at 17:26:11 (the log's stamps plus one hour;
+    every step is one, in the two daily files): 21 in 3 h 7 min, between six and seven an hour. 84
+    below the 597 of full speed, 13 h 38 min after the first step. `TMP_ZU` still 7, OVLD 0, FAILURE
+    0, the contacts unchanged at 17:28:13 (`TURBO1:state:get` "normal", "at speed", acceleration
+    "no", the failure "ok"); `TURBO1:speed:get` still INVALID. `Izwk` 101 to 106 since 14:27 (the
+    load 50.5 to 53.2 %): the load still in its band.
+  - `Uzwk` goes on down with the speed: 179 to 180 until 15:30, per half hour 176 to 180 from 15:30,
+    175 to 177 from 16:00, 174 to 176 from 16:30, 171 to 175 from 17:00; 173 at 17:28:11.
+  - The APG from the log: 1.00 torr at 14:30, 1.02 at 15:00, 1.03 at 15:30, 1.06 at 16:00, 1.10 at
+    16:30, 1.13 at 17:00, 1.15 at 17:28:14, 0.01 to 0.04 torr each half hour. The AIM still On, its
+    value standing at 0.011776 torr. Still closed, relay on, the request unchanged, the expansion
+    "found"; the cart's turbopump 100 %, the backing pump On, the Faraday cup's relay on,
+    `interlock_open` 0. No line in the log of the GUI's data server in the four hours before. The
+    seven-day log changed to its new daily file at 14:27:33 (`lab-logs-2026-12-22`, outside the
+    repository).
+  - **Nothing switched by me.** The owner not heard; a notice to his phone at 17:28 not sent (Remote
+    Control off). The watch now reports a reopening, a change of the pump's contacts, state number
+    or flags, a speed below 490, the AIM no longer On, the APG above 1.4 torr, a load above 60 %, or
+    three hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
