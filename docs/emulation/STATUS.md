@@ -3865,7 +3865,7 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     10:39 (the load 50.5 to 53.2 %): the load still in its band.
   - **`Uzwk` has begun to fall:** per half hour 191 to 194 from 08:00, 190 to 192 from 09:00 to
     10:30, 189 to 191 from 10:30, 186 to 189 from 11:00, 185 to 189 from 11:30; 187 at 11:53:28. It
-    stood at 190 to 195 through the night.
+    stood at 190 to 195 from 02:30 to 10:39.
   - The APG from the log: 0.78 torr at 11:00, 0.81 at 11:30, 0.85 at 11:53:32, about 0.04 torr each
     half hour. The AIM still On, its value standing at 0.011776 torr. Still closed, relay on, the
     request unchanged, the expansion "found"; the cart's turbopump 100 %, the backing pump On, the
