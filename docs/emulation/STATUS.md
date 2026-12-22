@@ -3875,6 +3875,26 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     Control off). The watch now reports a reopening, a change of the pump's contacts, state number
     or flags, a speed below 540, the AIM no longer On, the APG above 1 torr, a load above 60 %, or
     two hours more.
+  - **From 11:55:31 to 13:46:35, 23 h 44 min in, seen on hardware: the speed goes on down at that
+    faster pace, `f_STATOR` 554 to 539.** 553 at 11:55:31, 552 at 12:12:00, 551 at 12:13:46, 550 at
+    12:15:13, 549 at 12:23:14, 548 at 12:24:07, 547 at 12:28:11, 546 at 12:30:57, 545 at 12:38:58,
+    544 at 13:22:19, 543 at 13:40:29, 541 at 13:41:04, 540 at 13:45:43, 539 at 13:46:35 (the log's
+    stamps plus one hour): fifteen in 1 h 53 min, about eight an hour. 58 below the 597 of full
+    speed, 9 h 58 min after the first step. `TMP_ZU` still 7, OVLD 0, FAILURE 0, the contacts
+    unchanged at 13:46:54 (`TURBO1:state:get` "normal", "at speed", acceleration "no", the failure
+    "ok"); `TURBO1:speed:get` still INVALID. `Izwk` 100 to 106 since 11:30 (the load 50.0 to 53.2
+    %): the load still in its band.
+  - `Uzwk` goes on down with the speed: per half hour 182 to 187 from 12:00, 183 to 185 from 12:30,
+    182 to 185 from 13:00, 179 to 184 from 13:30; 180 at 13:46:53.
+  - The APG from the log: 0.85 torr at 12:00, 0.89 at 12:30, 0.90 at 13:00, 0.92 at 13:30, 0.94 at
+    13:46:54, 0.01 to 0.04 torr each half hour. The AIM still On, its value standing at 0.011776
+    torr. Still closed, relay on, the request unchanged, the expansion "found"; the cart's turbopump
+    100 %, the backing pump On, the Faraday cup's relay on, `interlock_open` 0. No line in the log
+    of the GUI's data server in the two hours before.
+  - **Nothing switched by me.** The owner not heard; a notice to his phone at 13:47 not sent (Remote
+    Control off). The watch now reports a reopening, a change of the pump's contacts, state number
+    or flags, a speed below 525, the AIM no longer On, the APG above 1 torr, a load above 60 %, or
+    two hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
