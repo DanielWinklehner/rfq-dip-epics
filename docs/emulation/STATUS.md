@@ -3820,6 +3820,23 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     Control off), no other session reachable. The watch now reports a reopening, a change of the
     pump's contacts, state number or flags, a speed below 575, the AIM no longer On, the APG above 1
     torr, a load above 60 %, or two hours more.
+  - **From 06:46:24 to 08:25:23, 18 h 23 min in, seen on hardware: the speed goes on down,
+    `f_STATOR` 586 to 577.** 584 at 06:46:24, 582 at 07:12:13, 581 at 07:43:42, 580 at 08:17:11, 579
+    at 08:17:28, 578 at 08:25:14, 577 at 08:25:23 (the log's stamps plus one hour): nine in 1 h 49
+    min, about five an hour, slower than the six in 41 minutes before. Twenty below the 597 of full
+    speed, 4 h 37 min after the first step. `TMP_ZU` still 7, OVLD 0, FAILURE 0, the contacts
+    unchanged at 08:38:18 (`TURBO1:state:get` "normal", "at speed", acceleration "no", the failure
+    "ok"); `TURBO1:speed:get` still INVALID. `Izwk` 102 to 106 since 06:38 (the load 51.1 to 53.2
+    %), `Uzwk` 190 to 195: the load still in its band.
+  - The APG from the log: 0.52 torr at 07:00, 0.53 at 07:30, 0.57 at 08:00, 0.61 at 08:30, 0.62 at
+    08:38:20, 0.02 to 0.04 torr each half hour. The AIM still On, its value standing at 0.011776
+    torr. Still closed, relay on, the request unchanged, the expansion "found"; the cart's turbopump
+    100 %, the backing pump On, the Faraday cup's relay on, `interlock_open` 0. No line in the log
+    of the GUI's data server in the three hours before.
+  - **Nothing switched by me.** The owner not heard; a notice to his phone at 08:38 not sent (Remote
+    Control off). The watch now reports a reopening, a change of the pump's contacts, state number
+    or flags, a speed below 565, the AIM no longer On, the APG above 1 torr, a load above 60 %, or
+    two hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
