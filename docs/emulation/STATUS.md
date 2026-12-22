@@ -3753,6 +3753,23 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
   - **Nothing switched by me.** The owner not heard. The watch now reports a reopening, a change of
     the pump's state, speed or flags, the AIM no longer On, the APG above 1e-1 torr, a load above 55
     %, or three hours more.
+  - **At 01:04:40 of 2026-12-22, 11 h 02 min in, seen on hardware: the APG has passed 0.1 torr; the
+    load has levelled near 51 %, `Izwk` 101 to 102; the pump still NORMAL at 597.** Still closed,
+    relay on, the request unchanged, the expansion "found". The APG from the log: 7.7e-3 torr at
+    23:00, 1.8e-2 at 23:30, 3.6e-2 at 00:00, 6.3e-2 at 00:30, 9.4e-2 at 01:00; **the rise slows
+    further,** a factor 2.3, 2.0, 1.7, 1.5 from one half hour to the next. The load: `Izwk` 93 to 95
+    in the quarter from 23:15, 97 to 99 from 23:45, 99 to 102 from 00:15, 101 to 102 from 00:45
+    (46.2 to 47.3, 48.4 to 49.5, 49.5 to 51.1, 50.5 to 51.1 %). `Uzwk` has come down, 198 to 200
+    until midnight, 195 to 196 in the quarter from 00:45; what that says about the unit is not known
+    to me.
+  - The pump's own record at 01:04:46 still shows no fault: `f_STATOR` 597, `TMP_ZU` 5, OVLD 0,
+    FAILURE 0, none of them changed since 14:27 of 2026-12-21. **The AIM is still On** and its value
+    has stood at 0.011776 torr since 22:50:36, without one change. The cart's turbopump 100 %, the
+    backing pump On, the Faraday cup's relay on, `interlock_open` 0. No line in the log of the GUI's
+    data server in the three hours before.
+  - **Nothing switched by me.** The owner not heard; no other session reachable at 01:05. The watch
+    now reports a reopening, a change of the pump's state, speed or flags, the AIM no longer On, the
+    APG above 1 torr, a load above 60 %, or three hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
