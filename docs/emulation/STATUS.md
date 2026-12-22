@@ -3803,6 +3803,23 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
   - **Nothing switched by me.** The owner not heard. The watch now reports a reopening, a change of
     the pump's contacts, state number or flags, a speed below 588, the AIM no longer On, the APG
     above 1 torr, a load above 60 %, or three hours more.
+  - **From 05:55:14 to 06:36:47, 16 h 34 min in, seen on hardware: the speed steps down faster,
+    `f_STATOR` 593 to 586 in seven steps of one.** After 1 h 17 min at 593: 592 at 05:55:14, 591 at
+    06:05:54, 590 at 06:12:39, 589 at 06:15:14, 588 at 06:15:23, 587 at 06:36:04, 586 at 06:36:47
+    (the log's stamps plus one hour). Eleven below the 597 of full speed, 2 h 49 min after the first
+    step. `TMP_ZU` still 7, OVLD 0, FAILURE 0, the contacts unchanged at 06:37:10
+    (`TURBO1:state:get` "normal", "at speed", acceleration "no", the failure "ok");
+    `TURBO1:speed:get` still INVALID. `Izwk` 102 to 106 since 04:38 (the load 51.1 to 53.2 %),
+    `Uzwk` 191 to 195: the load stays in its band while the speed falls.
+  - The APG from the log: 0.37 torr at 05:00, 0.40 at 05:30, 0.45 at 06:00, 0.49 at 06:30, 0.50 at
+    06:37:15, about 0.04 torr each half hour now. The AIM still On, its value standing at 0.011776
+    torr. Still closed, relay on, the request unchanged, the expansion "found"; the cart's turbopump
+    100 %, the backing pump On, the Faraday cup's relay on, `interlock_open` 0. No line in the log
+    of the GUI's data server in the four hours before.
+  - **Nothing switched by me.** The owner not heard; a notice to his phone at 06:37 not sent (Remote
+    Control off), no other session reachable. The watch now reports a reopening, a change of the
+    pump's contacts, state number or flags, a speed below 575, the AIM no longer On, the APG above 1
+    torr, a load above 60 %, or two hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
