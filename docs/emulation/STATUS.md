@@ -3770,6 +3770,30 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
   - **Nothing switched by me.** The owner not heard; no other session reachable at 01:05. The watch
     now reports a reopening, a change of the pump's state, speed or flags, the AIM no longer On, the
     APG above 1 torr, a load above 60 %, or three hours more.
+  - **At 03:48:06 of 2026-12-22, 13 h 46 min in, seen on hardware: the NT 20's record changed its
+    state, `TMP_ZU` 5 to 7, a value not seen before, and the speed came down for the first time,
+    `f_STATOR` 597 to 596, and 595 at 03:48:15.** In that record `Izwk` fell from 106, its highest
+    (the load 53.2 %), to 98, and was back at 103 to 104 within four minutes. Since then `f_STATOR`
+    595 and `TMP_ZU` 7 without a change (read to 04:06:15), `Uzwk` 191 to 194, OVLD 0, FAILURE 0.
+    **The contacts on the Opta did not move:** NORMAL closed, `TURBO1:state:get` "normal", "at
+    speed", the failure "ok". What state 7 is, is not known. My reading, not proven: the unit no
+    longer holds its full speed against this load.
+  - **`TURBO1:speed:get` is INVALID since 03:48:06** (nan, LINK INVALID): the IOC takes the speed
+    from `f_STATOR` only while `TMP_ZU` is 3, 4 or 5. For the development session: in state 7 a
+    drive running at 595 shows no speed.
+  - **My watch did not report it.** It looked for a speed below 595 and did not look at `TMP_ZU`; I
+    found the change at 04:05:41, 18 minutes later, when the watch's three hours ended. The new
+    watch reports any change of `TMP_ZU` and a speed below 594.
+  - The APG from the log: 0.13 torr at 01:30, 0.17 at 02:00, 0.20 at 02:30, 0.22 at 03:00, 0.25 at
+    03:30, 0.29 at 04:00, 0.30 at 04:06:16, about 0.03 torr each half hour now. The AIM still On,
+    its value standing at 0.011776 torr. The load 52.2 % at 04:05 (`Izwk` 104). Still closed, relay
+    on, the request unchanged, the expansion "found"; the cart's turbopump 100 %, the backing pump
+    On, the Faraday cup's relay on, `interlock_open` 0. No line in the log of the GUI's data server
+    in the four hours before.
+  - **Nothing switched by me.** The owner not heard; a notice to his phone at 04:06 not sent (Remote
+    Control off). The watch now reports a reopening, a change of the pump's contacts, state number
+    or flags, a speed below 594, the AIM no longer On, the APG above 1 torr, a load above 60 %, or
+    three hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
