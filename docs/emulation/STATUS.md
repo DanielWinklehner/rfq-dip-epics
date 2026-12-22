@@ -3854,6 +3854,27 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     Control off). The watch now reports a reopening, a change of the pump's contacts, state number
     or flags, a speed below 555, the AIM no longer On, the APG above 1 torr, a load above 60 %, or
     three hours more.
+  - **From 10:40:31 to 11:53:11, 21 h 51 min in, seen on hardware: the speed falls faster,
+    `f_STATOR` 568 to 554.** 567 at 10:40:31, 566 at 10:41:31, 565 at 10:50:27, 564 at 10:50:53, 563
+    at 11:11:16, 562 at 11:11:42, 561 at 11:13:01, 560 at 11:13:27, 559 at 11:13:35, 558 at
+    11:15:20, 557 at 11:33:39, 556 at 11:34:06, 555 at 11:50:51, 554 at 11:53:11 (the log's stamps
+    plus one hour): fourteen in 1 h 50 min, between seven and eight an hour, against five to six
+    before. 43 below the 597 of full speed, 8 h 5 min after the first step. `TMP_ZU` still 7, OVLD
+    0, FAILURE 0, the contacts unchanged at 11:53:32 (`TURBO1:state:get` "normal", "at speed",
+    acceleration "no", the failure "ok"); `TURBO1:speed:get` still INVALID. `Izwk` 101 to 106 since
+    10:39 (the load 50.5 to 53.2 %): the load still in its band.
+  - **`Uzwk` has begun to fall:** per half hour 191 to 194 from 08:00, 190 to 192 from 09:00 to
+    10:30, 189 to 191 from 10:30, 186 to 189 from 11:00, 185 to 189 from 11:30; 187 at 11:53:28. It
+    stood at 190 to 195 through the night.
+  - The APG from the log: 0.78 torr at 11:00, 0.81 at 11:30, 0.85 at 11:53:32, about 0.04 torr each
+    half hour. The AIM still On, its value standing at 0.011776 torr. Still closed, relay on, the
+    request unchanged, the expansion "found"; the cart's turbopump 100 %, the backing pump On, the
+    Faraday cup's relay on, `interlock_open` 0. No line in the log of the GUI's data server in the
+    two hours before.
+  - **Nothing switched by me.** The owner not heard; a notice to his phone at 11:53 not sent (Remote
+    Control off). The watch now reports a reopening, a change of the pump's contacts, state number
+    or flags, a speed below 540, the AIM no longer On, the APG above 1 torr, a load above 60 %, or
+    two hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
