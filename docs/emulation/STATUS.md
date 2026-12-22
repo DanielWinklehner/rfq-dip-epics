@@ -3794,6 +3794,15 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     Control off). The watch now reports a reopening, a change of the pump's contacts, state number
     or flags, a speed below 594, the AIM no longer On, the APG above 1 torr, a load above 60 %, or
     three hours more.
+  - **At 04:37:39, 14 h 35 min in, seen on hardware: a second step down of the speed, `f_STATOR` 595
+    to 593,** after 49 minutes at 595. `TMP_ZU` still 7, OVLD 0, FAILURE 0, the contacts unchanged
+    (NORMAL closed, "normal", "at speed", the failure "ok"). `Izwk` 102 to 105 in the quarter from
+    04:30 (the load 51.1 to 52.7 %), `Uzwk` 190 to 194. The APG 0.33 torr at 04:30 and 0.34 at
+    04:37:49; the AIM still On, its value standing. Still closed, relay on, the request unchanged,
+    the expansion "found"; the cart's turbopump 100 %, the backing pump On.
+  - **Nothing switched by me.** The owner not heard. The watch now reports a reopening, a change of
+    the pump's contacts, state number or flags, a speed below 588, the AIM no longer On, the APG
+    above 1 torr, a load above 60 %, or three hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
