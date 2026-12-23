@@ -4102,6 +4102,17 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     valve, any change of the pump unit's contacts, state number or failure number, a current in its
     record, a change of the cart's pumps, the AIM no longer On, the APG above 2 torr or below 1
     torr, or three hours more.
+  - **2026-12-23, 23:05, twenty-one hours after the failure: no change of state; the APG at 1.24
+    torr. Seen on hardware.** The watch ended at 23:05:01 with nothing changed; read at 23:05:14 to
+    23:05:16, every state as before. The APG from the log: 1.231 torr at 20:00 and 20:20, 1.238 at
+    20:40, 1.236 at 21:00, 1.237 at 21:20, 1.242 at 21:40, 22:00 and 22:20, 1.245 at 22:40 and
+    23:00; a reading at 23:05:15 gave 1.2442. That is 0.014 torr in three hours, after 0.020 and
+    0.030 torr in the two stretches before. No channel but the APG and the cart turbopump's speed
+    has changed in the log since 20:00. Nothing switched by me; the owner not heard, a notice to his
+    phone at 23:05 not sent (Remote Control off). A new watch of the same kind runs from 23:05: a
+    reopening of the valve, any change of the pump unit's contacts, state number or failure number,
+    a current in its record, a change of the cart's pumps, the AIM no longer On, the APG above 2
+    torr or below 1 torr, or three hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
