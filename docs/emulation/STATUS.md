@@ -4016,6 +4016,33 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     Control off). The watch now reports a reopening of the valve, any change of the pump unit's
     contacts, state number or failure number, a current in its record (`Izwk` above 10), a change of
     the cart's pumps, the AIM no longer On, the APG above 2 torr, or three hours more.
+  - **2026-12-23, 05:00, three hours after the failure: no change of state, and the APG has fallen
+    from 1.47 to 1.18 torr. Seen on hardware.** The watch ended at 05:00:32 with nothing changed.
+    Read at 05:00:53 to 05:00:55: valve "closed", "disagrees" (MAJOR), its relay on, its request
+    unchanged; expansion "found"; `TURBO1:state:get` "failure", `TURBO1:failure:get` "FAILURE",
+    `TURBO1:start:set` and `TURBO1:start:get` still "run"; the unit's record `TMP_ZU` 0, FAILURE 4,
+    OVLD 0, `Izwk` 7, `Uzwk` 4; the cart's turbopump Running at 100 %, the backing pump On; the AIM
+    still On, its value standing at 0.011776 torr; `interlock_open` 0. In the log no channel but the
+    APG and the cart turbopump's speed (100 and 100.1 % in turn, as before) has a line since
+    01:57:49.
+  - **The APG's course after the failure, from the log:** 1.41 to 1.42 torr from 01:30 to 01:50
+    before it; 1.45 at 02:00; 1.47 from 02:05 to 02:13, the highest value 1.47282 at 02:11:32; then
+    falling: 1.446 at 02:20, 1.383 at 02:40, 1.323 at 03:00, 1.273 at 03:20, 1.239 at 03:40, 1.214
+    at 04:00, 1.198 at 04:20, 1.181 at 04:40, 1.174 at 04:50 and at 05:00; a reading at 05:00:54
+    gave 1.17632. That is 0.30 torr or 20 % below the highest value. The fall per ten minutes was
+    0.026 to 0.037 torr from 02:20 to 03:10, 0.006 to 0.011 torr from 04:00 to 04:50, and none from
+    04:50 to 05:00.
+  - **What this means is not known.** The rise of 0.05 torr in the eight minutes after the failure
+    fits the pump no longer compressing (a reading). What makes the pressure fall afterwards I do
+    not know. The fall slowed to a stop within three hours, while the pressure went down by only a
+    fifth; a steady flow through the closed valve to the cart's pumps would go on. The pump cooling
+    down after 25 hours at half load is one thing that could do it. None of this is proven; the
+    rotor's speed and the pump's temperature are read nowhere.
+  - **Nothing switched by me.** The owner not heard. A new watch of the same kind runs from 05:02;
+    it reports in addition when the APG falls below 1 torr, and otherwise as before: a reopening of
+    the valve, any change of the pump unit's contacts, state number or failure number, a current in
+    its record, a change of the cart's pumps, the AIM no longer On, the APG above 2 torr, or three
+    hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
