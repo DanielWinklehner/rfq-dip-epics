@@ -3975,6 +3975,47 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     Control off). The watch now reports a reopening, a change of the pump's contacts, state number
     or flags, a speed below 465, the AIM no longer On, the APG above 1.6 torr, a load above 60 %, or
     three hours more.
+  - **At 01:57:21 on 2026-12-23, 35 h 55 min in, seen on hardware: the NT 20 has given a failure and
+    switched the big turbopump's drive off by itself.** The first FAILURE seen on this unit. The
+    contacts at 01:57:21.83 (the log's stamp plus one hour): `TURBO1:atspeed:get` "no",
+    `TURBO1:failure:get` "FAILURE" (MAJOR), `TURBO1:state:get` "failure" (MAJOR). The NT 20's next
+    record, 1.3 s later: `TMP_ZU` 0, FAILURE 4, OVLD 0, `f_STATOR` 476, `Uzwk` 155, `Izwk` 93. The
+    record after it, at 01:57:32: `Uzwk` 5, `Izwk` 7 (the load 0 %), `f_STATOR` 597; at 01:59:16
+    still `TMP_ZU` 0, FAILURE 4, `Uzwk` 4, `Izwk` 7. With the drive off the 597 is not the rotor's
+    speed (my reading); the rotor's speed is read nowhere now, it runs down in 1.4 torr.
+  - Before it: `f_STATOR` 484 at 23:37:33, 483 at 23:55:36, 482 at 23:56:18, 481 at 23:57:43, 480 at
+    00:15:18, 479 at 00:17:42, 478 at 00:21:30, then 87 minutes at 478, 477 at 01:48:23, and 476
+    only in the record that brought the failure. `TMP_ZU` was 7 from 03:48:06 on 2026-12-22 to the
+    failure, 22 h 9 min. The load gave no sign: `Izwk` 101 to 105 from 23:30 (50.5 to 52.7 %), 105
+    in the last record before the failure (01:57:06), `Uzwk` 159 to 162 from 00:00, OVLD never set.
+    **Arithmetic and a reading, not proven:** 80 % of 597 is 477.6; 477 is 79.9 %, 476 is 79.7 %. By
+    the manual (the plan's note from GA 05.208/8) NORMAL means a speed above 80 % of the target
+    speed; the unit gave the failure nine minutes after 477 first showed. So it seems to give up
+    when the speed falls below 80 %. What FAILURE 4 means is not known; by the manual the front
+    shows a failure's code with one flashing LED of the LOAD chain, which the owner can read at the
+    unit while the failure is not reset.
+  - **The start request still stands:** `TURBO1:start:set` "run", relay 1 closed (`TURBO1:start:get`
+    "run"). By the plan's note from the manual a failure is reset by STOP; so taking the request
+    back would reset the failure and the code at the front would go (my reading, not seen). Whether
+    the unit can start again by itself with the START input still active is not known to me; the
+    watch reports any change of its state.
+  - The APG stood nearly level for the two hours before: 1.37 torr at 23:30, 1.40 at 00:00, 1.41 at
+    00:30, 1.40 at 01:00, 1.41 at 01:30, between 1.40 and 1.43 from 00:00 to the failure; after it
+    1.43 at 01:58 and 1.45 at 01:59:16. The AIM still On, its value standing at 0.011776 torr.
+    Nothing else changed at the failure: the valve closed, its relay on, the request unchanged, the
+    expansion "found"; the cart's turbopump 100 %, the backing pump On, the Faraday cup's relay on,
+    `interlock_open` 0. No line in the log of the GUI's data server in the four hours before.
+  - **For the development session:** (1) the FAILURE contact is now seen on hardware: it closed,
+    `TURBO1:failure:get` and `TURBO1:state:get` went to MAJOR as built; the plan's sentence "No
+    OVERLOAD and no FAILURE was seen" is out of date for FAILURE. (2) `TURBO1:start:set` stays "run"
+    after the unit has stopped itself, and nothing compares the request with the unit's state (as
+    P92 for the cart). (3) With `TMP_ZU` 0 the record's `f_STATOR` reads 597 while the pump is not
+    driven. (4) The whole course from the valve's closing to the unit's failure, 35 h 55 min, went
+    without any action of the control system.
+  - **Nothing switched by me.** The owner not heard; a notice to his phone at 01:59 not sent (Remote
+    Control off). The watch now reports a reopening of the valve, any change of the pump unit's
+    contacts, state number or failure number, a current in its record (`Izwk` above 10), a change of
+    the cart's pumps, the AIM no longer On, the APG above 2 torr, or three hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
