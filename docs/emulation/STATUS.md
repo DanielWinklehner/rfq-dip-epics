@@ -4117,8 +4117,8 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     level at 1.25 torr. Seen on hardware.** The watch ended at 02:05:34 with nothing changed; read
     at 02:05:49 to 02:05:50, every state as before. The APG from the log: 1.245 torr at 23:00, 1.242
     at 23:20, 1.251 at 23:40, 1.249 at 00:00, 1.251 at 00:20 and 00:40, 1.248 at 01:00 and 01:20,
-    1.250 at 01:40, 1.251 at 02:00; a reading at 02:05:50 gave 1.2499. So it has stood between 1.248
-    and 1.251 since 23:40. No channel but the APG and the cart turbopump's speed has changed in the
+    1.250 at 01:40, 1.251 at 02:00; a reading at 02:05:50 gave 1.2499. So it has stood between 1.246
+    and 1.252 since 23:40. No channel but the APG and the cart turbopump's speed has changed in the
     log since 23:00. Nothing switched by me; the owner not heard, a notice to his phone at 02:06 not
     sent (Remote Control off). A new watch of the same kind runs from 02:06: a reopening of the
     valve, any change of the pump unit's contacts, state number or failure number, a current in its
