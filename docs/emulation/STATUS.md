@@ -4313,6 +4313,29 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     any change of the pump unit's contacts, state number or failure number, a current in its record,
     a change of the cart's pumps, the AIM no longer On, the APG above 2 torr or below 1 torr, or
     three hours more.
+  - **2026-12-25, 17:13, sixty-three hours after the failure: no change of state; the APG at 1.55
+    torr, its highest value so far. Seen on hardware.** The watch ended at 17:13:00 with nothing
+    changed; read at 17:13:09 to 17:13:11, every state as before. The APG from the log: 1.524 torr
+    at 14:00, 1.525 at 14:20 and at 14:40, 1.524 at 15:00 and at 15:20, 1.530 at 15:40, 1.541 at
+    16:00, 1.537 at 16:20, 1.545 at 16:40, 1.549 at 17:00; lowest since 14:00 1.51835 at 14:29:06,
+    highest 1.55818 at 17:05:30; a reading at 17:13:10 gave 1.55443. It stood in one band (1.51835
+    to 1.52518) from 13:51:23 to 15:24:05, then four steps up: 1.52248 at 15:24:05 and 1.53028 at
+    15:24:09; 1.53065 at 15:57:06 and 1.53845 at 15:57:22; 1.53943 at 16:27:46 and 1.54625 at
+    16:27:57; 1.5476 at 17:04:33 and 1.55443 at 17:04:37, which took it above the midday's highest
+    value (1.55165). Since 17:04:37 every value lies between 1.55165 and 1.55818. From the reading
+    at 14:12:36 to the one at 17:13:10 it rose 0.034 torr, about 0.011 torr an hour. **The same hour
+    on three days** (mean of the values from 16:55 to 17:05): 1.2126 torr on 2026-12-23, 1.3978 on
+    2026-12-24, 1.5476 on 2026-12-25, a rise of 0.185 torr in the first day and 0.150 in the second.
+    Arithmetic, not seen: at 0.150 torr a day it would reach 2 torr, where the watch reports, in
+    about three days; this replaces the estimate of the entry of 11:12, which took its mean from a
+    low point of the day to a high one. The log changed to a new daily file at 14:27:33
+    (`lab-logs-2026-12-25`); the APG's last value in the old file has the stamp 14:27:30, the first
+    in the new one 14:27:32. No channel but the APG and the cart turbopump's speed has changed in
+    the log since 14:00. Nothing switched by me; the owner not heard, a notice to his phone at 17:13
+    not sent (Remote Control off). A new watch of the same kind runs from 17:13: a reopening of the
+    valve, any change of the pump unit's contacts, state number or failure number, a current in its
+    record, a change of the cart's pumps, the AIM no longer On, the APG above 2 torr or below 1
+    torr, or three hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
