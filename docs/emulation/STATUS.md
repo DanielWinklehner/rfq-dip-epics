@@ -4222,6 +4222,28 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     reopening of the valve, any change of the pump unit's contacts, state number or failure number,
     a current in its record, a change of the cart's pumps, the AIM no longer On, the APG above 2
     torr or below 1 torr, or three hours more.
+  - **2026-12-25, 05:10, fifty-one hours after the failure: no change of state; the APG at 1.46 torr
+    after one step of 0.008 torr at 03:26. Seen on hardware.** The watch ended at 05:10:49 with
+    nothing changed; read at 05:10:56 to 05:10:58, every state as before. The APG from the log:
+    1.454 torr at 02:00, 1.450 at 02:20, 1.455 at 02:40, 1.450 at 03:00, 1.454 at 03:20, 1.463 at
+    03:40, 1.462 at 04:00, 1.460 at 04:20 and at 04:40, 1.462 at 05:01; lowest since 02:00 1.44904
+    at 03:24:15, highest 1.46465, first at 03:33:46; a reading at 05:10:57 gave 1.46195. No channel
+    but the APG and the cart turbopump's speed has changed in the log since 02:00. Nothing switched
+    by me; the owner not heard, a notice to his phone at 05:12 not sent (Remote Control off).
+  - **The APG's rise comes in steps, seen in the log.** From 02:00 to 03:26 on 2026-12-25 every
+    value lay between 1.44904 and 1.45684 torr, from 03:28 to 05:11 every value between 1.45722 and
+    1.46465. The change took twenty seconds: 1.45279 at 03:26:19, the next value 1.45962 at
+    03:26:39; 1.46 torr was reached at 03:26:45, for the first time since 02:16:52 on 2026-12-23. So
+    the whole rise of these three hours is this one step. A scan of the one-minute means of the two
+    daily files since 14:27 on 2026-12-23 finds twenty changes of more than 0.006 torr from one
+    minute to the next, three of them downwards (12:33, 12:44 and 13:10 on 2026-12-24); the scan
+    misses a step that falls across the turn of a minute, as this one did. The steps are not the
+    reading's resolution: neighbouring values of the APG near 1.4 torr lie 0.0003 to 0.0014 torr
+    apart. Whether the pressure moves in steps or the gauge's signal does is not known; the rates
+    per hour of the entries above are means over such steps. A new watch of the same kind runs from
+    05:11: a reopening of the valve, any change of the pump unit's contacts, state number or failure
+    number, a current in its record, a change of the cart's pumps, the AIM no longer On, the APG
+    above 2 torr or below 1 torr, or three hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
