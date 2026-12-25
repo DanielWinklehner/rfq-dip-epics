@@ -4237,13 +4237,41 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     the whole rise of these three hours is this one step. A scan of the one-minute means of the two
     daily files since 14:27 on 2026-12-23 finds twenty changes of more than 0.006 torr from one
     minute to the next, three of them downwards (12:33, 12:44 and 13:10 on 2026-12-24); the scan
-    misses a step that falls across the turn of a minute, as this one did. The steps are not the
-    reading's resolution: neighbouring values of the APG near 1.4 torr lie 0.0003 to 0.0014 torr
-    apart. Whether the pressure moves in steps or the gauge's signal does is not known; the rates
+    misses a step that falls across the turn of a minute, as this one did. Neighbouring values of
+    the APG near 1.4 torr lie 0.0003 to 0.0014 torr apart, finer than a step. (Corrected at 08:12:
+    I had concluded from this that the steps are not the reading's resolution; it does not exclude
+    a coarser step earlier in the measuring chain, see the entry of 08:11.) Whether the pressure
+    moves in steps or the gauge's signal does is not known; the rates
     per hour of the entries above are means over such steps. A new watch of the same kind runs from
     05:11: a reopening of the valve, any change of the pump unit's contacts, state number or failure
     number, a current in its record, a change of the cart's pumps, the AIM no longer On, the APG
     above 2 torr or below 1 torr, or three hours more.
+  - **2026-12-25, 08:11, fifty-four hours after the failure: no change of state; the APG at 1.49
+    torr, its highest value since the valve closed, after three steps since 06:11. Seen on
+    hardware.** The watch ended at 08:11:23 with nothing changed; read at 08:11:30 to 08:11:32,
+    every state as before. The APG from the log: 1.462 torr at 05:01, 1.460 at 05:20 and at 05:40,
+    1.465 at 06:00, 1.473 at 06:20, 1.469 at 06:40, 1.473 at 07:00, 1.480 at 07:20 and at 07:40,
+    1.479 at 08:00; lowest since 05:00 1.45819 at 05:02:35, highest 1.49082, first at 08:03:13; a
+    reading at 08:11:31 gave 1.4885. At 06:12:26 it passed 1.47282 torr, the highest value after the
+    failure (02:11:32 on 2026-12-23) and until then the highest of the three daily files since 14:27
+    on 2026-12-22 (before 14:26:52 on that day it was below 1 torr). From the reading at 05:10:57 to
+    the one at 08:11:31 it rose 0.027 torr, about 0.009 torr an hour. No channel but the APG and the
+    cart turbopump's speed has changed in the log since 05:00. Nothing switched by me; the owner not
+    heard, a notice to his phone at 08:12 not sent (Remote Control off).
+  - **Three more steps of the APG, each within one to three seconds and of one size.** 1.4633 torr
+    at 06:11:31 and 1.47012 at 06:11:32; 1.47012 at 07:15:32 and 1.48062 at 07:15:34; 1.48167 at
+    08:02:41 and 1.48947 at 08:02:44. Between the steps every value lay in a band: 1.45819 to
+    1.46607 (05:00 to 06:10), 1.46742 to 1.47387 (06:14 to 07:11), 1.47657 to 1.48302 (07:17 to
+    08:01), 1.48572 to 1.49082 (08:05 to 08:11); the bands' lower edges lie 0.009 torr apart each
+    time. Within a band the value goes back and forth by about 0.0025 torr every few seconds. My
+    reading, not proven: a step of one fixed size that takes a second fits a step in the measuring
+    chain (the gauge's signal or its conversion in the TIC) better than gas arriving in the vessel;
+    the pressure itself would then rise smoothly and a step would show when it crosses a threshold.
+    Three steps in the three hours from 05:11 against one in the three hours before: the rise is
+    faster again in the morning, as on 2026-12-24. A new watch of the same kind runs from 08:11: a
+    reopening of the valve, any change of the pump unit's contacts, state number or failure number,
+    a current in its record, a change of the cart's pumps, the AIM no longer On, the APG above 2
+    torr or below 1 torr, or three hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
