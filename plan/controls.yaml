@@ -1,0 +1,1697 @@
+# MIST-2 control system: single source of truth for the rebuild at IBA.
+#
+# Edit this file, then run   python build.py   to regenerate the sketches (out/*.svg, *.png, *.pdf)
+# and the Word document (out/MIST-2_Control_System_Plan.docx).
+#
+# status values:
+#   keep     stays as it is
+#   modify   stays, but firmware / interface / database changes
+#   replace  will be removed, a new device takes over
+#   new      to be added
+#   later    phase 2 (dipole scan, emittance scanners)
+#   tbd      not decided, or not enough information yet
+#
+# Existing PVs are read from the EPICS databases in EPICS/Db, with the macros given under "epics"
+# (one database load, or a list of them). build.py compares these loads with the dbLoadRecords
+# lines of the st.cmd files named by the hosts and warns about every difference.
+# Only PVs that do not exist yet are listed here, under "proposed".
+#
+# The section "databases" at the end gives every record of a database a role (what the GUI and
+# the tests ask for) or marks it internal. plan/registry.py writes the registry for the GUI and
+# the tests from this file, the databases and the st.cmd files.
+
+meta:
+  title: "MIST-2 Control System Rebuild at IBA"
+  subtitle: "Device inventory, connections, process variables and work plan"
+  revision: "0.48"
+  date: "2026-12-12"
+  author: "D. Winklehner"
+  basis:
+    - "Device list 'MIST-2 Devices Comm Protocols' (docx)"
+    - "EPICS databases and st.cmd in github.com/DanielWinklehner/rfq-dip-epics (branch libcom1-robustness-fixes)"
+    - "Decisions taken so far: acknowledged sets, PLCs where possible, Linux IOCs"
+    - "Notes of 2026-11-21: MFC interface, gauge controller replacement, valves to Opta, REK150-55-L(400V), CO-E32 later, GUI overhaul, second optical adapter (USB-OPT)"
+    - "Revision 0.13: the data logger (work package WP9, T17): a Channel Access logger of our own (logger/mist2log, Python) on TimescaleDB with Grafana, the tier of every PV (section logging), machine-readable tiers, the logger's state records in the rack IOC (EPICS/Db/logger_status.db), docs/emulation/LOGGER.md"
+    - "Revision 0.14: names for the three permits of the discharge current loop and words for its service (labels, states of dis_loop); the read-backs drawn as trends in one place (section trends), read by the GUI and by the logger's dashboards."
+    - "Revision 0.15: the request records of valves, turbopumps and ion gauge take over the device's state at the first contact after an IOC start (first_contact.db, T18); the PV a loop writes while in PID (drives of loop.db), logged as a signal then; the control system services without a page (Infrastructure page and status strip), words for the logger's alive state."
+    - "Revision 0.16: the mass flow controller's set point of -20 % is its most closed state and wanted (owner, 2026-11-23)."
+    - "Revision 0.17: the first contact of the Matsusada and REK supplies is a database of its own, loaded with every supply (supply_first_contact.db, T19): output state and voltage setting are taken over without a gap in which a write is accepted and not sent. Its records are internal; _init:vcopy is removed."
+    - "Revision 0.18: the output permit of the Matsusada and REK supplies acts as a state (T20, owner's word of 2026-11-23): while it is lost and a supply reports its output on, the off sequence is sent again every 2 s (internal record _permit:enforce, which counts them). A direct write of ToggleOutput and a switch-on at the front panel are switched off again while the permit is lost."
+    - "Revision 0.19: a switching command written into a supply's switching record while it is still busy with the previous one is sent when the record is free, within 1 s (T21, owner's word of 2026-11-23): internal record _out:resend of the Matsusada and REK supplies, which counts them."
+    - "Revision 0.20: after one late reply the requests and replies of a Matsusada or REK line are in step again after the first mismatch, and every read of an output state or a setting first checks the unit number in a status reply (T22, owner's word of 2026-11-23). No record added; the protocol files only. The monitors are not checked: a monitor can show a neighbour's value for one cycle after a late reply."
+    - "Revision 0.21: the lab computer runs Ubuntu, not Windows (owner, 2026-11-24); it gets the data logger; the rack computer is wiped and gets a fresh Ubuntu, operated over SSH; the owner wants the dipole scan off LabVIEW (WP11). No record changed."
+    - "Revision 0.22: the rack IOC follows the lab's files copied on 2026-11-24 (reference/lab-2026, T26): the source supply is AU-20P15-1, the Faraday cup FC1 with two values on a USB serial line, five flow meters FLOW replace the sensor box, names of serial devices by serial number. The dipole scan's first stage (T23 to T27): the scan program scans/mist2scan, the DAQ service daq/mist2daq for the NI USB-6001 with dipole.db, the picoammeter for an assumed Keithley 6485, proven together in a device case; loaded by no IOC yet."
+    - "Revision 0.23: the computers as installed on 2026-11-24 (owner): Ubuntu 26.04.1, desktop installation, on the rack server and the lab computer; the platform computer stays on its older 32-bit Linux. The Optas in hand: three, and one analog expansion AFX00007. No record changed."
+    - "Revision 0.24: the valve box's relays are SRD-05VDC-SL-C (owner, 2026-11-24), and an IOC restart must not release them (owner, same day). No record changed."
+    - "Revision 0.25: the old interlock box was not found after the move; the third Arduino Opta takes its place (owner, 2026-11-24), with the old box's channels and PVs (firmware AVR/devices/InterlockOpta, T28, not yet run on the board). The dipole and quadrupole supplies wait (owner). No record changed."
+    - "Revision 0.26: the lab's Optas are fed from the +24 V rail of an old NIM crate and have USB to the computer (owner, 2026-11-25); the interlock Opta the same. No record changed."
+    - "Revision 0.27: the NIM crate's +24 V rail gives 1.5 A at most (owner, 2026-11-25); the three Optas take 0.3 A at most. No record changed."
+    - "Revision 0.28: the four solenoid valves take 3 W at 24 V each, at most three at a time (owner, 2026-11-25); the sum on the NIM crate's +24 V rail. No record changed."
+    - "Revision 0.29: the foreline gauge is read by an INFICON VGC401 (owner, 2026-11-25), and the lab has an Edwards TIC station (owner, same day). Both are read by the rack IOC, read only (T29, T30): PRESSURE:foreline:* and TIC:*. Neither has met its controller yet."
+    - "Revision 0.30: addresses on the experiment's network (owner, 2026-11-25): lab computer 10.77.0.1, rack server 10.77.0.6. The VGC401's USB adapter is named by its serial number. No record changed."
+    - "Revision 0.31: the rack IOC reads the foreline pressure on the real VGC401 (lab session, 2026-11-25): gauge head PCG, unit Torr, a reply after about 0.1 s. The Edwards station is a TIC cart for 115 V with three gauge sockets (owner). No record changed."
+    - "Revision 0.32: the Edwards station answered the probe (lab session, 2026-11-25): a TIC Turbo and Instrument Controller (TIC100) with an EXT75DX turbopump, a mains backing pump and the APG on gauge socket 1. No record changed."
+    - "Revision 0.33: the rack IOC reads the TIC station on the rack server (lab session, 2026-11-25, 15:06): identity, variant, the APG on socket 1 and both pumps' states valid. Its serial line is named tic_station (owner). No record changed."
+    - "Revision 0.35 (T31): the homemade gauge box is out of the system (owner, 2026-11-25: 'Yes, drop it'): the rack IOC no longer loads pressure.db and libcom1_device.db on AVR6, and its PVs (PRESSURE:apg:*, PRESSURE:diag_box:*, PRESSURE:id and the box's others) end. The six-way cross's pressures are TIC:gauge1 (APG) and TIC:gauge2 (AIM, socket 2, owner); TIC socket 3 is empty and marked so (channel_flags, not installed). The GUI draws the TIC's gauges and the foreline gauge."
+    - "Revision 0.37 (T32): the TIC cart's pumps are started and stopped from the IOC and the GUI, and the AIM on the TIC's socket 2 is switched on and off (owner, 2026-11-25: 'yes, I want to start and stop the pumps from the GUI', and the AIM 'definitely through the GUI too'). New database tic_control.db beside tic.db (which stays read only): three acknowledged requests (TIC:turbo:start:set, TIC:backing:start:set, TIC:gauge2:on:set), their read-backs from the TIC's own states, the turbopump's at-speed, three refusals in the IOC (turbopump start without the backing pump on, backing pump stop under a running turbopump, AIM on unless the APG reads 1e-2 torr or lower), the take-over at the first contact, and the AIM's slave setup read only. The device tic shows its pumps as channels with the widget class turbo; their start and stop ask for confirmation, the turbopump's stop warns while the foreline valve is not known closed."
+    - "Revision 0.48 (T41): after a USB dropout the rack IOC reads the NT 20 again without a restart. The IOC only listens on that port, so asyn never learns that the device has gone (measured with a pseudo-terminal in the device case usb_dropout: before, the port never came back). nt20_monitor.db now closes a port that brought no input for AGE_LIMIT + 1 s, and again every REOPEN_PERIOD s (30, ASSUMED) while it stays silent; asyn opens the name again. Three internal records per pump (int:reopen, int:reopens, int:port); no public PV new, renamed or removed. A port the IOC asks (the TIC, tested) comes back by asyn itself. Nothing of it seen on hardware."
+    - "Revision 0.47 (T39): the start of the vacuum system as one sequence in the control system (owner, 2026-12-09, answer 94): the sequence service sequences/mist2seq beside the rack IOC (Python, pyepics, systemd unit; in the emulation the Compose service seq at .41), its records in the rack IOC (new database sequence.db, prefix SEQ-VACSTART, device vac_start with the class sequence: start, abort and done requests, state, step, what it waits for, time against limit, reason, service alive, twelve step slots; a clear request that puts an ended run away, so that a stop does not keep the page in alarm), the GUI's card on the page Vacuum and gas and its window. Nine steps in the owner's order; the big turbopump is started by him at its controller and ended by his done; every pressure and limit ASSUMED. Never run on hardware. Software component and work package WP13 added. Also in this revision (the lead, at the merge): the turbopump's load is drawn as a graph in place of its current, which has no source (trends); the TIC station's flag says what was seen on hardware on 2026-12-09."
+    - "Revision 0.46 (T38): the NT 20's RS-232 record as seen on hardware (lab session, 2026-12-09, with the pump off and running): 11 lines of text, 436 bytes, 20 numbers under the unit's own names and the text V2.6, in place of the invented one-line format. New PVs per pump: TURBO<n>:nt20:<NAME>:get for the 20 fields (CRC, PTCK1, PTCT, NKORR, EVZRG, PSTEU, PTCK2, Uzwk, Izwk, GATE_TIME, UOFFSET, PT_TEMP, U24V, U12V, USER, TMP_TYPE, f_STATOR, TMP_ZU, FAILURE, OVLD), integers without a unit, meaning NOT KNOWN, and TURBO<n>:nt20:version:get. A record is taken whole or not at all (framed by the silence between two records); the numbers turn INVALID when no whole record came for 20 s. TURBO<n>:speed:get follows f_STATOR (factor 1, Hz ASSUMED, A65) only while TMP_ZU is 3, 4 or 5, and is INVALID otherwise (not 597, not 0: from STOP on the unit sends its standstill record while the rotor still coasts, seen in the run-down of 2026-12-09); TURBO<n>:current:get has no source and is INVALID. Both are configuration values of the load line in st.cmd. raw:get holds the whole record with its CR LF (1024 characters). No PV renamed or removed; the internal records int:* changed. The registry marks the two PVs that are INVALID at rest (invalid_at_rest). Owner's decision of 2026-12-09: new PV TURBO<n>:load:get, the load ((Izwk - 7) / (193 - 7) * 100 %, 'Percent, 7 taken off', in every state, not clipped; the name is the lead's), on the pump's card beside the speed as Load; current:get leaves the card (the lead's decision)."
+    - "Revision 0.45 (T37): the interlock is one relay contact of IBA's interlock system, closed while good, on the vacuum Opta's own input I8 (the owner, 2026-12-09: 'IBA has taken over the interlock system', 'let's wire that through OPTA-0, we don't need a separate readout for this', 'Yes, I8'; decided, not wired; since 11:34 that day I8 is bridged to the supply plus by a wire, flag bridged of device ilk_old). New database interlock_input.db: INTLK:good:get (good, not good) and interlock_open (unchanged in name, type and meaning), processed after each poll of the vacuum Opta. The rack IOC no longer loads interlockbox.db and libcom1_device.db on AVR11: INTLK:data, INTLK:int:fanout, INTLK:i1:get_interlock, INTLK:i2:get_interlock, INTLK:id, INTLK:firmware and INTLK:channels end; AVR11 leaves both port files and the emulation loses the simulator interlockbox. While the vacuum Opta is not read the permit is INVALID and the supplies go off, latched. No hold time: an opening shorter than a poll (0.5 s) can go unseen. The device ilk_new and the chapter interlock carry the decision in a first line; the chapter's questions it answers are marked answered."
+    - "Revision 0.44: the Faraday cup is in with its relay off and out with it on (VALVE:s4: 0 = in, 1 = out), as the owner plumbed it on 2026-12-09 ('the cup is in with loss of power and out when the relay is engaged'); the words were the other way round before, an assumption. No record changed: the words are the plan's, for the GUI and the logger. The emulation's plant model reads the cup the same way now (the cup current with the relay off), and the emulation's extraction scan asks for VALVE:s4:get = 0. The line of revision 0.43 below is history."
+    - "Revision 0.43: VACOPTA:channels:check reads 'not checked' (0) until the board's channel list has matched once since the IOC's start, and 'as expected' (1) after a match; before, both values had the word 'as expected', so an IOC started without the board read 'as expected' under INVALID (seen on hardware 2026-12-09 by the lab session; the GUI and the logger show the alarm, a caget without -a did not). The alarm is as before: INVALID on a mismatch or without an answer, and the value under INVALID is the last result. New in the device case: the IOC started while the board refuses a connect, and the board coming later (the requests take over, nothing is sent). The line of revision 0.42 below is history."
+    - "Revision 0.42 (T36): the emulation reaches the vacuum Opta as production does, over TCP with asyn's disconnectOnReadTimeout (ports.sim.cmd, the device case). Measured against the simulator, the same with and without the option: the board silent 3 s, valid readings 0.4 s after its first answer; the connection closed by the board, 0.4 s; the board gone (a connect refused) 5 s and 30 s, 21 s and 41 s without readings (asyn tries every 20 s after a failed connect); nothing sent after a reconnect. Seen on hardware by 2026-12-08: the USB build's bench check, the network build's identity over USB, a ping and the probe's reading over the network from the lab computer; the rack IOC reads the board over Ethernet and switches relays through it; the foreline valve's relay (the expansion's relay 1) and its two position switches (the expansion's I1 closed end, I2 open end) are wired and seen working, the board is in the rack and was found again by the IOC after each of two power-offs; the other valves and the turbopump are not wired yet; the foreline valve's travel is about 0.1 s and the position logic is seen on the real valve in all four cases (A61, A62, P89, P90); seen on the board: 21.0 s without readings after a reset, as against the simulator for a board gone 5 s (STATUS.md, P84, P86, answer 89). Question 30 d (a USB cable's length) is answered by Ethernet. The line of revision 0.41 below is history. No record changed."
+    - "Revision 0.41: the rack IOC opens the vacuum Opta over Ethernet (the firmware's TCP server, port 5025, host name opta-0 in the port file; the USB serial lines stay there as comments). Owner, 2026-12-08: 'Ethernet in prod with USB to bring up.' (answer 80) and 'Can we test the Ethernet right away? I don't have a USB-A to USB-C cable, I think.' (answer 87). The network build is on the board (its identity seen over USB, answer 88); nothing has been seen over the network, and the IOC has not met the board. No record changed."
+    - "Revision 0.40: the vacuum Opta's firmware ran on the board for the first time (owner, 2026-12-08, answer 85): flashed over USB with the Arduino IDE, the identity and the first query-all as the PC build gives them, the Opta Lite finds the relay expansion (e1 = 1), RESET lamp and the expansion's power lamp green; then the bench check of inputs, relays, restart and power cycle as expected (owner's word, answer 86). The expansion is fed from the Opta's second pair of supply terminals (answer 84). The device's flag says what is still open. No record changed."
+    - "Revision 0.39 (T34): the vacuum Opta (owner, 2026-12-08: 'I would like to switch out the existing Arduino-based 8-relay board for the OPTA with the relay extension (AFX00005). That OPTA could also read the valve state.' and 'I think Turbo control can go on the valve OPTA'): one Arduino Opta Lite with the relay expansion D1608E on USB serial, asyn port VACOPTA, in place of the valve box (AVR12, retired as device valve_box) and of the turbopump Opta of decision D7 (TURBO, never built). New databases vacuum_opta.db (the board's 37 channels in one poll, VACOPTA:*: the expansion's state, the channel list checked) and valve_position.db (the foreline valve's two position switches, its position, whether it agrees with the request after a travel time). The PV names VALVE:* and TURBO1:*, TURBO2:* stay with their meaning; VALVE:id and the other identity records now read the vacuum Opta; TURBO:data, TURBO:id, TURBO:firmware and TURBO:channels end. Firmware AVR/devices/VacuumOpta (T33): compiled and tested on a PC, never run on a board."
+    - "Revision 0.38: the flag of the TIC station says what is open after T32 and the first pump-down: its three requests have not met the real TIC through the IOC, and the AIM's command is from the manual only. No record changed."
+    - "Revision 0.36: the roughing line as the owner described it on 2026-11-25 (six-way cross, big turbopump, foreline valve, INFICON, TIC cart), what the first pump-down showed of the gauges, and his start-up order for a later task on procedures. No record changed."
+    - "Revision 0.34: the owner's change of 2026-11-25 for the gauges: the INFICON on the roughing line, the APG and a regular AIM on the six-way cross, both on the TIC station; the nAIM later (flagged not installed). No record changed."
+    - "Revision 0.12: review of the loop (T15): a limit change in PID, a lost permit link (loop and supplies), permit records as words without alarm, set point limits as records, role names of the loop"
+    - "Revision 0.11: the first control loop, discharge current through the filament heating current (work package WP10 step 1): records in the HV platform IOC, PID in the Python service loops/mist2loop (owner's decision of 2026-11-22, docs/emulation/LOOP.md); the owner's answer on the set point (22 A) and on the platform PC's operating system (a light Ubuntu variant)"
+    - "Revision 0.10: Matsusada's driver CD rev. 1.7.0, driver package rev. 2.12.36.20 and the owner's notes of about 2016 (the CO-U32 holds an FTDI chip under the USB ID 1192:1000; work package WP4)"
+    - "Revision 0.9: the Matsusada rework (four AU supplies, current limit with autosave, latching permit, remote/local status) and the owner's answers of 2026-11-21 (docs/emulation/STATUS.md)"
+    - "Revision 0.7: the databases in EPICS/Db and the two st.cmd files of branch emulated-iocs (PV names of the lab's IOC of 2023), the design note docs/emulation/DESIGN.md (G1, approved 2026-11-21) and the assumptions A1 to A22 and open points in docs/emulation/STATUS.md"
+
+phases:
+  - id: 1
+    name: "Phase 1: ion source re-commissioning"
+    text: "Source, extraction, vacuum, gas, cooling, interlocks and Faraday cup. No dipole, probably no emittance scanners."
+  - id: 2
+    name: "Phase 2: beam characterization"
+    text: "Dipole scan (today LabVIEW) and emittance scanners (today Python/Flask) moved to EPICS with one common scan tool."
+
+network:
+  name: "Control network"
+  text: "New Ethernet switch (model tbc), fiber to both IOCs"
+
+locations:
+  - {id: control, name: "Control room / desk"}
+  - {id: rack, name: "Equipment rack (ground potential)"}
+  - {id: hv, name: "High-voltage platform"}
+  - {id: emit, name: "Emittance scanner rack"}
+
+hosts:
+  - id: lab_pc
+    name: "Lab computer"
+    location: control
+    role: "Serves the GUI (React Automation Studio). Runs the data logger. Runs the LabVIEW dipole scan until work package WP11 replaces it."
+    os: "Ubuntu 26.04.1, desktop installation (installed by the owner, 2026-11-24)"
+    uplink: "Ethernet"
+    status: keep
+    notes:
+      - "The data logger lives here (owner's proposal of 2026-11-24: the most modern hardware, the largest disk, the easiest to add disks). Nothing is recorded while this computer is off, asleep or restarting, so it stays on whenever the IOCs are on, with automatic suspend off. What the logger needs: docs/emulation/LOGGER.md, sizing."
+      - "The Matsusada CO-U32 is checked here under Linux with the udev rule of EPICS/ioc/host before the rack computer's Windows is wiped (docs/emulation/LAB-SETUP.md)."
+      - "Host name mist-at-iba, user mist. 10.77.0.1/24 on the experiment's network (its on-board port), and the site's network on a USB adapter by DHCP (owner, 2026-11-25). A Claude Code session runs here for work on the real devices since that day (CLAUDE.md)."
+    questions:
+      - "Which Ubuntu version (lsb_release -a)?"
+      - "Does the LabVIEW dipole scan run on this computer under Ubuntu today, with NI's driver for the USB-6001 installed?"
+  - id: ioc_rack
+    name: "Rack IOC"
+    model: "1U server"
+    location: rack
+    role: "EPICS IOC for everything in the rack"
+    os: "Ubuntu 26.04.1, desktop installation (installed by the owner on 2026-11-24, after Windows was copied and wiped)"
+    uplink: "Fiber to the new switch"
+    status: modify
+    change: "Move from Windows to Linux: data copied, disk wiped, fresh installation. Runs without screen, operated over SSH."
+    st_cmd: EPICS/ioc/iocBoot/iocRack/st.cmd
+    epics: {db: ioc_info.db, macros: {P: IOC-RACK}}
+    address: "10.77.0.6 on the experiment's network (owner, through the lab session, 2026-11-25)"
+    notes:
+      - "Windows is only needed for the Matsusada CO-U32 driver. See work package WP4. Found on 2026-11-22: Linux needs no driver for it, only a udev rule (EPICS/ioc/host), not yet tested with the adapter."
+      - "EPICS/ioc/iocBoot/iocRack/st.cmd is the same file for the emulation and for this computer. The asyn ports come from ports.sim.cmd or ports.real.cmd. The Linux device names in ports.real.cmd are placeholders until the udev rules exist (assumption A21)."
+      - "Saved limits: the IOC image has autosave R5-11 next to EPICS base, asyn and StreamDevice. Both st.cmd files restore the current limits of the HV supplies at the start from iocBoot/<ioc>/limits.defaults, then from limits.sav (which wins), and save every change within 5 s. The saved files live in $MIST2_SAVE/<ioc> on a real computer (default ~/.local/state/mist2/<ioc>) and in the Docker volume mist2emu-save in the emulation."
+    questions:
+      - "Which COM ports does the running IOC use? Please send st.cmd and the output of dbl."
+  - id: ioc_hv
+    name: "HV platform IOC"
+    model: "ASUS mini PC"
+    location: hv
+    role: "EPICS IOC for the supplies on the high-voltage platform"
+    os: "An older 32-bit Linux, a light Ubuntu variant; it stays (owner, 2026-11-24). Variant and version not known"
+    uplink: "Fiber to the new switch (the only link that crosses to the platform)"
+    status: keep
+    st_cmd: EPICS/ioc/iocBoot/iocHV/st.cmd
+    epics: {db: ioc_info.db, macros: {P: IOC-HV}}
+    notes:
+      - "Assumed (A22): it runs the same EPICS top as the rack IOC (EPICS/ioc, st.cmd in iocBoot/iocHV). The build script builds it for linux-x86: run in containers of 32-bit Ubuntu 16.04 and 18.04, not on this computer."
+      - "Saved limits as on the rack IOC (autosave, iocBoot/iocHV/limits.defaults, then limits.sav): the current limit of the REK, and the settings of the control loops."
+      - "Also runs the loop service loops/mist2loop (Python 3.8 or later, pyepics in a virtual environment, systemd unit loops/systemd/mist2loop.service; loops/README.md, not verified on this computer). The loops' records are in this IOC (EPICS/Db/loop.db). On a 32-bit Linux with a Python older than 3.8 the service cannot run there: it then runs on the rack server and talks to this IOC over the network (docs/emulation/LAB-SETUP.md, section 6)."
+    questions:
+      - "Which Ubuntu variant and version runs on the mini PC (lsb_release -a)? Please send its st.cmd and dbl output as well."
+  - id: emit_pc
+    name: "Emittance scanner PC"
+    model: "Small form-factor PC"
+    location: emit
+    role: "Python server (Flask), no EPICS"
+    os: "?"
+    uplink: "Ethernet"
+    status: later
+
+adapters:
+  - id: co_u32
+    name: "Matsusada CO-U32"
+    text: "USB to optical fiber, up to 32 supplies"
+    host: ioc_rack
+    link: "USB (FTDI chip under Matsusada's USB ID 1192:1000, serial port, 9600 baud)"
+    status: modify
+  - id: usb_opt
+    name: "Matsusada USB-OPT"
+    text: "USB to optical fiber, second chain"
+    host: ioc_rack
+    link: "USB (virtual COM port)"
+    status: new
+  - id: ni_desk
+    name: "NI USB-6001"
+    text: "analog I/O"
+    host: lab_pc
+    link: "USB"
+    status: later
+  - id: ni_emit
+    name: "NI USB-6001"
+    text: "analog out + HV amplifier"
+    host: emit_pc
+    link: "USB"
+    status: later
+
+subsystems:
+  # page: the GUI page of the devices of this subsystem (docs/emulation/gui/LAYOUT.md 1.5)
+  - {id: source, name: "Plasma generator (HV platform)", phase: 1, page: "Plasma generator"}
+  - {id: hv, name: "Extraction and beam optics high voltage", phase: 1, page: "Extraction"}
+  - {id: vacuum, name: "Vacuum and gas", phase: 1, page: "Vacuum and gas"}
+  - {id: cooling, name: "Cooling and interlocks", phase: 1, page: "Cooling and interlocks"}
+  - {id: diag, name: "Beam diagnostics", phase: 1, page: "Diagnostics"}
+  # The services of the control system that have records. No page: the GUI shows them on the
+  # Infrastructure page only, and each one that has a role "alive" as a chip in the status strip.
+  - {id: services, name: "Control system services", phase: 1}
+  - {id: scan, name: "Dipole scan and emittance scanners", phase: 2}
+
+devices:
+  # ------------------------------------------------------------------ plasma generator
+  - id: fil_heat
+    name: "Filament heating supply"
+    model: "TDK-Lambda GENESYS 8-300 (8 V, 300 A)"
+    subsystem: source
+    location: hv
+    host: ioc_hv
+    link: "USB (RS-232/485 also available)"
+    protocol: "StreamDevice, tdk.proto, 19200 baud"
+    epics: {db: tdk.db, macros: {PORT: TDK, DEVICE: TDK, ADR: "6"}}
+    status: keep
+    notes:
+      - "Typical operating point (owner, 2026-11-21): 8 V and 90 A on the filament, 150 V and 24 A on the discharge, about 1e-5 torr in the six-way cross, mass flow controller at about 20 % of 5 sccm."
+      - "The filament is a hairpin filament (owner, 2026-11-21)."
+      - "Sets are already acknowledged (the supply answers OK). A missing or negative answer now ends in an alarm on the set record."
+      - "Power, mode and fault register, proposed in revision 0.6, exist now: TDK:power:get, TDK:mode:get, TDK:fault:get."
+      - "Assumed (A8): address 6 and 19200 baud, from tdk.proto and the repository's st.cmd."
+    questions:
+      - "After a power cycle the supply comes back with its output off, while TDK:status:setpoint still shows ON until it is written again; TDK:status:get shows the truth (P10). Is that acceptable for the GUI and the discharge loop?"
+
+  - id: fil_dis_old
+    name: "Filament discharge supply (old)"
+    model: "Matsusada REK150-24 (150 V, 24 A)"
+    subsystem: source
+    location: hv
+    host: ioc_hv
+    link: "RS-485 to USB adapter"
+    protocol: "StreamDevice, rek.proto (Matsusada CO protocol), 9600 baud"
+    epics:
+      - {db: rek.db, macros: {PORT: REK, UNITNUM: "1"}}
+      - {db: supply_first_contact.db, macros: {S: "REK-1"}}
+    status: replace
+    notes:
+      - "Replaced by the REK150-55."
+      - "Assumed (A7): unit 1 on its own port, 9600 baud, as in the repository's st.cmd."
+      - "The output follows the permit interlock_open of the rack IOC, read over Channel Access (macro PERMIT), and latches (owner, 2026-11-21): see the ion source supply for the behaviour, which is the same in rek.db."
+      - "A lost permit (the rack IOC stopped or silent) switches the output off as an open one does: the gate reads the permit through its own record REK-1:_permit:read, scanned every 0.1 s, which turns INVALID when the link is lost (a lost Channel Access link neither processes its record nor reaches a calculation). A silent rack IOC is noticed after EPICS_CA_CONN_TMO (5 s, iocHV/st.cmd) and an unanswered echo: about 10 s."
+      - "Current limit REK-1:current:limit (alias current:setpoint, the lab's name), restored by autosave. Default in EPICS/ioc/iocBoot/iocHV/limits.defaults: 24 A, the full scale, not a limit for operation (to be set by the owner)."
+
+  - id: fil_dis_new
+    name: "Filament discharge supply (new)"
+    model: "Matsusada REK150-55-L(400V) (150 V, 55 A, 8.3 kW), no communication options"
+    subsystem: source
+    location: hv
+    host: ioc_hv
+    link: "Matsusada digital interface port, through an external CO adapter"
+    protocol: "Matsusada CO protocol (rek.proto), same as the old unit"
+    status: new
+    inherits_pvs_from: fil_dis_old
+    proposed:
+      - {name: "REK-1:mode:read", type: mbbi, desc: "CV / CC mode", remark: "not built: the CO command set has no command for it, STS reports only output on/off and remote/local (DESIGN.md 3)"}
+      - {name: "REK-1:alarm:read", type: longin, desc: "Alarm / cutoff cause", remark: "not built: the CO command set has no command for it (DESIGN.md 3)"}
+    options:
+      - {name: "CO-MET4-25", text: "RS-485 adapter (25-pin D-sub)", interface: "RS-485", note: "Probably what the REK150-24 uses today. Then nothing changes but the supply."}
+      - {name: "CO-MET2-9 / -25", text: "RS-232C adapter", interface: "RS-232C", note: ""}
+      - {name: "CO-U32m", text: "USB adapter for the modular port", interface: "USB", note: "Not the CO-U32 in the rack: that one is for supplies with the optical port."}
+      - {name: "CO-E32m", text: "LAN adapter for the modular port", interface: "Ethernet", note: "Cleanest for a Linux IOC. Check delivery time."}
+    notes:
+      - "Baseline remote control of a REK without options (Matsusada product page): the proprietary digital interface port with modular IN and OUT jacks, which always needs an external adapter, plus the external analog remote control terminals. Built-in LAN, USB or RS-485 would have needed the -LMi option."
+      - "Proposal: keep the PV names REK-1:* so that the GUI does not change."
+      - "Done in rek.db: full scale is a macro (VFS 150 V, IFS 24 A by default), so for the 55 A unit the st.cmd line gets IFS=55. Without it every current would be wrong by a factor 2.3. The current PVs now carry the unit A (they said mA)."
+      - "Matsusada states that the input-voltage variants, -L(400V) among them, do not carry CE marking. Worth telling IBA's safety group before installation."
+    questions:
+      - "Which adapter sits between the RS-485 to USB converter and the REK150-24 today (label on the box)? Does the new unit have the same modular port?"
+      - "8.3 kW on the platform at 400 V three-phase: is the isolation transformer and the platform mains sized for it?"
+
+  - id: dis_loop
+    name: "Discharge current loop"
+    model: "PID loop: records EPICS/Db/loop.db, algorithm in the service loops/mist2loop"
+    subsystem: source
+    location: hv
+    host: ioc_hv
+    link: "records of the HV platform IOC; the loop service talks to them over Channel Access"
+    protocol: "Channel Access"
+    epics: {db: loop.db, macros: {P: LOOP-DIS, MEAS: "REK-1:current:read", ACT: "TDK:current:setpoint", HB: "IOC-HV:heartbeat",
+                                  C1: interlock_open, R1: "0", W1: "interlock open", C2: "REK-1:status:read", R2: "1",
+                                  W2: "REK not on in remote", C3: "TDK:status:get", R3: "1", W3: "TDK output off",
+                                  EGU: A, OEGU: A, OLO: "0", OHI: "300", RES: "0.01", SCAN: ".2 second", DT: "0.2"}}
+    status: new
+    flags: {assumed: "The default gains come from the plant model of the emulation, not from MIST-2 (docs/emulation/LOOP.md)"}
+    # The permits by what must hold (their records show "fulfilled", or the condition's words W1 to W3)
+    labels: {permit1: "interlock closed", permit2: "REK on in remote control", permit3: "TDK output on"}
+    states: {service: ["not alive", "alive"]}
+    notes:
+      - "Holds the discharge current (REK-1:current:read) at LOOP-DIS:value:setpoint through the filament heating current (TDK:current:setpoint). Step 1 of WP10: plain PID with output limits, slew limit, anti-windup, bumpless switching and hand-back to MANUAL."
+      - "Two layers (owner's decision, 2026-11-22). The service loops/mist2loop (Python, pyepics) runs the PID and decides hand-backs and refusals. The records in this IOC are the interface and the backstop: they write the actuator only in PID, only within the output limits and the slew limit, and go to MANUAL with an alarm when the service's counter stands still (LOOP-DIS:service:get)."
+      - "Hands back to MANUAL by itself (the request returns to MANUAL, latched): a permit fails (interlock open, REK not on in remote control, TDK output off), a PV it uses is INVALID or not connected, the IOC's heartbeat stops for longer than LOOP-DIS:stale:setpoint, someone else wrote the TDK current set point, the TDK did not accept a set, the service stops or hangs (LOOP-DIS:watchdog:setpoint), and at every start of the IOC or the service. Refuses PID for the same reasons, and while the TDK set point is outside the output limits."
+      - "At the owner's working point the REK is at 24 A, its full scale: there the loop can only act downward. Owner, 2026-11-22 (question 3): \"set point below 24 A for now. 22 oughta do it.\" The loop runs at 22 A (default set point), below the full scale of the REK150-24, until the REK150-55 is there. The set point maximum (LOOP-DIS:spmax:setpoint) is 23 A by default, our free choice, to be confirmed."
+    questions:
+      - "Set point maximum 23 A (our choice, leaves 22 A a little room): right? Which output limits for the filament current (defaults 80 to 90 A, 90 A from the working point)?"
+
+  - id: thermo_hv
+    name: "Thermocouple readout"
+    model: "Arduino based"
+    subsystem: source
+    location: hv
+    host: ioc_hv
+    link: "USB"
+    protocol: "libcom1"
+    epics:
+      - {db: thermocouples.db, macros: {PORT: thermo, DEVICE: THM}}
+      - {db: libcom1_device.db, macros: {PORT: thermo, DEVICE: THM}}
+    status: modify
+    libcom1: true
+    labels: {t1: "Back Plate", t2: "Filament Feedthrough", t3: "Iso Trafo 1", t4: "Iso Trafo 2"}
+    notes:
+      - "Channel names (owner, 2026-11-21): 1 back plate, 2 filament feedthrough, 3 isolation transformer 1, 4 isolation transformer 2."
+      - "The board sends 16 channels. t1 to t4 (degC), the cold junctions j1 to j4 and the fault codes f1 to f4 have PVs, the junction fault codes a1 to a4 do not. A faulted thermocouple reads INVALID."
+      - "Assumed (A9): 19200 baud as in the firmware; the repository's and the lab's st.cmd say 9600."
+
+  # ------------------------------------------------------------------ high voltage
+  - id: au_src
+    name: "Ion source voltage"
+    model: "Matsusada AU20P15 (+20 kV, 15 mA) with CO-HV"
+    subsystem: hv
+    location: rack
+    host: ioc_rack
+    via: usb_opt
+    link: "optical fiber (USB-OPT chain)"
+    protocol: "StreamDevice, matsusada_co_ctrl.proto"
+    epics:
+      - {db: matsusada_au20p7.db, macros: {PORT: mat_opt, UNITNUM: "1", DEV: AU-20P15, IFS: "15"}}
+      - {db: supply_first_contact.db, macros: {S: "AU-20P15-1"}}
+    status: modify
+    change: "Second optical chain, slimmer polling, scaling fix into the repository"
+    notes:
+      - "Why the update rate drops with every supply: the CO protocol returns one value per request, each request addresses one supply, and all supplies of a chain share one 9600 baud port. One request plus reply is about 20 characters, so about 20 ms on the wire before any turnaround time."
+      - "The lab's matsusada_au20p7.db of 2023 polls five values per supply every 0.1 s (set-point echo and monitor for voltage and current, plus status). That is 50 requests per second for a single supply, more than the chain can carry. With N supplies every value updates N times slower."
+      - "Fix 1, built in the reworked matsusada_au20p7.db: only the two monitors (MN1, MN2) are polled fast. The set-point echoes (CH0?, CH1?) are read after each set and every few seconds, the status once a second. That is 2 fast requests per supply instead of 5. Each supply reads its two monitors as one cycle and waits its turn on the line, so all supplies of a chain update at the same rate (measured 9.0 Hz with two supplies at 5 ms turnaround, 5.9 Hz at 16 ms; 9.2 and 6.1 Hz before revision 0.20, whose status checks take about 1.3 % of the line per supply)."
+      - "Replies in step (revision 0.20, T22): of the replies only the one to STS carries the unit number. A reply that comes later than the reply timeout (150 ms) and the wait after it (50 ms) is read by the next request on the line, possibly of another supply. The protocol files keep the line for 50 ms after a mismatch, so that the reply still on its way is discarded and the line is in step after one mismatch. Every protocol that reads an output state or a setting (SW?, CH0?, CH1?, also as the read-back of a command) first sends STS to the same unit and checks the unit number in the reply, so such a record turns INVALID instead of taking another supply's reply. The two monitors are read without that check, because it would halve their rate (4.6 Hz with two supplies): after one late reply one monitor value of a neighbour can be shown for one cycle (0.15 to 0.2 s with two supplies, up to 0.7 s with three)."
+      - "Fix 2, built: two chains on two asyn ports (mat_opt behind the USB-OPT, mat_co behind the CO-U32), polled in parallel. Put the supplies that need the fastest read-back on the short chain."
+      - "Fix 3, built: the set records have PRIO = HIGH, so that a command overtakes the queued polls instead of waiting behind them."
+      - "Check the USB latency timer of both adapters' COM ports (16 ms by default on FTDI-type ports, 1 ms is possible). The turnaround time of the real adapters is not known: the simulator assumes 5 ms (A6)."
+      - "The split: source voltage and puller on the short USB-OPT chain, because their currents show beam loading and sparks first, lenses 1 and 2 on the CO-U32. Confirmed by the owner (2026-11-21)."
+      - "The AU20P15 reads correctly today (front panel and control system agree), so its 15 mA scaling was fixed locally. matsusada_au20p7.db takes the full scale as macros (VFS, IFS), and st.cmd sets IFS=15 for this unit. The lab's local fix is its matsusada_au20p15.db (reference/lab-2026, copied 2026-11-24): the records of matsusada_au20p7.db of 2023 with 15 mA full scale and the same 16-bit set and 12-bit monitor scaling (A4), under the prefix AU-20P15."
+      - "PV names AU-20P15-1:* as in the lab (its st.cmd of 2026 loads matsusada_au20p15.db with UNITNUM 1, 'Source'): matsusada_au20p7.db with DEV=AU-20P15 (T26). Until revision 0.21 this system served the unit as AU-20P7-1, which was its own assumption and no PV of the lab, so no alias is kept under that name."
+      - "Unit 1 (owner, 2026-11-21; also the lab's st.cmd of 2023)."
+      - "For all four AU supplies and the REK (owner, 2026-11-21): the current is a LIMIT, not a set point. current:limit (alias current:setpoint, the lab's name) is restored at the IOC start by autosave, first from EPICS/ioc/iocBoot/<ioc>/limits.defaults, then from the file saved at run time (limits.sav), which wins. A change from the GUI is saved within 5 s. The limit is sent at the first contact, on every write and with every switch-on, and again every 5 s while it is not applied. The defaults are the full scales, not limits for operation: the owner sets the real ones."
+      - "For all AU supplies and the REK: switching on sends REN, the saved current limit, RST and SW1; switching off REN, RST and SW0. REN is sent only at the first contact and on switching (owner, 2026-11-21: as in the lab), so the front panel can take local control; status:read then shows OFF, LOCAL or ON, LOCAL (MINOR)."
+      - "For all AU supplies and the REK: the output follows the permit interlock_open (macro PERMIT) and latches (owner, 2026-11-21). Losing the permit switches the output off and clears the request (SetToggleOutput goes to 0); nothing switches on by itself when the permit returns, and a request made while the permit is lost is cleared at once."
+      - "For all AU supplies and the REK: until the first contact with a supply after the IOC start, the voltage set point is in simulation mode (a write is not sent) and takes over the supply's setting at the first contact; the output state is taken over too, and the permit acts 5 s (GRACE) after the first contact. A supply that cannot be reached at the start is taken over when it answers."
+      - "The PV prefix AU-20P7-<n> is wrong for the negative supplies (puller, lens 2). Another reason to name PVs by function: source, puller, lens 1 and 2."
+
+  - id: au_puller
+    name: "Puller"
+    model: "Matsusada AU20N7.5 (-20 kV, 7.5 mA) with CO-HV"
+    subsystem: hv
+    location: rack
+    host: ioc_rack
+    via: usb_opt
+    link: "optical fiber (USB-OPT chain)"
+    protocol: "StreamDevice, matsusada_co_ctrl.proto"
+    epics:
+      - {db: matsusada_au20p7.db, macros: {PORT: mat_opt, UNITNUM: "2"}}
+      - {db: supply_first_contact.db, macros: {S: "AU-20P7-2"}}
+    status: modify
+    change: "Second optical chain, database into the repository"
+    notes:
+      - "Arrangement (owner, 2026-11-21): the source is followed by a conical high-voltage break and a CF 10 inch six-way cross at ground potential. The extraction system with the puller and lenses 1 to 3 sits in the upstream flange of the cross."
+      - "Unit 2 and the PV names AU-20P7-2:* (owner, 2026-11-21; also the lab's st.cmd of 2023)."
+      - "The PVs show positive numbers, as the lab's database does (decision D3, assumption A5). The macro POL=- would show the sign."
+
+  - id: au_lens1
+    name: "Lens 1"
+    model: "Matsusada AU20P7.5 (+20 kV, 7.5 mA) with CO-HV"
+    subsystem: hv
+    location: rack
+    host: ioc_rack
+    via: co_u32
+    link: "optical fiber"
+    protocol: "StreamDevice, matsusada_co_ctrl.proto"
+    epics:
+      - {db: matsusada_au20p7.db, macros: {PORT: mat_co, UNITNUM: "3"}}
+      - {db: supply_first_contact.db, macros: {S: "AU-20P7-3"}}
+    status: modify
+    change: "Slimmer polling"
+    notes:
+      - "Unit 3 (owner, 2026-11-21; also the lab's st.cmd of 2023). The repository's older st.cmd called unit 2 'Einzel Lens'; in the 2023 file unit 2 is the puller."
+
+  - id: au_lens2
+    name: "Lens 2"
+    model: "Matsusada AU20N7.5 (-20 kV, 7.5 mA) with CO-HV"
+    subsystem: hv
+    location: rack
+    host: ioc_rack
+    via: co_u32
+    link: "optical fiber"
+    protocol: "StreamDevice, matsusada_co_ctrl.proto"
+    epics:
+      - {db: matsusada_au20p7.db, macros: {PORT: mat_co, UNITNUM: "4"}}
+      - {db: supply_first_contact.db, macros: {S: "AU-20P7-4"}}
+    status: modify
+    change: "Slimmer polling, database into the repository"
+    notes:
+      - "Unit 4, so the PV names are AU-20P7-4:* (owner, 2026-11-21). Revision 0.8 had lens 2 as an assumed unit 5 and unit 4 as lens 3."
+      - "The PVs show positive numbers, as the lab's database does (decision D3, assumption A5). The macro POL=- would show the sign."
+
+  - id: au_lens3
+    name: "Lens 3 (grounded)"
+    model: "Electrode grounded mechanically; the fifth supply, a Matsusada AU20P7.5, is not on the chain"
+    subsystem: hv
+    location: rack
+    host: ioc_rack
+    link: "none"
+    protocol: "none"
+    status: keep
+    notes:
+      - "Owner, 2026-11-21: the lens 3 electrode is grounded mechanically, and the fifth AU supply is not on the optical chain. Hardware only, no EPICS records: nothing loads or polls it."
+
+  - id: hv_alloff
+    name: "All HV off"
+    model: "One command to both optical chains (#AL SW0)"
+    subsystem: hv
+    location: rack
+    host: ioc_rack
+    link: "both optical chains"
+    protocol: "StreamDevice, matsusada_co_ctrl.proto (multiple command #AL)"
+    epics: {db: au_alloff.db, macros: {PORT1: mat_opt, PORT2: mat_co, R1: "AU-20P15-1:SetToggleOutput", R2: "AU-20P7-2:SetToggleOutput", R3: "AU-20P7-3:SetToggleOutput", R4: "AU-20P7-4:SetToggleOutput"}}
+    status: new
+    notes:
+      - "Proposed in revision 0.6 under the ion source supply, built as AU:alloff:set: sends #AL SW0 on both chains and clears the output request of the four supplies listed in R1 to R4, so that one write of 1 switches a supply on again."
+
+  # ------------------------------------------------------------------ vacuum and gas
+  - id: mfc
+    name: "Mass flow controller"
+    model: "MKS GV50A"
+    subsystem: vacuum
+    location: rack
+    host: ioc_rack
+    link: "RS-485 multi-drop, 9-pin D-sub, through an FTDI USB to RS-485 adapter (power spliced in from a small supply)"
+    protocol: "MKS RS-485 protocol"
+    epics: {db: mfc.db, macros: {PORT: MFC, DEVICE: MFC, ADDR: "254"}}
+    status: keep
+    notes:
+      - "Full scale 5 sccm, calibrated for hydrogen, which is the gas in use. Typical set point about 20 % (owner, 2026-11-21)."
+      - "The set point goes down to -20 %. The lab sets -20 % for the most closed state the controller can reach (owner, 2026-11-23). The simulator starts there."
+      - "Works as it is, no change planned."
+      - "The Ethernet port of the unit is for setup only, not for control."
+      - "mfc.db and mfc.proto are now in the repository: the lab's draft of 2023 (set point only, commented out in its st.cmd), completed from the MKS RS-485 supplement 1046411-001 Rev. A. Sets are acknowledged. The set point is in percent of full scale, MFC:getFlow in flow units (sccm)."
+      - "Address 254 and 9600 8N1 as in the lab's files of 2026 (reference/lab-2026: st.cmd loads IOC.mfc.db on COM13; mfc.proto unchanged since 2023). MFC:getFlow is a new name in the lab's style (A12): the lab has no flow read-back."
+      - "Compared with the lab's files (T26): the lab serves MFC:getSP (ai, every 0.5 s) and MFC:setSP (ao, DRVH 100, DRVL -20), both served here under the same name and type (getSP every 2 s); the wink records are commented out there. The lab's protocol ends every request with ';FF' and a CR and expects a CR after a reply; this one sends and expects ';FF' alone, as the supplement says. Side by side against one fake unit (replies -20.00, 20.00, '  0.00', ' 5.50', 100.00, 140.00, with and without a CR after ';FF') this protocol read every value without alarm; the lab's read every value, INVALID (timeout) when no CR follows. So nothing was changed. The lab's set sends %f ('12.500000') and reads no reply; this one sends %.2f and reads the ACK."
+    questions:
+      - "Does the unit put a CR after ';FF'? The supplement says no; the lab's protocol expects one. Both forms are read here."
+      - "The MKS supplement does not show the reply to a set (with or without the value) or an example of a negative reply. The protocol file accepts both forms of the positive reply. What does the unit answer (P11)?"
+
+  - id: gauge_ctrl
+    name: "Gauge controller (homemade)"
+    model: "Arduino based, for Edwards APG and AIM"
+    subsystem: vacuum
+    location: rack
+    host: ioc_rack
+    link: "none"
+    protocol: "libcom1"
+    status: replace
+    notes:
+      - "Out of the system (owner, 2026-11-25: 'Yes, drop it'), after the owner's change of the same day: the APG hangs on the TIC station (device tic, socket 1) and the six-way cross's second gauge is a regular AIM on the TIC's socket 2. Since T31 neither the rack IOC, the emulation, the GUI nor the logger has it: its PVs (PRESSURE:apg:*, PRESSURE:diag_box:*, PRESSURE:id, PRESSURE:firmware, PRESSURE:channel_list) end; they are not renamed."
+      - "Its database (EPICS/Db/pressure.db) and its device case (emulation/devtest/libcom1_devices) stay in the repository, in case the box comes back."
+      - "Arrangement (owner, 2026-11-21): the APG sits next to the nAIM on a side flange of the six-way cross. The AIM of this controller goes to the second six-way cross behind the dipole magnet in phase 2, so the channel diag_box measures nothing in phase 1. The board is a Teensy (sketch AVR/devices/IonGaugeController_Teensy)."
+      - "To be replaced by an off-the-shelf controller."
+      - "Two channels in torr: p1 the Pirani gauge (APG, PRESSURE:apg:getpressure), p2 the ion gauge (AIM, PRESSURE:diag_box:getpressure, the diagnostic box in the lab's names). Labels from the lab GUI of 2023."
+      - "The firmware keeps sending the last pressure after a gauge was switched off at the box, so a pressure value does not prove that the gauge is on (P6)."
+      - "Assumed (A10): 115200 baud, no parity, as in the Arduino Mega firmware IonGaugeController. The lab's st.cmd says even parity."
+    questions:
+      - "Which firmware runs in the lab: IonGaugeController (Arduino Mega, 8N1) or IonGaugeController_Teensy? The lab's st.cmd calls it a Teensy and sets even parity; the emulator follows the Mega sketch (P2)."
+
+  - id: gauge_new
+    name: "Gauge controller (off the shelf)"
+    model: "tbd, see options"
+    subsystem: vacuum
+    location: rack
+    host: ioc_rack
+    link: "tbd (RS-232/485 or Ethernet, depending on the choice)"
+    protocol: "StreamDevice, protocol file per controller"
+    status: new
+    proposed:
+      - {name: "gauge:aim:enable:set", type: bo, desc: "Cold-cathode gauge on / off"}
+      - {name: "gauge:<n>:state:get", type: mbbi, desc: "Gauge state (off, striking, on, error)"}
+      - {name: "gauge:relay<n>:get", type: bi, desc: "Set-point relay state (also an interlock input)"}
+    options:
+      - {name: "A1: Edwards TIC Instrument Controller", text: "3 or 6 Edwards active gauges. Keeps the APG and AIM heads.", interface: "RS-232 and RS-485", note: "Recommended if the pumps are not Edwards. Same protocol family as the nAIM. Set-point outputs for the interlock."}
+      - {name: "A2: Edwards TIC Turbo and Instrument Controller", text: "As A1, and also runs an Edwards turbopump and its backing pump.", interface: "RS-232 and RS-485", note: "Not applicable: the turbopumps run on Leybold NT 20 converters."}
+      - {name: "A3: no controller", text: "Feed the gauges with 24 V and read their 0-10 V signal with the PLC.", interface: "analog", note: "Cheapest. Needs an accurate analog input (Opta expansion, not the base inputs)."}
+      - {name: "B1: Pfeiffer TPG 366 (or TPG 361/362)", text: "6 (or 1/2) Pfeiffer ActiveLine gauges. New gauge heads needed, one full-range head replaces an APG and AIM pair.", interface: "Ethernet, RS-485, USB", note: "Best if the turbopumps are Pfeiffer, or if Ethernet matters most."}
+      - {name: "B2: digital gauges without controller", text: "Transducers with their own serial or fieldbus port, as the nAIM already is.", interface: "RS-485 or EtherCAT", note: "Fewest boxes. New gauge heads needed. Fits a later EtherCAT migration."}
+    notes:
+      - "Settled by the owner on 2026-11-25 in the sense of option A2: the lab's Edwards TIC station (device tic) runs the APG and the AIM of the six-way cross. The PV names stay the TIC's (TIC:gauge<n>:*), no alias yet (STATUS.md, question 25 c)."
+      - "Proposal: keep the two pressure PV names (or alias them), add units and alarm limits (HIHI/HIGH) so that a bad vacuum shows as an alarm."
+    questions:
+      - "Which gauges stay: only the APG and the AIM, or more heads at IBA (how many channels)?"
+      - "With Leybold NT 20 converters on the pumps, A1 is the recommendation. Agreed?"
+
+  - id: gauge_foreline
+    name: "Foreline gauge"
+    model: "INFICON VGC401 single-channel controller (firmware 302-519-D) with a PCG gauge head (Pirani with capacitive sensor), as the controller reports"
+    subsystem: vacuum
+    location: rack
+    host: ioc_rack
+    link: "RS-232 (the controller's 9-pin socket), straight cable, FTDI USB to RS-232 adapter (serial number FTE7S80M, /dev/mist2/vgc401 by the rule file)"
+    protocol: "StreamDevice, vgc401.proto, 9600 baud (the controller's default), requests for readings only"
+    epics:
+      - {db: vgc401.db, macros: {PORT: VGC, DEVICE: "PRESSURE:foreline"}}
+    status: new
+    labels: {p: "Foreline"}
+    notes:
+      - "The foreline pressure gauge is read by an INFICON VGC401 with an RS-232 socket (owner, 2026-11-25). Wanted since 2026-11-21."
+      - "It is on the roughing line because its flange is smaller than the others' (owner, 2026-11-25)."
+      - "Its place (owner, 2026-11-25): six-way cross, big turbopump, foreline valve, this gauge, TIC cart. So it is on the cart's side of the foreline valve: with the valve closed it reads the line to the cart, not the big turbopump's outlet. In the first pump-down it went down to 1.4e-3 torr without the state Underrange."
+      - "Read only (T30): pressure with its state, the gauge head the controller has identified, its pressure unit, its error word, its firmware number. Nothing sets a parameter. Manual: tinb01e1-f, chapter 5. Document: docs/emulation/VGC401.md."
+      - "PRESSURE:foreline:getpressure is in torr: the controller sends its value in its own unit, which the IOC reads and converts. Below or above the gauge's range the value stays, with a MINOR alarm; a gauge error, no gauge and no reply are INVALID, and PRESSURE:foreline:getstate says which."
+      - "The controller sends its reading every second by itself after power-on; the IOC's first request ends that until it is switched off and on (manual p. 55). Reading the error word clears it (p. 63)."
+      - "Read on the controller on 2026-11-25 (lab session; not seen by the development session): 9600 baud, unit Torr, 764 torr at atmosphere without alarm through the rack IOC and in the GUI. The pressure reply has a blank where the manual shows the sign; every reply comes after about 0.1 s, so the reply timeout is 300 ms and the pressure request has priority on the line."
+      - "Not seen on the controller: its own sending after power-on, a reading under vacuum, under- and overrange, a fault. Assumed: a value in Micron stays in Micron above 99000 on the serial line (the controller is set to Torr)."
+
+  - id: tic
+    name: "Edwards TIC station"
+    model: "Edwards TIC Turbo and Instrument Controller (identity TIC100, software D39700640T) on a pump cart, part number TSM1D1002 (owner), 115 V; turbopump type EXT75DX, mains backing pump, as the controller reports"
+    subsystem: vacuum
+    location: rack
+    host: ioc_rack
+    link: "RS-232 (9-way D), Prolific USB to RS-232 adapter without a serial number behind a USB extension (a hub); the owner's name for the line is tic_station, by the rack server's USB socket"
+    protocol: "StreamDevice, tic.proto (Edwards D397-30-880), 9600 baud; queries (tic.db) and the commands of three requests (tic_control.db)"
+    epics:
+      - {db: tic.db, macros: {PORT: TIC, DEVICE: TIC}}
+      - {db: tic_control.db, macros: {PORT: TIC, DEVICE: TIC, SOCKET: "2", OBJ: "914"}}
+      - {db: first_contact.db, macros: {P: TIC, N: turbo, REQ: "TIC:turbo:start:set", RB: "TIC:turbo:start:get"}}
+      - {db: first_contact.db, macros: {P: TIC, N: backing, REQ: "TIC:backing:start:set", RB: "TIC:backing:start:get"}}
+      - {db: first_contact.db, macros: {P: TIC, N: gauge2, REQ: "TIC:gauge2:on:set", RB: "TIC:gauge2:on:get"}}
+    status: new
+    flags: {assumed: "The IOC's three refusals (backing not on, turbopump runs, APG above 1e-2 torr) have not been seen on hardware. Seen on hardware (2026-12-09, lab session, one pump-down and one shut-down): every request of T32 acknowledged by the real TIC, both pumps' start and stop and the AIM on and off; before the big turbopump ran the TIC dropped the AIM twice (P92). Reading: by the rack IOC since 2026-11-25"}
+    labels: {gauge1: "APG, six-way cross", gauge2: "AIM, six-way cross", gauge3: "TIC socket 3 (empty)",
+             turbo: "Cart turbopump (EXT75DX)", backing: "Cart backing pump"}
+    # the cart's two pumps are channels of the station, shown with the widget of a turbopump (T32)
+    channel_classes: {turbo: turbo, backing: turbo}
+    confirm:
+      turbo:
+        - {value: 1, text: "Start the cart's turbopump? The IOC refuses it while the backing pump is not on."}
+        - {value: 0, text: "Stop the cart's turbopump? It vents itself from the stop command on.",
+           warn: {pv: "VALVE:s1:get", unless: 0, text: "The foreline valve is open, or its state is not known. The cart's turbopump vents itself from its stop on: air goes up the roughing line into the big turbopump. Close the foreline valve first, unless you mean it."}}
+      backing:
+        - {value: 1, text: "Start the cart's backing pump?"}
+        - {value: 0, text: "Stop the cart's backing pump? The IOC refuses it while the turbopump runs (Starting Delay, Accelerating or Running)."}
+    channel_flags:
+      gauge3: {not_installed: "Socket 3 of the TIC is empty (lab session, 2026-11-25: 'Gauge Not connected'): its pressure is INVALID for good"}
+    notes:
+      - "The lab has an Edwards TIC station (owner, 2026-11-25): its front says TIC, it has three gauge sockets (RJ45), and its mains inlet says 115 V. Not on 230 V mains without a transformer: the TIC controller alone takes 90 to 264 V by its data sheet, so the 115 V belongs to another part of the cart; rating plate and manual decide. It was not in the plan before."
+      - "Read (T29, tic.db, queries only): the three gauge sockets (pressure in torr, state), the turbopump (state, type, speed), the backing pump (state, type) and the controller's identity. Document: docs/emulation/TIC.md."
+      - "Control (T32, tic_control.db): three requests, each one command acknowledged by the TIC: the backing pump on and off (!C910), the turbopump on and off (!C904), both seen on the lab's TIC on 2026-11-25, and the AIM on socket 2 on and off (!C914, from the manual only, not tried). The read-back is the TIC's own state (running in the states that follow a start); at speed is 95 % or more. The IOC refuses a turbopump start while the backing pump is not on, a backing pump stop while the turbopump runs, and the AIM's switch-on unless the APG reads a valid 1e-2 torr or lower; a refused request sends nothing and says why. Because the TIC shows a new state only seconds after a command (seen: the old state 51 ms after !C904 1, the new one by 5 s; read every 2 s), an acknowledged turbopump start and an acknowledged backing pump stop are held for 10 s (HOLD_S, assumed) and count for the other pump's refusal until the pump's own opposite request; so the backing pump's stop after the turbopump's stop is refused until the TIC's state reads Braking. No sequence, no setup message, no communication timeout, no automatic action: a pump keeps its state when the IOC stops. After an IOC start the requests take over the station's state without sending anything (first_contact.db). The AIM's slave setup (?S914 4) is read every 10 s, so the GUI says whether the TIC switches it by itself. The first use on the real station is a step of its own (docs/emulation/LAB-SETUP.md)."
+      - "A pressure is valid only while its gauge reports the state On and a pressure in pascal; otherwise it is INVALID and the state says why. A socket without a gauge and a pump the controller does not have are INVALID as well."
+      - "Seen with the probe on 2026-11-25 (lab session; not seen by the development session): all ten queries answered within 23 to 86 ms (reply timeout 150 ms). The APG on socket 1 reports the state On and its value in pascal once it was accepted at the TIC's front panel; before that the state is New Gauge Id and there is no reading. Sockets 2 and 3 are empty, so their PVs are INVALID. The identity has a NUL byte after the serial number, which the protocol file ignores with the PIC software version behind it."
+      - "The APG100-XM goes on a TIC socket; the nAIM (digital, own serial line) and the INFICON head (on the VGC401) do not. An AIM would be one of the three sockets (owner's question, 2026-11-25)."
+      - "Owner, 2026-11-25: the APG and a regular AIM go on the six-way cross and both are run by the TIC station; the nAIM is deferred. So the six-way cross's two pressures are TIC:gauge<n>:getpressure. The APG is on socket 1 (it sat on the cart's pumping port for the first tests), the AIM on socket 2 (owner, 2026-11-25; read through the rack IOC as Off at atmosphere, its pressure INVALID). A newly plugged gauge must be accepted at the TIC's panel. Switching the AIM is the TIC's business; the IOC reads."
+      - "Rule of the owner (2026-11-25): the AIM may not be turned on until the APG shows 1e-2 torr or lower. Since T32 the IOC refuses TIC:gauge2:on:set := 1 unless TIC:gauge1:getpressure is valid and at or below 1e-2 torr. The IOC does not switch the AIM off when the pressure rises (an automatic action needs the owner's word); the TIC can, by its own slave setup of socket 2, which TIC:gauge2:slave:get reads."
+      - "The cart backs the big turbopump: six-way cross, big turbopump, foreline valve, INFICON, TIC cart (owner, 2026-11-25). The start-up order he wants as a later procedure: backing pump on, foreline valve open, the cart's turbopump on, the big turbopump on (otherwise the inrush from opening the foreline valve overwhelms the small turbopump). The cart's turbopump lets air in by itself from its stop command on (seen), so the foreline valve is closed before it is stopped; by his word the GUI will warn and not refuse (T32). Procedures for spin-up and shut-down are a later task."
+      - "Seen in the first pump-down of the six-way cross (lab session, 2026-11-25): the TIC did not switch the AIM on by itself when the APG passed 1e-2 torr; switched on at the panel it was reported On with one unchanging value for 146 s before the value followed the pressure (STATUS.md, P74). The APG falls smoothly to 6.4e-4 torr and reads its floor, 7.5e-5 torr, one sample later (P72)."
+      - "The homemade gauge box is out of the system (owner, 2026-11-25: 'Yes, drop it'); since T31 the rack IOC, the emulation and the GUI follow."
+      - "Socket 3 is empty: the channel gauge3 is flagged not installed (channel_flags). Its records stay loaded; the registry lists its PVs apart from the device's (not_installed_pvs), so the tests, the logger and the GUI's alarm summaries leave them out, as the GUI leaves out a device that is not installed, and the device window still shows them."
+      - "In the emulation (T32) the AIM is switched as on the lab's TIC: by the command or at the panel (the simulator's control port), not by the TIC itself (no slave link, as seen: the TIC did not switch it when the APG passed 1e-2 torr). It starts On. After a switch-on it reports one standing value for 146 s (seen, P74)."
+    questions:
+      - "Does the cart back the big turbopump, and where do its gauges sit in the end? Then the pressures get names of the lab's pattern."
+      - "Should the IOC refuse a turbopump start while the turbopump still brakes (not tried on the controller; the simulator accelerates again, an assumption)?"
+
+  - id: gauge_gas
+    name: "Gas injection pressure"
+    model: "tbd"
+    subsystem: vacuum
+    location: rack
+    host: ioc_rack
+    link: "tbd"
+    protocol: "tbd"
+    status: new
+    proposed:
+      - {name: "PRESSURE:gas:getpressure", type: ai, egu: torr, desc: "Pressure in the gas injection system"}
+    notes:
+      - "Wanted by the owner (2026-11-21): a pressure measurement on the gas injection system."
+    questions:
+      - "Which gauge, and where on the gas line (before or behind the mass flow controller)?"
+
+  - id: naim
+    name: "Ion gauge (digital)"
+    model: "Edwards nAIM"
+    subsystem: vacuum
+    location: rack
+    host: ioc_rack
+    link: "homemade RS-232 to USB adapter with power feed"
+    protocol: "StreamDevice, aim.proto, 9600 baud"
+    epics:
+      - {db: aim.db, macros: {PORT: AIM, DEVICE: AIM}}
+      - {db: first_contact.db, macros: {P: AIM, N: enable, REQ: "AIM:enable", RB: "AIM:_enable:get"}}
+    status: keep
+    flags: {not_installed: "Deferred (owner, 2026-11-25): the six-way cross gets the APG and a regular AIM on the TIC station instead"}
+    labels: {p: "nAIM, six-way cross"}
+    notes:
+      - "Deferred to later (owner, 2026-11-25). Its records stay loaded and are INVALID without the gauge; the GUI does not draw it. Nothing depends on its reading since T31: the plant model of the emulation drives the TIC's AIM instead, and the drawings show the TIC's gauge 2 where they showed the nAIM."
+      - "On a side flange of the six-way cross, next to the APG. The gauge is set to torr (owner, 2026-11-21)."
+      - "AIM:enable now waits for the gauge's answer, so a rejected or unanswered command raises an alarm."
+      - "After an IOC start AIM:enable takes over the state of the cold cathode at the gauge's first answer, sending nothing (first_contact.db). The state is bit 1 of the status word of every pressure reply, read by the internal record AIM:_enable:get (new in T18, SCAN I/O Intr on the replies that AIM:getpressure requests). It is not a read-back for an operator: an I/O Intr record keeps its last value while the gauge is silent."
+      - "Assumed (A15): the gauge answers !C752 as in the Edwards manual."
+      - "The owner believes the nAIM is calibrated for N2 (2026-11-21; not checked on the gauge). Then with hydrogen the true pressure is roughly twice the reading, because an ionisation gauge calibrated for nitrogen reads hydrogen at about 0.4 to 0.5 of the true pressure."
+    questions:
+      - "The nAIM instruction manual was not found. Please check on the gauge the protocol taken from INFICON's description (?V752 answered by pressure and a 4-digit status word, !C752 answered by *C752 0) (P7)."
+      - "AIM:getpressure is INVALID while the gauge is off or striking (P9). Is another display preferred?"
+
+  - id: turbo
+    name: "Turbopump controllers"
+    model: "2 x Leybold TURBOTRONIK NT 20; their run relays and status contacts on the vacuum Opta (device valves)"
+    subsystem: vacuum
+    location: rack
+    host: ioc_rack
+    link: "remote-control inputs and status relays wired to the vacuum Opta's relays and inputs, RS-232 monitor output in addition"
+    protocol: "libcom1 (the vacuum Opta, Ethernet) for start, stop, status. StreamDevice, listen only, for the RS-232 data"
+    status: new
+    notes:
+      - "Phase 1 (owner, 2026-11-21): one turbopump only, on the bottom flange of the six-way cross. Turbopump 2 comes later. Its records and its simulator exist already, and the plan flags it as not installed."
+      - "One set of PVs per pump (TURBO1:*, TURBO2:*, devices turbo1 and turbo2). Since T34 the run relays and the contacts are channels of the vacuum Opta (device valves, vacuum_opta.db): turbopump 1 on the Opta's relay r1 and inputs I1 to I3 (NORMAL, ACCEL, FAILURE), turbopump 2 on r2 and I4 to I6 (the lab session's proposal of 2026-12-08, not wired yet)."
+      - "Decision D7 of DESIGN.md (an Opta of its own for both pumps) is changed by the owner (2026-12-08): 'I think Turbo control can go on the valve OPTA, they are even thematically close-ish'. That Opta was never built: its PVs TURBO:data, TURBO:id, TURBO:firmware and TURBO:channels end with T34. turbo.db stays in the repository, loaded by no IOC (its device case emulation/devtest/turbo still tests turbo_pump.db against it)."
+      - "The NT 20 has no serial command interface: its RS-232 port only reports. Its record is seen on hardware (lab session, 2026-12-09, 9600 8N1, no handshake, on pin 2 of the 25-pin socket): 11 lines, 436 bytes, 20 numbers under the unit's names, one record every 8 to 10 s. The IOC shows each number as TURBO<n>:nt20:<NAME>:get (database nt20_monitor.db, T38)."
+      - "Checked in the operating instructions GA 05.208/8: THREE status relays, NORMAL (speed above 80 % of the target speed), ACCEL and FAILURE (changeover: open when the controller has no power, closes on a failure). Remote inputs START (high-active) and STOP (low-active, dominant); a failure is reset by STOP, so there is no reset PV. RS-232: data output only, 9600 baud, all main parameters about every 8 s, format 'on request' (the layout is now seen, the names' meaning is not given anywhere)."
+      - "The contacts on the vacuum Opta stay the status the control system relies on; the record's TMP_ZU, FAILURE and OVLD are shown as numbers, without words: what the unit means by them is not known."
+      - "Not known (P79): the current the NT 20's remote input draws through the run relay, against the relays' least load (the Opta's 12.5 mA at 24 V)."
+    questions:
+      - "Is the RS-232 port fitted on your two NT 20 units? Which TURBOVAC pumps do they drive?"
+      - "Can Leybold give the description of the data output (the names and their units, question 33 c; the manual says 'more details on request')? Only that can settle the unit of f_STATOR: the front shows no number (owner, 2026-12-09: a chain of LEDs, the load)."
+      - "What current does the NT 20's remote input draw through the run relay (question 30 e)?"
+
+  - id: turbo1
+    name: "Turbopump 1"
+    model: "Leybold TURBOTRONIK NT 20"
+    subsystem: vacuum
+    location: rack
+    host: ioc_rack
+    link: "run relay r1 and status contacts on inputs I1 to I3 of the vacuum Opta, RS-232 data output"
+    protocol: "libcom1 (through the vacuum Opta, Ethernet), StreamDevice listen only (nt20_monitor.proto)"
+    epics:
+      - {db: turbo_pump.db, macros: {P: TURBO1, DEVICE: VACOPTA, PORT: VACOPTA, RELAY: r1, RUN: "8", NORMAL: "12", ACCEL: "13", FAILURE: "14"}}
+      - {db: first_contact.db, macros: {P: TURBO1, N: start, REQ: "TURBO1:start:set", RB: "TURBO1:start:get"}}
+      - {db: nt20_monitor.db, macros: {P: TURBO1, PORT: NT20_1, SPEED_FIELD: f_STATOR, SPEED_FACTOR: "1", GATE_FIELD: TMP_ZU, SPEED_WHILE: "A=3||A=4||A=5", SPEED_REST: "", CURRENT_FIELD: "", CURRENT_FACTOR: "1", LOAD_FIELD: Izwk, LOAD_OFFSET: "7", LOAD_FACTOR: "100/(193-7)", LOAD_EGU: "%", LOAD_PREC: "0"}}
+    status: new
+    labels: {load: "Load"}
+    flags: {assumed: "The NT 20's data output gives the speed only while its drive runs (TMP_ZU 3, 4, 5). From STOP on it sends its standstill record while the rotor still coasts for minutes, so INVALID there means \"not told by the unit\", not a fault. The record's layout is seen on hardware; the fields' meaning and units are not known: the speed is f_STATOR read in Hz (A17, A65)."}
+    notes:
+      - "The pump is a big one, probably a TURBOVAC 1000 C with a DN 250 ISO-K flange (owner, 2026-11-21, from memory: to be read off the pump)."
+      - "The RS-232 data port is fitted. The TURBOVAC model is not known yet (owner, 2026-11-21)."
+      - "On the bottom flange of the CF 10 inch six-way cross (owner, 2026-11-21)."
+      - "Seen on hardware (2026-12-09, lab session): the RS-232 port is fitted and sends its record on a lead to a USB adapter on the rack server (socket pin 2 to the adapter's pin 2, pin 7 to pin 5). The IOC's port NT20_1 holds no device yet. The adapter's socket is taken as fixed for now (owner, 2026-12-09: 'Regarding the USB, assume fixed for now'): its name is read on the rack server at its next start and goes into ports.real.cmd then; no name is written before. Naming the ports independently of the socket is an open question to the owner."
+      - "Seen with the pump running (2026-12-09, 314 records): TMP_ZU 0 standing, 3 from the start, 4 from f_STATOR 482, 5 from 595 and at speed; f_STATOR rose evenly from 68 to 597 in the run-up (595 after 5 min 51 s) and keeps its last value at standstill. Uzwk, Izwk, GATE_TIME, UOFFSET, U12V and PTCT changed in the run-up; the other fields did not. Not seen: the run-down, a failure, every unit (A17, A65)."
+      - "Seen with the run-down (2026-12-09, the owner's recording, 487 whole records over the day): TMP_ZU took 0, 3, 4, 5, 0 and no other value; at STOP it went to 0 in the first record after the key (14:40:02 TMP_ZU 5, f_STATOR 597; 14:40:10 TMP_ZU 0, f_STATOR 597) and f_STATOR read 597 in all 123 records after it, while the rotor ran down for many minutes. A coasting rotor and a standing one give the same record. FAILURE and OVLD were 0 in all 487. A record every 8 to 10 s, mostly 9 (8 s 99 times, 9 s 385 times, 10 s twice)."
+      - "The NT 20's data output gives the speed only while its drive runs (TMP_ZU 3, 4, 5). From STOP on it sends its standstill record while the rotor still coasts for minutes, so INVALID there means \"not told by the unit\", not a fault. TURBO1:speed:get therefore is INVALID at TMP_ZU 0 and SPEED_REST stays empty (never 0). Not seen: what f_STATOR shows after a STOP during the run-up (from full speed, keeping its last value and showing 597 cannot be told apart). TURBO1:current:get is INVALID (no source)."
+      - "TURBO1:load:get (T38, the owner's decision of 2026-12-09: 'the load as a permanent field in the turbo box. No unit for now'): (Izwk - 7) / (193 - 7) * 100 % ('Percent, 7 taken off', his decision of the same day), whole percent, not clipped, in every state; on the pump's card beside the speed, labelled Load. The current left the card (INVALID for good until a unit is known; the lead's decision, for the owner) and is in the expert view."
+      - "The front (owner, 2026-12-09, and GA 05.208/11): no number; the green LOAD chain shows the speed with START lit (one LED, linear), the motor current with NORMAL lit (a chain, logarithmic), a failure's code with FAILURE lit. A comparison of the lab session, not a finding: TMP_ZU changes from 3 to 4 at f_STATOR 482, 80.7 % of 597, where NORMAL lights (80 %); Izwk at speed falls from 141 to 20 within about 100 s, as the owner describes the chain. Whether Izwk is the number behind the chain, and its unit, is not known; no state of TMP_ZU gets a word. No OVERLOAD and no FAILURE was seen."
+      - "Three records at rest are seen: the morning's, read by hand at about 12:13 (UOFFSET 0, PSTEU 127); before the day's first start in the owner's recording (UOFFSET 0, PSTEU 128: PSTEU is 128 from the recording's first record, 13:46:41, on); after a run (UOFFSET 17, PSTEU 128; Uzwk falling 6, 5, 4). Izwk is 7 in all of them. UOFFSET is 17 from the first running record on, also after STOP. Whether UOFFSET returns to 0 after the unit's power was off is not known."
+
+  - id: turbo2
+    name: "Turbopump 2"
+    model: "Leybold TURBOTRONIK NT 20"
+    subsystem: vacuum
+    location: rack
+    host: ioc_rack
+    link: "run relay r2 and status contacts on inputs I4 to I6 of the vacuum Opta, RS-232 data output"
+    protocol: "libcom1 (through the vacuum Opta, Ethernet), StreamDevice listen only (nt20_monitor.proto)"
+    epics:
+      - {db: turbo_pump.db, macros: {P: TURBO2, DEVICE: VACOPTA, PORT: VACOPTA, RELAY: r2, RUN: "9", NORMAL: "15", ACCEL: "16", FAILURE: "17"}}
+      - {db: first_contact.db, macros: {P: TURBO2, N: start, REQ: "TURBO2:start:set", RB: "TURBO2:start:get"}}
+      - {db: nt20_monitor.db, macros: {P: TURBO2, PORT: NT20_2, SPEED_FIELD: f_STATOR, SPEED_FACTOR: "1", GATE_FIELD: TMP_ZU, SPEED_WHILE: "A=3||A=4||A=5", SPEED_REST: "", CURRENT_FIELD: "", CURRENT_FACTOR: "1", LOAD_FIELD: Izwk, LOAD_OFFSET: "7", LOAD_FACTOR: "100/(193-7)", LOAD_EGU: "%", LOAD_PREC: "0"}}
+    status: new
+    labels: {load: "Load"}
+    flags:
+      assumed: "The NT 20's data output gives the speed only while its drive runs (TMP_ZU 3, 4, 5). From STOP on it sends its standstill record while the rotor still coasts for minutes, so INVALID there means \"not told by the unit\", not a fault. As turbopump 1: the record's layout is seen on hardware, the fields' meaning and units are not known (A17, A65)."
+      not_installed: "Phase 1 has one turbopump. Turbopump 2 comes later."
+    notes:
+      - "Not in the system in phase 1 (owner, 2026-11-21)."
+      - "As turbopump 1 (A17, A65): the same database and load line, on port NT20_2, which holds no device."
+
+  - id: rough
+    name: "Roughing pumps"
+    model: "make and model tbd"
+    subsystem: vacuum
+    location: rack
+    host: ioc_rack
+    link: "tbd (relay and status contact via PLC, or serial)"
+    protocol: "protocol tbd"
+    status: new
+    proposed:
+      - {name: "rough1:run:set", type: bo, desc: "Switch pump on / off"}
+      - {name: "rough1:running:get", type: bi, desc: "Pump running (contactor or pump status)"}
+      - {name: "rough1:fault:get", type: bi, desc: "Motor protection / pump fault"}
+    notes:
+      - "Foreline pressure: PRESSURE:foreline:getpressure, read from the INFICON VGC401 (T30). The APG on the six-way cross is on the TIC station (TIC:gauge1, owner, 2026-11-25)."
+    questions:
+      - "Make and model of the roughing pumps, and how many? Do they have a remote interface or only mains?"
+
+  - id: valves
+    name: "Vacuum Opta: valves, position switches, turbopump relays"
+    model: "Arduino Opta Lite (AFX00003) with the relay expansion Opta Ext D1608E (AFX00005): 4 + 8 relays, 8 + 16 inputs"
+    subsystem: vacuum
+    location: rack
+    host: ioc_rack
+    link: "Ethernet (TCP port 5025, no password: the lab's private network only); USB serial to bring up"
+    protocol: "libcom1 protocol 2, acknowledged sets, one query-all of 37 channels per poll"
+    epics:
+      - {db: vacuum_opta.db, macros: {PORT: VACOPTA, DEVICE: VACOPTA, FLNK1: "VALVE:data", FLNK2: "VALVE:s1:_closed", FLNK3: "INTLK:_good"}}
+      - {db: solenoidbox.db, macros: {PORT: VACOPTA, DEVICE: VALVE, DTYP: "Soft Channel", INP: "VACOPTA:data NPP MS", SCAN: Passive, SIML: "VACOPTA:_exp:lost", SIOL: "VACOPTA:data NPP"}}
+      - {db: libcom1_device.db, macros: {PORT: VACOPTA, DEVICE: VALVE}}
+      - {db: first_contact.db, macros: {P: VALVE, N: s1, REQ: "VALVE:s1:set", RB: "VALVE:s1:get"}}
+      - {db: first_contact.db, macros: {P: VALVE, N: s2, REQ: "VALVE:s2:set", RB: "VALVE:s2:get"}}
+      - {db: first_contact.db, macros: {P: VALVE, N: s3, REQ: "VALVE:s3:set", RB: "VALVE:s3:get"}}
+      - {db: first_contact.db, macros: {P: VALVE, N: s4, REQ: "VALVE:s4:set", RB: "VALVE:s4:get"}}
+      - {db: first_contact.db, macros: {P: VALVE, N: s5, REQ: "VALVE:s5:set", RB: "VALVE:s5:get"}}
+      - {db: first_contact.db, macros: {P: VALVE, N: s6, REQ: "VALVE:s6:set", RB: "VALVE:s6:get"}}
+      - {db: first_contact.db, macros: {P: VALVE, N: s7, REQ: "VALVE:s7:set", RB: "VALVE:s7:get"}}
+      - {db: first_contact.db, macros: {P: VALVE, N: s8, REQ: "VALVE:s8:set", RB: "VALVE:s8:get"}}
+      - {db: valve_position.db, macros: {DEVICE: VALVE, N: "1", BOARD: VACOPTA, CLOSED: "20", OPEN: "21", CLOSED_ACTIVE: "1", OPEN_ACTIVE: "1", TRAVEL: "5"}}
+    status: new
+    flags: {assumed: "The firmware (AVR/devices/VacuumOpta, T33) runs on the board since 2026-12-08: identity and first query seen, the expansion found; inputs, relays, a restart and a power cycle checked on the bench by the owner (answers 85, 86), all with the USB build. The network build is on the board since the same day (its identity seen over USB, answer 88); a ping and the probe's reading over the network from the lab computer seen; the rack IOC reads the board over Ethernet since 2026-12-08 and switches relays through it; the foreline valve's relay (the expansion's relay 1) and its two position switches (the expansion's I1 closed end, I2 open end) are wired and seen working, the board is in the rack and was found again by the IOC after each of two power-offs; the other valves and the turbopump are not wired yet (the current state: STATUS.md, P84, P86, P89, P90, answer 89). The terminals of what is not wired yet are the lab session's proposal; which contact of each switch is wired is not said, both read high at their end (A55, A62)"}
+    libcom1: true
+    labels: {s1: "Foreline Valve", s2: "MFC Shutoff Valve", s3: "Vent Valve", s4: "Faraday Cup"}
+    states: {s1: [closed, open], s2: [closed, open], s3: [closed, open], s4: [in, out]}
+    spare: [s5, s6, s7, s8]
+    confirm:
+      s3: {value: 1, text: "Open the vent valve? It vents the turbopump through its side port, and the cross a little."}
+    notes:
+      - "The owner, 2026-12-08: 'I would like to switch out the existing Arduino-based 8-relay board for the OPTA with the relay extension (AFX00005). That OPTA could also read the valve state.', and 'I think Turbo control can go on the valve OPTA, they are even thematically close-ish'. Mounted by him in a DIN enclosure with a 24 V, 2.5 A supply (same day). It takes the place of the valve box (device valve_box, retired) and of the turbopump Opta (decision D7, never built), and the plan's Ethernet Opta for the valves (once device valves_opta): one board, on Ethernet in production (TCP port 5025, host name opta-0) and USB serial to bring it up (owner, 2026-12-08, answer 80)."
+      - "The link over TCP (T36, measured against the simulator): asyn connects again at once after a lost connection and every 20 s after a failed connect; the board gone 5 s or 30 s leaves 21 s or 41 s without readings, a silent board or a closed connection under 1 s after it answers again. disconnectOnReadTimeout (ports.real.cmd, ports.sim.cmd) closes a connection whose read runs into its timeout, for a board that vanishes without closing it (off, a cable pulled long): that case cannot be made in a container network and is NOT MEASURED. Seen on the board on 2026-12-08, one run: 21.0 s without readings after a reset (STATUS.md, P86). After a reconnect the IOC sends nothing by itself."
+      - "The firmware knows only plain channels, 37 in this order (the contract of T33 and T34, vacuum_opta.db): s1..s8 the expansion's relays, r1..r4 the Opta's relays, i1..i8 the Opta's inputs, x1..x8 and y1..y8 the expansion's inputs I1 to I16, e1 the expansion found. Which relay is which valve and which input which switch or contact is said by the loads in the rack IOC's st.cmd, so that an added valve is wiring and a database line, no new firmware."
+      - "Terminals (the lab session's proposal of 2026-12-08; wired and seen working since that evening: s1 and the switches on x1 and x2; since 2026-12-09: s4, the Faraday cup's valve, switched through the IOC, the cup moved by the owner's word; the interlock's input i8 bridged by a wire; the rest not wired yet): s1 foreline valve, s2 MFC shutoff valve, s3 vent valve, s4 Faraday cup, s5 to s8 free (as on the valve box); r1 run turbopump 1, r2 turbopump 2 (later); i1 to i3 turbopump 1 NORMAL, ACCEL, FAILURE, i4 to i6 turbopump 2; x1 and x2 the foreline valve's closed-end and open-end switches."
+      - "The interlock (task T37, device ilk_old; the owner, 2026-12-09, 'Yes, I8'): the Opta's own input I8 (channel i8, place 19 of the array) reads the relay contact of IBA's interlock system, closed while good, fed from the Opta's supply plus; high = good. interlock_input.db, processed after each poll (FLNK3), makes INTLK:good:get and interlock_open of it. Decided, IBA's contact not wired; since 2026-12-09, 11:34 I8 is bridged to the supply plus by a wire (flag of ilk_old). While this board is not read, interlock_open is INVALID and the AU supplies and the REK go off, latched. The input stays valid while the expansion is lost. I7 is free."
+      - "The PV names of the valve box stay with their meaning (VALVE:s<n>:set, VALVE:s<n>:get, VALVE:data with its eight values). VALVE:data no longer polls: it takes the first eight values of the board's array (VACOPTA:data), one query per poll for the whole board. VALVE:id, VALVE:firmware and VALVE:channels now read the board (identity VacuumOpta). VACOPTA:channels:check compares the channel list with the 37 names in their order ('as expected' after a match, INVALID on a mismatch or without an answer, 'not checked' under it until the first match after the IOC's start)."
+      - "The expansion (e1, VACOPTA:expansion:get, MAJOR while not found): while it is lost the eight valve relays cannot be switched (a set is answered with an error and alarms) and read 0; VALVE:data, every VALVE:s<n>:get and the foreline valve's switches are then INVALID (VACOPTA:_exp:lost), never a valid 'closed'. The turbopumps' relays and contacts are on the Opta itself and stay valid."
+      - "Position switches of the foreline valve (owner, 2026-12-08: 'Two microswitches for both positions of the valve. Both switches have an open and closed signal that switches when they are pressed.'; 'Yes, roughing valve = foreline valve on channel 1', his answer of the same day, answer 79): VALVE:s1:closed:get, VALVE:s1:open:get (1 = the valve is at that end), VALVE:s1:position:get (closed, open, moving for neither, fault for both, MAJOR) and VALVE:s1:agree:get (agrees, travelling within TRAVEL seconds of a change of the request, disagrees, MAJOR). Each switch's sense is a macro (CLOSED_ACTIVE, OPEN_ACTIVE; default 1, high = at that end, ASSUMED: the contact that closes when pressed); TRAVEL 5 s is ASSUMED (the valve's travel time is not known). Display and alarm only: no request is refused and nothing is switched by a position (owner, 2026-11-25)."
+      - "A restart of the board releases every relay (the firmware): the read-backs show it, the requests keep what was asked, the foreline valve's agreement alarms, and the IOC sends nothing by itself. No communication timeout: when the IOC stops, the relays keep their state (question 30 c). An IOC start sends nothing (first_contact.db): each request takes over its relay's state at the board's first answer."
+      - "Supply: 24 V, 2.5 A DIN supply in the enclosure (owner, 2026-12-08); the expansion is fed from the Opta's second pair of supply terminals (owner, same day, answer 84). The relays' least switching load: 300 mW on the Opta, 500 mW on the D1608E (data sheets, P79). The valves take 3 W at 24 V each (0.125 A), at most three at a time (owner, 2026-11-25)."
+      - "Words: 0 = closed, 1 = open for the valves s1 to s3; 0 = in, 1 = out for the Faraday cup actuator s4, as plumbed (owner, 2026-12-09: 'I did the hoses such that the cup is in with loss of power and out when the relay is engaged'; seen on hardware that day: the rack IOC switched relay 4 and by the owner's word the cup moved; the cup has no position switch in the control system). Until revision 0.44 the words were the other way round, an assumption from the lab GUI's label. Every release of the relays (a restart of the Opta, its power off) drives the cup in. Opening the vent valve asks for confirmation (owner, 2026-11-21: the only confirmation dialog)."
+    questions:
+      - "Which contact of each switch is wired, the one that closes when pressed or the one that opens (question 30 b)?"
+      - "What should this Opta do when the IOC stops talking to it (question 30 c)? As built: nothing, the relays keep their state."
+      - "How long does the foreline valve take from one end to the other? The IOC allows 5 s (assumed) before the position counts as a disagreement."
+
+  - id: valve_box
+    name: "Solenoid valve box (Arduino Mega), retired"
+    model: "Arduino Mega with an 8-relay board (SRD-05VDC-SL-C)"
+    subsystem: vacuum
+    location: rack
+    host: ioc_rack
+    link: "none"
+    protocol: "libcom1"
+    status: replace
+    notes:
+      - "Replaced by the vacuum Opta (device valves) at the owner's word of 2026-12-08. Since T34 neither the rack IOC, the emulation, the GUI nor the logger has it: its PV names (VALVE:*) belong to the vacuum Opta, with their meaning; VALVE:id reads VacuumOpta instead of SolenoidValveBox."
+      - "Its database (EPICS/Db/solenoidbox.db, with its defaults: its own poll on its port) and its device case (emulation/devtest/libcom1_devices) stay in the repository, in case the box comes back. Its udev line (99-mist2-serial.rules, /dev/mist2/valves) stays until the box is out of the rack."
+      - "Channels (owner, 2026-11-21): 1 foreline valve, 2 MFC shutoff valve, 3 vent valve, 4 Faraday cup actuator, 5 to 8 unused. Relays SRD-05VDC-SL-C (owner, 2026-11-24). It sat in the NIM crate, which is to go (owner, 2026-12-08)."
+
+  - id: vac_start
+    name: "Vacuum start"
+    model: "Sequence: records EPICS/Db/sequence.db, steps in the service sequences/mist2seq (configuration sequences/config/mist2.yaml)"
+    subsystem: vacuum
+    location: rack
+    host: ioc_rack
+    link: "records of the rack IOC; the sequence service talks to them and to the devices' requests over Channel Access"
+    protocol: "Channel Access"
+    epics: {db: sequence.db, macros: {P: SEQ-VACSTART}}
+    status: new
+    flags: {assumed: "Never run on hardware: built and tested against the simulators only (T39). Every pressure and every time limit of its steps is ASSUMED: the pressures are the lab session's choice from the owner's run of 2026-11-25, which he left unchanged on 2026-12-09 ('Go'); the limits are about three times what was seen that day (sequences/config/mist2.yaml, docs/emulation/SEQUENCE.md). The prefix SEQ-VACSTART is the lead's"}
+    labels: {service: "sequence service"}
+    states: {service: ["not alive", "alive"]}
+    confirm:
+      start_cmd: {value: 1, text: "Start the vacuum start? The sequence switches real equipment, step by step, each when its condition holds:"}
+    notes:
+      - "The owner, 2026-12-09 (answer 94): 'I would like to have an automated start (except for the big TP, of course, there you can tell me to start it manually when it is time), but the roughing, the cart TP, the valve, the gauges, that should all be one sequence in the CS'. His order of 2026-11-25 (answer 69): backing pump on, foreline valve open, the cart's turbopump on, the big turbopump on."
+      - "Nine steps (docs/emulation/SEQUENCE.md): backing pump on; foreline below 0.1 torr; foreline valve open; foreline and cross below 5 torr; the cart's turbopump on, until at speed; cross below 6e-3 torr; 'Start big turbopump at its controller', ended by the operator's done (no step writes TURBO1:start:set); cross below 1e-4 torr; the AIM on (after the big turbopump: P92). Before the first step: both cart pumps off, the AIM off, the foreline valve closed and agreeing, the vent valve's request closed, the relay expansion found, and every PV it names connected and valid."
+      - "It writes the same requests as the GUI's buttons, so every refusal of the IOC stays in force. It stops on a step's time limit, a kept condition that fails for more than 5 s, a request not accepted within 2 s (with the IOC's own reason) and the operator's abort; then it switches nothing, and what runs keeps running. No resume, no skipping, no shut-down (questions 35 b, c, d). A convenience that presses the operator's buttons in order, not protection."
+      - "While the service is not alive the records show it (service:get, MAJOR; the state 'no service' instead of running) and clear every request."
+
+  # ------------------------------------------------------------------ cooling and interlocks
+  - id: flow_opta
+    name: "Flow meter readout"
+    model: "Arduino Opta, five pulse flow meters (1260 pulses per litre by the sketch)"
+    subsystem: cooling
+    location: rack
+    host: ioc_rack
+    link: "USB serial (the lab's COM23), 115200 8N1; Ethernet proposed"
+    protocol: "libcom1 protocol 1 (query A only), sketch FlowMeters.ino"
+    epics:
+      - {db: flowmeters.db, macros: {PORT: AVR23, DEVICE: FLOW}}
+    status: modify
+    libcom1: true
+    labels: {f1: "Flow 1", f2: "Flow 2", f3: "Flow 3", f4: "Flow 4", f5: "Flow 5"}
+    notes:
+      - "Cooling loop runs DI water, 0.25 to 2 l/min per branch. Each branch should report flow and temperature."
+      - "The lab's IOC.flowmeters.db and st.cmd of 2026 (reference/lab-2026): DEVICE FLOW on COM23, five values FLOW:f1:getflow to FLOW:f5:getflow. flowmeters.db is that file with the same record names, MS on its links (a silent Opta turns every flow INVALID), unit and precision."
+      - "Unit l/min, from the sketch's arithmetic (reference/lab-2026/AVR/devices/FlowMeters/FlowMeters.ino): pulses counted for 0.5 s times 0.095238 = pulses / 1260 per litre / 0.5 s x 60 s. One pulse in 0.5 s is 0.095 l/min. The sketch's comment 'litres/hour' does not fit its arithmetic."
+      - "Replaces the sensor box (owner, answer 5; the lab's st.cmd of 2026 no longer loads it). The flows are labelled Flow 1 to Flow 5 until the owner names the circuits. No temperatures: the sketch reads none (it includes MAX31856.h and does not use it)."
+      - "Firmware as flashed: libcom1 protocol 1, so no identity records and no acknowledged sets. The identity records (libcom1_device.db) are listed as proposed: load them once the Opta runs protocol 2. The emulation runs its simulator with protocol 1."
+    questions:
+      - "Which cooling circuit is each of the flow meters f1 to f5 (question 18 c)?"
+      - "Is the flow meters' K factor 1260 pulses per litre (the sketch's comment), and which meters are they?"
+
+  - id: sensorbox
+    name: "Sensor box (temperatures and flows)"
+    model: "Arduino based"
+    subsystem: cooling
+    location: rack
+    host: ioc_rack
+    link: "none"
+    protocol: "libcom1"
+    status: replace
+    notes:
+      - "Replaced by the flow meter readout on an Arduino Opta (owner, 2026-11-21, answer 5). The lab's st.cmd of 2026 (reference/lab-2026) no longer loads it, and since T26 neither does the rack IOC, the emulation, the GUI or the logger."
+      - "Its database (EPICS/Db/sensorbox.db, prefix SENSOR in the lab: seven temperatures t1 to t7 in degC, five flows f1 to f5 without unit) and its device case (emulation/devtest/libcom1_devices) stay in the repository, in case the box comes back."
+
+  - id: ilk_old
+    name: "Interlock (IBA)"   # one contact on the vacuum Opta (I8); a short name: the card shows the flags beside it
+    model: "A relay contact of IBA's interlock system on the vacuum Opta's own input I8 (device valves); no board of its own"
+    subsystem: cooling
+    location: rack
+    host: ioc_rack
+    link: "The vacuum Opta's (device valves): its input I8, read with its array over Ethernet (asyn port VACOPTA)"
+    protocol: "libcom1 protocol 2: the vacuum Opta's query-all, place 19 of its 37 values (channel i8)"
+    epics:
+      - {db: interlock_input.db, macros: {BOARD: VACOPTA, INPUT: "19", GOOD: "1", DEVICE: INTLK}}
+    status: modify
+    flags:
+      bridged: "Since 2026-12-09, 11:34 the vacuum Opta's input I8 is bridged to its supply plus by a wire (the owner, to mimic a closed interlock; the outputs of the HV supplies are not cabled). While that wire is there, interlock_open reads 0 and says nothing about IBA's interlock system. The wire has to give way to IBA's contact before an output of a supply is cabled. IBA's contact is decided, not wired."
+      assumed: "The record INTLK:good:get and its words 'good' and 'not good' are the lead's proposal (STATUS A64, question 32 c). No hold time: an opening shorter than one poll of the vacuum Opta (0.5 s) can go unseen (question 32 b)."
+    labels: {good: "Interlock (IBA)"}
+    states: {open: [closed, open]}
+    notes:
+      - "The owner, 2026-12-09: 'IBA has taken over the interlock system, so I'm currently only interested in what input(s) the OPTA expects from the hardware interlock system'; 'So we're requesting a relay from the interlock system, that is closed when good and we send the OPTA + to the relay and the return goes into I1. Same for I2'; 'Do we need two? I feel like there is only one readout interlock broken/good'; 'So change the sketch to a single input. Better yet, let's wire that through OPTA-0, we don't need a separate readout for this, right? We may go more complex on the software interface in the future, but for now, the CS just needs to know that the interlock system thinks the source is good to run.'; on the terminal: 'Yes, I8' (STATUS answers 90 to 92, A63)."
+      - "Wiring (decided, not wired): one relay contact of IBA's interlock system, closed while good, between the vacuum Opta's supply plus and its own input I8. High = good; a broken wire, an open contact or a missing supply read low = not good. IBA's system is the protection; the control system only reads its state. Since 2026-12-09, 11:34 I8 is bridged to the supply plus by a wire (flag bridged): seen by the lab session, reading only, i8 at 1 in the probe and in VACOPTA:data."
+      - "PVs (task T37, database interlock_input.db, loaded once by the rack IOC with the macros BOARD, INPUT, GOOD, DEVICE): INTLK:good:get, the input ('not good' 0, MAJOR; 'good' 1), and interlock_open, worked out from it: 0 = the interlock is good, 1 = open (MAJOR), as before in name, record type and meaning. Both are processed by the vacuum Opta after each poll (vacuum_opta.db, FLNK3) and read its array through MS, with no Channel Access link between them. INVALID while the board is not read (silent, the connection closed, gone from the network, restarting) and before the first reading after an IOC start; the AU supplies and the REK take an INVALID permit as open and go off, latched, the safe direction. The input is on the Opta itself: a lost relay expansion leaves it valid."
+      - "The PVs that are gone with T37 (the rack IOC no longer loads interlockbox.db and libcom1_device.db on AVR11; none renamed, no alias): INTLK:data, INTLK:int:fanout, INTLK:i1:get_interlock, INTLK:i2:get_interlock, INTLK:id, INTLK:firmware, INTLK:channels. The asyn port AVR11 left both port files; the udev line of the lost box (/dev/mist2/interlock) stays in 99-mist2-serial.rules, marked as not used."
+      - "No hold time. The interlock sketch reported a low for at least 1 s; the vacuum Opta reports the level of the moment and the IOC reads it every 0.5 s, so an opening of the contact shorter than that can go unseen by the IOC; an opening longer than a poll is always seen (the device case vacuum_opta). Whether IBA's contact stays open until a reset is asked of the owner (STATUS question 32 b); nothing is built for it."
+      - "The interlock box before (history): an Arduino Mega with two door switches (HV door lower and upper, the lab GUI of 2023), not found after the move (owner, 2026-11-24); an Arduino Opta with the sketch AVR/devices/InterlockOpta was to stand in for it (never run on a board, P61). Its database interlockbox.db stays in EPICS/Db unchanged and is still tested against its simulator type in the device case libcom1_devices; the sketch stays, unused."
+      - "Not personnel protection: the control system's switching off is software."
+    questions:
+      - "Answered 2026-12-09 (T37): the door PVs INTLK:i1:get_interlock and i2 are gone with the interlock box, so their record type no longer matters (P5)."
+      - "Does IBA's contact stay open until someone resets it (STATUS question 32 b)?"
+      - "Does IBA's system switch the supplies off by itself, their mains or their interlock inputs (STATUS question 32 e)?"
+
+  - id: ilk_new
+    name: "Interlock system (new)"
+    model: "tbd: safety relays plus PLC, see interlock chapter"
+    subsystem: cooling
+    location: rack
+    host: ioc_rack
+    link: "Ethernet (read-only status to EPICS)"
+    protocol: "tbd (Modbus TCP or libcom1 over TCP)"
+    status: new
+    notes:
+      - "The owner's decision of 2026-12-09: IBA has taken over the interlock system; the control system reads one signal of it, a contact on the vacuum Opta's input I8 (device ilk_old, task T37). What follows here was the concept before that decision, kept until the owner says what becomes of it (STATUS question 32 f)."
+    proposed:
+      - {name: "ilk:in:<signal>:get", type: bi, desc: "One PV per interlock input"}
+      - {name: "ilk:permit:hv:get", type: bi, desc: "High-voltage permit"}
+      - {name: "ilk:permit:plasma:get", type: bi, desc: "Filament and discharge permit"}
+      - {name: "ilk:permit:gas:get", type: bi, desc: "Gas permit"}
+      - {name: "ilk:tripped:get", type: bi, desc: "Any interlock latched"}
+      - {name: "ilk:firstfault:get", type: mbbi, desc: "Input that tripped first"}
+      - {name: "ilk:bypass:get", type: bi, desc: "Key-switch bypass active"}
+      - {name: "ilk:reset:set", type: bo, desc: "Reset request (only works when all inputs are good)"}
+      - {name: "ilk:heartbeat:get", type: longin, desc: "PLC alive counter"}
+
+  # ------------------------------------------------------------------ diagnostics
+  - id: fc_opta
+    name: "Faraday cup readout"
+    model: "Arduino Opta"
+    subsystem: diag
+    location: rack
+    host: ioc_rack
+    link: "USB serial (the lab's COM16), 115200 8N1; Ethernet proposed"
+    protocol: "libcom1 protocol 1 (query A only); sketch not found"
+    epics:
+      - {db: faradaycup.db, macros: {PORT: AVR16, DEVICE: FC1}}
+    status: modify
+    libcom1: true
+    flags: {assumed: "What the two values i1 and i2 are and their unit is not known: no unit is shown. The emulation takes i1 as the cup current in A"}
+    notes:
+      - "The Faraday cup comes in from the top flange of the six-way cross (owner, 2026-11-21)."
+      - "The lab's IOC.faraday.db and st.cmd of 2026 (reference/lab-2026): DEVICE FC1 on COM16, 115200 8N1, libcom1, two values FC1:i1:getcurrent and FC1:i2:getcurrent from FC1:data. faradaycup.db is that file with the same record names and MS on its links. Until revision 0.21 this system assumed FC:current:get, one value, libcom1 over TCP (A13); that is gone."
+      - "The sketch of this Opta was not found on the rack computer. The boards as last flashed speak libcom1 protocol 1, so no identity records are loaded; they are listed as proposed (libcom1_device.db) until the firmware is known."
+      - "In the emulation the plant model drives i1 as the cup current in A (emulation/sim/config/plant.yaml); i2 is a constant 0. Both are assumptions."
+      - "The cup actuator is valve channel s4 (VALVE:s4), the vacuum Opta expansion's relay 4: wired and seen moving on 2026-12-09 (owner, lab session). Relay off = cup in, relay on = cup out (the owner's hoses)."
+    questions:
+      - "What are the two values FC1:i1 and FC1:i2, and in which unit? Is the Opta's sketch somewhere (question 18 b)?"
+
+  # ------------------------------------------------------------------ control system services
+  - id: logger
+    name: "Data logger"
+    model: "Channel Access logger logger/mist2log (Python, pyepics) on TimescaleDB, Grafana"
+    subsystem: services
+    location: rack
+    host: ioc_rack
+    link: "records of the rack IOC; the logger writes them over Channel Access once a second"
+    protocol: "Channel Access"
+    epics: {db: logger_status.db, macros: {P: LOGGER}}
+    states: {alive: ["not alive", "alive"]}
+    status: new
+    notes:
+      - "Records every PV of this plan in its tier (section logging) through Channel Access monitors: raw values 30 days, means, minima and maxima per second 2 years and per minute for ever, set commands, alarms and state changes as events for ever. Design and operation: docs/emulation/LOGGER.md, logger/README.md."
+      - "Its state is in the rack IOC (LOGGER:*), written once a second: counter, PVs connected and not connected, rows per second, database state, buffer in use, rows lost. LOGGER:alive:get turns MAJOR when the counter stands still for 5 s. The logger does not log these records."
+      - "The records are in the rack IOC; the service runs on the lab computer (owner, 2026-11-24)."
+
+  # ------------------------------------------------------------------ phase 2
+  - id: magnets
+    name: "Dipole magnet supplies"
+    model: "Old supplies, analog interface only"
+    subsystem: scan
+    location: control
+    host: lab_pc
+    via: ni_desk
+    link: "analog 0-10 V"
+    protocol: "LabVIEW today. Built: libcom1 over TCP from the service daq/mist2daq, which owns the NI USB-6001 (T24); loaded by no IOC yet"
+    status: later
+    proposed:
+      - {name: "dipole:current:set", type: ao, egu: A, desc: "Current setpoint (acknowledged)"}
+      - {name: "dipole:current:get", type: ai, egu: A, desc: "Current read-back"}
+      - {name: "dipole:current:held", type: ai, egu: A, desc: "The set value the service holds; INVALID while not known"}
+    notes:
+      - "Keep the NI USB-6001. Built (T24, docs/emulation/DAQ.md): the Python service daq/mist2daq owns the box and serves it as a libcom1 device over TCP; EPICS/Db/dipole.db with libcom1_device.db and first_contact.db. The service writes no output by itself; its set value is not known until the first set. Proven in the device cases dipole and dipolescan; the backend for the real box is not verified."
+      - "Not known: how many supplies, the channels of the NI box, amperes per volt, the current range, an enable input, whether the supplies need slow changes. All are ASSUMED values in daq/config/dipole.yaml."
+      - "Whether NI's driver for Linux serves the USB-6001 is not shown (docs/emulation/DAQ.md, NI on Linux)."
+      - "The lab computer runs Ubuntu (owner, 2026-11-24). Whether NI's Linux driver serves the USB-6001 on its Ubuntu version is not checked."
+
+  - id: keithley_desk
+    name: "Picoammeter (dipole scan)"
+    model: "Keithley, model tbc (6485 assumed)"
+    subsystem: scan
+    location: control
+    host: lab_pc
+    link: "RS-485 to USB converter (device list); the 6485 has RS-232"
+    protocol: "direct, not in EPICS. Built for the assumed model: SCPI through StreamDevice (T25); loaded by no IOC yet"
+    status: later
+    proposed:
+      - {name: "pico1:current:get", type: ai, egu: A, desc: "Measured current; INVALID while the reading is no measurement"}
+      - {name: "pico1:range:set", type: mbbo, desc: "Range request: automatic or fixed"}
+      - {name: "pico1:range:get", type: mbbi, desc: "Range in use"}
+      - {name: "pico1:zcheck:set", type: bo, desc: "Zero check request"}
+      - {name: "pico1:zcheck:get", type: bi, desc: "Zero check as reported"}
+      - {name: "pico1:nplc:get", type: calc, desc: "Integration time in power line cycles"}
+      - {name: "pico1:idn:get", type: lsi, desc: "Model, serial number, firmware"}
+    notes:
+      - "Built (T25, docs/emulation/PICOAMMETER.md) for a Keithley 6485, which is an assumption: EPICS/Db/picoammeter.db with keithley6485.proto, from the manual 6485-901-01. Zero check is on after power-on, and the reading is INVALID until it is switched off. An IOC start sets nothing. Proven in the device cases picoammeter and dipolescan."
+    questions:
+      - "Which model is it (type plate, or its answer to *IDN?), what sits between it and the computer, and which line settings are set in its COMM menu?"
+
+  - id: emit_motors
+    name: "Emittance scanner stepper motors"
+    model: "2 x stepper"
+    subsystem: scan
+    location: emit
+    host: emit_pc
+    link: "tbc"
+    protocol: "Python / Flask, not in EPICS"
+    status: later
+    proposed:
+      - {name: "emit:x:pos:set", type: ao, egu: mm, desc: "Position setpoint (same for y)"}
+      - {name: "emit:x:pos:get", type: ai, egu: mm, desc: "Position read-back"}
+      - {name: "emit:x:moving:get", type: bi, desc: "Motor moving"}
+
+  - id: emit_pico
+    name: "Picoammeter (emittance scanner)"
+    model: "Keithley, model tbc"
+    subsystem: scan
+    location: emit
+    host: emit_pc
+    link: "tbc"
+    protocol: "Python / Flask, not in EPICS"
+    status: later
+
+  - id: emit_defl
+    name: "Deflection voltage"
+    model: "Matsusada HV amplifier"
+    subsystem: scan
+    location: emit
+    host: emit_pc
+    via: ni_emit
+    link: "analog"
+    protocol: "Python / Flask, not in EPICS"
+    status: later
+    proposed:
+      - {name: "emit:defl:voltage:set", type: ao, egu: V, desc: "Deflection voltage"}
+
+# ---------------------------------------------------------------------- interlock concept
+interlock:
+  intro:
+    - "The owner's decision of 2026-12-09: IBA has taken over the interlock system. The control system reads one signal of it, a relay contact closed while good, on the vacuum Opta's input I8 (device ilk_old, task T37), and only needs to know whether the interlock system thinks the source is good to run. What follows was the concept before that decision, kept until the owner says what becomes of it (STATUS question 32 f)."
+    - "This is a concept for discussion. The required safety level (ISO 13849 performance level or IEC 62061 SIL) comes from the risk assessment that IBA's safety group owns. That assessment decides which functions must sit in certified hardware."
+    - "Proposal: two layers that do not depend on each other, and EPICS only watches."
+  layers:
+    - id: A
+      name: "Layer A: personnel safety"
+      tech: "Hard-wired safety relays (dual channel, force-guided contacts)"
+      text: "Doors, emergency stop, grounding. Cuts mains to the HV supplies and the platform. No software, no network."
+    - id: B
+      name: "Layer B: machine protection"
+      tech: "PLC with fail-safe wiring (energize to run)"
+      text: "Cooling, vacuum, temperatures. Removes the permits. Latches, needs a manual reset, remembers the first fault."
+    - id: C
+      name: "EPICS (monitor only)"
+      tech: "Reads every input and permit over Ethernet"
+      text: "Shows state, first fault and bypass. Can request a reset. Never part of the trip path."
+  inputs:
+    - {name: "Emergency stop", layer: A, source: "push buttons", status: new}
+    - {name: "HV cage doors closed", layer: A, source: "door switches", status: new}
+    - {name: "Grounding / earthing device", layer: A, source: "position switch", status: tbd}
+    - {name: "Cooling water flow per branch", layer: B, source: "flow switches or Opta flow readout", status: modify}
+    - {name: "Source and magnet temperatures", layer: B, source: "thermocouples / thermal switches", status: tbd}
+    - {name: "Vacuum below threshold", layer: B, source: "the six-way cross's gauges, APG and AIM on the TIC station (owner, 2026-11-25); how the signal leaves the TIC is open", status: modify}
+    - {name: "Turbopumps at speed", layer: B, source: "turbopump controller relay", status: new}
+    - {name: "Foreline pressure / roughing pump running", layer: B, source: "the foreline gauge on the INFICON VGC401 (its set point relay is on the plug \"control\", not used yet), pump contact", status: new}
+    - {name: "Existing interlock inputs i1, i2", layer: B, source: "old interlock box", status: tbd}
+  outputs:
+    - {name: "HV mains contactor", layer: A, acts_on: "AU supplies, platform isolation transformer"}
+    - {name: "HV permit", layer: B, acts_on: "AU supplies (external interlock input)"}
+    - {name: "Plasma permit", layer: B, acts_on: "filament heating and discharge supplies"}
+    - {name: "Gas permit", layer: B, acts_on: "MFC / gas solenoid valve"}
+    - {name: "Gate valve close", layer: B, acts_on: "solenoid valves"}
+  rules:
+    - "Loss of a signal, a broken wire or loss of PLC power must trip. Never the other way round."
+    - "Trips latch. Reset is a deliberate action and only works when all inputs are good."
+    - "A bypass needs a key switch and is visible in EPICS and on the rack."
+    - "The IOC, the GUI and the network can fail without changing the safety state."
+    - "Supplies on the HV platform get their permit through an isolated path (fiber or the mains contactor), not through a copper signal."
+    - "Communication timeout in the device firmware (libcom1 set_comm_timeout) is an extra, not an interlock."
+  questions:
+    - "Answered 2026-12-09 (the owner): the interlock box and its two door inputs are history; IBA's interlock system gives one contact, closed while good, read on the vacuum Opta's input I8 and forming interlock_open. The question was: What are the two inputs of the existing interlock box, and what do they switch? (The lab GUI of 2023 calls them HV door lower and upper; in software they form interlock_open, the output permit of the AU supplies and the REK.)"
+    - "Full list of interlock signals for MIST-2 at IBA, and what each one must switch off."
+    - "Does IBA require a certified safety controller or safety relays for the personnel functions, and who signs it off?"
+    - "Answered 2026-12-09 (the owner): IBA has taken over the interlock system, so neither is ours to choose. The question was: PLC for layer B: Arduino Opta (in hand, no SIL rating), or an industrial PLC that IBA already supports?"
+    - "Answered 2026-12-09 (the owner) for the Opta: no Opta stands in for the old box any more, the contact is IBA's. Whether IBA's contact stays open until a reset is still open (STATUS question 32 b). The question was: The Opta that stands in for the old interlock box has two contacts that follow the doors. Must such a contact latch until someone resets it? What do the supplies' interlock inputs carry (the Opta's relays need 300 mW at least)?"
+
+# ---------------------------------------------------------------------- work packages
+work_packages:
+  - id: WP1
+    name: "Filament discharge supply swap"
+    phase: 1
+    items:
+      - "Install the REK150-55, decide the interface (LAN preferred if the unit has it)."
+      - "Make full-scale voltage and current macros in rek.db and matsusada_au20p7.db."
+      - "Check platform power: isolation transformer, mains, cooling."
+  - id: WP2
+    name: "Vacuum system into EPICS"
+    phase: 1
+    items:
+      - "Turbopump controllers: protocol file and database per controller type."
+      - "Roughing pumps: on/off and status through the PLC, or serial if available."
+      - "Done (owner, 2026-11-25; T31): the homemade gauge controller is out; the APG and the AIM of the six-way cross are on the Edwards TIC station, read only."
+      - "Turbopumps: two Leybold NT 20 on an Opta (start, stop, status relays), RS-232 monitor output in addition."
+      - "Mass flow controller: works as it is. Commit its protocol file and database to the repository."
+      - "Solenoid valves: Arduino now, Opta when the new units arrive."
+      - "Units, alarm limits and descriptions for all pressure PVs."
+  - id: WP3
+    name: "New interlock system"
+    phase: 1
+    items:
+      - "Signal list and cause-and-effect matrix (which input removes which permit)."
+      - "Agree the safety level and the hardware with IBA's safety group."
+      - "Build, test every input including wire-break, document the tests."
+      - "Read-only EPICS interface and a GUI page with first-fault display."
+  - id: WP4
+    name: "Rack IOC on Linux and Matsusada communication"
+    phase: 1
+    items:
+      - "Answered on 2026-11-22 from Matsusada's driver CD rev. 1.7.0 and the owner's notes: the CO-U32 holds an FTDI chip under the USB ID 1192:1000, serial number CO001144. Linux needs a udev rule and no new driver. The rule and a read-only probe are in EPICS/ioc/host."
+      - "Open: test the rule and the probe with the adapter (EPICS/ioc/host/README.md), then the acceptance test of the driver brief."
+      - "The Matsusada CO-E32 LAN adapter may come later. Its delivery time is too long for use before the winter break, so the CO-U32 has to work on Linux first."
+      - "The new USB-OPT adapter raises the same USB question as the CO-U32. Matsusada's current driver package (rev. 2.12.36.20) names the same single ID, 1192:1000, so the rule of the CO-U32 probably covers it. Its ID is not confirmed and its serial number is not known (open point P34)."
+      - "Split the AU supplies over the two optical chains (two asyn ports, polled in parallel)."
+      - "Rework matsusada_au20p7.db: fast polling for the monitors only, set-point echo after a set, PRIO = HIGH on the set records, full-scale macros, one 'all off' PV."
+      - "Stable device names (udev by serial number) instead of COM numbers."
+      - "Move the IOC, then retire Windows on the rack PC."
+  - id: WP5
+    name: "Firmware and protocol update of the Arduino devices"
+    phase: 1
+    items:
+      - "Flash libcom1 protocol 2 firmware (branch libcom1-robustness-fixes), device by device, firmware before database."
+      - "Load libcom1_device.db for every device (identity, firmware date, channel list)."
+      - "Decide the safe state per device and switch on the communication timeout."
+  - id: WP6
+    name: "Network and naming"
+    phase: 1
+    items:
+      - "New Ethernet switch: fiber to the rack IOC and to the platform IOC, copper ports for Ethernet devices in the rack."
+      - "Nothing on the HV platform connects to the switch by copper. Fiber is the only link that crosses."
+      - "Optas from USB to Ethernet with fixed addresses."
+      - "In hand (owner, 2026-11-24): three Arduino Optas (with RS-485, not Lite, not WiFi) and one analog expansion AFX00007 (Opta Analog Expansion A0602). Two Optas are in use as flashed: the flow meters and the Faraday cup. The third is the interlock box since 2026-11-25 (owner, 2026-11-24). The analog expansion waits: the dipole and quadrupole supplies come later (owner)."
+      - "Decide the PV naming convention before new PVs are added. Keep old names as aliases."
+  - id: WP7
+    name: "GUI overhaul"
+    phase: 1
+    items:
+      - "New layout: one overview page with the source as a synoptic, one page per subsystem, expert pages behind them."
+      - "Generate the subsystem pages from controls.yaml, so that a new device gets its page without hand work."
+      - "Show alarm severity everywhere (the databases now propagate INVALID)."
+  - id: WP8
+    name: "Snapshot report (printout)"
+    phase: 1
+    items:
+      - "Small service that reads all report PVs and writes one PDF plus a machine-readable snapshot (JSON)."
+      - "Trigger from a GUI button. Operator comment and time stamp on the first page."
+      - "The JSON snapshot doubles as a saved set of settings that can be restored later."
+  - id: WP9
+    name: "Data logging with retention tiers"
+    phase: 1
+    items:
+      - "Done (T17): a time-series database (TimescaleDB) with Grafana behind a Channel Access logger of our own (logger/mist2log), tested on the emulation (make -C logger test). Docs: docs/emulation/LOGGER.md."
+      - "Done: every PV of this plan has a tier (section logging, rules per role, record type and class, overrides per PV; a PV without one is a warning of build.py). The logger's PV list and the Grafana dashboards are generated from the registry."
+      - "Done: set commands, alarms, interlock and output changes, loop modes with their reason and the logger's own events in one event log, kept for ever."
+      - "Open: the computer it runs on (question under software), backups, synchronised clocks on all computers (NTP, open point P33)."
+  - id: WP10
+    name: "Control loops"
+    phase: 1
+    items:
+      - "Done: the first loop, discharge current through the filament heating current (LOOP-DIS, docs/emulation/LOOP.md): records in the HV platform IOC, PID in the Python service loops/mist2loop beside it (owner's decision, 2026-11-22), tested on the emulation with the plant model."
+      - "Done, step 1: plain PID with output limits, slew limit, anti-windup, bumpless switching and automatic hand-back to manual; the IOC enforces limits, slew and MANUAL without the service."
+      - "Open: install the service on the platform computer (loops/README.md), measure the step response on the machine and set the gains (LOOP.md). Answered 2026-11-22 (question 3): the loop runs at 22 A until the REK150-55 is there."
+      - "Step 2: neural-network layer (gain scheduling or feed-forward), trained on the logged data, behind the same limits."
+  - id: WP11
+    name: "Dipole scan in EPICS"
+    phase: 2
+    items:
+      - "Python soft IOC for the NI USB-6001 (magnet current), picoammeter via StreamDevice."
+      - "Replace the LabVIEW scan by a Python scan tool that only talks to PVs."
+      - "Built in the emulation, 2026-11-24 (T23 to T27): the scan program scans/mist2scan (docs/emulation/SCAN.md), the DAQ service with dipole.db, the picoammeter for an assumed Keithley 6485, and the three together in the device case dipolescan. Open: the owner's values for the scan and the supplies, the picoammeter's model, whether NI's Linux driver serves the USB-6001, which computer's IOC serves the dipole, and everything on hardware."
+      - "Owner, 2026-11-24: the dipole scan is to move off LabVIEW, into the control system or a standalone Python script. Proposal: both of the items above, the devices as PVs and the scan as a Python program that is a Channel Access client. A script that talks to the hardware itself would be a second master beside an IOC, and its values would not reach the logger or the GUI."
+  - id: WP12
+    name: "Emittance scanners in EPICS"
+    phase: 2
+    items:
+      - "Motors, picoammeter and deflection voltage as PVs."
+      - "Same scan tool as the dipole scan."
+  - id: WP13
+    name: "Procedures: sequences"
+    phase: 1
+    items:
+      - "Built (T39): the sequence service sequences/mist2seq (Python, pyepics) beside the rack IOC, its records in the rack IOC (EPICS/Db/sequence.db), the start of the vacuum system as its first sequence (SEQ-VACSTART, device vac_start), its card and window in the GUI. Tested against the simulators only. Docs: docs/emulation/SEQUENCE.md."
+      - "Open: the first run on hardware, step by step on the owner's word (docs/emulation/LAB-SETUP.md); the owner's pressures and limits (question 35 a), what a stop does (35 b), a system partly running (35 c), a shut-down sequence (35 d)."
+
+software:
+  intro:
+    - "The GUI shows values and sends commands, nothing else. Logging, reports and control loops are separate services. They keep running when no GUI is open, and each of them talks to the IOCs through PVs only."
+    - "controls.yaml is the common configuration: GUI pages, the archiver's PV list with its tiers, and the report layout are generated from it."
+  components:
+    - {id: iocs, name: "Device IOCs", text: "Rack IOC and HV platform IOC", status: modify}
+    - {id: loops, name: "Loop service", text: "Python service beside the HV platform IOC (loops/mist2loop): the discharge current PID is built, NN later", status: new}
+    - {id: sequences, name: "Sequence service", text: "Python service beside the rack IOC (sequences/mist2seq): the start of the vacuum system is built (T39), never run on hardware", status: new}
+    - {id: gui, name: "GUI", text: "React Automation Studio, new layout", status: modify}
+    - {id: archiver, name: "Data logger", text: "Channel Access logger (logger/mist2log) on TimescaleDB, Grafana: three retention tiers plus events", status: new}
+    - {id: report, name: "Snapshot report", text: "One PDF with all pertinent values, plus JSON", status: new}
+    - {id: clients, name: "Scan and analysis tools", text: "Dipole scan, emittance scan, automated tuning", status: later}
+  gui:
+    - "Layout decided on 2026-11-21 (gate G2): the synoptic is the console. Clicking an element opens that device in a window of its own, which stays until it is closed. The lab computer has three monitors of about 24 inch: the synoptic on one, device windows on the others."
+    - "React Automation Studio is actively developed (release 8.1.0 of May 2026), so the overhaul can stay on it. A better layout does not need a different toolkit."
+    - "Its Docker setup expects Linux with host networking. Run it on Linux (WSL2 for development), not on Docker Desktop for Windows."
+    - "The GUI code in the repository (RAS/IsoDAR) dates from 2021 and is full of placeholder PVs. Bring the version that runs in the lab into the repository before the overhaul starts."
+    - "The new GUI lives in RAS/mist2 (RAS V8.1.0, decision D6). It takes every device and PV name from one registry, RAS/mist2/ReactApp/src/registry/registry.json, which plan/registry.py generates from this file, the databases and the st.cmd files."
+    - "Overview page: the source drawn as a synoptic with live values at the place where they are measured. Color follows alarm severity, not hand-set thresholds in the page."
+    - "Subsystem pages are generated from controls.yaml. Expert pages (raw channels, firmware identity, communication state) sit one click behind."
+    - "Alternative, if you ever want the EPICS community standard with alarm server, archive viewer and save/restore in one tool: Phoebus (CS-Studio). It is a desktop application, not a web page."
+  report:
+    - "A small Python service reads every PV tagged for the report and writes one PDF: grouped by subsystem, with time stamp, alarm state and an operator comment."
+    - "It stores the same snapshot as JSON next to the PDF. That file can be compared with a later one, or written back to restore the set points."
+    - "It is triggered by a PV, so the button can sit in the GUI and a script can request a report as well."
+  # id, interval (s; null: on change) and keep_days (null: for ever) are read by plan/registry.py
+  # and the logger (docs/emulation/LOGGER.md); the other keys are the table of the Word document.
+  tiers:
+    - {id: raw, interval: null, keep_days: 30, tier: "1  raw", rate: "as sampled (up to 10 Hz)", keep: "30 days", use: "Fault finding, loop tuning, training data"}
+    - {id: seconds, interval: 1, keep_days: 730, tier: "2  seconds", rate: "1 s mean, min, max", keep: "2 years", use: "Run comparison, conditioning history"}
+    - {id: minutes, interval: 60, keep_days: null, tier: "3  minutes", rate: "1 min mean, min, max", keep: "forever", use: "Long-term trends, operating hours"}
+    - {id: events, interval: null, keep_days: null, tier: "events", rate: "on change", keep: "forever", use: "Set commands, alarms, interlock trips, reports"}
+  archiver:
+    - "Built (T17): option 2, decided by the owner: a Channel Access logger of our own (logger/mist2log, Python with pyepics and psycopg) in front of TimescaleDB 2.17 on PostgreSQL 16, with Grafana 11 to look at the data. Its own Compose project in logger/ (make -C logger up). Design and operation: docs/emulation/LOGGER.md."
+    - "Option 1, not taken: EPICS Archiver Appliance. Built for PVs (keeps IOC time stamps, alarm state and units), has short, medium and long-term stores, and is the community standard. More to install (Java services)."
+    - "The logger subscribes with monitors (never polls) to every PV whose tier is not none (section logging), takes the IOC's time stamp, value, severity and status, and records disconnects and returns, so that a reader never holds a value across a gap. Means, minima and maxima per second and per minute are computed by the logger, weighted by time: a value that holds reads as that value in every interval, an interval without a valid value as a gap."
+    - "Set commands (every change of a written PV, old and new value), every change of alarm severity, every change of an events PV (interlock permit, output states, loop mode with its reason) and the logger's own events go into one event log, kept for ever. Channel Access does not say who wrote a value: the log does not either."
+    - "Life times are enforced by the database (TimescaleDB retention policies). While the database is lost the logger keeps a bounded buffer; what does not fit is counted and logged."
+    - "The numbers in the table are a starting point. Decide them per PV group (section logging), disk space is not the limit for a system of this size."
+  loops:
+    - "Owner's decision, 2026-11-22: the PID runs in a Python service with pyepics (loops/mist2loop) on the HV platform computer, beside iocHV; the loops' own records (mode, set point, gains, limits, state) are plain records in iocHV (EPICS/Db/loop.db), without C code. The loop acts on a time scale of about a second, so Python's timing is good enough, the group reads Python, and the later steps are Python anyway. Design and operation: docs/emulation/LOOP.md."
+    - "Two layers. The records are the interface and the backstop: without any help from the service they write the actuator only in PID, only within the output limits and the slew limit, and take the mode back with an alarm when the service's counter stands still. The service is the algorithm and the judgement: PID, anti-windup, bumpless switching, the decision to hand back or refuse."
+    - "Owner, 2026-11-22 (question 3): \"set point below 24 A for now. 22 oughta do it.\" The discharge loop runs at 22 A, below the 24 A full scale of the REK150-24, until the REK150-55 is there."
+    - "Built (step 1): the discharge current loop LOOP-DIS. Measured value: the discharge supply current (REK-1:current:read), actuator: the filament heating current (TDK:current:setpoint), both polled at 10 Hz. Service and writer run every 0.2 s, a seventh of the model's time constant of about 1.4 s."
+    - "Plain PID in parallel form, derivative on the filtered measurement, output limits, slew limit, anti-windup by conditional integration, bumpless switching between MANUAL and PID and bumpless gain changes. A second loop is one more dbLoadRecords line of loop.db and one more prefix in the service's configuration."
+    - "The loop hands back to MANUAL by itself when a permit condition fails (interlock, REK on in remote, TDK on), when a PV it uses is INVALID or not connected, when the IOC's heartbeat stops (stale data), when someone else writes the actuator, when the actuator does not accept a set, and (the IOC alone) when the service stops or hangs. The request returns to MANUAL (latched) and the reason is shown. A request for PID is refused for the same reasons."
+    - "PVs per loop: mode request and mode, reason, the three permit conditions, service alive, limit flag, set point, measured value, output, error, the three terms; settings: set point minimum and maximum, Kp, Ki, Kd, derivative filter time, output minimum and maximum, slew, stale time, watchdog time, saved by autosave."
+    - "Step 2, not built: the neural network as an advisor. It would be one more part of the service: gain scheduling (writing the Kp, Ki, Kd settings) or a feed-forward term added to the PID output before the limits, trained on tier 1 data. Its output passes the same limits as the PID output (and the IOC's backstop), and a bad or late answer means plain PID. No records exist for it yet."
+  questions:
+    - "Which values belong on the printout, and is one page per subsystem the right grouping?"
+    - "Which values should be stabilized besides the discharge current, and what is the actuator for each?"
+    - "Where should the report service run? The data logger runs on the lab computer (owner, 2026-11-24)."
+    - "The tier of each PV group (section logging, table in docs/emulation/LOGGER.md) is our proposal: right?"
+
+naming:
+  text:
+    - "Today's PV names (the lab's, decision D1) follow three different patterns: by device type (VALVE:s1:set, PRESSURE:apg:getpressure), by model (AU-20P15-1:voltage:setpoint, AU-20P7-2:..., REK-1:..., TDK:...) and without any prefix (interlock_open). None says what the device does."
+    - "A rebuild is the cheapest moment to fix this. Proposal: MIST2:<area>:<function>:<signal>, for example MIST2:SRC:FilDis:Current-SP, and keep the old names as EPICS aliases until the GUI and all scripts have moved."
+    - "Renaming also touches every client that reads PVs by name, including automated tuning. Decide once, before the new devices get their PVs."
+
+global_questions:
+  - "Please send dbl output and st.cmd from both IOCs, so that the PV lists show what really runs and not only what is in the repository."
+  - "Is the PV naming convention open for change, or are the current names fixed by existing clients?"
+  - "Target date for phase 1, and what must work on day one?"
+
+# ---------------------------------------------------------------------- trends
+# The read-back roles that are drawn as trends: on the subsystem pages, in the device windows and
+# on the Trends page of the GUI, and in the logger's Grafana dashboards (one graph per role and
+# unit). beside: a set point that is drawn in the graph of the read-back it is for, where a device
+# has both. plan/registry.py writes this section into the registry (key "trends").
+trends:
+  roles: [vread, iread, value, p, speed, load, flow, pv, out]   # load: the NT 20's (T38); its current has no source and no graph
+  beside: {pv: sp_cmd}
+
+# ---------------------------------------------------------------------- logging: tier of every PV
+# The tier of every existing PV (docs/emulation/LOGGER.md): raw, seconds or minutes (the finest
+# tier it is kept in: a raw PV is also in seconds and minutes, a seconds PV also in minutes),
+# events (stored on change only, kept for ever), or none. The first rule that applies wins:
+#   pvs       one PV by its name
+#   classes   every PV of a device of this widget class
+#   internal  every record marked internal under databases
+#   roles     by role (channel roles too)
+#   written   every PV a client writes (ao, bo, longout, mbbo, stringout)
+#   types     by record type
+# Each rule is {tier, reason}. A PV that no rule covers is a WARNING of build.py; plan/registry.py
+# writes the tier of each PV into the registry (key "log"), where the logger reads it.
+logging:
+  pvs: {}
+  classes:
+    logger: {tier: none, reason: "the logger's own state (R8); its loss is seen in the rack IOC, not in its own database"}
+  internal: {tier: none, reason: "helper records (fan-outs, arrays, sequences, mirrors); what they do shows in the public PVs"}
+  roles:
+    heartbeat: {tier: none, reason: "counts every second; an IOC that stops shows as the disconnect of all its PVs, which is logged"}
+    age: {tier: none, reason: "seconds since the last RS-232 record, counts every second; a stale record turns speed and current INVALID, which is logged"}
+    power: {tier: seconds, reason: "computed from voltage and current, both kept raw"}
+    junction: {tier: minutes, reason: "cold-junction temperature of the readout board: long-term only"}
+    raw: {tier: raw, reason: "the last RS-232 record as text, every 8 to 10 s: kept beside the 20 numbers, whose meaning is not known (T38)"}
+    vget: {tier: events, reason: "echo of a setting: changes after a set"}
+    ilimit_get: {tier: events, reason: "echo of a setting: changes after a set"}
+    sp: {tier: events, reason: "echo of a setting: changes after a set"}
+    state: {tier: events, reason: "a state (valves, doors, pump): changes rarely, every change is an event"}
+    open: {tier: events, reason: "the interlock permit: every change is an event"}
+    service: {tier: events, reason: "the loop service alive or not: every change is an event"}
+  written: {tier: events, reason: "set points and requests: every change is a set command in the event log"}
+  types:
+    ai: {tier: raw, reason: "a measured value"}
+    calc: {tier: raw, reason: "a measured value converted in the IOC (unit, validity)"}
+    bi: {tier: events, reason: "a binary state: on change"}
+    mbbi: {tier: events, reason: "a state word: on change"}
+    longin: {tier: events, reason: "a status or fault word: on change"}
+    stringin: {tier: events, reason: "identity or mode text: on change"}
+    lsi: {tier: events, reason: "identity text: on change"}
+
+# ---------------------------------------------------------------------- databases: roles of the records
+# What the GUI and the tests need to know about the records of each database, written once and used
+# for every device that loads it. plan/registry.py turns this into the registry.
+#
+#   class     widget class of the devices that load it (docs/emulation/gui/LAYOUT.md 1.4)
+#   roles     role: record. The record is named without its prefix macro (voltage:setpoint, not
+#             $(DEV)-$(UNITNUM):voltage:setpoint). A written record gets a mapping:
+#               record    the record
+#               readback  the role that shows the set took effect (null: none)
+#               test      [low, high]: values a test may write
+#               ack       true: the device answers the set, a missing answer is an alarm on the set
+#                         record. false: it does not, a read of the setting follows instead.
+#               note      optional
+#   channels  roles per channel. <n> stands for the channel number: "s<n>" gives s1, s2, ...
+#   internal  records that are no role: fan-outs, arrays, helper records
+#   unit      macro that holds the unit address on a bus (a simulator with several units)
+#   invalid_on  record: the faults of its device ([silent, closed], [closed] or []) on which it turns
+#             INVALID, for the records whose database does not tell: a record that writes to a
+#             device record through an output link, one that is disabled with a severity (SDIS,
+#             DISS), or a device record on an output link that is processed without being written
+#             (a query record). build.py names every such record that lacks it. Everything else follows from
+#             how the records are processed (build.py, "faults").
+#   invalid_on_seen  record: {faults: [...], reason: "..."}: the faults on which it turns INVALID
+#             where its behaviour was seen to differ from what build.py decides from the database
+#             (it replaces that decision; the reason says what was seen). The registry carries
+#             the reason (key invalid_on_seen); the fault tests leave such a record out.
+#   invalid_at_rest  record: why it is INVALID in the running state (the emulation at rest, no
+#             fault): a value with no source, or one that is shown only in some states of its
+#             device. The tests accept it INVALID there (registry key invalid_at_rest).
+#   macros    macros that every load of this database has (optional)
+#   drives    {macro, while: {role, value}}: a PV of another device (named by the macro) that this
+#             one writes by itself while its role reads the value (a control loop's actuator)
+#
+# A record that is neither a role nor internal stops build.py and registry.py: add it here.
+databases:
+  ioc_info.db:
+    class: ioc
+    roles: {heartbeat: heartbeat, mode: mode}
+
+  libcom1_device.db:
+    roles:
+      id: id
+      firmware: firmware
+      channel_list: {record: channels, note: "full text in the field VAL$ (more than 40 characters)"}
+
+  matsusada_au20p7.db:
+    class: supply
+    unit: UNITNUM
+    roles:
+      vset: {record: "voltage:setpoint", readback: vget, test: [0, 100], ack: false,
+             note: "until the first contact with the supply after an IOC start a write is not sent (simulation mode); then the set point takes over the supply's setting"}
+      vget: "voltage:get"
+      vread: "voltage:read"
+      ilimit: {record: "current:limit", readback: ilimit_get, test: [1, 7.5], ack: false,
+               note: "the current LIMIT (alias current:setpoint, the lab's name). Restored at the start by autosave and sent at the first contact, on every write, with every switch-on, and every 5 s while not applied. A write is also saved (limits.sav, within 5 s): a test reads the value first and writes it back. Test range in mA, within the full scale of every AU (7.5 or 15 mA)"}
+      ilimit_get: "current:get"
+      iread: "current:read"
+      power: "power:read"
+      out_cmd: {record: SetToggleOutput, readback: out_state, test: [0, 1], ack: false,
+                note: "latches: losing the permit switches the output off and sets this to 0, a 1 written while the permit is lost is cleared at once, nothing switches on by itself. The permit acts 5 s after the first contact. On: REN, limit, RST, SW1; off: REN, RST, SW0. While the permit is lost and the supply reports its output on (a direct write of ToggleOutput, the front panel, a lost off command), the off sequence is sent again every 2 s (_permit:enforce, which counts them). A request that follows the previous one within the switching time (some tens of ms) is not lost: it is sent when the switching record is free, within 1 s (_out:resend)"}
+      out_state: read_output_status
+      status: {record: "status:read", note: "OFF, ON (remote), OFF, LOCAL and ON, LOCAL (MINOR: front panel in control)"}
+    internal: [OutputIntlk, ToggleOutput, "output:init", "_poll:tick", "_poll:gate", "_poll:start", "_poll:done",
+               "_init:probe", "_limit:apply", "_limit:send", "_permit:latch", "_permit:read",
+               "_out:switch", "_out:limit", "_out:remote", "_permit:enforce", "_out:resend"]
+    invalid_on:                # the running state, after the first contact
+      "_init:probe": []        # disabled at the first contact (supply_first_contact.db; before it: INVALID on a closed port)
+      "output:init": []        # runs once, after the take-over of the output state
+      OutputIntlk: []          # its own device does not matter, only the permit (through MS)
+      "_out:switch": []        # writes only when OutputIntlk changes; then LINK on a closed port
+      "_out:resend": []        # writes only when a value was stored in the busy ToggleOutput; then LINK on a closed port, until its next evaluation
+      "current:limit": []      # processed through _limit:send at the first contact, on a write and with a switch-on, not while the supply is silent
+
+  rek.db:
+    class: supply
+    unit: UNITNUM
+    roles:
+      vset: {record: "voltage:setpoint", readback: vget, test: [0, 10], ack: false,
+             note: "until the first contact with the supply after an IOC start a write is not sent (simulation mode); then the set point takes over the supply's setting"}
+      vget: "voltage:get"
+      vread: "voltage:read"
+      ilimit: {record: "current:limit", readback: ilimit_get, test: [1, 24], ack: false,
+               note: "the current LIMIT (alias current:setpoint, the lab's name). Restored at the start by autosave and sent at the first contact, on every write, with every switch-on, and every 5 s while not applied. A write is also saved (limits.sav, within 5 s): a test reads the value first and writes it back. Test range in A, within the full scale (24 A)"}
+      ilimit_get: "current:get"
+      iread: "current:read"
+      power: "power:read"
+      out_cmd: {record: SetToggleOutput, readback: out_state, test: [0, 1], ack: false,
+                note: "latches: losing the permit switches the output off and sets this to 0, a 1 written while the permit is lost is cleared at once, nothing switches on by itself. The permit acts 5 s after the first contact. On: REN, limit, RST, SW1; off: REN, RST, SW0. While the permit is lost and the supply reports its output on (a direct write of ToggleOutput, the front panel, a lost off command), the off sequence is sent again every 2 s (_permit:enforce, which counts them). A request that follows the previous one within the switching time (some tens of ms) is not lost: it is sent when the switching record is free, within 1 s (_out:resend)"}
+      out_state: read_output_status
+      status: {record: "status:read", note: "OFF, ON (remote), OFF, LOCAL and ON, LOCAL (MINOR: front panel in control)"}
+    internal: [OutputIntlk, ToggleOutput, "output:init", "_poll:tick", "_poll:gate", "_poll:start", "_poll:done",
+               "_init:probe", "_limit:apply", "_limit:send", "_permit:latch", "_permit:read",
+               "_out:switch", "_out:limit", "_out:remote", "_permit:enforce", "_out:resend"]
+    invalid_on:                # the running state, after the first contact
+      "_init:probe": []        # disabled at the first contact (supply_first_contact.db; before it: INVALID on a closed port)
+      "output:init": []        # runs once, after the take-over of the output state
+      OutputIntlk: []          # its own device does not matter, only the permit (through MS)
+      "_out:switch": []        # writes only when OutputIntlk changes; then LINK on a closed port
+      "_out:resend": []        # writes only when a value was stored in the busy ToggleOutput; then LINK on a closed port, until its next evaluation
+      "current:limit": []      # processed through _limit:send at the first contact, on a write and with a switch-on, not while the supply is silent
+
+  au_alloff.db:
+    class: command
+    roles:
+      cmd: {record: "AU:alloff:set", readback: null, test: [0, 1], ack: false,
+            note: "1 switches every AU output off and clears the requests; returns to 0 by itself"}
+    internal: ["AU:alloff:fanout", "AU:alloff:chain1", "AU:alloff:chain2", "AU:alloff:requests", "AU:alloff:spare"]
+
+  tdk.db:
+    class: supply
+    roles:
+      vset: {record: "voltage:setpoint", readback: vread, test: [0, 2], ack: true,
+             note: "no echo record: voltage:read follows while the output is on"}
+      vread: "voltage:read"
+      iset: {record: "current:setpoint", readback: iread, test: [0, 100], ack: true,
+             note: "no echo record: current:read follows while the output is on"}
+      iread: "current:read"
+      power: "power:get"
+      out_cmd: {record: "status:setpoint", readback: out_state, test: [0, 1], ack: true}
+      out_state: "status:get"
+      mode: "mode:get"
+      fault: "fault:get"
+
+  thermocouples.db:
+    class: reading
+    channels:
+      "t<n>": {value: "t<n>:get", junction: "j<n>:get", fault: "f<n>:get"}
+    internal: [data, "int:fanout"]
+
+  sensorbox.db:
+    class: reading
+    channels:
+      "t<n>": {value: "t<n>:gettemp"}
+      "f<n>": {value: "f<n>:getflow"}
+    internal: [data, "int:fanout"]
+
+  faradaycup.db:
+    class: reading
+    channels:
+      "i<n>": {value: "i<n>:getcurrent"}
+    internal: [data, "int:fanout"]
+
+  flowmeters.db:
+    class: reading
+    channels:
+      "f<n>": {value: "f<n>:getflow"}
+    internal: [data, "int:fanout"]
+
+  pressure.db:
+    class: gauge
+    channels:
+      apg: {p: "apg:getpressure"}
+      diag_box: {p: "diag_box:getpressure"}
+    internal: [data, "int:fanout"]
+
+  aim.db:
+    class: gauge
+    roles:
+      p: getpressure
+      enable: {record: enable, readback: null, test: [0, 1], ack: true,
+               note: "no read-back record: getpressure is INVALID while the gauge is off. After an IOC start it takes over the state of the cold cathode at the gauge's first answer (first_contact.db)"}
+    internal: ["_enable:get"]
+
+  vgc401.db:
+    class: gauge
+    roles:
+      p: getpressure
+      state: getstate
+      unit: getunit
+      head: getgauge
+      error: geterror
+      version: getversion
+    internal: ["_pr1", "_pr1:status", "_state", "_unit:factor"]
+
+  tic.db:
+    class: gauge
+    channels:
+      "gauge<n>": {p: "gauge<n>:getpressure", state: "gauge<n>:state:get", units: "gauge<n>:units:get",
+                   alert: "gauge<n>:alert:get", priority: "gauge<n>:priority:get"}
+      # the station's two pumps as channels (T32: shown with the widget class turbo, plan channel_classes)
+      turbo: {state: "turbo:state:get", type: "turbo:type:get", speed: "turbo:speed:get", alert: "turbo:alert:get"}
+      backing: {state: "backing:state:get", type: "backing:type:get", alert: "backing:alert:get"}
+    roles:
+      variant: "variant:get"
+      ident: "ident:get"
+      model: "model:get"
+      software: "sw:get"
+    internal: ["gauge1:_q", "gauge1:_ok", "gauge1:_code", "gauge2:_q", "gauge2:_ok", "gauge2:_code",
+               "gauge3:_q", "gauge3:_ok", "gauge3:_code", "_sys",
+               "turbo:_qt", "turbo:_q", "turbo:_qs", "turbo:_ok", "turbo:_code", "turbo:_tcode",
+               "backing:_qt", "backing:_q", "backing:_code", "backing:_tcode"]
+    invalid_on:                # query records on an output link: each sends a query and reads its reply
+      "gauge1:_q": [silent, closed]
+      "gauge2:_q": [silent, closed]
+      "gauge3:_q": [silent, closed]
+      "turbo:_qt": [silent, closed]
+      "turbo:_q": [silent, closed]
+      "turbo:_qs": [silent, closed]
+      "backing:_qt": [silent, closed]
+      "backing:_q": [silent, closed]
+
+  tic_control.db:              # loaded beside tic.db (T32): the requests of the station's pumps and of one gauge
+    channels:
+      turbo:
+        run_cmd: {record: "turbo:start:set", readback: run_state, test: [0, 1], ack: true,
+                  note: "!C904 1 / !C904 0, acknowledged *C904 0 (seen on the lab's TIC). Refused by the IOC (nothing sent, falls back at once, result says why) while the backing pump is not On or its state is not known. After an IOC start it takes over the turbopump's state at the TIC's first answer (first_contact.db)"}
+        run_state: "turbo:start:get"
+        atspeed: "turbo:atspeed:get"
+        result: "turbo:start:reason"
+      backing:
+        run_cmd: {record: "backing:start:set", readback: run_state, test: [0, 1], ack: true,
+                  note: "!C910 1 / !C910 0, acknowledged *C910 0 (seen on the lab's TIC). Refused by the IOC while the turbopump is in a state that follows a start (Starting Delay, Accelerating, Running) or its state is not known. After an IOC start it takes over the backing pump's state at the TIC's first answer (first_contact.db)"}
+        run_state: "backing:start:get"
+        result: "backing:start:reason"
+      "gauge<n>":
+        enable: {record: "gauge<n>:on:set", readback: enable_state, test: [0, 1], ack: true,
+                 note: "!C914 1 / !C914 0 (from the manual only, not tried on the controller). Refused by the IOC unless the APG's pressure (gauge1) is valid and at or below 1e-2 torr (the owner's rule). After an IOC start it takes over the gauge's state at the TIC's first answer (first_contact.db)"}
+        enable_state: "gauge<n>:on:get"
+        result: "gauge<n>:on:reason"
+        slave: {record: "gauge<n>:slave:get", note: "the TIC's own slave setup of the gauge (?S914 4, every 10 s): linked (the TIC switches it by itself at the set points) or not linked"}
+        slave_on: "gauge<n>:slave:on:get"
+        slave_off: "gauge<n>:slave:off:get"
+        slave_master: "gauge<n>:slave:master:get"
+        slave_raw: {record: "gauge<n>:slave:raw", note: "the text of the last reply to ?S914 4, any form"}
+    internal: ["turbo:_refuse", "turbo:_after", "turbo:_back", "turbo:_back:on", "turbo:_back:copy", "turbo:_back:off",
+               "turbo:_rb", "turbo:_atspeed", "turbo:_mem", "turbo:_started",
+               "backing:_refuse", "backing:_after", "backing:_back", "backing:_back:on", "backing:_back:copy",
+               "backing:_back:off", "backing:_rb", "backing:_mem", "backing:_stopped",
+               "gauge2:_refuse", "gauge2:_after", "gauge2:_back", "gauge2:_back:on", "gauge2:_back:copy",
+               "gauge2:_back:off", "gauge2:_rb", "gauge2:_slave", "gauge2:_slave:code"]
+    invalid_on:
+      "gauge2:_slave": [silent, closed]   # the slave setup query on an output link, every 10 s: sends ?S914 4 and reads its reply
+
+  solenoidbox.db:
+    class: valve
+    channels:
+      "s<n>":
+        cmd: {record: "s<n>:set", readback: state, test: [0, 1], ack: true,
+              note: "after an IOC start it takes over the relay's state at the box's first answer (first_contact.db)"}
+        state: "s<n>:get"
+    internal: [data, "int:fanout"]
+
+  interlockbox.db:             # loaded by no IOC since T37 (the lost box; its device case libcom1_devices still runs it)
+    class: interlock
+    roles: {open: interlock_open}
+    channels:
+      "i<n>": {state: "i<n>:get_interlock"}
+    internal: [data, "int:fanout"]
+
+  interlock_input.db:          # the interlock contact of IBA's system on one input of the vacuum Opta, and interlock_open (T37)
+    class: interlock
+    roles: {open: interlock_open}
+    channels:
+      good: {state: {record: "good:get", note: "the input: 'good' (1, the contact closed) or 'not good' (0, MAJOR); INVALID while the board is not read"}}
+    internal: [_good]
+
+  mfc.db:
+    class: mfc
+    unit: ADDR
+    roles:
+      sp_cmd: {record: setSP, readback: sp, test: [0, 50], ack: true}
+      sp: getSP
+      flow: getFlow
+      wink_cmd: {record: setWink, readback: wink, test: [0, 1], ack: true}
+      wink: getWink
+
+  turbo.db:                    # loaded by no IOC since T34 (the turbopump Opta was never built)
+    internal: [data]
+
+  vacuum_opta.db:              # the vacuum Opta's 37 channels (T34), beside solenoidbox.db, valve_position.db, turbo_pump.db
+    roles:
+      expansion: {record: "expansion:get", note: "e1: the relay expansion D1608E found and answering; MAJOR while not found (then the valves cannot be switched and their read-backs and switches are INVALID)"}
+      channels_check: {record: "channels:check", note: "the board's channel list against the 37 names of the channel map, every 10 s: 'as expected' after a match; INVALID on a mismatch or without an answer, the value then being the last result ('not checked' until the first match after the IOC's start)"}
+    internal: [data, _fanout, "_exp:lost"]
+
+  valve_position.db:           # a valve's two position switches (T34), beside solenoidbox.db: channel s<n> of the valves
+    channels:
+      "s<n>":
+        closed_end: {record: "s<n>:closed:get", note: "the closed-end switch: 1 = the valve is at its closed end (sense: macro CLOSED_ACTIVE)"}
+        open_end: {record: "s<n>:open:get", note: "the open-end switch: 1 = the valve is at its open end (sense: macro OPEN_ACTIVE)"}
+        position: {record: "s<n>:position:get", note: "closed, open, moving (neither switch), fault (both: MAJOR)"}
+        agree: {record: "s<n>:agree:get", note: "agrees; travelling (within TRAVEL s, 5 s assumed, of a change of the request); disagrees (MAJOR): not at the requested end after that time. Display and alarm only"}
+    internal: ["s1:_closed", "s1:_open", "s1:_position", "s1:_req", "s1:_travel", "s1:_agree"]
+
+  turbo_pump.db:
+    class: turbo
+    roles:
+      run_cmd: {record: "start:set", readback: run_state, test: [0, 1], ack: true,
+                note: "0 stops the pump and resets a failure. After an IOC start it takes over the run relay's state at the Opta's first answer (first_contact.db)"}
+      run_state: "start:get"
+      atspeed: "atspeed:get"
+      accel: "accel:get"
+      failure: "failure:get"
+      state: "state:get"
+    internal: ["int:relays", "int:state"]
+
+  supply_first_contact.db:     # loaded once per Matsusada supply, beside matsusada_au20p7.db or rek.db
+    internal: ["_init:otake", "_init:otake:on", "_init:otake:copy", "_init:otake:off",
+               "_init:vtake", "_init:vtake:copy", "_init:vtake:off"]
+    invalid_on:
+      "_init:otake:copy": []   # runs once, at the first contact, and writes ToggleOutput in simulation mode
+      "_init:vtake:copy": []   # runs once, after a valid voltage echo, and writes the set point in simulation mode
+
+  first_contact.db:            # loaded once per request record, beside the device's database
+    internal: ["_take:$(N)", "_take:$(N):on", "_take:$(N):copy", "_take:$(N):off"]
+    invalid_on:
+      "_take:$(N):copy": []    # runs once, at the first contact, and then in simulation mode
+
+  loop.db:
+    class: loop
+    # The PV the loop writes (macro ACT) while its mode role reads 1 (PID). The logger keeps those
+    # writes as a signal (raw, seconds, minutes), not as set commands (docs/emulation/LOGGER.md).
+    drives: {macro: ACT, while: {role: mode, value: 1}}
+    roles:
+      mode_cmd: {record: "mode:setpoint", readback: null, test: [0, 0], ack: true,
+                 note: "the operator's request, accepted by the IOC itself (mode:get shows the mode, which needs more than the request); cleared (MANUAL) by the service when it hands back or refuses and by the IOC when the service is not alive (latch). A test writes only MANUAL: PID would act on the filament heating"}
+      mode: {record: "mode:get", note: "PID only while requested, accepted by the service and the service alive"}
+      reason: {record: "reason:get", note: "why the loop last handed back or refused, until the next request"}
+      service: {record: "service:get", note: "1 while the loop service's counter changes within the watchdog time, else 0 (MAJOR)"}
+      permit1: {record: "permit1:get", note: "permit condition 1 as words: fulfilled, the condition's words (not fulfilled, no alarm), no data (INVALID: its PV INVALID or not connected)"}
+      permit2: {record: "permit2:get", note: "permit condition 2, as permit 1"}
+      permit3: {record: "permit3:get", note: "permit condition 3, as permit 1"}
+      limit: {record: "limit:get", note: "free, at minimum, at maximum (MINOR) or slew limited"}
+      pv: {record: "value:read", note: "the measured value as the loop reads it"}
+      out: {record: "output:get", note: "in PID the service's output, in MANUAL the actuator's set point"}
+      error: "error:get"
+      pterm: "p:get"
+      iterm: "i:get"
+      dterm: "d:get"
+      sp_cmd: {record: "value:setpoint", readback: null, test: [10, 20], ack: true,
+               note: "soft setting of the IOC (no device: accepted by the IOC itself), saved by autosave; clamped to [spmin, spmax]"}
+      spmin: {record: "spmin:setpoint", readback: null, test: [0, 5], ack: true,
+              note: "set point minimum, saved by autosave; moved above the set point, it brings the set point up to it"}
+      spmax: {record: "spmax:setpoint", readback: null, test: [22.5, 24], ack: true,
+              note: "set point maximum, saved by autosave (default 23 A, our choice, to be confirmed); moved below the set point, it brings the set point down to it"}
+      kp: {record: "kp:setpoint", readback: null, test: [0.1, 1], ack: true, note: "soft setting, saved by autosave"}
+      ki: {record: "ki:setpoint", readback: null, test: [0.05, 1], ack: true, note: "soft setting, saved by autosave"}
+      kd: {record: "kd:setpoint", readback: null, test: [0, 0.5], ack: true, note: "soft setting, saved by autosave"}
+      dfilter: {record: "dfilter:setpoint", readback: null, test: [0.1, 1], ack: true, note: "soft setting, saved by autosave"}
+      outmin: {record: "outmin:setpoint", readback: null, test: [70, 80], ack: true, note: "soft setting, saved by autosave"}
+      outmax: {record: "outmax:setpoint", readback: null, test: [90, 95], ack: true, note: "soft setting, saved by autosave"}
+      slew: {record: "slew:setpoint", readback: null, test: [0.2, 2], ack: true, note: "soft setting, saved by autosave"}
+      stale: {record: "stale:setpoint", readback: null, test: [2, 10], ack: true, note: "soft setting, saved by autosave"}
+      watchdog: {record: "watchdog:setpoint", readback: null, test: [1, 5], ack: true, note: "soft setting, saved by autosave"}
+    internal: [_mode, _active, _count, _dead, _drop, _c1, _s1, _c2, _s2, _c3, _s3, _act, _hb, _out, _target, _write]
+    invalid_on:
+      _write: []               # writes the actuator only in PID; the suite's fault tests run in MANUAL
+
+  sequence.db:                 # one sequence of the sequence service sequences/mist2seq (T39)
+    class: sequence
+    roles:
+      start_cmd: {record: "start:set", readback: null, test: [0, 0], ack: true,
+                  note: "the operator's start, cleared by the service when it takes or refuses it, and by the IOC while the service is not alive. A test writes only 0: a start switches pumps and valves"}
+      abort_cmd: {record: "abort:set", readback: null, test: [0, 0], ack: true,
+                  note: "the operator's abort: the sequence stops where it is and switches nothing; cleared as the start"}
+      confirm_cmd: {record: "confirm:set", readback: null, test: [0, 0], ack: true,
+                    note: "the operator's done for a step that waits for it; taken only while the state reads 'waiting for the operator'; cleared as the start"}
+      clear_cmd: {record: "clear:set", readback: null, test: [0, 0], ack: true,
+                  note: "the operator's clear: puts an ended sequence away (done, stopped, aborted: idle, no alarm, the steps pending, the reason 'none'); switches nothing; not taken while it runs or waits; cleared as the start"}
+      state: {record: "state:get", note: "idle, running, waiting for the operator, done, stopped (MAJOR), aborted, no service (MAJOR: the service not alive while it ran)"}
+      reason: {record: "reason:get", note: "why it refused a start, stopped or was aborted, with the step, the PV and the request's own reason; full text in the field VAL$"}
+      step: {record: "step:get", note: "the step that runs or ran last, from 1"}
+      steps: "steps:get"
+      step_name: "step:name"
+      wait: {record: "wait:get", note: "what the step waits for, in words; full text in the field VAL$"}
+      elapsed: {record: "elapsed:get", note: "seconds since the step began, while it runs"}
+      limit: {record: "limit:get", note: "the step's time limit in seconds, 0: none"}
+      switches: {record: "switches:get", note: "one line per step that writes a request: what a start switches; full text in the field VAL$"}
+      service: {record: "service:get", note: "1 while the sequence service's counter changes within the watchdog time (3 s), else 0 (MAJOR)"}
+    channels:
+      "s<n>":
+        name: "s<n>:name"
+        state: {record: "s<n>:state:get", note: "not used, pending, running, done, failed (MAJOR); running reads failed while the service is not alive"}
+    internal: [_state, _show, _count, _dead, _drop,
+               "s1:_state", "s1:_show", "s2:_state", "s2:_show", "s3:_state", "s3:_show", "s4:_state", "s4:_show", "s5:_state", "s5:_show", "s6:_state", "s6:_show", "s7:_state", "s7:_show", "s8:_state", "s8:_show", "s9:_state", "s9:_show", "s10:_state", "s10:_show", "s11:_state", "s11:_show", "s12:_state", "s12:_show"]
+
+  logger_status.db:
+    class: logger
+    roles:
+      count: {record: "count:get", note: "+1 per second, written by the logger"}
+      alive: {record: "alive:get", note: "1 while the counter changed within 5 s, else 0 (MAJOR): the logger is dead or cannot reach this IOC"}
+      connected: "connected:get"
+      disconnected: {record: "disconnected:get", note: "MINOR while any logged PV is not connected"}
+      rows: "rows:get"
+      db: {record: "db:get", note: "unknown (no logger since the IOC start), connected, lost (MAJOR)"}
+      buffer: {record: "buffer:get", note: "share of the buffer in use while the database is lost or slow: MINOR from 50 %, MAJOR from 90 %"}
+      dropped: {record: "dropped:get", note: "rows that did not fit into the buffer since the logger started (MINOR from the first; each loss is an event)"}
+
+  nt20_monitor.db:            # generated with nt20_monitor.proto by EPICS/Db/nt20_monitor_gen.py (T38)
+    class: turbo
+    roles:
+      speed: {record: "speed:get", note: "SPEED_FIELD (f_STATOR) times SPEED_FACTOR (1) while SPEED_WHILE holds for GATE_FIELD (TMP_ZU 3, 4 or 5), else SPEED_REST: empty, so INVALID at TMP_ZU 0, never 597 and never 0 (macros of the load line in st.cmd). The NT 20's data output gives the speed only while its drive runs (TMP_ZU 3, 4, 5). From STOP on it sends its standstill record while the rotor still coasts for minutes, so INVALID there means \"not told by the unit\", not a fault. Hz ASSUMED (A65)"}
+      current: {record: "current:get", note: "no source (CURRENT_FIELD empty): INVALID always. Izwk has no known unit and is the load, not a current in A. Not on the pump's card since T38 (the lead's decision: a field that can never be valid does not belong there; for the owner); in the expert view"}
+      load: {record: "load:get", note: "the load: (LOAD_FIELD - LOAD_OFFSET) * LOAD_FACTOR in LOAD_EGU, in every state of the pump (no gate on TMP_ZU); INVALID only without a whole record for AGE_LIMIT or without LOAD_FIELD. The owner, 2026-12-09: 'I would like to have the load as a permanent field in the turbo box', source 'Izwk for now', scale 'Percent, 7 taken off': load = (Izwk - 7) / (193 - 7) * 100 %, so LOAD_OFFSET 7 (Izwk in all 296 records seen with the drive off, 2026-12-09) and LOAD_FACTOR 100/(193-7) (193 the highest Izwk seen, in the run-up of 2026-12-09, one run); the two numbers are named in a comment above the load lines in st.cmd. Whole percent on the display (the lead's decision: one count of Izwk is about half a percent). NOT clipped (the lead's decision): above 193 more than 100 %, below 7 less than 0 %, so that a run that leaves the scale is seen. Expected with the run seen: 91 to 100 % and then 69 to 74 % in the run-up, 72 % on reaching speed, 7 % at speed (Izwk 20; 19 gives 6.5), 0 % with the drive off. The front's green LOAD chain runs as Izwk does (the lab session's comparison, which the owner saw). The raw Izwk stays as nt20:Izwk:get. The PV's name is the lead's (ASSUMED)"}
+      age: {record: "age:get", note: "seconds since the last input of any kind; MAJOR above AGE_LIMIT (20 s)"}
+      raw: {record: "raw:get", note: "the last input as it came, the record's 11 lines with their CR LF (436 bytes), full text in the field VAL$"}
+      nt20_CRC: {record: "nt20:CRC:get", note: "the unit's field CRC, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 18591"}
+      nt20_PTCK1: {record: "nt20:PTCK1:get", note: "the unit's field PTCK1, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 9"}
+      nt20_PTCT: {record: "nt20:PTCT:get", note: "the unit's field PTCT, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 9, for some minutes 8 in the run-up"}
+      nt20_NKORR: {record: "nt20:NKORR:get", note: "the unit's field NKORR, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 129"}
+      nt20_EVZRG: {record: "nt20:EVZRG:get", note: "the unit's field EVZRG, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 0"}
+      nt20_PSTEU: {record: "nt20:PSTEU:get", note: "the unit's field PSTEU, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 127 only in the seven records read by hand in the morning (about 12:13); 128 in the owner's recording from its first record (13:46:41) on, before the day's first start too"}
+      nt20_PTCK2: {record: "nt20:PTCK2:get", note: "the unit's field PTCK2, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 7"}
+      nt20_Uzwk: {record: "nt20:Uzwk:get", note: "the unit's field Uzwk, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 4 at standstill, 38 rising to 179 in the run-up, 192 to 198 at speed; the intermediate circuit's voltage is a reading of the name, not a finding"}
+      nt20_Izwk: {record: "nt20:Izwk:get", note: "the unit's field Izwk, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 7 at standstill, 176 to 193 in the first part of the run-up, 136 to 144 after it, falling to 19 to 20 within about 100 s at speed; the intermediate circuit's current is a reading of the name, not a finding"}
+      nt20_GATE_TIME: {record: "nt20:GATE_TIME:get", note: "the unit's field GATE_TIME, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 10500 at standstill, 6688 falling to about 2970 in the run-up, rising to about 5650 at speed"}
+      nt20_UOFFSET: {record: "nt20:UOFFSET:get", note: "the unit's field UOFFSET, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 0 before the day's first start, 17 from the first running record on, also at standstill after STOP"}
+      nt20_PT_TEMP: {record: "nt20:PT_TEMP:get", note: "the unit's field PT_TEMP, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 0"}
+      nt20_U24V: {record: "nt20:U24V:get", note: "the unit's field U24V, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 152 to 155"}
+      nt20_U12V: {record: "nt20:U12V:get", note: "the unit's field U12V, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 146 to 147, down to 136 in the run-up"}
+      nt20_USER: {record: "nt20:USER:get", note: "the unit's field USER, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: 147 to 150"}
+      nt20_TMP_TYPE: {record: "nt20:TMP_TYPE:get", note: "the unit's field TMP_TYPE, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 9"}
+      nt20_f_STATOR: {record: "nt20:f_STATOR:get", note: "the unit's field f_STATOR, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: follows the pump only while TMP_ZU is not 0 (68 rising evenly by about 1.5 a second to 597 at speed) and reads 597 at TMP_ZU 0 (before the first start, and in all 123 records after a STOP from full speed, while the rotor coasted: keeping its last value and showing 597 cannot be told apart); the stator's frequency in Hz is the lead's assumption A65, the unit is not confirmed"}
+      nt20_TMP_ZU: {record: "nt20:TMP_ZU:get", note: "the unit's field TMP_ZU, an integer without a unit; meaning NOT KNOWN; a state, seen 2026-12-09 (487 records over the day): 0, 3, 4, 5, 0 and no other value; 0 with the pump standing, 3 from its start, 4 from f_STATOR 482, 5 from f_STATOR 595 and at full speed, 0 again from the first record after STOP while the rotor still coasts (no state for braking or coasting); what the unit calls these states and what it shows after a failure is not known"}
+      nt20_FAILURE: {record: "nt20:FAILURE:get", note: "the unit's field FAILURE, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 0"}
+      nt20_OVLD: {record: "nt20:OVLD:get", note: "the unit's field OVLD, an integer without a unit; meaning NOT KNOWN; seen 2026-12-09: the same in every record, 0"}
+      nt20_version: {record: "nt20:version:get", note: "the text of line 1 of the record (V2.6 seen)"}
+    internal: ["int:raw", "int:frame", "int:take", "int:commit", "int:taken", "int:pub1", "int:pub2",
+               "int:gate", "int:speedsrc", "int:speed", "int:current", "int:load", "int:fresh", "int:got", "int:keep", "int:stale",
+               "int:reopen", "int:reopens", "int:port",
+               "int:takenage", "int:old", "int:refresh", "int:nt20:",
+               "int:nt20:CRC", "int:nt20:PTCK1", "int:nt20:PTCT", "int:nt20:NKORR", "int:nt20:EVZRG", "int:nt20:PSTEU",
+               "int:nt20:PTCK2", "int:nt20:Uzwk", "int:nt20:Izwk", "int:nt20:GATE_TIME", "int:nt20:UOFFSET", "int:nt20:PT_TEMP",
+               "int:nt20:U24V", "int:nt20:U12V", "int:nt20:USER", "int:nt20:TMP_TYPE", "int:nt20:f_STATOR", "int:nt20:TMP_ZU",
+               "int:nt20:FAILURE", "int:nt20:OVLD"]
+    invalid_on:                # disabled with DISS INVALID: raw:get once no input came for AGE_LIMIT
+                               # seconds, the others once no whole record came for AGE_LIMIT seconds
+                               # (also while garbled or cut records arrive)
+      "speed:get": [silent, closed]
+      "current:get": [silent, closed]
+      "load:get": [silent, closed]
+      "raw:get": [silent, closed]
+      "nt20:CRC:get": [silent, closed]
+      "nt20:PTCK1:get": [silent, closed]
+      "nt20:PTCT:get": [silent, closed]
+      "nt20:NKORR:get": [silent, closed]
+      "nt20:EVZRG:get": [silent, closed]
+      "nt20:PSTEU:get": [silent, closed]
+      "nt20:PTCK2:get": [silent, closed]
+      "nt20:Uzwk:get": [silent, closed]
+      "nt20:Izwk:get": [silent, closed]
+      "nt20:GATE_TIME:get": [silent, closed]
+      "nt20:UOFFSET:get": [silent, closed]
+      "nt20:PT_TEMP:get": [silent, closed]
+      "nt20:U24V:get": [silent, closed]
+      "nt20:U12V:get": [silent, closed]
+      "nt20:USER:get": [silent, closed]
+      "nt20:TMP_TYPE:get": [silent, closed]
+      "nt20:f_STATOR:get": [silent, closed]
+      "nt20:TMP_ZU:get": [silent, closed]
+      "nt20:FAILURE:get": [silent, closed]
+      "nt20:OVLD:get": [silent, closed]
+      "nt20:version:get": [silent, closed]
+    invalid_on_seen:           # the rule would list it as INVALID with a closed port (I/O Intr): it is not
+      "int:raw": {faults: [], reason: "with the port closed StreamDevice reports some reads as empty input without an error (InTerminator empty), so the record is INVALID now and then or for a while, not in a way a test can count on; seen in the turbo device case and the system test, T38. raw:get keeps the last input that brought bytes"}
+    invalid_at_rest:           # INVALID in the running state with the pump standing: the tests accept it
+      "int:current": "no source: CURRENT_FIELD is empty in st.cmd, its input links to the never-processed record int:nt20: (INVALID, LINK)"
+      "speed:get": "TMP_ZU is 0 with the pump standing and while it coasts after STOP (seen 2026-12-09), and SPEED_REST is empty (st.cmd): INVALID, not 597 and not 0: the unit does not tell the speed then"
+      "current:get": "no source: CURRENT_FIELD is empty in st.cmd (Izwk has no known unit)"

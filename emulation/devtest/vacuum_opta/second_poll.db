@@ -1,0 +1,10 @@
+# Test only (test_vacuum_opta.py, the line's load): the poll that solenoidbox.db makes with its
+# defaults, a query-all into eight values. Passive until the test sets its SCAN.
+record(aai, "DEVTEST:second:data") {
+    field(DESC, "A second poll of the board (test)")
+    field(DTYP, "stream")
+    field(INP, "@libcom1.proto read_all_array $(PORT)")
+    field(SCAN, "Passive")
+    field(NELM, "8")
+    field(FTVL, "DOUBLE")
+}
