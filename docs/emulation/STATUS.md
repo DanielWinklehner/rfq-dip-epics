@@ -4578,6 +4578,44 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     kind runs from 20:18:46: a reopening of the valve, any change of the pump unit's contacts, state
     number or failure number, a current in its record, a change of the cart's pumps, the AIM no
     longer On, the APG above 2 torr or below 1 torr, or three hours more.
+  - **Three more readings of the AIM off its standing value, 2026-12-26, 21:12:09, 21:44:56 and
+    21:52:58 CET, seen in the log.** `TIC:gauge2:getpressure` read 0.00689269 torr in one line
+    stamped 20:12:09.966 UTC, 0.0102796 in one stamped 20:44:56.032 and 0.0117362 in one stamped
+    20:52:58.916; each time it read 0.011776 again in the next line, about a second later
+    (20:12:10.913, 20:44:56.921, 20:52:59.968). Each time the state stayed On, the APG stayed inside
+    its band (1.65606 torr before the first and 1.65839 after; 1.65606 after the second; 1.65464 at
+    the third and 1.65704 after) and no other channel changed. That makes five on 12-26, each with
+    another value: 16:19:33 (0.000997882), 17:31:28 (0.0104131), 21:12:09 (0.00689269), 21:44:56
+    (0.0102796), 21:52:58 (0.0117362); between them seventy-two minutes, three hours forty-one
+    minutes, thirty-three minutes and eight minutes. None from 21:52:59 to 23:19:21, when the file
+    was read. My reading, not proven: five different values, each in one line only, speak for the
+    gauge's signal leaving the top of its range for a moment; the last of them is only 0.3 % below
+    the standing value. Whether they come more often now cannot be said from five. What the gauge
+    does at this pressure is not known. The watch reads every few seconds and cannot see a reading
+    of under a second; the log does.
+  - **2026-12-26, 23:18, ninety-three hours after the failure: no change of state; the APG at 1.66
+    torr, level for three hours; the rise from day to day smaller again. Seen on hardware.** The
+    watch ended at 23:18:51 CET with nothing changed; read at 23:18:58 to 23:19:00, every state as
+    before (the valve closed with its relay on and its request unchanged; the pump unit in failure
+    with `TMP_ZU` 0, FAILURE 4, OVLD 0, `Izwk` 7 and the start request still "run"; the cart
+    turbopump Running at 100 %, the backing pump On; the AIM On, its value at 0.011776 torr but for
+    the three readings of the entry before). The APG from the log (CET, 20-minute samples): 1.658
+    torr at 20:00 and 20:20, 1.657 at 20:40, 1.658 at 21:00 and 21:20, 1.655 at 21:40, 1.656 at
+    22:00, 1.657 at 22:20, 1.658 at 22:40, 1.660 at 23:00; lowest since 20:18:23 1.65329 at
+    20:29:36, highest 1.66116 at 20:47:34, the highest so far; a reading at 23:18:59 gave 1.65606.
+    No step in these three hours (no two readings in a row more than 0.006 torr apart); the band
+    since the step at 19:21:30 is 1.65329 to 1.66116. The reading at 23:18:59 is 0.001 torr below
+    the one at 20:18:23, inside the band. The same hour on four days (mean of the values from 22:55
+    to 23:05 CET): 1.2432 torr on 12-23, 1.4443 on 12-24, 1.6065 on 12-25, 1.6568 on 12-26: a rise
+    of 0.201 torr in the first day, 0.162 in the second, 0.050 in the third (at 20:00 the third
+    day's figure was 0.076). Arithmetic, not seen: at 0.050 torr a day it reaches 2 torr in about
+    seven days, later if the rise goes on getting smaller. No channel but the APG, the cart
+    turbopump's speed and the five readings of the AIM has changed in the log since 14:27:59.
+    Nothing switched by me; the owner not heard, a notice to his phone at 23:19 not sent (Remote
+    Control off). A new watch of the same kind runs from 23:19:21: a reopening of the valve, any
+    change of the pump unit's contacts, state number or failure number, a current in its record, a
+    change of the cart's pumps, the AIM no longer On, the APG above 2 torr or below 1 torr, or three
+    hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
