@@ -4553,7 +4553,7 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     0.011776 again in the next, stamped 16:31:29.962. As at 16:19:33 the state stayed On, the APG
     did not move with it (1.64924 torr before, 1.64684 after, inside its band) and no other channel
     changed. Two such readings within seventy-two minutes, with two different values (0.000997882
-    and 0.0104131 torr), after none in the four and a half days before. My reading, not proven: two
+    and 0.0104131 torr), after none since 22:50:36 on 12-21. My reading, not proven: two
     different values fit the gauge's signal really falling for a moment better than one fixed wrong
     number from the TIC; what the gauge does at this pressure is not known.
   - **2026-12-26, 20:18, ninety hours after the failure: no change of state; the APG at 1.66 torr;
