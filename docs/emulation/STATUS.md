@@ -4383,6 +4383,29 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     reopening of the valve, any change of the pump unit's contacts, state number or failure number,
     a current in its record, a change of the cart's pumps, the AIM no longer On, the APG above 2
     torr or below 1 torr, or three hours more.
+  - **2026-12-26, 02:14, seventy-two hours after the failure: no change of state; the APG at 1.61
+    torr, one step in three hours. Seen on hardware.** The watch ended at 02:14:42 CET with nothing
+    changed; read at 02:14:49 to 02:14:51, every state as before (the valve closed with its relay on
+    and its request unchanged; the pump unit in failure with `TMP_ZU` 0, FAILURE 4, OVLD 0, `Izwk` 7
+    and the start request still "run"; the cart turbopump Running at 100 %, the backing pump On; the
+    AIM On, its value standing at 0.011776 torr). The APG from the log (CET, 20-minute samples):
+    1.607 torr at 23:00, 1.606 at 23:20, 1.605 at 23:40 and 00:00, 1.609 at 00:20, 1.605 at 00:40,
+    1.613 at 01:00, 1.614 at 01:20, 1.613 at 01:40, 1.612 at 02:00; lowest since 23:14:15 1.60303 at
+    23:17:07, highest 1.61901 at 01:19:52, the highest so far; a reading at 02:14:50 gave 1.61391.
+    One step up in these three hours, against three in each of the two stretches before: from
+    1.60813 at 00:43:34 to 1.61526 at 00:43:47 with no value in between. The band before it: 1.60198
+    to 1.60978 (22:24:07 to 00:43:34); since it 1.61113 to 1.61901. From the reading at 23:14:15 to
+    the one at 02:14:50 it rose 0.007 torr, about 0.002 torr an hour; the rise was slow in the same
+    hours of the night before (1.446 torr at 00:00 and 1.450 at 03:00 on 12-25). The same hour on
+    three days (mean of the values from 01:55 to 02:05 CET): 1.2492 torr on 12-24, 1.4525 on 12-25,
+    1.6148 on 12-26, a rise of 0.203 torr in the first day and 0.162 in the second (12-23 at this
+    hour is the failure itself and is left out). Arithmetic, not seen: at 0.162 torr a day it
+    reaches 2 torr in a little less than two and a half days. No channel but the APG and the cart
+    turbopump's speed has changed in the log since 14:27:33 on 12-25. Nothing switched by me; the
+    owner not heard, a notice to his phone at 02:15 not sent (Remote Control off). A new watch of
+    the same kind runs from 02:15:14: a reopening of the valve, any change of the pump unit's
+    contacts, state number or failure number, a current in its record, a change of the cart's pumps,
+    the AIM no longer On, the APG above 2 torr or below 1 torr, or three hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
