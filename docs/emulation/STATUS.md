@@ -4505,6 +4505,17 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     from 14:17:32: a reopening of the valve, any change of the pump unit's contacts, state number or
     failure number, a current in its record, a change of the cart's pumps, the AIM no longer On, the
     APG above 2 torr or below 1 torr, or three hours more.
+  - **2026-12-26, 14:28: the seven-day log ended as planned and a new one of the same kind runs.**
+    The log started on 2026-12-19 ran its seven days and ended by itself at 14:27:33 CET on 12-26
+    ("the log's seven days are over, as planned"); its last file is
+    `lab-logs-2026-12-25/pumpdown_camonitor_142733.log`, last line stamped 14:27:30. I started a new
+    one at 14:27:59 with the same command and the same channels, reading only: seven days in daily
+    files, the first `lab-logs-2026-12-26/pumpdown_camonitor_142759.log`, outside the repository; it
+    changes its file every day at about 14:28 and ends on 2027-01-02. Checked at 14:28:26: it
+    writes, 39 first lines of the other channels and no line of an error. Twenty-six seconds lie
+    between the two logs (14:27:33 to 14:27:59); the APG's last value before and its first after are
+    the same, 1.64008 torr, and the watch ran through. Nothing switched by me. The watch from
+    14:17:32 runs on: a change of one of the states listed in the entry before, or three hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
