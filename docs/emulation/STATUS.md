@@ -4732,6 +4732,43 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     any change of the pump unit's contacts, state number or failure number, a current in its record,
     a change of the cart's pumps, the AIM no longer On, the APG above 2 torr or below 1 torr, or
     three hours more.
+  - **Four more readings of the AIM off its standing value on 2026-12-27, from 10:01:49 to 11:06:37
+    CET; twenty-one since 16:19:33 on 12-26. Seen in the log.** `TIC:gauge2:getpressure` read
+    0.00770088 torr at 10:01:49 CET (stamp 09:01:49.962 UTC), 0.00756737 at 10:16:49 (09:16:49.959),
+    0.00364612 at 10:44:28 (09:44:28.911) and 0.00629152 at 11:06:37 (10:06:37.965); each in one
+    line, with 0.011776 again in the next about a second later (09:01:50.917, 09:16:50.917,
+    09:44:29.962, 10:06:38.921). Each time the state stayed On, the APG stayed inside its band (the
+    nearest values before and after between 1.67204 and 1.67714 torr) and no other channel changed.
+    Counted by the three-hour stretches of the reports: one, one, three, two, five, five, and four
+    (08:21:13 to 11:21:55); none from 08:21:10 to 10:01:48, one hour forty-one minutes. Of the pairs
+    a whole number of hours apart to within ten seconds there are still the three of the entry
+    before, now among 210 pairs, where about one is expected by chance (arithmetic): no sign of an
+    hourly pattern. My reading as before, not proven: the gauge's signal leaves the top of its range
+    for a moment. What that means for the gauge is not known.
+  - **2026-12-27, 11:21, a hundred and five hours after the failure: no change of state; the APG
+    level at 1.67 torr. Seen on hardware.** The watch ended at 11:21:17 CET with nothing changed;
+    read at 11:21:24 to 11:21:25, every state as before (the valve closed with its relay on and its
+    request unchanged; the pump unit in failure with `TMP_ZU` 0, FAILURE 4, OVLD 0, `Izwk` 7 and the
+    start request still "run"; the cart turbopump Running at 100 %, the backing pump On; the AIM On,
+    its value at 0.011776 torr but for the four readings of the entry before). The APG from the log
+    (CET, 20-minute samples): 1.676 torr at 08:00, 1.672 at 08:20 and 08:40, 1.676 at 09:00, 1.674
+    at 09:20 and 09:40, 1.672 at 10:00, 1.676 at 10:20, 1.677 at 10:40, 1.673 at 11:00, 1.672 at
+    11:20; lowest since 08:20:46 1.67031 at 08:31:03, highest 1.67811 at 09:03:40, the same value as
+    the highest so far (05:42:56); a reading at 11:21:24 gave 1.67571. No step in these three hours
+    (no two readings in a row more than 0.006 torr apart); the band since the step at 05:37:53 is
+    1.67031 to 1.67811. The reading at 11:21:24 is 0.004 torr above the one at 08:20:46, inside the
+    band. The same hour on five days (mean of the values from 10:55 to 11:05 CET): 1.1505 torr on
+    12-23, 1.3344 on 12-24, 1.5223 on 12-25, 1.6315 on 12-26, 1.6744 on 12-27: a rise of 0.184 torr
+    in the first day, 0.188 in the second, 0.109 in the third, 0.043 in the fourth (at 08:00 the
+    last day's figure was 0.052). From 05:00 to 11:00 the mean rose 0.009 torr with one step, about
+    as on the morning of 12-26 (0.008 with one step). Arithmetic, not seen: at 0.043 torr a day it
+    reaches 2 torr in about seven and a half days, later if the rise goes on getting smaller. No
+    channel but the APG, the cart turbopump's speed and the twenty-one readings of the AIM has
+    changed in the log since 14:27:59 on 12-26. Nothing switched by me; the owner not heard, a
+    notice to his phone at 11:22 not sent (Remote Control off). A new watch of the same kind runs
+    from 11:21:55: a reopening of the valve, any change of the pump unit's contacts, state number or
+    failure number, a current in its record, a change of the cart's pumps, the AIM no longer On, the
+    APG above 2 torr or below 1 torr, or three hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
