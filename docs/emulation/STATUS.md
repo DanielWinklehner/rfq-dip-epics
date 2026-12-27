@@ -4616,6 +4616,42 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     change of the pump unit's contacts, state number or failure number, a current in its record, a
     change of the cart's pumps, the AIM no longer On, the APG above 2 torr or below 1 torr, or three
     hours more.
+  - **Two more readings of the AIM off its standing value, 23:39:37 CET on 2026-12-26 and 00:39:46
+    on 2026-12-27, seen in the log.** `TIC:gauge2:getpressure` read 0.00824243 torr in one line
+    stamped 22:39:37.960 UTC and 0.00129723 in one stamped 23:39:46.917; each time it read 0.011776
+    again in the next line, about a second later (22:39:38.916, 23:39:47.967). Each time the state
+    stayed On, the APG stayed inside its band (1.65606 torr before the first and 1.65839 after;
+    1.65839 at the second and 1.65606 after) and no other channel changed. That makes seven since
+    16:19:33 on 12-26, each with another value, after none since 22:50:36 on 12-21: 16:19:33,
+    17:31:28, 21:12:09, 21:44:56, 21:52:58, 23:39:37 and 00:39:46; the last two gaps are one hour
+    forty-seven minutes and one hour (60 minutes 9 seconds). None from 00:39:47 to 02:19:58, when
+    the file was read. They began with the APG at about 1.65 torr; whether that has to do with it is
+    not known. My reading as before, not proven: the gauge's signal leaves the top of its range for
+    a moment.
+  - **2026-12-27, 02:19, ninety-six hours after the failure: no change of state; the APG at 1.67
+    torr after one step at 00:48. Seen on hardware.** The watch ended at 02:19:22 CET with nothing
+    changed; read at 02:19:29 to 02:19:30, every state as before (the valve closed with its relay on
+    and its request unchanged; the pump unit in failure with `TMP_ZU` 0, FAILURE 4, OVLD 0, `Izwk` 7
+    and the start request still "run"; the cart turbopump Running at 100 %, the backing pump On; the
+    AIM On, its value at 0.011776 torr but for the two readings of the entry before). The pump
+    unit's record is still refreshed: two readings twelve seconds apart had stamps 8.7 seconds
+    apart. The APG from the log (CET, 20-minute samples): 1.660 torr at 23:00, 1.656 at 23:20, 1.658
+    at 23:40, 00:00, 00:20 and 00:40, 1.667 at 01:00, 1.668 at 01:20, 1.665 at 01:40, 1.669 at
+    02:00; lowest since 23:18:59 1.65329 at 00:11:47, highest 1.66896 at 00:50:51, the highest so
+    far; a reading at 02:19:29 gave 1.66521. One step up: from 1.65606 at 00:48:15 to 1.66386 at
+    00:48:18 and 1.66656 at 00:48:24. The band before it: 1.65329 to 1.66116 (19:21:30 to 00:48:15,
+    five hours twenty-seven minutes, the longest so far); since it 1.66146 to 1.66896. From the
+    reading at 23:18:59 to the one at 02:19:29 it rose 0.009 torr, about 0.003 torr an hour. The
+    same hour on four days (mean of the values from 01:55 to 02:05 CET): 1.2492 torr on 12-24,
+    1.4525 on 12-25, 1.6148 on 12-26, 1.6659 on 12-27: a rise of 0.203 torr in the first day, 0.162
+    in the second, 0.051 in the third (at 23:00 the third day's figure was 0.050). Arithmetic, not
+    seen: at 0.051 torr a day it reaches 2 torr in about six and a half days, later if the rise goes
+    on getting smaller. No channel but the APG, the cart turbopump's speed and the seven readings of
+    the AIM has changed in the log since 14:27:59 on 12-26. Nothing switched by me; the owner not
+    heard, a notice to his phone at 02:20 not sent (Remote Control off). A new watch of the same
+    kind runs from 02:19:57: a reopening of the valve, any change of the pump unit's contacts, state
+    number or failure number, a current in its record, a change of the cart's pumps, the AIM no
+    longer On, the APG above 2 torr or below 1 torr, or three hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
