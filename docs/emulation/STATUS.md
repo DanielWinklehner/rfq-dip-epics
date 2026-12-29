@@ -5441,31 +5441,31 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
   - **2026-12-29, 11:32: the AIM read a false vacuum without a break for 74 minutes, from 08:53:07
     to 10:06:43, about four times lower than around midnight, and came back towards its standing
     value while the APG went on rising. Seen on hardware.** From the log (CET): 1060 more readings
-    off 0.011776 torr from 08:32:07 to 11:32:38, 9181 lines of about 10240 (90 % of the time), 13415
-    readings in all since 16:19:33 on 12-26 (the next count starts at 11:32:41, where a reading was
-    open). Lines off the standing value per ten minutes from 08:30: 556, 592, 599; from 09:00: 599,
-    600, 599, 600, 599, 600 (every line of the hour); from 10:00: 595, 520, 427, 434, 443, 385; from
-    11:00: 353, 350, 352. The readings grew longer from 08:36: 88 lines (08:36:24 to 08:37:51), 68,
-    42, 63, 78, 86, 224 (08:44:28 to 08:48:11) and 293 lines (08:48:13 to 08:53:06), with few lines
-    at 0.011776 between them (37 lines at that value in all from 08:32:07 to 10:10); then **one
-    reading of 4414 lines from 08:53:07 to 10:06:43 (73 minutes and 36 seconds) in which the value
-    did not once stand at 0.011776 torr**: median 0.00020 torr, between 0.000053 torr (09:53:37) and
-    0.0088 torr, while the APG read 1.865 torr, from 09:11:06 1.876 torr and from 09:52:19 1.888
-    torr. The median of the values off the standing value per ten minutes: 0.00053 (08:30), 0.00035,
-    0.00025, then 0.00017 to 0.00021 from 09:00 to 09:50, 0.00035 (10:00), 0.0011 (10:10), and
-    0.0013 to 0.0016 from 10:20 to 11:20. 66 lines lay below 0.0001 torr, from 08:41:03 to 09:57:31;
-    the eight lowest all fell between 09:52:27 and 09:53:46, in the minute and a half after the
-    APG's step up at 09:52:19. After a single line at 0.011776 at 10:06:44 came 142 lines off it
-    (10:06:46 to 10:09:06), then shorter readings, the last of thirty lines or more from 10:14:46 to
-    10:15:16; from 10:20 to 11:30 the value was off its standing value 71 to 80 % of the time. A
-    reading at 11:33:59 gave 0.000282 torr with the APG at 1.90921 torr. The state was On throughout
-    (no state line in the log but the first) and no line of the value carries an alarm. Beside the
-    65 minutes around midnight (23:40:11 to 00:45:13, median 0.00076 torr, lowest 0.00033 torr, the
-    APG level at 1.887 torr): this time longer, the median about four times lower, the lowest value
-    six times lower, and the APG rising through it from 1.865 to 1.888 torr. The gauge came back
-    towards its standing value from 10:06:44 although the APG went on rising (two more steps up,
-    1.911 torr at 11:31): at the highest APG reading so far the AIM stands at its standing value two
-    to three tenths of the time, at 1.876 to 1.888 torr an hour and a half before it did not stand
+    off 0.011776 torr from 08:32:07 to 11:32:38, 9181 lines in 10831 seconds (85 % of the time),
+    13415 readings in all since 16:19:33 on 12-26 (the next count starts at 11:32:41, where a
+    reading was open). Lines off the standing value per ten minutes from 08:30: 556, 592, 599; from
+    09:00: 599, 600, 599, 600, 599, 600 (every line of the hour); from 10:00: 595, 520, 427, 434,
+    443, 385; from 11:00: 353, 350, 352. The readings grew longer from 08:36: 88 lines (08:36:24 to
+    08:37:51), 68, 42, 63, 78, 86, 224 (08:44:28 to 08:48:11) and 293 lines (08:48:13 to 08:53:06),
+    with few lines at 0.011776 between them (37 lines at that value in all from 08:32:07 to 10:10);
+    then **one reading of 4414 lines from 08:53:07 to 10:06:43 (73 minutes and 36 seconds) in which
+    the value did not once stand at 0.011776 torr**: median 0.00020 torr, between 0.000053 torr
+    (09:53:37) and 0.0088 torr, while the APG read 1.865 torr, from 09:11:06 1.876 torr and from
+    09:52:19 1.888 torr. The median of the values off the standing value per ten minutes: 0.00053
+    (08:30), 0.00035, 0.00025, then 0.00017 to 0.00021 from 09:00 to 09:50, 0.00035 (10:00), 0.0011
+    (10:10), and 0.0013 to 0.0016 from 10:20 to 11:20. 66 lines lay below 0.0001 torr, from 08:41:03
+    to 09:57:31; the eight lowest all fell between 09:52:27 and 09:53:46, in the minute and a half
+    after the APG's step up at 09:52:19. After a single line at 0.011776 at 10:06:44 came 142 lines
+    off it (10:06:46 to 10:09:06), then shorter readings, the last of thirty lines or more from
+    10:14:46 to 10:15:16; from 10:20 to 11:30 the value was off its standing value 58 to 74 % of the
+    time. A reading at 11:33:59 gave 0.000282 torr with the APG at 1.90921 torr. The state was On
+    throughout (no state line in the log but the first) and no line of the value carries an alarm.
+    Beside the 65 minutes around midnight (23:40:11 to 00:45:13, median 0.00076 torr, lowest 0.00033
+    torr, the APG level at 1.887 torr): this time longer, the median about four times lower, the
+    lowest value six times lower, and the APG rising through it from 1.865 to 1.888 torr. The gauge
+    came back towards its standing value from 10:06:44 although the APG went on rising (two more
+    steps up, 1.911 torr at 11:31): at the highest APG reading so far the AIM stands at its standing
+    value four tenths of the time, at 1.876 to 1.888 torr an hour and a half before it did not stand
     there at all. So again there is not one APG reading at which the AIM leaves its standing value;
     what moves the gauge's signal is not known. For the development session, to the note of 02:31:
     this is the second time in twelve hours, and the value now fell below 1e-4 torr with the APG at
