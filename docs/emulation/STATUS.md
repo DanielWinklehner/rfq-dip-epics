@@ -5291,8 +5291,9 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     the time), from 23:00 on 12-28: 129, 183, 341, 533, 598, 600; from 00:00: 598, 600, 600, 599,
     596, 591; from 01:00: 537, 464, 393, 301, 250, 205; from 02:00: 142, 123, 91. From 23:33:02 the
     longer readings lasted 9 to 40 lines, then 98 (23:36:06 to 23:37:43), 93 (23:37:46 to
-    23:39:17), 39 and 11 lines, with the value back at 0.011776 for a second or two between them; then 3899 lines
-    without one at 0.011776, from 23:40:11 to 00:45:13. In that stretch the values lay between
+    23:39:17), 39 and 11 lines, with the value back at 0.011776 for a second or two between them;
+    then 3899 lines without one at 0.011776, from 23:40:11 to 00:45:13. In that stretch the values
+    lay between
     0.00033 torr (00:21:48) and 0.0095 torr (23:40:12), their median 0.00076 torr; the median by ten
     minutes from 23:40: 0.00113, 0.00085, 0.00074, 0.00072, 0.00067, 0.00066, 0.00070 (00:40). After
     a single line at 0.011776 at 00:45:14 came stretches of 26, 203, 90, 119, 74 and 243 lines (the
