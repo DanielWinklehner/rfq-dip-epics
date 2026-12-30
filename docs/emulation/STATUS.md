@@ -5763,8 +5763,10 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     0.0000031 torr (01:30) and stopped falling there: the long readings from 01:27:52 on all have
     medians of 0.0000031 to 0.0000032 torr. Since 01:42:43 one reading without an end: 3279 lines in
     1 hour 46 minutes up to 03:29:01, none of them at the standing value. The value in it is quiet,
-    as it never was in the readings before: 3.14e-6 torr at 01:42:43, one line of 0.000366 torr in
-    the minute from 01:43, then nothing above 3.13e-6 torr; within a minute it moves by less than
+    as it never was in the readings before: 3.14e-6 torr at 01:42:43, six lines above 3.2e-6 torr in
+    its first four minutes (0.000366 torr at 01:43:00, 0.0000409 torr at 01:46:16, the four others
+    3.2e-6 to 7.0e-6 torr), one of 3.19e-6 torr at 01:48:12, and from 01:50 on nothing above 3.13e-6
+    torr (corrected at 06:30, see the entry of that time); within a minute it moves by less than
     1e-8 torr (3.0062e-6 to 3.0136e-6 at 02:57), and it falls slowly: 3.12e-6 at 01:50, 3.10e-6 at
     02:00, 3.06e-6 at 02:30, 3.00e-6 at 03:00, 2.96e-6 at 03:28, the lowest line 2.951e-6 torr at
     03:21:54. The APG's step down at 02:57:35 (the entry after this) shows in it by nothing:
