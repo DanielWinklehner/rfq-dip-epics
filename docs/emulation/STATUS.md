@@ -6062,6 +6062,67 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     limit for the APG 2.2 torr) runs from 15:30:58: a reopening of the valve, any change of the pump
     unit's contacts, state number or failure number, a current in its record, a change of the cart's
     pumps, the AIM no longer On, the APG above 2.2 torr or below 1 torr, or three hours more.
+  - **2026-12-30, 18:33: the AIM's value still off its standing value without a break; it has fallen
+    since 14:20 and is at its lowest, 2.18e-6 torr; from 15:24 on many short jumps upward, at first
+    to 2.40e-6 torr, lower and fewer since 16:30; the state On and no alarm. Seen on hardware.**
+    From the log (CET): 40886 lines of the value from 01:42:43 to 18:32:04 and none at the standing
+    value of 0.011776 torr, sixteen and three quarter hours without a break; no alarm field on any
+    line of the value (124999 lines since 14:27:59 on 12-26). The medians by half hour: 2.345e-6
+    torr from 14:00, 2.330e-6 from 14:30, 2.320e-6 from 15:00, 2.295e-6 from 15:30, 2.273e-6 from
+    16:00, 2.233e-6 from 16:30, 2.209e-6 from 17:00, 2.194e-6 from 17:30, 2.186e-6 from 18:00; the
+    lowest line since 01:42:43 is 2.158e-6 torr at 18:16:29; readings at 18:31:01 and 18:31:09 gave
+    2.186e-6 and 2.176e-6 torr. That is a fall of 0.16e-6 torr in four hours, and it slows (0.040e-6
+    torr from the half hour of 16:00 to that of 16:30, 0.008e-6 torr from that of 17:30 to that of
+    18:00). A new value comes at nearly every reading (558 to 587 lines in ten minutes, no gap of
+    more than 4 s since 15:30). The nineteen seconds at 2.40e-6 torr of 15:24:21 (see the entry of
+    15:33) were the first of many short jumps upward: 574 lines lie more than 4e-8 torr above the
+    median of the hundred and twenty lines around them, from 15:24:21 to 18:27:30, in 377 groups,
+    most of them of one or two lines (the longest the sixteen lines of 15:24:21 and nine lines from
+    15:33:21 to 15:33:31); no line lies that far below. By half hour the lines above number 16 (from
+    15:24), 106, 212 (from 16:00), 124, 73, 35 and 8 (from 18:00). Up to 16:10 the jumps went to one
+    and the same height: 66 lines of 2.40e-6 torr or more, 64 of them from 15:24:21 to 16:08:26, the
+    highest 2.420e-6 torr at 16:02:53, and two more at 16:18:02 and 16:38:49. Since then the jumps
+    have ended lower and lower: the highest line by half hour 2.401e-6 torr from 16:30, 2.309e-6
+    from 17:00, 2.272e-6 from 17:30, 2.243e-6 from 18:00, and their height above the median has come
+    down from 9e-8 to 5e-8 torr (median by half hour). The spread within a minute (median by ten
+    minutes) was largest from 15:40 to 16:00, 1.4e-7 torr, and is 4e-8 torr from 18:20. At the APG's
+    step up of 17:30:28 (see the next entry) the AIM's value shows nothing: the median of the two
+    minutes before and of the two minutes after is 2.199e-6 torr. What the value is and what moves
+    it is not known; my reading as before, not proven and not looked up in the gauge's manual: no
+    pressure. The note for the development session stands: the gauge's value by itself looks like a
+    high vacuum, with the state On and no alarm, while the APG reads 2.11 torr.
+  - **2026-12-30, 18:32, a hundred and eighty-four hours after the failure: no change of state; the
+    APG has made one more step up, at 17:30:28, the eleventh of the day, and stands at 2.113 torr.
+    Seen on hardware.** The watch ended at 18:31:01 CET with nothing changed; read at 18:31:08 to
+    18:31:10 (the pump unit's record of 18:31:05), every state as before (the valve closed with its
+    relay on and its request unchanged; the pump unit in failure with `TMP_ZU` 0, FAILURE 4, OVLD 0,
+    `Izwk` 7 and the start request still "run"; the cart turbopump Running at 100 %, the backing
+    pump On; the AIM On, its value 2.18e-6 torr, see the entry before). The APG from the log (CET,
+    20-minute samples): 15:21 2.09822, 15:40 2.10317, 16:00 2.09822, 16:20 2.10317, 16:40 2.10317,
+    17:00 2.10317, 17:20 2.10452, 17:40 2.11225, 18:00 2.11675, 18:20 2.11495 torr; a reading at
+    18:31:09 gave 2.11540 torr. One step up since the last entry, at 17:30:28 (2.09957 torr at
+    17:30:25, 2.11540 torr at 17:30:28), of 0.012 torr, 2 hours 12 minutes after the tenth. The
+    level of 2.101 torr lasted from 15:18:50 to 17:30:25 (1238 lines, 2.09642 to 2.10685 torr, mean
+    2.1016 torr); the new level is 2.113 torr (723 lines to 18:31:32, 2.10865 to 2.11900 torr, mean
+    2.1136 torr). The highest value since the failure is now 2.11900 torr (one line, at 17:57:01).
+    Of nine moves of more than 0.006 torr between successive lines since 15:30, eight lie inside a
+    level and are no steps. The times between today's steps: 43, 42, 48, 45, 42, 44, 47, 56, 59 and
+    132 minutes. On 12-29 the eleventh step came at 15:36:15, the twelfth at 16:38:03 and the
+    thirteenth and last at 18:25:54, 108 minutes after the twelfth: today's eleventh came 1 hour 54
+    minutes later than that day's eleventh. Today's rise so far is 0.124 torr in eleven steps (from
+    the level of 1.989 torr), that of 12-29 was 0.147 torr in thirteen. The half-hour means (CET):
+    2.0941 torr from 15:00, 2.1015 from 15:30, 2.1016 from 16:00, 2.1016 from 16:30, 2.1017 from
+    17:00, 2.1132 from 17:30, 2.1136 from 18:00 to 18:30. The same hour on seven days (mean of the
+    values from 16:55 to 17:05 CET), 12-24 to 12-30: 1.3978, 1.5475, 1.6488, 1.7152, 1.8410, 1.9893,
+    2.1014 torr: a rise of 0.150, 0.101, 0.066, 0.126, 0.148 and 0.112 torr from day to day. From
+    17:55 to 18:05 CET: 1.4110, 1.5645, 1.6483, 1.7266, 1.8587, 1.9898, 2.1137 torr: a rise of
+    0.154, 0.084, 0.078, 0.132, 0.131 and 0.124 torr. No channel but the APG, the cart turbopump's
+    speed and the AIM's value has changed in the log since 14:27:59 on 12-26; no error lines, the
+    log is writing. Nothing switched by me; the owner not heard, a notice to his phone at about
+    18:32 not sent (Remote Control off). A new watch of the same kind (its upper limit for the APG
+    2.2 torr) runs from 18:31:34: a reopening of the valve, any change of the pump unit's contacts,
+    state number or failure number, a current in its record, a change of the cart's pumps, the AIM
+    no longer On, the APG above 2.2 torr or below 1 torr, or three hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
