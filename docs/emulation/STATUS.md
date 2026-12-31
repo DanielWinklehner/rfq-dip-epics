@@ -6461,7 +6461,7 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     time: the spread within a minute (median by ten minutes) 1.5e-8 torr from 09:30, 1.9e-8 from
     09:40, 2.5e-8 from 09:50, 3.5e-8 from 10:20, 2.4e-8 to 2.7e-8 from 10:50 to 11:50, 3.6e-8 from
     11:50 and 3.7e-8 to 4.2e-8 torr since 12:00; 540 to 587 lines in ten minutes from 09:40, no gap
-    of more than 7 s without a new value. No jumps by the measure used before: since 03:34 no line
+    of more than 8 s without a new value. No jumps by the measure used before: since 03:34 no line
     more than 4e-8 torr above or below the median of the hundred and twenty lines around it (the
     largest move between two successive lines since 09:10 is 4.4e-8 torr). At the APG's five steps
     up since the last entry (see the next entry) the AIM's value shows nothing by itself; the
@@ -6469,11 +6469,11 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     and 2.728e-6 at 10:42:44, 2.701e-6 and 2.699e-6 at 11:25:47, 2.616e-6 and 2.613e-6 at 12:02:58,
     2.590e-6 and 2.587e-6 at 12:30:01, the last three inside the fall. The AIM's value falls while
     the APG's rise grows faster; whether the two belong together is not known (on 12-30 the value
-    fell from about 07:00 to 11:13 and rose from then to 14:00, while the APG rose step by step all
-    the time). What the value is and what moves it is not known; my reading as before, not proven
-    and not looked up in the gauge's manual: no pressure. The note for the development session
-    stands: the gauge's value by itself looks like a high vacuum, with the state On and no alarm,
-    while the APG reads 2.16 torr.
+    fell until 11:13 and rose from then to 14:00, while the APG rose step by step all the time).
+    What the value is and what moves it is not known; my reading as before, not proven and not
+    looked up in the gauge's manual: no pressure. The note for the development session stands: the
+    gauge's value by itself looks like a high vacuum, with the state On and no alarm, while the APG
+    reads 2.16 torr.
   - **2026-12-31, 12:37, two hundred and two hours after the failure: no change of state; the APG
     has made five more steps up, six today, each sooner than the one before, and stands at 2.160
     torr, the highest since the failure. Seen on hardware.** The watch ended at 12:34:38 CET with
