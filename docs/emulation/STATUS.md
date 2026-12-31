@@ -6601,23 +6601,24 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     16:20, a rise of 0.126e-6 torr from 16:20 to 18:00 and a fall since. The lowest line since 15:00
     is 2.403e-6 torr at 15:23:12, the highest 2.707e-6 torr at 18:00:37. The value has stayed as
     restless as it became by 15:10: the spread within a minute (median by ten minutes) 1.0e-7 to
-    1.7e-7 torr since 15:00; 589 to 599 lines in ten minutes, no gap of more than 3 s without a new
-    value. By the measure used before (a line more than 4e-8 torr above or below the median of the
-    hundred and twenty lines around it): 2285 such lines from 14:14:13 to 18:22:42, 990 above and
-    1295 below; by half hours 6 from 14:00, 49 from 14:30, 283 from 15:00, 345 from 15:30, 206 from
-    16:00, 310 from 16:30, 330 from 17:00, 400 from 17:30 and 356 from 18:00 (to 18:22); the
+    1.7e-7 torr since 15:00; 589 to 599 lines in ten minutes, no gap of more than about 3 s without
+    a new value. By the measure used before (a line more than 4e-8 torr above or below the median of
+    the hundred and twenty lines around it): 2285 such lines from 14:14:13 to 18:22:42, 990 above
+    and 1295 below; by half hours 6 from 14:00, 49 from 14:30, 283 from 15:00, 345 from 15:30, 206
+    from 16:00, 310 from 16:30, 330 from 17:00, 400 from 17:30 and 356 from 18:00 (to 18:22); the
     farthest 1.79e-7 torr below the median, at 17:41:46 (2.452e-6 torr); the largest move between
     two successive lines 1.9e-7 torr. These are no jumps between two values: from 17:30 to 18:00 the
     lines lie in one heap around the median (428 of 1787 within 1e-8 torr of it, 708 more within
-    3e-8, the rest thinning out to 1.3e-7 torr below and 9e-8 torr above), and a far-off line stands
-    alone as a rule (317 runs, the longest of five lines); from 13:00 to 13:30 all 1747 lines lay
-    within 3e-8 torr of the median. On 12-30 the afternoon's jumps began at 15:24:21, went upward
-    only and numbered 579 lines up to 20:59:53; the value grew quiet at about 20:38. At the APG's
-    step up of 17:01:36 (see the next entry) the AIM's value shows nothing by itself: the median of
-    the two minutes before is 2.5625e-6 torr, of the two minutes after 2.556e-6 torr. What the value
-    is and what moves it is not known; my reading as before, not proven and not looked up in the
-    gauge's manual: no pressure. The note for the development session stands: the gauge's value by
-    itself looks like a high vacuum, with the state On and no alarm, while the APG reads 2.22 torr.
+    3e-8, the rest thinning out to 1.5e-7 torr below, with the one line 1.79e-7 torr below, and to
+    9e-8 torr above), and a far-off line stands alone as a rule (317 runs, the longest of five
+    lines); from 13:00 to 13:30 all 1747 lines lay within 3e-8 torr of the median. On 12-30 the
+    afternoon's jumps began at 15:24:21, went upward only and numbered 579 lines up to 20:59:53; the
+    value grew quiet at about 20:38. At the APG's step up of 17:01:36 (see the next entry) the AIM's
+    value shows nothing by itself: the median of the two minutes before is 2.5625e-6 torr, of the
+    two minutes after 2.556e-6 torr. What the value is and what moves it is not known; my reading as
+    before, not proven and not looked up in the gauge's manual: no pressure. The note for the
+    development session stands: the gauge's value by itself looks like a high vacuum, with the state
+    On and no alarm, while the APG reads 2.22 torr.
   - **2026-12-31, 18:23, two hundred and eight hours after the failure: no change of state; the APG
     has made one more step up, at 17:01:36, the eleventh of the day, and stands at 2.218 torr. Seen
     on hardware.** The watch ended at 18:21:48 CET with nothing changed; read at 18:21:55 to
