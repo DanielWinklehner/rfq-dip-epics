@@ -1,0 +1,26 @@
+# standin.db - soft records with the names, types and state strings of the PVs the vacuum start
+# (sequences/config/mist2.yaml) names, at rest at atmosphere. A test writes them as a device would.
+# No refusal and no read-back follows by itself here; the full emulation has those (test_14).
+record(bo, "TIC:backing:start:set") { field(ZNAM, "stop") field(ONAM, "run") field(UDF, "0") field(PINI, "YES") }
+record(bi, "TIC:backing:start:get") { field(ZNAM, "stop") field(ONAM, "run") field(UDF, "0") field(PINI, "YES") }
+record(mbbi, "TIC:backing:state:get") {
+    field(ZRST, "Off") field(ONST, "Off Going On") field(TWST, "On Going Off Shutdown")
+    field(THST, "On Going Off Normal") field(FRST, "On") field(UDF, "0") field(PINI, "YES")
+}
+record(mbbi, "TIC:backing:start:reason") { field(ZRST, "Acknowledged") field(UDF, "0") field(PINI, "YES") }
+record(bo, "TIC:turbo:start:set") { field(ZNAM, "stop") field(ONAM, "run") field(UDF, "0") field(PINI, "YES") }
+record(bi, "TIC:turbo:start:get") { field(ZNAM, "stop") field(ONAM, "run") field(UDF, "0") field(PINI, "YES") }
+record(bi, "TIC:turbo:atspeed:get") { field(ZNAM, "no") field(ONAM, "at speed") field(UDF, "0") field(PINI, "YES") }
+record(mbbi, "TIC:turbo:start:reason") { field(ZRST, "Acknowledged") field(UDF, "0") field(PINI, "YES") }
+record(bo, "TIC:gauge2:on:set") { field(ZNAM, "off") field(ONAM, "on") field(UDF, "0") field(PINI, "YES") }
+record(bi, "TIC:gauge2:on:get") { field(ZNAM, "off") field(ONAM, "on") field(UDF, "0") field(PINI, "YES") }
+record(mbbi, "TIC:gauge2:on:reason") { field(ZRST, "Acknowledged") field(UDF, "0") field(PINI, "YES") }
+record(ai, "TIC:gauge1:getpressure") { field(INP, "750") field(EGU, "torr") field(PINI, "YES") }
+record(ai, "PRESSURE:foreline:getpressure") { field(INP, "769") field(EGU, "torr") field(PINI, "YES") }
+record(bo, "VALVE:s1:set") { field(ZNAM, "closed") field(ONAM, "open") field(UDF, "0") field(PINI, "YES") }
+record(mbbi, "VALVE:s1:position:get") {
+    field(ZRST, "closed") field(ONST, "open") field(TWST, "moving") field(THST, "fault") field(UDF, "0") field(PINI, "YES")
+}
+record(mbbi, "VALVE:s1:agree:get") { field(ZRST, "agrees") field(ONST, "travelling") field(TWST, "disagrees") field(UDF, "0") field(PINI, "YES") }
+record(bo, "VALVE:s3:set") { field(ZNAM, "closed") field(ONAM, "open") field(UDF, "0") field(PINI, "YES") }
+record(bi, "VACOPTA:expansion:get") { field(ZNAM, "not found") field(ONAM, "found") field(INP, "1") field(PINI, "YES") }

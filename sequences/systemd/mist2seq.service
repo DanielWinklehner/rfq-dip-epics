@@ -1,0 +1,29 @@
+# mist2seq.service - the MIST-2 sequence service on the rack server (Ubuntu), beside the rack IOC.
+# Installation: sequences/README.md. NOT VERIFIED on the real computer; the sequence has never
+# run on hardware.
+#
+# The service is a Channel Access client of the rack IOC only (the sequence's records and every
+# PV its steps name are there), on the same computer: it asks 127.0.0.1. SIGTERM (systemctl stop)
+# ends a running sequence as an abort does: nothing is switched. A crash restarts it after 5 s; a
+# sequence that ran then reads "stopped" (the service restarted), and nothing goes on by itself.
+# While it is down the IOC shows "no service" and clears every request (sequence.db).
+[Unit]
+Description=MIST-2 sequences (mist2seq)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mist2
+WorkingDirectory=/opt/mist2/rfq-dip-epics/sequences
+Environment=EPICS_CA_AUTO_ADDR_LIST=NO
+Environment=EPICS_CA_ADDR_LIST=127.0.0.1
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/mist2/venv-mist2seq/bin/python -m mist2seq --config config/mist2.yaml
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

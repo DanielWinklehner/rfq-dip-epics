@@ -1,0 +1,143 @@
+# valve_position.db - the two position switches of one valve, and whether the valve is where its
+# request wants it (loaded once per valve that has switches, beside solenoidbox.db)
+#
+# Owner, 2026-12-08: "The roughing valve actually has an output signal too. Two microswitches for
+# both positions of the valve. Both switches have an open and closed signal that switches when they
+# are pressed. So closing for signal or opening for signal are both an option."
+#
+# Macros:
+#   DEVICE         prefix of the valves (VALVE)
+#   N              number of the valve's channel (1: the foreline valve, VALVE:s1); the records are
+#                  $(DEVICE):s$(N):...
+#   BOARD          prefix of the board whose array holds the switches ($(BOARD):data, vacuum_opta.db);
+#                  its record $(BOARD):_exp:lost, INVALID while the expansion is lost, is read
+#                  through MS, so the switches are INVALID then
+#   CLOSED, OPEN   positions of the closed-end and the open-end switch in $(BOARD):data
+#                  (20 and 21: x1 and x2, the expansion's inputs I1 and I2)
+#   CLOSED_ACTIVE, OPEN_ACTIVE   the input level that means "the valve is at this end", default 1
+#                  (high, ASSUMED: the contact that closes when pressed, fed from the box's 24 V;
+#                  STATUS.md A55, question 30 b). 0 turns the switch round (the contact that opens).
+#   REQ            the request record, default $(DEVICE):s$(N):set
+#   OPEN_REQ       the request's value that opens the valve, default 1 (plan: 0 closed, 1 open)
+#   TRAVEL         seconds the position may differ from a changed request before it counts as a
+#                  disagreement, default 5 (ASSUMED: the valve's travel time is not known)
+#
+# Records (P = $(DEVICE):s$(N)):
+#   P:closed:get    the closed-end switch, 1 = the valve is at its closed end
+#   P:open:get      the open-end switch, 1 = the valve is at its open end
+#   P:position:get  closed, open, moving (neither switch), fault (both: MAJOR)
+#   P:agree:get     agrees (the position is the requested end), travelling (not yet, within TRAVEL
+#                   seconds of a change of the request), disagrees (MAJOR: not at the requested end
+#                   TRAVEL seconds after the request changed, and ever after until it is)
+# All of them are INVALID while the board does not answer or the expansion is lost, never a
+# valid "closed"; agree:get also while the request is not known (before the first contact).
+#
+# Display and alarm only. Nothing here refuses a request or switches anything (owner, 2026-11-25:
+# procedures are a later task).
+#
+# The first record is processed by the board after each poll (vacuum_opta.db, macro FLNKn);
+# the others follow by forward links in this order.
+
+record(calc, "$(DEVICE):s$(N=1):_closed") {
+    field(DESC, "Closed-end switch, raw (internal)")
+    field(INPA, "$(BOARD):data.VAL[$(CLOSED)] NPP MS")
+    field(INPB, "$(BOARD):_exp:lost NPP MS")
+    field(D, "$(CLOSED_ACTIVE=1)")
+    field(CALC, "A=D")
+    field(FLNK, "$(DEVICE):s$(N=1):closed:get")
+}
+
+record(bi, "$(DEVICE):s$(N=1):closed:get") {
+    field(DESC, "Valve s$(N=1) at its closed end")
+    field(INP, "$(DEVICE):s$(N=1):_closed NPP MS")
+    field(ZNAM, "no")
+    field(ONAM, "closed")
+    field(FLNK, "$(DEVICE):s$(N=1):_open")
+}
+
+record(calc, "$(DEVICE):s$(N=1):_open") {
+    field(DESC, "Open-end switch, raw (internal)")
+    field(INPA, "$(BOARD):data.VAL[$(OPEN)] NPP MS")
+    field(INPB, "$(BOARD):_exp:lost NPP MS")
+    field(D, "$(OPEN_ACTIVE=1)")
+    field(CALC, "A=D")
+    field(FLNK, "$(DEVICE):s$(N=1):open:get")
+}
+
+record(bi, "$(DEVICE):s$(N=1):open:get") {
+    field(DESC, "Valve s$(N=1) at its open end")
+    field(INP, "$(DEVICE):s$(N=1):_open NPP MS")
+    field(ZNAM, "no")
+    field(ONAM, "open")
+    field(FLNK, "$(DEVICE):s$(N=1):_position")
+}
+
+# 0 closed, 1 open, 2 neither (moving), 3 both (fault)
+record(calc, "$(DEVICE):s$(N=1):_position") {
+    field(DESC, "Position of valve s$(N=1) (internal)")
+    field(INPA, "$(DEVICE):s$(N=1):closed:get NPP MS")
+    field(INPB, "$(DEVICE):s$(N=1):open:get NPP MS")
+    field(CALC, "A&&B?3:(A?0:(B?1:2))")
+    field(FLNK, "$(DEVICE):s$(N=1):position:get")
+}
+
+record(mbbi, "$(DEVICE):s$(N=1):position:get") {
+    field(DESC, "Position of valve s$(N=1)")
+    field(INP, "$(DEVICE):s$(N=1):_position NPP MS")
+    field(ZRVL, "0")
+    field(ZRST, "closed")
+    field(ONVL, "1")
+    field(ONST, "open")
+    field(TWVL, "2")
+    field(TWST, "moving")
+    field(THVL, "3")
+    field(THST, "fault")
+    field(THSV, "MAJOR")
+    field(UNSV, "INVALID")
+    field(FLNK, "$(DEVICE):s$(N=1):_agree")
+}
+
+# A change of the request starts the travel time: _travel is 1 for TRAVEL seconds (bo HIGH).
+# The first contact's take-over (first_contact.db) is a change as well, which does no harm.
+record(calcout, "$(DEVICE):s$(N=1):_req") {
+    field(DESC, "Request of s$(N=1) changed (internal)")
+    field(INPA, "$(REQ=$(DEVICE):s$(N=1):set) CP")
+    field(CALC, "A")
+    field(OOPT, "On Change")
+    field(DOPT, "Use OCAL")
+    field(OCAL, "1")
+    field(OUT, "$(DEVICE):s$(N=1):_travel PP")
+}
+
+record(bo, "$(DEVICE):s$(N=1):_travel") {
+    field(DESC, "Valve s$(N=1) in its travel time (internal)")
+    field(HIGH, "$(TRAVEL=5)")
+    field(ZNAM, "idle")
+    field(ONAM, "travelling")
+    field(FLNK, "$(DEVICE):s$(N=1):_agree")
+}
+
+# A request, B position (0 closed, 1 open, 2 neither, 3 both), C travelling, D the request that
+# opens: the requested end is (A=D) (1 open, 0 closed)
+record(calc, "$(DEVICE):s$(N=1):_agree") {
+    field(DESC, "Position against request (internal)")
+    field(INPA, "$(REQ=$(DEVICE):s$(N=1):set) NPP MS")
+    field(INPB, "$(DEVICE):s$(N=1):_position NPP MS")
+    field(INPC, "$(DEVICE):s$(N=1):_travel NPP")
+    field(D, "$(OPEN_REQ=1)")
+    field(CALC, "B=(A=D)?0:(C?1:2)")
+    field(FLNK, "$(DEVICE):s$(N=1):agree:get")
+}
+
+record(mbbi, "$(DEVICE):s$(N=1):agree:get") {
+    field(DESC, "Valve s$(N=1) where its request wants it")
+    field(INP, "$(DEVICE):s$(N=1):_agree NPP MS")
+    field(ZRVL, "0")
+    field(ZRST, "agrees")
+    field(ONVL, "1")
+    field(ONST, "travelling")
+    field(TWVL, "2")
+    field(TWST, "disagrees")
+    field(TWSV, "MAJOR")
+    field(UNSV, "INVALID")
+}

@@ -1,0 +1,28 @@
+# Simulators of the case usb_dropout. The IOC reaches them through ptybridge (ioc-pre.sh), not
+# by TCP: each sits behind a pseudo-terminal in the IOC's container.
+- name: nt20_1                # TURBO1: the rack's NT 20, listen only
+  type: nt20_monitor
+  port: 5001                  # control port 6001
+  baud: 9600                  # the record (436 bytes) takes 0.45 s, as on the line
+  options: &pump
+    period_s: 8.0             # the pump stands, no Opta: a record every 8 s
+- name: nt20_2                # TURBO2: the same, with a short re-opening period (the test of 100)
+  type: nt20_monitor
+  port: 5002                  # control port 6002
+  baud: 9600
+  options:
+    <<: *pump
+- name: tic                   # the TIC station: a device the IOC asks (tic.db, every 1 s and 2 s)
+  type: edwards_tic
+  port: 5034                  # control port 6034
+  baud: 9600
+  turnaround_ms: 20
+  options:
+    variant: TIC
+    gauges:
+      - {pressure: 1.0e-6}
+      - {pressure: 5.0e-3}
+      - null
+    turbo_type: 11
+    backing_type: 0
+    backing_state: 0

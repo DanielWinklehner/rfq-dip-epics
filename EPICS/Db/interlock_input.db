@@ -1,0 +1,76 @@
+# interlock_input.db - the interlock signal of IBA's interlock system, read on one input of a
+# board whose array is polled by another database (the vacuum Opta, vacuum_opta.db), and the
+# permit interlock_open worked out from it (task T37)
+#
+# The owner, 2026-12-09: "IBA has taken over the interlock system, so I'm currently only
+# interested in what input(s) the OPTA expects from the hardware interlock system"; "So change the
+# sketch to a single input. Better yet, let's wire that through OPTA-0, we don't need a separate
+# readout for this, right? [...] for now, the CS just needs to know that the interlock system
+# thinks the source is good to run."; on the terminal: "Yes, I8".
+#
+# Wiring (decided by the owner on 2026-12-09; IBA's contact is NOT wired): one relay contact of
+# IBA's interlock system, closed while good, between the vacuum Opta's supply plus and its own
+# input I8. High = good. A broken wire, an open contact or a missing supply read low = not good.
+# Since 2026-12-09, 11:34, I8 is bridged to the Opta's supply plus by a wire (the owner, to mimic a
+# closed interlock, with the outputs of the HV supplies not cabled): while that wire is there,
+# interlock_open reads 0 whatever IBA's system says, and says nothing about IBA's interlock
+# system. The wire has to give way to IBA's contact before an output of a supply is cabled.
+#
+# IBA's system is the protection; the control system only reads its state. Not personnel
+# protection: the supplies' switching off by interlock_open is software.
+#
+# NO HOLD TIME. The interlock sketch (InterlockOpta) reported a low for at least 1 s. The vacuum Opta
+# reports the level of the moment, and the IOC reads its array once per poll (VACOPTA:data, every
+# 0.5 s): an opening of the contact shorter than one poll can go unseen by the IOC; one longer than
+# a poll is always seen. Whether IBA's contact stays open until a reset is asked of the owner
+# (STATUS.md, question 32 b). Nothing here stretches a short opening.
+#
+# Macros:
+#   BOARD    prefix of the board whose array holds the input ($(BOARD):data; VACOPTA)
+#   INPUT    the input's place in that array, counted from 0 (19: the vacuum Opta's own input I8);
+#            a configuration value of the load in st.cmd
+#   GOOD     the input level that means good, default 1 (high: the contact closed)
+#   DEVICE   prefix of the input's record (INTLK)
+#
+# Records:
+#   $(DEVICE):good:get   the input: "not good" (0, MAJOR) or "good" (1). The record's name and its two
+#                        words stand here and nowhere else (the lead's assumption, STATUS A64).
+#   interlock_open       the permit of the AU supplies and the REK, worked out from it: 0 = the
+#                        interlock is good, 1 = open (MAJOR). Its name, record type and meaning are
+#                        those of the lost box's database (interlockbox.db); no prefix, the
+#                        supplies' databases read it by that name (macro PERMIT).
+# Both are INVALID while the board is not read (through MS from $(BOARD):data: silent, the
+# connection closed, gone, restarting) and before the first reading after an IOC start (UDF).
+# The value under INVALID is the last one worked out and says nothing; the supplies take an
+# INVALID permit as open. The input is on the Opta itself: the relay expansion's state
+# ($(BOARD):_exp:lost) plays no part, it stays valid while the expansion is lost.
+#
+# The first record is processed by the board after each poll (vacuum_opta.db, macro FLNKn), the
+# others follow by forward links: no Channel Access link, so no poll of delay between the array
+# and the permit.
+
+record(calc, "$(DEVICE):_good") {
+    field(DESC, "Interlock input, raw (internal)")
+    field(INPA, "$(BOARD):data.VAL[$(INPUT)] NPP MS")
+    field(D, "$(GOOD=1)")
+    field(CALC, "A=D")
+    field(FLNK, "$(DEVICE):good:get")
+}
+
+record(bi, "$(DEVICE):good:get") {
+    field(DESC, "IBA interlock: source good to run")
+    field(INP, "$(DEVICE):_good NPP MS")
+    field(ZNAM, "not good")
+    field(ONAM, "good")
+    field(ZSV, "MAJOR")
+    field(FLNK, "interlock_open")
+}
+
+# Formerly called 'interlock_status' (the lab's database of 2023)
+record(calc, "interlock_open") {
+    field(DESC, "1 = the interlock is not good")
+    field(INPA, "$(DEVICE):good:get NPP MS")
+    field(CALC, "A?0:1")
+    field(HIGH, "1")
+    field(HSV, "MAJOR")
+}

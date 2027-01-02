@@ -1,0 +1,72 @@
+# 99-mist2-serial.rules - fixed names of the rack computer's serial devices that have a serial number
+# (and, at the end, of one that has none and is named by its USB socket)
+#
+# Each line gives a device the name that EPICS/ioc/iocBoot/iocRack/ports.real.cmd opens
+# (/dev/mist2/<name>), by its USB ID and serial number. Source of every number: the device list
+# Windows on the rack computer remembered on 2026-11-24 (reference/lab-2026/rack-serial-devices.txt,
+# line given), joined by COM number with the lab's st.cmd (reference/lab-2026/EPICS/st.cmd) and its
+# notes (reference/lab-2026/some_notes.txt).
+#
+# Windows takes a USB device's serial number string as the last part of its instance ID; Linux
+# shows the same string as ATTRS{serial}. ModemManager, where installed, must not probe these
+# lines (ID_MM_DEVICE_IGNORE).
+#
+# Not here, because Windows saw no serial number for them (the instance ID is made from the USB
+# socket): the Matsusada adapters (99-mist2-matsusada.rules), the Prolific adapters of the nAIM
+# (COM3) and the REK (COM19, platform computer), the Arduino Micro of the thermocouples (COM22,
+# platform computer). The two Optas (Faraday cup COM16, flow meters COM23, USB ID 2341:0164) are
+# listed with instance IDs of an interface (MI_00), not with a serial number. Those devices get
+# their name from /dev/serial/by-path/ (docs/emulation/LAB-SETUP.md, section 3).
+# The TDK's FTDI adapter (serial A5051Z0G, COM8 in the notes of 2022) belongs to the platform
+# computer: not in this file.
+#
+# NOT TESTED on hardware: written from the Windows list. The syntax passes `udevadm verify`
+# (Ubuntu 24.04, systemd 255). Install and check: README.md in this directory.
+
+# Gauge controller (Teensy, COM6): out of the system (owner, 2026-11-25: "Yes, drop it"); its line is removed.
+
+# Interlock box: NOT USED since task T37. The Arduino Mega of this line was not found after the
+# move (owner, 2026-11-24), and the Opta that was to stand in for it is not needed: the interlock
+# is IBA's contact on the vacuum Opta's input I8 (owner, 2026-12-09), and the rack IOC opens no
+# port for an interlock box any more (ports.real.cmd has no AVR11). The line stays as it is, so
+# that this file and a copy already installed under /etc/udev/rules.d/ do not differ and nothing
+# has to be installed again: it names only the lost Mega by its serial number and so matches no
+# device that is there.
+# Interlock box (Arduino Mega), COM11 in the lab's st.cmd (line 30). rack-serial-devices.txt line 5:
+#   Arduino Mega 2560 (COM11) USB\VID_2341&PID_0042\954323138373519002A2
+SUBSYSTEM=="tty", ATTRS{idVendor}=="2341", ATTRS{idProduct}=="0042", ATTRS{serial}=="954323138373519002A2", SYMLINK+="mist2/interlock", ENV{ID_MM_DEVICE_IGNORE}="1"
+
+# The vacuum Opta (Arduino Opta Lite AFX00003 with the relay expansion D1608E, tasks T33, T34)
+# replaces the valve box below (owner, 2026-12-08); ports.real.cmd opens it as /dev/mist2/vacuum-opta.
+# Its serial number is NOT KNOWN yet, so it has no line here. Until it has one, ports.real.cmd gets
+# the board's name from `ls -l /dev/serial/by-id/` (docs/emulation/LAB-SETUP.md, "The vacuum Opta").
+# Its line, once the number is read on the computer it hangs on (`udevadm info`), has the form of
+# the lines here, with the board's own USB ID and serial number and SYMLINK+="mist2/vacuum-opta".
+# The valve box's line stays until the box is out of the rack: the IOC no longer opens it.
+# Solenoid valve box (Arduino Mega), COM12 in the lab's st.cmd (line 60). rack-serial-devices.txt line 6:
+#   Arduino Mega 2560 (COM12) USB\VID_2341&PID_0042\95433343733351502071
+SUBSYSTEM=="tty", ATTRS{idVendor}=="2341", ATTRS{idProduct}=="0042", ATTRS{serial}=="95433343733351502071", SYMLINK+="mist2/valves", ENV{ID_MM_DEVICE_IGNORE}="1"
+
+# Mass flow controller (FTDI USB to RS-485), COM13 in the lab's st.cmd (line 110) and notes (line 16).
+# rack-serial-devices.txt lines 25 and 32:
+#   USB Serial Port (COM13) FTDIBUS\VID_0403+PID_6001+FTJRNRWQA\0000
+#   USB Serial Converter USB\VID_0403&PID_6001\FTJRNRWQ
+# (Windows' FTDI driver adds the port letter A to the serial number in the port's instance ID.)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", ATTRS{serial}=="FTJRNRWQ", SYMLINK+="mist2/mfc", ENV{ID_MM_DEVICE_IGNORE}="1"
+
+# Foreline gauge controller (INFICON VGC401) on an FTDI FT232R USB to RS-232 adapter. Not from the
+# Windows list: reported by the lab session from the lab computer on 2026-11-25 (udev: USB ID
+# 0403:6001, serial number FTE7S80M, driver ftdi_sio, /dev/ttyUSB0). The name follows the adapter
+# to whichever computer it is plugged into. This line is NOT TESTED and not checked with
+# `udevadm verify` (it has the form of the line above).
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", ATTRS{serial}=="FTE7S80M", SYMLINK+="mist2/vgc401", ENV{ID_MM_DEVICE_IGNORE}="1"
+
+# --- by USB socket: an adapter without a serial number ------------------------------------------
+# Edwards TIC station (the owner's name: tic_station) on a Prolific PL2303 USB to RS-232 adapter,
+# which reports no serial number. Named by its place on the RACK SERVER, as the Matsusada
+# adapters are: ID_PATH from the owner's paste of udevadm there on 2026-11-25 (through the lab
+# session), /dev/ttyUSB3, behind the owner's USB extension, which is a hub (socket 4 of the
+# computer, port 4 of the hub). The adapter moved to another socket or hub port loses the name.
+# NOT TESTED and not checked with `udevadm verify`. Until this line is installed and
+# /dev/mist2/tic_station seen, ports.real.cmd opens the adapter by its /dev/serial/by-path/ name.
+SUBSYSTEM=="tty", ATTRS{idVendor}=="067b", ATTRS{idProduct}=="2303", ENV{ID_PATH}=="pci-0000:01:00.0-usb-0:4.4:1.0", SYMLINK+="mist2/tic_station", ENV{ID_MM_DEVICE_IGNORE}="1"

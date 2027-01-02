@@ -1,0 +1,143 @@
+# The plant model of MIST-2, phase 1 (python -m mist2sim.plant --config config/plant.yaml).
+#
+# A separate process: it reads the actuators of the simulators and writes the process values
+# back, through their control ports only. See README.md, section "Plant model".
+#
+# The machine (owner, 2026-11-21): ion source with a hairpin filament on the HV platform, HV
+# break, ONE chamber at ground (CF 10" six-way cross) with ONE turbopump (turbopump 1) on its
+# bottom flange. The APG and a regular AIM on the cross, both on the Edwards TIC station (sockets 1
+# and 2), and the foreline gauge on the INFICON VGC401 (owner, 2026-11-25). No diagnostic box and
+# no turbopump 2 in phase 1 (nt20_2 is not used). The nAIM is deferred (owner, 2026-11-25): nothing
+# drives the simulator `aim`. The homemade gauge box is out of the system.
+#
+# NOTHING IN THE SECTION `model` IS A MEASURED PROPERTY OF MIST-2 except the working point the
+# owner gave from memory (wp_*, source "owner's working point, 2026-11-21"). The model derives
+# the filament and discharge unknowns from that point. The pumping speed comes from the data sheet
+# of the turbopump (TURBOVAC 1000 C, the owner thinks), so the pressure at the working point is a
+# prediction (README.md, "Calibration"). Every other number is a physical law (or data sheet), an
+# order-of-magnitude estimate or a free choice, and `source` says which.
+
+rate_hz: 10              # model steps per second
+log_period_s: 10.0       # one status line every so many seconds; the plant never logs more than one line per second
+retry_s: 2.0             # a simulator that is not there is tried again after this time
+timeout_s: 0.5           # connect and reply timeout of one control port
+
+# The plant's own control port (get the model state, set disturbances).
+control: {host: 0.0.0.0, port: 6090}
+
+# Control ports of the simulators (config/rack.yaml and config/hv.yaml: port + 1000).
+links:
+  tdk:          {host: sim-hv, port: 6001}
+  rek:          {host: sim-hv, port: 6019}
+  thermocouple: {host: sim-hv, port: 6020}
+  tic:          {host: sim-rack, port: 6035}
+  vgc401:       {host: sim-rack, port: 6034}
+  mat_opt:      {host: sim-rack, port: 6008}
+  vacuum_opta:  {host: sim-rack, port: 6036}
+  mfc:          {host: sim-rack, port: 6013}
+  faradaycup:   {host: sim-rack, port: 6016}
+  nt20_1:       {host: sim-rack, port: 6032}
+
+# What the plant reads: model input <- <simulator>.<signal>, times `scale`; with `invert: true` an
+# on/off signal is read the other way round (0 -> 1, anything else -> 0).
+inputs:
+  filament_current: {signal: tdk.mc}                     # A, measured output current
+  rek_vset:         {signal: rek.1.vset}                 # V
+  rek_iset:         {signal: rek.1.iset}                 # A
+  rek_on:           {signal: rek.1.output}
+  gas_flow:         {signal: mfc.254.flow, scale: 0.05}  # % of full scale -> sccm (5 sccm H2 full scale, rack.yaml)
+  foreline_open:    {signal: vacuum_opta.s1}
+  shutoff_open:     {signal: vacuum_opta.s2}
+  vent_open:        {signal: vacuum_opta.s3}                # vents the turbopump
+  cup_in:           {signal: vacuum_opta.s4, invert: true}  # relay off = cup in, relay on = cup out (owner, 2026-12-09: his hoses)
+  turbo_speed:      {signal: nt20_1.speed, scale: 1.6666667e-3}  # Hz -> fraction of 600 Hz (36,000 rpm, rack.yaml)
+  source_vset:      {signal: mat_opt.1.vset}             # V, ion source supply AU20P15
+  source_iset:      {signal: mat_opt.1.iset}             # A
+  source_on:        {signal: mat_opt.1.output}
+  puller_voltage:   {signal: mat_opt.2.vout}             # V (magnitude), puller supply AU20N7.5
+  puller_on:        {signal: mat_opt.2.output}
+
+# What the plant drives: <simulator>.<signal> <- model output.
+outputs:
+  tdk.load_ohm:        filament_resistance
+  rek.1.load_ohm:      rek_load
+  mat_opt.1.load_ohm:  source_load
+  tic.g1.pressure:     cross_pressure            # APG on the cross, TIC socket 1, torr: the true pressure;
+                                                 # the simulator reports its ends (1e-2 Pa, 1e5 Pa) exactly
+  tic.g2.pressure:     aim_reading               # AIM on the cross, TIC socket 2, torr (N2 calibrated)
+  vgc401.pressure:     foreline_pressure         # foreline gauge (PCG on the VGC401), torr
+  faradaycup.i1:       cup_current               # A. ASSUMED: i1 of FC1 is the cup current in A (rack.yaml)
+  thermocouple.t1:     back_plate_temperature    # deg C
+  thermocouple.t2:     feedthrough_temperature
+  thermocouple.t3:     transformer1_temperature
+  thermocouple.t4:     transformer2_temperature
+
+# The model. Every entry: value, unit, source.
+model:
+  # --- the owner's working point (one point, told from memory) --------------------------------
+  wp_filament_voltage_v:   {value: 8.0, unit: V, source: "owner's working point, 2026-11-21: filament 8 V"}
+  wp_filament_current_a:   {value: 90.0, unit: A, source: "owner's working point, 2026-11-21: filament 90 A"}
+  wp_discharge_voltage_v:  {value: 150.0, unit: V, source: "owner's working point, 2026-11-21: discharge 150 V"}
+  wp_discharge_current_a:  {value: 24.0, unit: A, source: "owner's working point, 2026-11-21: discharge 24 A (the full scale of the REK150-24)"}
+  wp_cross_reading_low_torr:  {value: 1.0e-5, unit: torr, source: "owner's working point, 2026-11-21: 'around 1e-5 Torr' in the six-way cross (nAIM reading then); compared with the model, not used by it"}
+  wp_cross_reading_high_torr: {value: 5.0e-5, unit: torr, source: "owner's working point, 2026-11-21 (second answer): 'it could be that at 20% we were more in the 5e-5 Torr range'; compared with the model, not used by it"}
+  wp_gas_sccm:             {value: 1.0, unit: sccm, source: "owner's working point, 2026-11-21: MFC about 20 % of 5 sccm H2"}
+  # --- 1. filament ----------------------------------------------------------------------------
+  filament_tau_s:          {value: 1.0, unit: s, source: "free choice: 'about a second, which matches a thermal filament' (plan/controls.yaml, software.loops)"}
+  filament_r_exponent:     {value: 1.2, unit: "1", source: "law (fit): tungsten resistivity rises about as T^1.2 between 300 and 3000 K"}
+  filament_emissivity:     {value: 0.3, unit: "1", source: "law (tabulated): total emissivity of tungsten near 2800 K"}
+  room_temperature_k:      {value: 293.0, unit: K, source: "free choice"}
+  richardson_a_per_cm2_k2: {value: 60.0, unit: A/(cm2 K2), source: "law (tabulated): Richardson constant of tungsten"}
+  work_function_ev:        {value: 4.54, unit: eV, source: "law (tabulated): work function of tungsten"}
+  # --- 2. discharge ---------------------------------------------------------------------------
+  discharge_v_min_v:       {value: 25.0, unit: V, source: "estimate: no discharge below this voltage (H2 ionisation 15.4 V plus margin)"}
+  discharge_exponent:      {value: 1.5, unit: "1", source: "law (shape only): space-charge limited current rises as V^1.5 (Child-Langmuir)"}
+  discharge_p_min_torr:    {value: 2.0e-4, unit: torr, source: "estimate: no discharge below this source pressure"}
+  discharge_p_half_torr:   {value: 1.0e-3, unit: torr, source: "estimate: the plasma limit is half its maximum at p_min + p_half"}
+  discharge_smooth_n:      {value: 3.0, unit: "1", source: "free choice: sharpness of the transition from emission limit to plasma limit"}
+  plasma_margin:           {value: 2.5, unit: "1", source: "free choice: at the working point the plasma could carry 2.5 times the discharge current, so the point is emission limited, which a loop on the filament current needs"}
+  rek_bleed_ohm:           {value: 1.0e+4, unit: ohm, source: "free choice: a bleeder across the REK output, so that its current limit always has a load to act on"}
+  # --- 3. gas and vacuum ----------------------------------------------------------------------
+  sccm_to_torr_l_s:        {value: 0.01267, unit: torr l/s per sccm, source: "law: definition of the sccm (760 torr, 0 degC)"}
+  aperture_conductance_l_s: {value: 8.0, unit: l/s, source: "estimate: molecular flow of H2 through an extraction aperture of about 5 mm"}
+  chamber_volume_l:        {value: 1.0, unit: l, source: "estimate: plasma chamber of the source"}
+  cross_volume_l:          {value: 40.0, unit: l, source: "estimate: CF 10 inch six-way cross (three tubes of about 20 cm diameter, 60 cm long)"}
+  aim_h2_factor:           {value: 0.46, unit: "1", source: "law (tabulated, approximate): an ionisation gauge calibrated for N2 reads H2 at about 0.4 to 0.5 of the true pressure. That the cross's ion gauge is calibrated for N2 was the owner's belief for the nAIM (2026-11-21) and is ASSUMED for the AIM on the TIC (T31), not checked on either gauge"}
+  cross_base_reading_torr: {value: 2.0e-6, unit: torr, source: "free choice: the ion gauge's base reading with the pump at speed and no gas (the nAIM simulator's constant before T31; the AIM's value without the plant in rack.yaml)"}
+  apg_floor_torr:          {value: 7.50062e-5, unit: torr, source: "seen on hardware: the lab's APG100-XM on the TIC reported exactly 1.0000e-02 Pa at high vacuum (lab session, 2026-11-25); the simulator tic has it as floor_pa (rack.yaml)"}
+  apg_ceiling_torr:        {value: 750.062, unit: torr, source: "seen on hardware: the lab's APG100-XM on the TIC reported exactly 1.0000e+05 Pa at atmosphere after its adjustment (lab session, 2026-11-25); the simulator tic has it as top_pa (rack.yaml)"}
+  turbo_speed_n2_l_s:      {value: 1150.0, unit: l/s, source: "law (data sheet): Leybold TURBOVAC 1000 C, 250 ISO-K inlet, N2 (GA 05.118/14.02, 1.3 Technical Data); the pump model is the owner's 'I think it's a 1000C with a 250 ISO-K flange'"}
+  turbo_h2_n2_ratio:       {value: 1.018, unit: "1", source: "estimate: the data sheet gives no H2 speed for the 1000 C; ratio H2/N2 of the TURBOVAC 600 C in the same table (570 / 560 l/s)"}
+  turbo_stopped_fraction:  {value: 0.01, unit: "1", source: "estimate: what a stopped turbopump still pumps (through to the foreline)"}
+  turbo_p_limit_torr:      {value: 0.01, unit: torr, source: "estimate: inlet pressure at which the turbopump has lost half its speed (data sheet: max. permanent inlet pressure 1e-3 to 1e-2 mbar)"}
+  foreline_base_torr:      {value: 3.0e-2, unit: torr, source: "free choice: the APG simulator's constant before phase 1; the VGC401 simulator's value without the plant (rack.yaml)"}
+  foreline_volume_l:       {value: 2.0, unit: l, source: "estimate: turbopump outlet, foreline up to the foreline valve"}
+  rough_speed_l_s:         {value: 5.0, unit: l/s, source: "estimate: roughing pump (make and model not known)"}
+  foreline_outgas_torr_l_s: {value: 1.0e-3, unit: torr l/s, source: "estimate: outgassing of the foreline"}
+  vent_conductance_l_s:    {value: 1.0, unit: l/s, source: "estimate: vent valve on the side port of the turbopump, into the foreline side"}
+  vent_cross_conductance_l_s: {value: 1.0e-5, unit: l/s, source: "estimate: vent gas reaching the cross back through the turbopump; 'the inflow of N2 is small' (owner)"}
+  atmosphere_torr:         {value: 760.0, unit: torr, source: "law"}
+  burst_tau_s:             {value: 2.0, unit: s, source: "free choice: decay of a pressure burst set through the plant's control port"}
+  # --- 4. extraction --------------------------------------------------------------------------
+  beam_fraction:           {value: 2.0e-4, unit: A/A, source: "estimate: extracted beam current per A of discharge current at saturation (24 A -> 4.8 mA, within the 15 mA source supply)"}
+  extraction_v_sat_v:      {value: 8000.0, unit: V, source: "estimate: the beam current rises as 1 - exp(-V / v_sat) with the extraction voltage (source + puller)"}
+  source_leak_ohm:         {value: 2.0e+8, unit: ohm, source: "free choice: leakage of the source supply output, 100 uA at 20 kV"}
+  # --- 5. heat (thermocouples on the platform, in channel order t1..t4) -------------------------
+  plate_tau_s:             {value: 20.0, unit: s, source: "free choice: minutes in reality, short so that a desk session sees an effect within a minute"}
+  back_plate_k_per_w:      {value: 0.01, unit: K/W, source: "estimate: t1, back plate, warms with filament + discharge power (about 4.3 kW at the working point -> 43 K)"}
+  back_plate_base_c:       {value: 41.0, unit: degC, source: "free choice: the constant of thermocouple t1 today (hv.yaml)"}
+  feedthrough_k_per_w:     {value: 0.03, unit: K/W, source: "estimate: t2, filament feedthrough, warms with the filament power only (720 W -> 22 K)"}
+  feedthrough_base_c:      {value: 38.0, unit: degC, source: "free choice: the constant of thermocouple t2 today (hv.yaml)"}
+  transformer_tau_s:       {value: 60.0, unit: s, source: "free choice: tens of minutes in reality, short so that a desk session sees an effect"}
+  transformer_rise_k:      {value: 40.0, unit: K, source: "estimate: rise of an isolation transformer at the full rating of the supply it feeds; copper losses go with the square of the load"}
+  transformer1_rated_w:    {value: 2400.0, unit: W, source: "free choice: transformer 1 (t3) feeds the filament supply, rating of the TDK GEN8-300 (8 V x 300 A)"}
+  transformer2_rated_w:    {value: 3600.0, unit: W, source: "free choice: transformer 2 (t4) feeds the discharge supply, rating of the REK150-24 (150 V x 24 A)"}
+  transformer1_base_c:     {value: 35.0, unit: degC, source: "free choice: the constant of thermocouple t3 today (hv.yaml)"}
+  transformer2_base_c:     {value: 33.0, unit: degC, source: "free choice: the constant of thermocouple t4 today (hv.yaml)"}
+  # --- cooling water: computed, read by no simulator since the sensor box left the rack IOC ---
+  # (T26: the lab's flow meters on an Opta replace it and measure flows only)
+  water_tau_s:             {value: 40.0, unit: s, source: "free choice: minutes in reality, short so that a desk session sees an effect within a minute"}
+  water_flow_l_min:        {value: 1.0, unit: l/min, source: "estimate: within 0.25 to 2 l/min per branch (plan/controls.yaml)"}
+  water_heat_fraction:     {value: 0.3, unit: "1", source: "estimate: share of the heat power each sensor box channel sees (which sensor sits where is not known)"}
+  water_cp_j_per_kg_k:     {value: 4186.0, unit: J/(kg K) at 1 kg/l, source: "law: heat capacity of water"}
+  water_base_c:            {value: {t1: 24.0, t2: 25.0, t3: 26.0, t4: 27.0, t5: 28.0, t6: 29.0, t7: 30.0}, unit: degC, source: "free choice: the constants of the sensor box simulator today (rack.yaml)"}
