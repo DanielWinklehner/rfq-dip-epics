@@ -7704,6 +7704,24 @@ back on Tuesday, 2026-12-15; someone else is in on Monday (the entry on his plan
     of the pump unit's contacts, state number or failure number, a current in its record, a change
     of the cart's pumps, the AIM no longer On, the APG above 2.4 torr or below 1 torr, or three
     hours more.
+  - **2027-01-02, 14:29: the seven-day log ended as planned, its last line at 14:27:59, and was
+    started again at 14:28:18 for seven days more. Seen on hardware.** The log started at 14:27:59
+    on 12-26 ended by itself after its seventh day (its message: "the log's seven days are over, as
+    planned"). Its seventh and last file, in `lab-logs-2027-01-01`, has 93410 lines, the last at
+    14:27:59 CET, no error lines, and no channel in it has changed but the APG, the cart turbopump's
+    speed and the AIM's value. I started the same log again, reading only (the same channels, daily
+    files, seven days, to about 14:28 on 01-09); its first file, in `lab-logs-2027-01-02`, begins at
+    14:28:18 CET with a first line of 14:28:17, so 18 s are without a line. Each of the 39 other
+    channels begins in the new file with the value it ended on in the old one; four log processes,
+    no error lines. The APG's first lines in the new file read 2.180 and 2.185 torr, the AIM's
+    3.711e-6 torr (3.713e-6 torr the old file's last). From 12:30 to the new start: the APG made no
+    step (half-hour means 2.1829 at 12:00, 2.1824 at 12:30, 2.1822 at 13:00, 2.1823 at 13:30, 2.1820
+    at 14:00; the level of 2.182 torr has stood for 5 h 11 min); the AIM's value had no line above
+    4e-6 torr and has risen again (median by half hours 3.6155e-6 torr at 12:30, 3.643e-6 at 13:00,
+    3.671e-6 at 13:30, 3.6985e-6 at 14:00, the highest line 3.71858e-6 torr at 14:28:26). Nothing
+    switched by me; the owner not heard. The logs stay outside the repository. The watch started at
+    12:30:22 runs on and reports as before: at a reopening of the valve or one of the other changes
+    named in the entry before, or three hours more.
 - **Today's logs** are in `lab-logs-2026-12-09`, outside the repository: my `camonitor` logs
   of the pump-down (13:44:43 to 14:58:46) and both copies of his NT 20 recording.
 
